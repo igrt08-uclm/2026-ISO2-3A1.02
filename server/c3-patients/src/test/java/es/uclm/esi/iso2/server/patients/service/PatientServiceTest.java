@@ -1,5 +1,9 @@
 package es.uclm.esi.iso2.server.patients.service;
 
+import static es.uclm.esi.iso2.server.patients.service.FakeRoleManagementService.EXECUTION_USER;
+import static es.uclm.esi.iso2.server.patients.service.FakeRoleManagementService.INACTIVE_EXECUTION_USER;
+import static es.uclm.esi.iso2.server.patients.service.FakeRoleManagementService.INACTIVE_REPORT_USER;
+import static es.uclm.esi.iso2.server.patients.service.FakeRoleManagementService.REPORT_USER;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -68,12 +72,14 @@ class PatientServiceTest {
     private static final LocalDate BIRTH = LocalDate.of(1990, 5, 10);
 
     private RecordingAuditRecorder audit;
+    private InMemoryPatientRepository repository;
     private PatientService service;
 
     @BeforeEach
     void setUp() {
         audit = new RecordingAuditRecorder();
-        service = new PatientService(new FakeRoleManagementService(), audit);
+        repository = new InMemoryPatientRepository();
+        service = new PatientService(repository, new FakeRoleManagementService(), audit);
         service.loadSeedData();
     }
 
@@ -348,6 +354,113 @@ class PatientServiceTest {
 
             // Assert
             assertTrue(audit.entries().isEmpty(), "nothing audited");
+        }
+
+        /** Exercises each of the five read permissions in isolation. */
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {ADMISSIONS, ORDER_PROCEDURES_USER, APPOINTMENTS_USER, EXECUTION_USER, REPORT_USER})
+        @DisplayName("TC12S-82: each individual read permission allows the audited patient read")
+        void singlePermissionReadsPatient(String requester) throws Exception {
+            // Arrange
+            Patient expected = repository.findById("P-0002");
+
+            // Act
+            Patient read = service.getPatient(requester, "P-0002");
+
+            // Assert
+            assertAllFieldsEqual(expected, read);
+            assertEquals(List.of(new AuditEntry(requester, ACCESSED, "PATIENT:P-0002")), audit.entries());
+            assertAllFieldsEqual(expected, repository.findById("P-0002"));
+        }
+
+        /** Checks the denial when all five effective permissions are absent. */
+        @Test
+        @DisplayName("TC12S-83: an active user without permissions cannot read a patient")
+        void noPermissionCannotReadPatient() {
+            // Arrange
+            List<Patient> original = repository.search("");
+
+            // Act
+            AccessDeniedException denied = assertThrows(AccessDeniedException.class,
+                    () -> service.getPatient(PHYSICIAN, "P-0002"));
+
+            // Assert
+            assertEquals(PHYSICIAN, denied.getRequester());
+            assertEquals(List.of(new AuditEntry(PHYSICIAN, DENIED, "PATIENT:P-0002")), audit.entries());
+            assertEquals(original, repository.search(""));
+        }
+
+        /** Checks that an inactive account's assigned clinical permission cannot authorize a patient read. */
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {INACTIVE_EXECUTION_USER, INACTIVE_REPORT_USER})
+        @DisplayName("TC12S-84: an inactive user with an assigned clinical permission cannot read a patient")
+        void inactiveClinicalUserCannotReadPatient(String requester) {
+            // Arrange
+            List<Patient> original = repository.search("");
+
+            // Act
+            AccessDeniedException denied = assertThrows(AccessDeniedException.class,
+                    () -> service.getPatient(requester, "P-0002"));
+
+            // Assert
+            assertEquals(requester, denied.getRequester());
+            assertEquals(List.of(new AuditEntry(requester, DENIED, "PATIENT:P-0002")), audit.entries());
+            assertEquals(original, repository.search(""));
+        }
+
+        /** Checks that neither new clinical permission authorizes a search. */
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {EXECUTION_USER, REPORT_USER})
+        @DisplayName("TC12S-85: either new clinical permission alone is insufficient to search for patients")
+        void clinicalUserCannotSearch(String requester) {
+            // Arrange
+            List<Patient> original = repository.search("");
+
+            // Act
+            AccessDeniedException denied = assertThrows(AccessDeniedException.class,
+                    () -> service.searchPatients(requester, ""));
+
+            // Assert
+            assertEquals(requester, denied.getRequester());
+            assertEquals(List.of(new AuditEntry(requester, DENIED, PATIENTS)), audit.entries());
+            assertEquals(original, repository.search(""));
+        }
+
+        /** Checks that registration still requires the patient management permission. */
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {EXECUTION_USER, REPORT_USER})
+        @DisplayName("TC12S-86: either new clinical permission alone is insufficient to register a patient")
+        void clinicalUserCannotRegister(String requester) {
+            // Arrange
+            Patient candidate = ana();
+
+            // Act
+            AccessDeniedException denied = assertThrows(AccessDeniedException.class,
+                    () -> service.registerPatient(requester, candidate));
+
+            // Assert
+            assertEquals(requester, denied.getRequester());
+            assertEquals(List.of(new AuditEntry(requester, DENIED, PATIENTS)), audit.entries());
+            assertEquals(List.of("P-0001", "P-0002", "P-0003"), idsOf(repository.search("")));
+        }
+
+        /** Checks that modification still requires the patient management permission. */
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {EXECUTION_USER, REPORT_USER})
+        @DisplayName("TC12S-87: either new clinical permission alone is insufficient to modify a patient")
+        void clinicalUserCannotModify(String requester) {
+            // Arrange
+            Patient original = repository.findById("P-0001");
+            Patient changed = luciaChanged("HC-0000001");
+
+            // Act
+            AccessDeniedException denied = assertThrows(AccessDeniedException.class,
+                    () -> service.modifyPatient(requester, "P-0001", changed));
+
+            // Assert
+            assertEquals(requester, denied.getRequester());
+            assertEquals(List.of(new AuditEntry(requester, DENIED, "PATIENT:P-0001")), audit.entries());
+            assertAllFieldsEqual(original, repository.findById("P-0001"));
         }
     }
 
