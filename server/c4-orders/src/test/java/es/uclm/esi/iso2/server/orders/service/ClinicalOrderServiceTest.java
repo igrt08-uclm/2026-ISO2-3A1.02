@@ -105,6 +105,215 @@ class ClinicalOrderServiceTest {
         assertEquals(List.of(new AuditEntry(requester, DENIED, resource)), audit.entries());
     }
 
+    /** Permission boundaries for the portal cancellation patch. */
+    @Nested
+    @DisplayName("C4 1.1.1 portal permissions")
+    class PortalPermissions {
+        private static final String PORTAL_ACTIVE = "portalActive";
+        private static final String PORTAL_INACTIVE = "portalInactive";
+        private static final String ORDER_ID = "ORD-0001";
+        private static final String NEED_ID = "NEED-0001";
+        private static final String ORDER_RESOURCE = "ORDER:" + ORDER_ID;
+        private static final String NEED_RESOURCE = "SCHEDULING_NEED:" + NEED_ID;
+        private static final AuditEntry SETUP_AUDIT = new AuditEntry(PHYSICIAN, CREATED, ORDER_RESOURCE);
+
+        /** Verifies that the ordering permission alone returns a booked need to pending. */
+        @Test
+        @DisplayName("TC06S-56 The ordering permission alone returns a booked need to pending")
+        void orderPermissionAloneReturnsBookedNeedToPending() throws AccessDeniedException, ValidationException {
+            // Arrange
+            DiagnosticOrder created = createBookedNeed();
+
+            // Act
+            service.markSchedulingNeedPending(PHYSICIAN, NEED_ID);
+
+            // Assert
+            assertEquals(List.of(SETUP_AUDIT), audit.entries());
+            assertOrderAndNeed(created, SchedulingNeedStatus.PENDING);
+        }
+
+        /** Verifies that the appointment permission alone returns a booked need to pending. */
+        @Test
+        @DisplayName("TC06S-57 The appointment permission alone returns a booked need to pending")
+        void appointmentPermissionAloneReturnsBookedNeedToPending() throws AccessDeniedException, ValidationException {
+            // Arrange
+            DiagnosticOrder created = createBookedNeed();
+
+            // Act
+            service.markSchedulingNeedPending(ADMISSIONS, NEED_ID);
+
+            // Assert
+            assertEquals(List.of(SETUP_AUDIT), audit.entries());
+            assertOrderAndNeed(created, SchedulingNeedStatus.PENDING);
+        }
+
+        /** Verifies that the portal permission alone returns a booked need to pending. */
+        @Test
+        @DisplayName("TC06S-58 The portal permission alone returns a booked need to pending")
+        void portalPermissionAloneReturnsBookedNeedToPending() throws AccessDeniedException, ValidationException {
+            // Arrange
+            DiagnosticOrder created = createBookedNeed();
+
+            // Act
+            service.markSchedulingNeedPending(PORTAL_ACTIVE, NEED_ID);
+
+            // Assert
+            assertEquals(List.of(SETUP_AUDIT), audit.entries());
+            assertOrderAndNeed(created, SchedulingNeedStatus.PENDING);
+        }
+
+        /** Verifies that a user without permissions cannot return a booked need to pending. */
+        @Test
+        @DisplayName("TC06S-59 A user without permissions cannot return a booked need to pending")
+        void noPermissionCannotReturnBookedNeedToPending() throws AccessDeniedException, ValidationException {
+            // Arrange
+            DiagnosticOrder created = createBookedNeed();
+
+            // Act
+            AccessDeniedException denied = assertThrows(AccessDeniedException.class,
+                    () -> service.markSchedulingNeedPending(PATIENT_USER, NEED_ID));
+
+            // Assert
+            assertEquals(PATIENT_USER, denied.getRequester());
+            assertEquals(List.of(SETUP_AUDIT, new AuditEntry(PATIENT_USER, DENIED, NEED_RESOURCE)),
+                    audit.entries());
+            assertOrderAndNeed(created, SchedulingNeedStatus.BOOKED);
+        }
+
+        /** Verifies that an inactive portal user cannot return a booked need to pending. */
+        @Test
+        @DisplayName("TC06S-60 An inactive portal user cannot return a booked need to pending")
+        void inactivePortalUserCannotReturnBookedNeedToPending() throws AccessDeniedException, ValidationException {
+            // Arrange
+            DiagnosticOrder created = createBookedNeed();
+
+            // Act
+            AccessDeniedException denied = assertThrows(AccessDeniedException.class,
+                    () -> service.markSchedulingNeedPending(PORTAL_INACTIVE, NEED_ID));
+
+            // Assert
+            assertEquals(PORTAL_INACTIVE, denied.getRequester());
+            assertEquals(List.of(SETUP_AUDIT, new AuditEntry(PORTAL_INACTIVE, DENIED, NEED_RESOURCE)),
+                    audit.entries());
+            assertOrderAndNeed(created, SchedulingNeedStatus.BOOKED);
+        }
+
+        /** Verifies that a portal-only user cannot list pending needs. */
+        @Test
+        @DisplayName("TC06S-61 A portal-only user cannot list pending needs")
+        void portalUserCannotListPendingNeeds() throws AccessDeniedException, ValidationException {
+            // Arrange
+            DiagnosticOrder created = service.orderDiagnosticProcedure(PHYSICIAN, validOrder());
+
+            // Act
+            AccessDeniedException denied = assertThrows(AccessDeniedException.class,
+                    () -> service.getPendingSchedulingNeeds(PORTAL_ACTIVE));
+
+            // Assert
+            assertEquals(PORTAL_ACTIVE, denied.getRequester());
+            assertEquals(List.of(SETUP_AUDIT, new AuditEntry(PORTAL_ACTIVE, DENIED, ORDERS)),
+                    audit.entries());
+            assertOrderAndNeed(created, SchedulingNeedStatus.PENDING);
+        }
+
+        /** Verifies that a portal-only user cannot book a pending need. */
+        @Test
+        @DisplayName("TC06S-62 A portal-only user cannot book a pending need")
+        void portalUserCannotBookPendingNeed() throws AccessDeniedException, ValidationException {
+            // Arrange
+            DiagnosticOrder created = service.orderDiagnosticProcedure(PHYSICIAN, validOrder());
+
+            // Act
+            AccessDeniedException denied = assertThrows(AccessDeniedException.class,
+                    () -> service.markSchedulingNeedBooked(PORTAL_ACTIVE, NEED_ID));
+
+            // Assert
+            assertEquals(PORTAL_ACTIVE, denied.getRequester());
+            assertEquals(List.of(SETUP_AUDIT, new AuditEntry(PORTAL_ACTIVE, DENIED, NEED_RESOURCE)),
+                    audit.entries());
+            assertOrderAndNeed(created, SchedulingNeedStatus.PENDING);
+        }
+
+        /** Verifies that a portal-only user cannot read a diagnostic order. */
+        @Test
+        @DisplayName("TC06S-63 A portal-only user cannot read a diagnostic order")
+        void portalUserCannotReadOrder() throws AccessDeniedException, ValidationException {
+            // Arrange
+            DiagnosticOrder created = service.orderDiagnosticProcedure(PHYSICIAN, validOrder());
+
+            // Act
+            AccessDeniedException denied = assertThrows(AccessDeniedException.class,
+                    () -> service.getOrder(PORTAL_ACTIVE, ORDER_ID));
+
+            // Assert
+            assertEquals(PORTAL_ACTIVE, denied.getRequester());
+            assertEquals(List.of(SETUP_AUDIT, new AuditEntry(PORTAL_ACTIVE, DENIED, ORDER_RESOURCE)),
+                    audit.entries());
+            assertOrderAndNeed(created, SchedulingNeedStatus.PENDING);
+        }
+
+        /** Verifies that a portal-only user cannot read a patient's orders. */
+        @Test
+        @DisplayName("TC06S-64 A portal-only user cannot read a patient's orders")
+        void portalUserCannotReadPatientOrders() throws AccessDeniedException, ValidationException {
+            // Arrange
+            DiagnosticOrder created = service.orderDiagnosticProcedure(PHYSICIAN, validOrder());
+
+            // Act
+            AccessDeniedException denied = assertThrows(AccessDeniedException.class,
+                    () -> service.getOrdersOfPatient(PORTAL_ACTIVE, PATIENT));
+
+            // Assert
+            assertEquals(PORTAL_ACTIVE, denied.getRequester());
+            assertEquals(List.of(SETUP_AUDIT, new AuditEntry(PORTAL_ACTIVE, DENIED, ORDERS)),
+                    audit.entries());
+            assertOrderAndNeed(created, SchedulingNeedStatus.PENDING);
+        }
+
+        /** Verifies that portal permission does not authorize diagnostic order creation. */
+        @Test
+        @DisplayName("TC06S-65 A portal-only user cannot create a diagnostic order")
+        void portalUserCannotCreateDiagnosticOrder() {
+            // Arrange
+            DiagnosticOrder requested = validOrder();
+
+            // Act
+            AccessDeniedException denied = assertThrows(AccessDeniedException.class,
+                    () -> service.orderDiagnosticProcedure(PORTAL_ACTIVE, requested));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(PORTAL_ACTIVE, denied.getRequester()),
+                    () -> assertEquals(List.of(new AuditEntry(PORTAL_ACTIVE, DENIED, ORDERS)), audit.entries()),
+                    () -> assertEquals(0, patients.getPatientCalls()),
+                    () -> assertEquals(0, parameters.calls()),
+                    () -> assertNull(orders.findById(ORDER_ID)),
+                    () -> assertTrue(orders.findByPatient(PATIENT).isEmpty()),
+                    () -> assertNull(needs.findById(NEED_ID)),
+                    () -> assertTrue(needs.findPending().isEmpty()));
+        }
+
+        private DiagnosticOrder createBookedNeed() throws AccessDeniedException, ValidationException {
+            DiagnosticOrder created = service.orderDiagnosticProcedure(PHYSICIAN, validOrder());
+            service.markSchedulingNeedBooked(ADMISSIONS, NEED_ID);
+            assertEquals(SchedulingNeedStatus.BOOKED, needs.findById(NEED_ID).getStatus());
+            return created;
+        }
+
+        private void assertOrderAndNeed(DiagnosticOrder created, SchedulingNeedStatus expectedStatus) {
+            SchedulingNeed need = needs.findById(NEED_ID);
+            assertAll(
+                    () -> assertSame(created, orders.findById(ORDER_ID)),
+                    () -> assertEquals(List.of(created), orders.findByPatient(PATIENT)),
+                    () -> assertEquals(NEED_ID, need.getNeedId()),
+                    () -> assertEquals(ORDER_ID, need.getOrderId()),
+                    () -> assertEquals(TODAY, need.getDueDate()),
+                    () -> assertEquals(expectedStatus, need.getStatus()),
+                    () -> assertEquals(expectedStatus == SchedulingNeedStatus.PENDING ? List.of(need) : List.of(),
+                            needs.findPending()));
+        }
+    }
+
     @Nested
     @DisplayName("1. Permission")
     class Permission {

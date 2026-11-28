@@ -125,6 +125,30 @@ class OrderFollowUpTest {
     @DisplayName("1. Permission")
     class Permission {
 
+        /** Verifies that portal permission does not authorize follow-up order creation. */
+        @Test
+        @DisplayName("TC07S-37 A portal-only user cannot create a follow-up order")
+        void portalUserCannotCreateFollowUpOrder() {
+            // Arrange
+            String requester = "portalActive";
+            FollowUpOrder requested = validOrder();
+
+            // Act
+            AccessDeniedException denied = assertThrows(AccessDeniedException.class,
+                    () -> service.orderFollowUp(requester, requested));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(requester, denied.getRequester()),
+                    () -> assertEquals(List.of(new AuditEntry(requester, DENIED, ORDERS)), audit.entries()),
+                    () -> assertEquals(0, patients.getPatientCalls()),
+                    () -> assertEquals(0, parameters.calls()),
+                    () -> assertNull(orders.findById("ORD-0001")),
+                    () -> assertTrue(orders.findByPatient(PATIENT).isEmpty()),
+                    () -> assertNull(needs.findById("NEED-0001")),
+                    () -> assertTrue(needs.findPending().isEmpty()));
+        }
+
         @Test
         @DisplayName("TC07S-01 the physician creates a follow-up order and it is audited")
         void physicianCreatesTheOrder() throws AccessDeniedException, ValidationException {
