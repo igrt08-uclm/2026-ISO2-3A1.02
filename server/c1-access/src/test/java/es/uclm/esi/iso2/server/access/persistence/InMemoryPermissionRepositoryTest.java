@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.server.access.persistence;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import es.uclm.esi.iso2.common.access.domain.Permission;
@@ -14,7 +15,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** Tests of {@link InMemoryPermissionRepository}: the seven permissions of C1 and {@code findByCode}. */
+/** Tests of {@link InMemoryPermissionRepository}: the ten permissions of C1 and {@code findByCode}. */
 @DisplayName("InMemoryPermissionRepository")
 class InMemoryPermissionRepositoryTest {
     private InMemoryPermissionRepository repository;
@@ -26,21 +27,24 @@ class InMemoryPermissionRepositoryTest {
 
     // VIEW_AUDIT_LOG was removed on 06/11/2026, so that UC18 does not change UC19.
     @Test
-    @DisplayName("findAll returns the seven permissions of C1, in their order")
-    void findAllReturnsTheSevenPermissionsInOrder() {
+    @DisplayName("findAll returns the ten permissions of C1, in their order")
+    void findAllReturnsTheTenPermissionsInOrder() {
         // Act
         List<Permission> permissions = repository.findAll();
 
         // Assert
         assertAll(
-                () -> assertEquals(7, permissions.size()),
+                () -> assertEquals(10, permissions.size()),
                 () -> assertEquals("MANAGE_ROLES", permissions.get(0).getCode()),
                 () -> assertEquals("CONFIGURE_SYSTEM", permissions.get(1).getCode()),
                 () -> assertEquals("CONFIGURE_INTEGRATIONS", permissions.get(2).getCode()),
                 () -> assertEquals("MANAGE_PATIENTS", permissions.get(3).getCode()),
                 () -> assertEquals("CONSULT_AUDIT", permissions.get(4).getCode()),
                 () -> assertEquals("ORDER_PROCEDURES", permissions.get(5).getCode()),
-                () -> assertEquals("MANAGE_APPOINTMENTS", permissions.get(6).getCode()));
+                () -> assertEquals("MANAGE_APPOINTMENTS", permissions.get(6).getCode()),
+                () -> assertEquals("USE_PATIENT_PORTAL", permissions.get(7).getCode()),
+                () -> assertEquals("RECORD_EXECUTIONS", permissions.get(8).getCode()),
+                () -> assertEquals("WRITE_REPORTS", permissions.get(9).getCode()));
     }
 
     @Test
@@ -62,14 +66,14 @@ class InMemoryPermissionRepositoryTest {
         // Assert
         Permission consultAudit = permissions.get(4);
         assertAll(
-                () -> assertEquals(7, permissions.size()),
+                () -> assertEquals(10, permissions.size()),
                 () -> assertEquals("CONSULT_AUDIT", consultAudit.getCode()),
                 () -> assertEquals("Consult the audit log of the system activity", consultAudit.getDescription()));
     }
 
     @Test
-    @DisplayName("TC18S-01: ORDER_PROCEDURES and MANAGE_APPOINTMENTS are last, with their descriptions")
-    void tc18s01NewPermissionsOfC4AndC5AreLastWithTheirDescriptions() {
+    @DisplayName("TC18S-01: ORDER_PROCEDURES and MANAGE_APPOINTMENTS are sixth and seventh, with their descriptions")
+    void tc18s01NewPermissionsOfC4AndC5KeepTheirPositionsWithTheirDescriptions() {
         // Act
         List<Permission> permissions = repository.findAll();
 
@@ -118,9 +122,12 @@ class InMemoryPermissionRepositoryTest {
         "MANAGE_PATIENTS,        3",
         "CONSULT_AUDIT,          4",
         "ORDER_PROCEDURES,       5",
-        "MANAGE_APPOINTMENTS,    6"
+        "MANAGE_APPOINTMENTS,    6",
+        "USE_PATIENT_PORTAL,     7",
+        "RECORD_EXECUTIONS,      8",
+        "WRITE_REPORTS,          9"
     })
-    @DisplayName("TC18S-05: findByCode finds each of the seven permissions (each use)")
+    @DisplayName("TC18S-05: findByCode finds each of the ten permissions (each use)")
     void tc18s05FindByCodeFindsEachPermission(String code, int position) {
         // Act
         Permission permission = repository.findByCode(code);
@@ -152,5 +159,38 @@ class InMemoryPermissionRepositoryTest {
 
         // Assert
         assertNull(permission);
+    }
+
+    /** Find the seeded USE_PATIENT_PORTAL permission. */
+    @Test
+    @DisplayName("TC18S-07: Find the seeded USE_PATIENT_PORTAL permission")
+    void tc18s07FindsPortalPermission() {
+        Permission permission = repository.findByCode("USE_PATIENT_PORTAL");
+
+        assertNotNull(permission);
+        assertSame(InMemoryPermissionRepository.USE_PATIENT_PORTAL, permission);
+        assertEquals("Use the patient portal: own appointments, incident reports and surveys", permission.getDescription());
+    }
+
+    /** Find the seeded RECORD_EXECUTIONS permission. */
+    @Test
+    @DisplayName("TC18S-08: Find the seeded RECORD_EXECUTIONS permission")
+    void tc18s08FindsExecutionPermission() {
+        Permission permission = repository.findByCode("RECORD_EXECUTIONS");
+
+        assertNotNull(permission);
+        assertSame(InMemoryPermissionRepository.RECORD_EXECUTIONS, permission);
+        assertEquals("Record procedure executions and document incidents", permission.getDescription());
+    }
+
+    /** Find the seeded WRITE_REPORTS permission. */
+    @Test
+    @DisplayName("TC18S-09: Find the seeded WRITE_REPORTS permission")
+    void tc18s09FindsReportPermission() {
+        Permission permission = repository.findByCode("WRITE_REPORTS");
+
+        assertNotNull(permission);
+        assertSame(InMemoryPermissionRepository.WRITE_REPORTS, permission);
+        assertEquals("Write, edit and review diagnostic reports", permission.getDescription());
     }
 }
