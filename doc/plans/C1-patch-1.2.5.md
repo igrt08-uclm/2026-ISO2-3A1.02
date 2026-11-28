@@ -69,11 +69,15 @@ flowchart LR
 ## Steps
 - [x] **1. `common`: `UserAccount.patientId` and `getLinkedPatientId`** (Q5, Q6). Check A. — `109cfdd`
 - [x] **2. `server-c1-access`: permissions, roles, seed links and `withRoles`** (Q2, Q3, Q4, Q7, Q8). Check A, then B: the failures expected are only the tests that list the permissions and the permissions of each role (they are listed in *State for Adam* after this step). ** — `2c63be9`
-- [ ] **3. Versions** (Q9). **Ask Javier for a yes before changing the poms (rule 9).** Check A. Commit: `build(C1): server-c1-access 1.2.5 and common 1.11.0 for the patch (#244)`.
-- [ ] **4. Hand over to Adam.** Tick steps 1 to 3, fill in *State for Adam* and **Status**. No push: Javier pushes and tells Adam.
+- [x] **3. Versions** (Q9). **Ask Javier for a yes before changing the poms (rule 9).** Check A. — `63796f5`
+- [x] **4. Hand over to Adam.** Tick steps 1 to 3, fill in *State for Adam* and **Status**. No push: Javier pushes and tells Adam.
 
 ## State for Adam
-(To fill in at the end of step 4: date, hashes, the tests that fail and the cases below.)
+State of 28/11/2026, at the end of step 3. The code of the patch is in `109cfdd` (`common`), `2c63be9` (server) and `63796f5` (versions). The main code of every module compiles. The build with the tests gives `server-c1-access` `Tests run: 182, Failures: 4, Errors: 0`, only in the four tests below; every other module passes. Tests to adapt in this branch (nothing else should fail):
+- `InMemoryPermissionRepositoryTest.findAllReturnsTheSevenPermissionsInOrder` and `tc19s09aConsultAuditIsTheFifthPermissionWithItsDescription`: now ten permissions, in this order: `MANAGE_ROLES`, `CONFIGURE_SYSTEM`, `CONFIGURE_INTEGRATIONS`, `MANAGE_PATIENTS`, `CONSULT_AUDIT`, `ORDER_PROCEDURES`, `MANAGE_APPOINTMENTS`, `USE_PATIENT_PORTAL`, `RECORD_EXECUTIONS`, `WRITE_REPORTS`; the DisplayNames "seven" and "fifth" no longer hold.
+- `InMemoryRoleRepositoryTest.eachRoleHasItsPermissions` (rows 2 and 4): `PHYSICIAN` has `ORDER_PROCEDURES`, `RECORD_EXECUTIONS` and `WRITE_REPORTS`; `PATIENT` has `USE_PATIENT_PORTAL`.
+- Note (Q11): `IU_ManageRoles` (UC18) now lists the new permissions, so the administrator can assign or revoke them; nothing checks them yet.
+- Note (Q10): `agents/` is not changed here (rule 23); #244 says the opposite.
 
 ## Cases to cover
 Adam designs the table (rule 17); these are the cases that the decisions of this plan define:
@@ -92,8 +96,8 @@ Adam designs the table (rule 17); these are the cases that the decisions of this
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 1
+- **Next step:** Javier pushes `feature/C1-patch-1.2.5` and tells Adam, who adapts the tests of *State for Adam* in this branch. Then `mvn -B verify` must be green (coverage included) and the pull request (`Closes #244`) is opened and approved by Ignacio (D-036). The patches of C5, C2, C3 and C4 start after it is merged.
 - **Open questions:**
   1. Ignacio (owner of C1): approval of the patch and of the number `common` 1.11.0.
   2. Requirements and Design: D46 and D48 are still *To confirm*; the wording of the three descriptions (Q3) is Design's.
-- **Last update:** 28/11/2026, Javier Villanueva Crespo
+- **Last update:** 28/11/2026, Javier Villanueva Crespo — steps 1-4 done; with the tests, only the 4 failures of *State for Adam*.
