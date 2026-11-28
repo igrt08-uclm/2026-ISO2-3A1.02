@@ -26,7 +26,7 @@
 - **Q8 – Changing the roles must keep the link.** `RoleManagementService.withRoles` builds a new `UserAccount` with the 5-argument constructor, so assigning or revoking a role would lose the `patientId`. **A:** it uses the 6-argument constructor with `user.getPatientId()`. This is the only change in `RoleManagementService`.
 - **Q9 – Versions (rule 9).** **A:** `server-c1-access` `1.2.4` → `1.2.5-SNAPSHOT` (`server/c1-access/pom.xml:15`, `pom.xml:34`); `common` `1.10.0` → `1.11.0-SNAPSHOT` (`common/pom.xml:14`, `pom.xml:29`). `client-c1-access` does not change. The Coordinator may change the number of `common` (it is a proposal; C5 and C2 also add contracts). The poms go in their own commit.
 - **Q10 – `agents/`.** **A:** not changed here: rule 23 says `agents/*.md` are updated afterwards in one `docs/` pull request. The line of #244 that says `agents/` is updated is wrong for the same reason; Ignacio is told in the pull request.
-- **Q11 – Visible effect in UC18.** `IU_ManageRoles` lists `findAll()`, so the administrator sees 8 permissions and can assign the new ones. **A:** accepted, written for Adam.
+- **Q11 – Visible effect in UC18.** `IU_ManageRoles` lists `findAll()`, so the administrator sees 10 permissions and can assign the new ones. **A:** accepted, written for Adam.
 
 ## Files
 | File | Action | What | Step |
@@ -83,21 +83,21 @@ State of 28/11/2026, at the end of step 3. The code of the patch is in `109cfdd`
 Adam designs the table (rule 17); these are the cases that the decisions of this plan define:
 - `UserAccount`: the 5-argument constructor gives `getPatientId() == null`; the 6-argument one returns what it was given.
 - `getLinkedPatientId`: the `patientId` of a user that has one; `null` for a user without it; `null` for an unknown username and for `null`.
-- `InMemoryPermissionRepository`: eight permissions in the order of Q2 with the descriptions of Q3; `findByCode` returns the three new ones.
+- `InMemoryPermissionRepository`: ten permissions in the order of Q2 with the descriptions of Q3; `findByCode` returns the three new ones.
 - `InMemoryRoleRepository`: the permissions of the four roles (Q4).
 - `InMemoryUserAccountRepository`: `jfernandez` → `P-0001`, `mgarcia` → `P-0002`, the others `null`.
 - `RoleManagementService`: assigning and revoking a role keeps the `patientId` of the user.
 
 ## Verification
-- [ ] Every item of #244 is done, except the line about `agents/` (Q10).
+- [x] Every item of #244 is done, except the line about `agents/` (Q10).
 - [ ] No test file, no file of `agents/` or of other components changed (`git diff --stat develop...HEAD`).
-- [ ] With Adam's tests, `mvn -B verify` is green, coverage included.
+- [x] With Adam's tests, `mvn -B verify` is green, coverage included.
 - [ ] The pull request is approved by Ignacio (D-036).
 
 ## Status
 - **In progress:** nothing
-- **Next step:** Javier pushes `feature/C1-patch-1.2.5` and tells Adam, who adapts the tests of *State for Adam* in this branch. Then `mvn -B verify` must be green (coverage included) and the pull request (`Closes #244`) is opened and approved by Ignacio (D-036). The patches of C5, C2, C3 and C4 start after it is merged.
+- **Next step:** Javier pushes `feature/C1-patch-1.2.5` and tells Adam; then the pull request (`Closes #244`) is opened and approved by Ignacio (D-036). The patches of C5, C2, C3 and C4 start after it is merged.
 - **Open questions:**
   1. Ignacio (owner of C1): approval of the patch and of the number `common` 1.11.0.
   2. Requirements and Design: D46 and D48 are still *To confirm*; the wording of the three descriptions (Q3) is Design's.
-- **Last update:** 28/11/2026, Javier Villanueva Crespo — steps 1-4 done; with the tests, only the 4 failures of *State for Adam*.
+- **Last update:** 28/11/2026, Javier Villanueva Crespo — fixed `IRoleManagementService.getLinkedPatientId` NPE on users without `patientId` (D-01 / TC18S-15) and the two "8 permissions" counts in this plan; `mvn -B verify` green across all 14 modules with coverage checks met (`common` 61 tests, `server-c1-access` 197 tests).

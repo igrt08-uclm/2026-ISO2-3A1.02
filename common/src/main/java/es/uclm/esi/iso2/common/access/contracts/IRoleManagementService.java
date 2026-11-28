@@ -82,8 +82,8 @@ public interface IRoleManagementService {
         }
         return getUsers().stream()
                 .filter(user -> username.equals(user.getUsername()))
-                .map(UserAccount::getPatientId)
                 .findFirst()
+                .map(UserAccount::getPatientId)
                 .orElse(null);
     }
 
