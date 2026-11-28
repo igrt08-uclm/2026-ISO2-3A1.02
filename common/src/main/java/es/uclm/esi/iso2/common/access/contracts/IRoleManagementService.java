@@ -68,6 +68,26 @@ public interface IRoleManagementService {
     }
 
     /**
+     * Returns the patient linked to a user account (D48), so that the patient portal only acts on the records of the
+     * logged patient. It never throws: it answers {@code null} for a {@code null} or unknown username and for a user
+     * that is not linked to a patient, so that the caller decides what to do. It does not check the permissions or
+     * whether the user is active.
+     *
+     * @param username the username to look for; it may be {@code null}
+     * @return the internal id of the linked patient, or {@code null} if there is none
+     */
+    default String getLinkedPatientId(String username) {
+        if (username == null) {
+            return null;
+        }
+        return getUsers().stream()
+                .filter(user -> username.equals(user.getUsername()))
+                .map(UserAccount::getPatientId)
+                .findFirst()
+                .orElse(null);
+    }
+
+    /**
      * Assigns a role to a user account.
      *
      * @param requester the username of the user requesting the assignment
