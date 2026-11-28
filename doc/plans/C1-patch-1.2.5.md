@@ -67,8 +67,8 @@ flowchart LR
 - Before each commit, `git status --short` lists only the files of the step. If a check gives something unexpected, stop, do not commit, and write it in **Status**. Never change a test to make it pass.
 
 ## Steps
-- [ ] **1. `common`: `UserAccount.patientId` and `getLinkedPatientId`** (Q5, Q6). Check A. Commit: `fix(C1): patient linked to the user account in common (#244)`.
-- [ ] **2. `server-c1-access`: permissions, roles, seed links and `withRoles`** (Q2, Q3, Q4, Q7, Q8). Check A, then B: the failures expected are only the tests that list the permissions and the permissions of each role (they are listed in *State for Adam* after this step). Commit: `fix(C1): permissions of the portal and of C7 and the patient of two users (#244)` with the body "Tests pending Adam (#244)."
+- [x] **1. `common`: `UserAccount.patientId` and `getLinkedPatientId`** (Q5, Q6). Check A. — `109cfdd`
+- [x] **2. `server-c1-access`: permissions, roles, seed links and `withRoles`** (Q2, Q3, Q4, Q7, Q8). Check A, then B: the failures expected are only the tests that list the permissions and the permissions of each role (they are listed in *State for Adam* after this step). ** — `2c63be9`
 - [ ] **3. Versions** (Q9). **Ask Javier for a yes before changing the poms (rule 9).** Check A. Commit: `build(C1): server-c1-access 1.2.5 and common 1.11.0 for the patch (#244)`.
 - [ ] **4. Hand over to Adam.** Tick steps 1 to 3, fill in *State for Adam* and **Status**. No push: Javier pushes and tells Adam.
 
