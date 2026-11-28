@@ -51,12 +51,14 @@ flowchart LR
 - Before each commit, `git status --short` lists only the files of the step. If a check gives something unexpected, stop, do not commit, and write it in **Status**. Never change a test to make it pass.
 
 ## Steps
-- [ ] **1. `PatientService`: `getPatient` accepts `RECORD_EXECUTIONS` and `WRITE_REPORTS`** (Q1-Q3). Checks: A and full (expected green, nothing changes for the current tests). Commit: `fix(C3): getPatient also for RECORD_EXECUTIONS and WRITE_REPORTS (#247)` with the body "Tests pending Adam (#247)."
-- [ ] **2. Version of `server-c3-patients`** (Q4). **Ask Javier for a yes before changing the poms (rule 9).** Check A. Commit: `build(C3): server-c3-patients 1.0.2 for the patch (#247)`.
-- [ ] **3. Hand over to Adam.** Tick steps 1 and 2, fill in *State for Adam* and **Status**. No push: Javier pushes and tells Adam.
+- [x] **1. `PatientService`: `getPatient` accepts `RECORD_EXECUTIONS` and `WRITE_REPORTS`** (Q1-Q3). Checks: A and full (expected green, nothing changes for the current tests). ** — `91d81ce`
+- [x] **2. Version of `server-c3-patients`** (Q4). **Ask Javier for a yes before changing the poms (rule 9).** ** — `540018a`
+- [x] **3. Hand over to Adam.** Tick steps 1 and 2, fill in *State for Adam* and **Status**. No push: Javier pushes and tells Adam.
 
 ## State for Adam
-(To fill in at the end of step 3: date, hashes and the cases below.)
+State of 28/11/2026, at the end of step 2. The code of the patch is in `91d81ce` and the version in `540018a`. The full build with the tests is green (nothing existing is affected) with the coverage of D-033. Nothing has to be adapted: only new cases are needed, those of *Cases to cover*.
+- Note (Q5): `agents/` is not changed here (rule 23); #247 says the opposite.
+- Note: the test double of roles of C3 (`FakeRoleManagementService`) does not have users with only `RECORD_EXECUTIONS` or only `WRITE_REPORTS`; Adam adds them with the cases.
 
 ## Cases to cover
 Adam designs the table (rule 17); these are the cases that the decisions of this plan define:
@@ -73,6 +75,6 @@ Adam designs the table (rule 17); these are the cases that the decisions of this
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 1
+- **Next step:** Javier pushes `feature/C3-patch-1.0.2` and tells Adam, who writes the cases of *Cases to cover* in this branch. Then `mvn -B verify` must stay green and the pull request (`Closes #247`) is opened and approved by Denis (D-036).
 - **Open questions:** Denis (owner of C3): approval of the patch. The new permissions exist only after the patch of C1 (#244) is merged.
-- **Last update:** 28/11/2026, Javier Villanueva Crespo
+- **Last update:** 28/11/2026, Javier Villanueva Crespo — steps 1-3 done; the build is green.
