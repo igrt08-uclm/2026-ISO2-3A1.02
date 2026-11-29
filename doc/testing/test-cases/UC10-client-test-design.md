@@ -121,6 +121,7 @@ and filtering have their own server tests. Screen assertions check the payload, 
 | TC10C-38 | Welcome | RECORD_EXECUTIONS granted; callback null | Record execution is absent. | P Welcome and Main, W | `hidesRecordExecutionWithoutCallback` |
 | TC10C-39 | Welcome | RECORD_EXECUTIONS granted; use prior constructor | Record execution absent. The existing Log out action remains usable. | P Welcome and Main, W | `keepsPreviousWelcomeConstructorWorking` |
 | TC10C-40 | Save | Performed A1 with safety confirmed and valid contrast, consent left unchecked although required | Forwards consent false. Shows The patient's consent must be confirmed and preserves draft without refresh. | P Q9 and Save behaviour, C7 rule U5, #195 | `keepsDraftOnConsentValidation` |
+| TC10C-41 | Save / Refresh | Edit Date to 01/12/2026 after loading 30/11/2026, save a valid performed execution (service success, refresh returns A2 only) | Date shows 30/11/2026 after the reload. | P Q10 | `reloadRestoresDateOfLoadedList` |
 
 ## 5. Not covered / Not defined
 
@@ -128,12 +129,10 @@ and filtering have their own server tests. Screen assertions check the payload, 
   save? P and V193 give a generic refresh message and permission-denial wording. TC10C-34 checks the denied controls
   and the completed write without choosing the combined message.
   Current behaviour (David, 29/11), not asserted until Design confirms it: if the reload is denied, the message "Access denied: you do not have permission to record procedure executions." replaces the success message, the list and the form are emptied and everything is disabled except Back; the execution is already saved.
-- **Q2 (David/Design).** If Date is edited after loading and before saving, should successful refresh also restore the
-  displayed Date to the loaded day? TC10C-24 verifies the date passed to the service.
-  Current behaviour (David, 29/11), not asserted until Design confirms it: the Date field keeps the edited value, although the reloaded list is the one of the loaded day.
+- **Q2.** Decided in doc/plans/UC10-client.md Q10; covered by TC10C-41.
 - **Q3 (David/Design).** Should the client trim contrast or incident text and date input, or forward/parse it as typed?
   P specifies the form data and date format without defining surrounding whitespace.
-  Current behaviour (David, 29/11), not asserted until Design confirms it: surrounding spaces are trimmed in the date, the contrast substance, the dose and the incident description. Note: the server does not trim (answer Q6 of UC10-server-test-design.md); the difference is left to Design.
+  Current behaviour (David, 29/11), not asserted until Design confirms it: surrounding spaces are trimmed in the date, the contrast substance, the dose and the incident description. Note: the server does not trim (answer Q6 of UC10-server-test-design.md); the difference is left to Design. Pending decision of Design (Denis), 29/11.
 - **Q4 (David/Design).** If a nonempty worklist refreshes to empty after a save, should a separate empty-worklist
   indicator accompany the success status? The success status in V192 is asserted.
   Current behaviour (David, 29/11), not asserted until Design confirms it: there is no separate indicator; the table stays empty and the success message is kept.

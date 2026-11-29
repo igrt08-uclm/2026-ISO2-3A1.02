@@ -615,6 +615,22 @@ class IU_RecordExecutionTest {
         });
     }
 
+    @Test
+    @DisplayName("TC10C-41 reload restores date of loaded list")
+    void reloadRestoresDateOfLoadedList() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            openSelected();
+            fillPerformed();
+            date().setText("01/12/2026");
+            service.upcoming = List.of(ENTRY_A2);
+
+            button("Save execution").doClick(0);
+
+            assertSaved("Execution EXE-0001 recorded for appointment A1.");
+            assertEquals("30/11/2026", date().getText());
+        });
+    }
+
     private void open() {
         screen = new IU_RecordExecution(service, REQUESTER, prompt -> {
             prompts.add(prompt);
