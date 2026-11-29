@@ -97,9 +97,8 @@ Adam's (rule 17).
 - [x] 2. **common – domain:** `SurveyAspect`, `IncidentReport`, `SatisfactionSurvey`. Commit `89830a0`.
 - [x] 3. **common – contract:** `IPatientFeedbackService`. Commit `ef247d2`.
 - [x] 4. **server – persistence:** both repository interfaces and their in-memory implementations. Commit `774acc2`.
-- [ ] 5. **server – service:** `PatientFeedbackService` with both constructors, the copied helpers and the three
-      operations (one class implementing the whole contract, no stub, rule 5). Commit
-      `feat(UC04): patient feedback service (list, incident report, satisfaction survey) (#192)`.
+- [x] 5. **server – service:** `PatientFeedbackService` with both constructors, the copied helpers and the three
+      operations (one class implementing the whole contract, no stub, rule 5). Commit `dcb658f`.
 - [ ] 6. **Context:** update the #192 line of `doc/plans/C6-context.md`. Commit
       `docs(UC04): state of the server sub-issue in the C6 context (#192)`.
 - [ ] 7. **Hand over to Adam:** fill *State for Adam*, update *Status*; no push.
@@ -136,7 +135,7 @@ Expected results come only from `C6-design.md` and #192; where a point is open, 
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 5, `PatientFeedbackService` in `server-c6-portal` (`server/portal/service`).
+- **Next step:** step 6, update the #192 line of `doc/plans/C6-context.md`.
 - **Open questions:** (a) to Design (Marcos and Denis): can a past `EXECUTED` appointment receive a survey
   (`C6-design.md:41` vs `:216`)? Provisional: yes. (b) to Ignacio: versions `common` 1.17.0-SNAPSHOT and
   `server-c6-portal` 1.1.0-SNAPSHOT.
