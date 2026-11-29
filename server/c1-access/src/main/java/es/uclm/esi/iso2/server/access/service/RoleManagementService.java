@@ -208,7 +208,8 @@ public class RoleManagementService implements IRoleManagementService {
     }
 
     private static UserAccount withRoles(UserAccount user, List<Role> roles) {
-        return new UserAccount(user.getUsername(), user.getFullName(), user.getEmail(), user.isActive(), roles);
+        return new UserAccount(user.getUsername(), user.getFullName(), user.getEmail(), user.isActive(), roles,
+                user.getPatientId());
     }
 
     private static Role withPermissions(Role role, List<Permission> permissions) {

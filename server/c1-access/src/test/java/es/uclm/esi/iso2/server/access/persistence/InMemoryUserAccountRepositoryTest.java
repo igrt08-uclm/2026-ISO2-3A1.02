@@ -128,4 +128,16 @@ class InMemoryUserAccountRepositoryTest {
                 () -> assertEquals(List.of("admin", "jfernandez", "lmartin", "mgarcia", "pnavarro"), usernames),
                 () -> assertThrows(UnsupportedOperationException.class, users::clear));
     }
+
+    /** Other seed accounts have no linked patient. */
+    @Test
+    @DisplayName("TC18S-19: Other seed accounts have no linked patient")
+    void tc18s19RemainingSeedUsersHaveNoPatient() {
+        List<String> unlinkedUsers = List.of("admin", "lmartin", "pnavarro");
+
+        for (String username : unlinkedUsers) {
+            UserAccount account = repository.findByUsername(username);
+            assertNull(account.getPatientId(), username);
+        }
+    }
 }
