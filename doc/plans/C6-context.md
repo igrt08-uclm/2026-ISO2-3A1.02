@@ -46,7 +46,7 @@
 Status: *open* · *PR #n open* · *merged in #n* · *deferred (Itn)*.
 | Issue | Branch | Status |
 |---|---|---|
-| #189 UC01 – Server (C6 v1.0.0) | `feature/UC01-server` | open |
+| #189 UC01 – Server (C6 v1.0.0) | `feature/UC01-server` | open (implemented on the branch, plan `doc/plans/UC01-server.md`) |
 | #188 UC01 – Client (C6 v1.0.0) | `feature/UC01-client` | open |
 | #192 UC04 – Server (C6 v1.1.0) | `feature/UC04-server` | open |
 | #191 UC04 – Client (C6 v1.1.0) | `feature/UC04-client` | open |
