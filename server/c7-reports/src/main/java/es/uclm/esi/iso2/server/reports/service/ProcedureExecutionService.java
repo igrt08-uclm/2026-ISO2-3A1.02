@@ -24,6 +24,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -175,7 +176,7 @@ public class ProcedureExecutionService implements IProcedureExecutionService {
     private List<String> appointmentErrors(String requester, Appointment appointment) {
         String id = appointment.getAppointmentId();
         List<String> errors = new ArrayList<>();
-        if (!appointment.getPhysician().equals(requester)) {
+        if (!Objects.equals(appointment.getPhysician(), requester)) {
             errors.add("The appointment " + id + " is not in your worklist");
         }
         if (appointment.getStatus() == AppointmentStatus.CANCELLED) {
