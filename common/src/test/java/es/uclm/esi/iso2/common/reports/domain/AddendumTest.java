@@ -3,6 +3,7 @@ package es.uclm.esi.iso2.common.reports.domain;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.lang.reflect.Modifier;
 import java.time.LocalDateTime;
@@ -29,5 +30,18 @@ class AddendumTest {
                 .anyMatch(method -> method.getName().startsWith("set")));
         assertFalse(Arrays.stream(Addendum.class.getFields())
                 .anyMatch(field -> !Modifier.isFinal(field.getModifiers())));
+    }
+
+    @Test
+    @DisplayName("TC09C-11 accepts unvalidated values in addendum constructor")
+    void acceptsUnvalidatedValuesInAddendumConstructor() {
+        Addendum addendum = new Addendum(null, null, null, null, null);
+
+        assertAll(
+                () -> assertNull(addendum.getAddendumId()),
+                () -> assertNull(addendum.getReportId()),
+                () -> assertNull(addendum.getAuthor()),
+                () -> assertNull(addendum.getAddedAt()),
+                () -> assertNull(addendum.getText()));
     }
 }

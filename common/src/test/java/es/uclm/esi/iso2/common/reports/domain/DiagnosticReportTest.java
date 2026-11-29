@@ -4,9 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.lang.reflect.Modifier;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -80,5 +82,40 @@ class DiagnosticReportTest {
                 () -> assertEquals(ReportStatus.DRAFT, draft.getStatus()),
                 () -> assertNull(draft.getValidator()),
                 () -> assertNull(draft.getValidatedAt()));
+    }
+
+    @Test
+    @DisplayName("TC09C-09 copies image references defensively in diagnostic report")
+    void copiesImageReferencesDefensivelyInDiagnosticReport() {
+        LocalDateTime createdAt = LocalDateTime.of(2026, 11, 29, 9, 0, 0);
+        List<String> mutableImages = new ArrayList<>(List.of("A1-IMG-1"));
+
+        DiagnosticReport report = new DiagnosticReport("REP-0001", "EXE-0001", "P1", "p1", createdAt,
+                "Normal chest", "No acute findings", mutableImages, ReportStatus.DRAFT, null, null);
+        mutableImages.add("A1-IMG-2");
+
+        assertAll(
+                () -> assertEquals(List.of("A1-IMG-1"), report.getImageReferences()),
+                () -> assertThrows(UnsupportedOperationException.class, () -> report.getImageReferences().add("X")));
+    }
+
+    @Test
+    @DisplayName("TC09C-10 accepts unvalidated values in diagnostic report constructor")
+    void acceptsUnvalidatedValuesInDiagnosticReportConstructor() {
+        DiagnosticReport report = new DiagnosticReport(null, null, null, null, null, null, null, null, null, null,
+                null);
+
+        assertAll(
+                () -> assertNull(report.getReportId()),
+                () -> assertNull(report.getExecutionId()),
+                () -> assertNull(report.getPatientId()),
+                () -> assertNull(report.getAuthor()),
+                () -> assertNull(report.getCreatedAt()),
+                () -> assertNull(report.getFindings()),
+                () -> assertNull(report.getImpression()),
+                () -> assertNull(report.getImageReferences()),
+                () -> assertNull(report.getStatus()),
+                () -> assertNull(report.getValidator()),
+                () -> assertNull(report.getValidatedAt()));
     }
 }

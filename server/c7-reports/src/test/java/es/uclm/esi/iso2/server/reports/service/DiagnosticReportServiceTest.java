@@ -37,6 +37,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,7 +46,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
-/** Exercises the UC09 server contract (TC09S-01 to TC09S-62) with a fixed clock and component fakes. */
+/** Exercises the UC09 server contract (TC09S-01 to TC09S-83) with a fixed clock and component fakes. */
 class DiagnosticReportServiceTest {
     private static final String P1 = "p1";
     private static final String P2 = "p2";
@@ -945,6 +946,295 @@ class DiagnosticReportServiceTest {
         assertAll(
                 () -> assertTrue(studyReads.isEmpty()),
                 () -> assertSame(existing, reports.findById("REP-0001")));
+    }
+
+    // ==================== Confirmed behaviours: Plan Q10 & Q11 (TC09S-63 .. TC09S-83) ====================
+
+    @Test
+    @DisplayName("TC09S-63 orders saveDraft errors in check order")
+    void ordersSaveDraftErrorsInCheckOrder() {
+        executions.save(unperformedE4());
+        DiagnosticReport existing = validated("REP-0001", "E4", "P1", P1, P2, T0, NOW);
+        reports.save(existing);
+
+        ValidationException ex = assertThrows(ValidationException.class,
+                () -> service.saveDraft(P2, "E4", "", "", List.of()));
+
+        assertAll(
+                () -> assertEquals(List.of(
+                        "The procedure E4 was not performed, so it cannot have a report",
+                        "The patient of procedure E4 is not assigned to you",
+                        "The report is validated and cannot be edited; add an addendum instead",
+                        "The findings are required",
+                        "The impression is required"), ex.getErrors()),
+                () -> assertTrue(audit.isEmpty()),
+                () -> assertSame(existing, reports.findById("REP-0001")));
+    }
+
+    @Test
+    @DisplayName("TC09S-64 orders validateReport errors in check order")
+    void ordersValidateReportErrorsInCheckOrder() {
+        DiagnosticReport existing = validated("REP-0001", "E1", "P1", P1, P2, T0, NOW);
+        reports.save(existing);
+
+        ValidationException ex = assertThrows(ValidationException.class, () -> service.validateReport(P1, "REP-0001"));
+
+        assertAll(
+                () -> assertEquals(List.of(
+                        "The report REP-0001 is already validated",
+                        "You cannot validate your own report; another physician must review it"), ex.getErrors()),
+                () -> assertTrue(audit.isEmpty()),
+                () -> assertSame(existing, reports.findById("REP-0001")));
+    }
+
+    @Test
+    @DisplayName("TC09S-65 orders addAddendum errors in check order")
+    void ordersAddAddendumErrorsInCheckOrder() {
+        executions.save(performedE1());
+        reports.save(draft("REP-0001", "E1", "P1", P1, T0));
+
+        ValidationException ex = assertThrows(ValidationException.class, () -> service.addAddendum(P2, "REP-0001", ""));
+
+        assertAll(
+                () -> assertEquals(List.of(
+                        "The report is still a draft; edit the draft instead",
+                        "The patient of report REP-0001 is not assigned to you",
+                        "The addendum text is required"), ex.getErrors()),
+                () -> assertTrue(audit.isEmpty()),
+                () -> assertTrue(addenda.findAll().isEmpty()));
+    }
+
+    @Test
+    @DisplayName("TC09S-66 rejects spaces-only identifiers across operations")
+    void rejectsSpacesOnlyIdentifiers() {
+        assertValidationErrors(() -> service.openReport(P1, "   "), "The procedure is required");
+        assertValidationErrors(() -> service.saveDraft(P1, "   ", "Findings", "Impression", List.of()),
+                "The procedure is required");
+        assertValidationErrors(() -> service.validateReport(P2, "   "), "The report is required");
+        assertValidationErrors(() -> service.addAddendum(P1, "   ", "Note"), "The report is required");
+        assertAll(
+                () -> assertTrue(reports.findAll().isEmpty()),
+                () -> assertTrue(addenda.findAll().isEmpty()));
+    }
+
+    @Test
+    @DisplayName("TC09S-67 rejects spaces-only findings and impression on saveDraft")
+    void rejectsSpacesOnlyFindingsAndImpression() {
+        executions.save(performedE1());
+
+        assertValidationErrors(() -> service.saveDraft(P1, "E1", "   ", "   ", List.of()),
+                "The findings are required", "The impression is required");
+        assertTrue(reports.findAll().isEmpty());
+    }
+
+    @Test
+    @DisplayName("TC09S-68 keeps surrounding spaces in draft findings and impression")
+    void keepsSurroundingSpacesInDraftText() throws AccessDeniedException, ValidationException {
+        executions.save(performedE1());
+
+        DiagnosticReport saved = service.saveDraft(P1, "E1", "  Normal chest  ", "  No acute findings  ", List.of());
+
+        assertSavedDraft(saved, "REP-0001", "E1", "P1", P1, NOW, "  Normal chest  ", "  No acute findings  ",
+                List.of());
+    }
+
+    @Test
+    @DisplayName("TC09S-69 counts surrounding spaces toward draft text length limits")
+    void countsSurroundingSpacesTowardDraftTextLimits() {
+        executions.save(performedE1());
+        String findings = " " + "f".repeat(3999) + " ";
+        String impression = " " + "i".repeat(3999) + " ";
+
+        assertValidationErrors(() -> service.saveDraft(P1, "E1", findings, impression, List.of()),
+                "The findings must be at most 4000 characters",
+                "The impression must be at most 4000 characters");
+        assertTrue(reports.findAll().isEmpty());
+    }
+
+    @Test
+    @DisplayName("TC09S-70 rejects spaces-only addendum text")
+    void rejectsSpacesOnlyAddendumText() {
+        executions.save(performedE1());
+        reports.save(validated("REP-0001", "E1", "P1", P1, P2, T0, NOW));
+
+        assertValidationErrors(() -> service.addAddendum(P1, "REP-0001", "   "), "The addendum text is required");
+        assertTrue(addenda.findAll().isEmpty());
+    }
+
+    @Test
+    @DisplayName("TC09S-71 keeps surrounding spaces in addendum text")
+    void keepsSurroundingSpacesInAddendumText() throws AccessDeniedException, ValidationException {
+        executions.save(performedE1());
+        reports.save(validated("REP-0001", "E1", "P1", P1, P2, T0, NOW));
+
+        Addendum added = service.addAddendum(P1, "REP-0001", "  Follow-up CT  ");
+
+        assertAll(
+                () -> assertEquals("ADD-0001", added.getAddendumId()),
+                () -> assertEquals("  Follow-up CT  ", added.getText()),
+                () -> assertSame(added, addenda.findById("ADD-0001")));
+    }
+
+    @Test
+    @DisplayName("TC09S-72 counts surrounding spaces toward addendum length limit")
+    void countsSurroundingSpacesTowardAddendumLimit() {
+        executions.save(performedE1());
+        reports.save(validated("REP-0001", "E1", "P1", P1, P2, T0, NOW));
+        String text = " " + "a".repeat(1999) + " ";
+
+        assertValidationErrors(() -> service.addAddendum(P1, "REP-0001", text),
+                "The addendum must be at most 2000 characters");
+        assertTrue(addenda.findAll().isEmpty());
+    }
+
+    @Test
+    @DisplayName("TC09S-73 rejects null image reference in saveDraft")
+    void rejectsNullImageReferenceInSaveDraft() {
+        executions.save(performedE1());
+        List<String> imagesWithNull = Arrays.asList("A1-IMG-1", null);
+
+        assertValidationErrors(() -> service.saveDraft(P1, "E1", "Findings", "Impression", imagesWithNull),
+                "The image null does not belong to the study of this procedure");
+        assertTrue(reports.findAll().isEmpty());
+    }
+
+    @Test
+    @DisplayName("TC09S-74 reports duplicate invalid image references in saveDraft")
+    void reportsDuplicateInvalidImageReferences() {
+        executions.save(performedE1());
+
+        ValidationException ex = assertThrows(ValidationException.class, () -> service.saveDraft(
+                P1, "E1", "Findings", "Impression", List.of("OTHER-IMG-9", "OTHER-IMG-9")));
+
+        assertAll(
+                () -> assertEquals(List.of(
+                        "The image OTHER-IMG-9 does not belong to the study of this procedure",
+                        "The image OTHER-IMG-9 does not belong to the study of this procedure"), ex.getErrors()),
+                () -> assertTrue(audit.isEmpty()),
+                () -> assertTrue(reports.findAll().isEmpty()));
+    }
+
+    @Test
+    @DisplayName("TC09S-75 keeps duplicate valid image references in saveDraft")
+    void keepsDuplicateValidImageReferences() throws AccessDeniedException, ValidationException {
+        executions.save(performedE1());
+
+        DiagnosticReport saved = service.saveDraft(
+                P1, "E1", "Findings", "Impression", List.of("A1-IMG-1", "A1-IMG-1"));
+
+        assertSavedDraft(saved, "REP-0001", "E1", "P1", P1, NOW, "Findings", "Impression",
+                List.of("A1-IMG-1", "A1-IMG-1"));
+    }
+
+    @Test
+    @DisplayName("TC09S-76 returns pre-seeded addenda in stored order on openReport")
+    void returnsPreSeededAddendaInStoredOrder() throws AccessDeniedException, ValidationException {
+        executions.save(performedE1());
+        DiagnosticReport report = validated("REP-0001", "E1", "P1", P1, P2, T0, T0.plusHours(1));
+        reports.save(report);
+        Addendum later = new Addendum("ADD-0002", "REP-0001", P1, LocalDateTime.of(2026, 11, 29, 10, 0), "Later");
+        Addendum earlier = new Addendum("ADD-0001", "REP-0001", P1, LocalDateTime.of(2026, 11, 29, 9, 0), "Earlier");
+        addenda.save(later);
+        addenda.save(earlier);
+
+        ReportWorkspaceView view = service.openReport(P1, "E1");
+
+        assertEquals(List.of(later, earlier), view.getAddenda());
+    }
+
+    @Test
+    @DisplayName("TC09S-77 keeps stored order on executedAt tie in getMyReportableExecutions")
+    void keepsStoredOrderOnExecutedAtTie() throws AccessDeniedException {
+        LocalDateTime sameTime = LocalDateTime.of(2026, 11, 29, 9, 0);
+        executions.save(execution("E1", "A1", "P1", "T1", P1, sameTime, true));
+        executions.save(execution("E2", "A2", "P2", "T2", P1, sameTime, true));
+
+        List<ReportableExecutionView> rows = service.getMyReportableExecutions(P1);
+
+        assertEquals(List.of("E1", "E2"), rows.stream().map(r -> r.getExecution().getExecutionId()).toList());
+    }
+
+    @Test
+    @DisplayName("TC09S-78 keeps stored order on createdAt tie in getReportsToValidate")
+    void keepsStoredOrderOnCreatedAtTie() throws AccessDeniedException {
+        executions.save(execution("E1", "A1", "P1", "T1", P1, LocalDateTime.of(2026, 11, 29, 8, 0), true));
+        executions.save(execution("E2", "A2", "P2", "T2", P1, LocalDateTime.of(2026, 11, 29, 9, 0), true));
+        reports.save(draft("REP-0002", "E2", "P2", P1, T0));
+        reports.save(draft("REP-0001", "E1", "P1", P1, T0));
+
+        List<ReportableExecutionView> rows = service.getReportsToValidate(P2);
+
+        assertEquals(List.of("REP-0002", "REP-0001"), rows.stream().map(r -> r.getReport().getReportId()).toList());
+    }
+
+    @Test
+    @DisplayName("TC09S-79 audits empty PATIENTS target when no reportable executions exist")
+    void auditsEmptyPatientsTargetWhenNoReportableExecutions() throws AccessDeniedException {
+        executions.save(unperformedE4());
+
+        List<ReportableExecutionView> rows = service.getMyReportableExecutions(P1);
+
+        assertAll(
+                () -> assertTrue(rows.isEmpty()),
+                () -> assertEquals(List.of(new Audit(P1, "REPORTS_ACCESSED", "PATIENTS:")), audit));
+    }
+
+    @Test
+    @DisplayName("TC09S-80 audits empty REPORTS target when no reports to validate exist")
+    void auditsEmptyReportsTargetWhenNoReportsToValidate() throws AccessDeniedException {
+        reports.save(draft("REP-0001", "E1", "P1", P2, T0));
+
+        List<ReportableExecutionView> rows = service.getReportsToValidate(P2);
+
+        assertAll(
+                () -> assertTrue(rows.isEmpty()),
+                () -> assertEquals(List.of(new Audit(P2, "REPORTS_ACCESSED", "REPORTS:")), audit));
+    }
+
+    @Test
+    @DisplayName("TC09S-81 generates report ids from 1 skipping stored ids")
+    void generatesReportIdsFromOneSkippingStoredIds() throws AccessDeniedException, ValidationException {
+        executions.save(performedE1());
+        executions.save(execution("E2", "A2", "P2", "T2", P1, LocalDateTime.of(2026, 11, 29, 9, 0), true));
+        reports.save(draft("REP-0001", "E3", "P1", P1, T0));
+        reports.save(draft("REP-0003", "E4", "P1", P1, T0));
+
+        DiagnosticReport first = service.saveDraft(P1, "E1", "Findings 1", "Impression 1", List.of());
+        DiagnosticReport second = service.saveDraft(P1, "E2", "Findings 2", "Impression 2", List.of());
+
+        assertAll(
+                () -> assertEquals("REP-0002", first.getReportId()),
+                () -> assertEquals("REP-0004", second.getReportId()));
+    }
+
+    @Test
+    @DisplayName("TC09S-82 expands report id width to five digits after REP-9999")
+    void expandsReportIdWidthToFiveDigitsAfter9999() throws AccessDeniedException, ValidationException {
+        executions.save(performedE1());
+        for (int i = 1; i <= 9999; i++) {
+            String id = String.format("REP-%04d", i);
+            reports.save(draft(id, "EX-" + i, "P1", P1, T0));
+        }
+
+        DiagnosticReport saved = service.saveDraft(P1, "E1", "Findings", "Impression", List.of());
+
+        assertEquals("REP-10000", saved.getReportId());
+    }
+
+    @Test
+    @DisplayName("TC09S-83 generates addendum ids from 1 skipping stored ids")
+    void generatesAddendumIdsFromOneSkippingStoredIds() throws AccessDeniedException, ValidationException {
+        executions.save(performedE1());
+        reports.save(validated("REP-0001", "E1", "P1", P1, P2, T0, NOW));
+        addenda.save(new Addendum("ADD-0001", "REP-0001", P1, T0, "First"));
+        addenda.save(new Addendum("ADD-0003", "REP-0001", P1, T0, "Third"));
+
+        Addendum first = service.addAddendum(P1, "REP-0001", "Second");
+        Addendum second = service.addAddendum(P1, "REP-0001", "Fourth");
+
+        assertAll(
+                () -> assertEquals("ADD-0002", first.getAddendumId()),
+                () -> assertEquals("ADD-0004", second.getAddendumId()));
     }
 
     // ==================== Helpers ====================
