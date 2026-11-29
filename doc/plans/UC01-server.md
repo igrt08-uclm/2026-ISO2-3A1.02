@@ -95,9 +95,9 @@ flowchart LR
 
 ## Steps
 Tick each step with the hash of its commit (green `mvn -B verify`). No tests: they are Adam's (rule 17).
-- [ ] 1. **Build (rule 9, granted):** `common` `1.14.0-SNAPSHOT`, module `server/c6-portal` `1.0.0-SNAPSHOT`, its
+- [x] 1. **Build (rule 9, granted):** `common` `1.14.0-SNAPSHOT`, module `server/c6-portal` `1.0.0-SNAPSHOT`, its
       `<module>` and its `dependencyManagement` entry, with an empty source tree. Commit
-      `build(UC01): module server-c6-portal and common 1.14.0-SNAPSHOT (#189)`.
+      `build(UC01): module server-c6-portal and common 1.14.0-SNAPSHOT (#189)`. Done in 7e28fe6.
 - [ ] 2. **common – domain:** `package-info`, `RescheduleRequestStatus`, `RescheduleRequest`, `PatientAppointmentView`,
       with Javadoc. Commit `feat(UC01): reschedule request and patient appointment view in common (#189)`.
 - [ ] 3. **common – contract:** `IPatientAppointmentService` with the six operations and Javadoc. Commit
@@ -137,7 +137,7 @@ Expected results come only from `C6-design.md` and #189; where they are open, ch
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 1 (poms of `common`, parent, `server`, and `server/c6-portal/pom.xml`), after the plan is approved.
+- **Next step:** step 2 (`common` domain: `package-info`, `RescheduleRequestStatus`, `RescheduleRequest`, `PatientAppointmentView`).
 - **Open questions:** to Design (Marcos and Denis): (a) text for an `EXECUTED` appointment; (b) the double
   `APPOINTMENT_CONFIRMED`/`APPOINTMENT_CANCELLED` entries of C5 and C6; (c) `ACCESS_DENIED` or a prefixed action;
   (d) whether `getPendingRescheduleRequests` audits on success; (e) behaviour when `getTestType` fails. To Adam: the
