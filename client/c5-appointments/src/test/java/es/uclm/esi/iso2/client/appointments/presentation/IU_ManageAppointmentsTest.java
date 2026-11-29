@@ -761,7 +761,7 @@ class IU_ManageAppointmentsTest {
         }
 
         // Assert
-        assertEquals(List.of(false, false, true), cancelled);
+        assertEquals(List.of(false, false, true, false), cancelled);
     }
 
     @Test

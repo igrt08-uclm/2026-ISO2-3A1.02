@@ -218,4 +218,22 @@ class FakeAppointmentService implements IAppointmentService {
     public List<Appointment> getAppointmentsOfPatient(String requester, String patientId) {
         throw new UnsupportedOperationException("Not used by UC13");
     }
+
+    /** {@inheritDoc} */
+    @Override
+    public Appointment confirmAppointment(String requester, String appointmentId) {
+        throw new UnsupportedOperationException("Not used by UC13");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public Appointment getAppointment(String requester, String appointmentId) {
+        throw new UnsupportedOperationException("Not used by UC13");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public Appointment markAppointmentExecuted(String requester, String appointmentId) {
+        throw new UnsupportedOperationException("Not used by UC13");
+    }
 }
