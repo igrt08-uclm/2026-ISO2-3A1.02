@@ -16,20 +16,47 @@ entity "AuditLog" as Audit
 Staff -> IU : 1: selectDay(date)
 IU -> Ctrl : 2: obtainDailySchedule(date)
 Ctrl -> UserAcc : 3: hasPermission(staff, MANAGE_APPOINTMENTS)
-Ctrl -> Appt : 4: getBookedAppointments(date)
-loop for each appointment
-  Ctrl -> Patient : 5: getPatient(patientId)
-  Ctrl -> TestType : 6: getTestType(testTypeId)
+alt permission granted
+  alt valid date
+    Ctrl -> Appt : 4: getBookedAppointments(date)
+    note right : cancelled appointments\nare never shown
+    loop for each appointment
+      Ctrl -> Patient : 5: getPatient(patientId)
+      Ctrl -> TestType : 6: getTestType(testTypeId)
+    end
+    Ctrl -> Audit : 7: register(staff, SCHEDULE_ACCESSED, date)
+    alt there are appointments that day
+      Ctrl --> IU : 8: showDailySchedule(scheduleByRoom)
+    else no appointments that day
+      Ctrl --> IU : 8a: showEmptySchedule()
+    end
+  else invalid date
+    Ctrl --> IU : 8b: showError(invalidDate)
+  end
+else no permission
+  Ctrl -> Audit : 3a: register(staff, ACCESS_DENIED, MANAGE_APPOINTMENTS)
+  Ctrl --> IU : 3b: showError(accessDenied)
 end
-Ctrl -> Audit : 7: register(staff, SCHEDULE_ACCESSED, date)
-Ctrl --> IU : 8: showDailySchedule(scheduleByRoom)
 
 == Room worklist ==
 Staff -> IU : 9: selectRoom(room)
 IU -> Ctrl : 10: obtainWorklist(date, room)
 Ctrl -> UserAcc : 11: hasPermission(staff, MANAGE_APPOINTMENTS)
-Ctrl -> Appt : 12: getBookedAppointments(date, room)
-Ctrl -> Audit : 13: register(staff, WORKLIST_ACCESSED, date, room)
-Ctrl --> IU : 14: showWorklist(worklist)
+alt permission granted
+  alt valid date and room
+    Ctrl -> Appt : 12: getBookedAppointments(date, room)
+    Ctrl -> Audit : 13: register(staff, WORKLIST_ACCESSED, date, room)
+    alt there are appointments for that room
+      Ctrl --> IU : 14: showWorklist(worklist)
+    else no appointments for that room
+      Ctrl --> IU : 14a: showEmptyWorklist()
+    end
+  else invalid date or room
+    Ctrl --> IU : 14b: showError(invalidFilters)
+  end
+else no permission
+  Ctrl -> Audit : 11a: register(staff, ACCESS_DENIED, MANAGE_APPOINTMENTS)
+  Ctrl --> IU : 11b: showError(accessDenied)
+end
 
 @enduml

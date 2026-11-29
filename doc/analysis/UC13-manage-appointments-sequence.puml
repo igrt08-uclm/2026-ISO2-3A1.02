@@ -18,8 +18,13 @@ entity "AuditLog" as Audit
 Staff -> IU : 1: openAppointments()
 IU -> Ctrl : 2: obtainPendingNeeds()
 Ctrl -> UserAcc : 3: hasPermission(staff, MANAGE_APPOINTMENTS)
-Ctrl -> Need : 4: getPendingSchedulingNeeds()
-Ctrl --> IU : 5: showPendingNeeds()
+alt permission granted
+  Ctrl -> Need : 4: getPendingSchedulingNeeds()
+  Ctrl --> IU : 5: showPendingNeeds()
+else no permission
+  Ctrl -> Audit : 3a: register(staff, ACCESS_DENIED, MANAGE_APPOINTMENTS)
+  Ctrl --> IU : 3b: showError(accessDenied)
+end
 
 == Find free slots ==
 Staff -> IU : 6: selectNeed(needId)
@@ -33,29 +38,60 @@ Ctrl --> IU : 11: showFreeSlots(slots)
 Staff -> IU : 12: bookSlot(needId, slot)
 IU -> Ctrl : 13: book(needId, slot)
 Ctrl -> UserAcc : 14: hasPermission(staff, MANAGE_APPOINTMENTS)
-Ctrl -> Patient : 15: getPatient(patientId)
-Ctrl -> Appt : 16: isFree(room, start, end)
-Ctrl -> Appt : 17: create(needId, patientId, room, start, end)
-Ctrl -> Need : 18: markBooked(needId, appointmentId)
-Ctrl -> Audit : 19: register(staff, APPOINTMENT_BOOKED, appointmentId)
-Ctrl --> IU : 20: showConfirmation(appointment)
+alt permission granted
+  Ctrl -> Patient : 15: getPatient(patientId)
+  Ctrl -> Appt : 16: isFree(room, start, end)
+  alt patient active, slot free and mandatory fields given
+    Ctrl -> Appt : 17: create(needId, patientId, room, start, end)
+    Ctrl -> Need : 18: markBooked(needId, appointmentId)
+    Ctrl -> Audit : 19: register(staff, APPOINTMENT_BOOKED, appointmentId)
+    Ctrl --> IU : 20: showConfirmation(appointment)
+  else slot taken, outside schedule, in the past or patient not active
+    Ctrl --> IU : 20a: showError(reason)
+  else mandatory field missing
+    Ctrl --> IU : 20b: showError(missingFields)
+  end
+else no permission
+  Ctrl -> Audit : 14a: register(staff, ACCESS_DENIED, MANAGE_APPOINTMENTS)
+  Ctrl --> IU : 14b: showError(accessDenied)
+end
 
 == Reschedule appointment ==
 Staff -> IU : 21: rescheduleAppointment(appointmentId, newSlot)
 IU -> Ctrl : 22: reschedule(appointmentId, newSlot)
 Ctrl -> UserAcc : 23: hasPermission(staff, MANAGE_APPOINTMENTS)
-Ctrl -> Appt : 24: isFree(room, newStart, newEnd)
-Ctrl -> Appt : 25: reschedule(appointmentId, newStart, newEnd)
-Ctrl -> Audit : 26: register(staff, APPOINTMENT_RESCHEDULED, appointmentId)
-Ctrl --> IU : 27: showConfirmation(appointment)
+alt permission granted
+  Ctrl -> Appt : 24: isFree(room, newStart, newEnd)
+  alt new slot free and valid
+    Ctrl -> Appt : 25: reschedule(appointmentId, newStart, newEnd)
+    Ctrl -> Audit : 26: register(staff, APPOINTMENT_RESCHEDULED, appointmentId)
+    Ctrl --> IU : 27: showConfirmation(appointment)
+  else slot taken, outside schedule or in the past
+    Ctrl --> IU : 27a: showError(reason)
+  end
+else no permission
+  Ctrl -> Audit : 23a: register(staff, ACCESS_DENIED, MANAGE_APPOINTMENTS)
+  Ctrl --> IU : 23b: showError(accessDenied)
+end
 
 == Cancel appointment ==
 Staff -> IU : 28: cancelAppointment(appointmentId)
-IU -> Ctrl : 29: cancel(appointmentId)
-Ctrl -> UserAcc : 30: hasPermission(staff, MANAGE_APPOINTMENTS)
-Ctrl -> Appt : 31: cancel(appointmentId)
-Ctrl -> Need : 32: [cancel] markPending(needId)
-Ctrl -> Audit : 33: register(staff, APPOINTMENT_CANCELLED, appointmentId)
-Ctrl --> IU : 34: showConfirmation(appointment)
+IU --> Staff : 28a: askConfirmation()
+alt staff confirms
+  IU -> Ctrl : 29: cancel(appointmentId)
+  Ctrl -> UserAcc : 30: hasPermission(staff, MANAGE_APPOINTMENTS)
+  alt permission granted
+    Ctrl -> Appt : 31: cancel(appointmentId)
+    Ctrl -> Need : 32: [cancel] markPending(needId)
+    Ctrl -> Audit : 33: register(staff, APPOINTMENT_CANCELLED, appointmentId)
+    Ctrl --> IU : 34: showConfirmation(appointment)
+  else no permission
+    Ctrl -> Audit : 30a: register(staff, ACCESS_DENIED, MANAGE_APPOINTMENTS)
+    Ctrl --> IU : 30b: showError(accessDenied)
+  end
+else staff does not confirm
+  Staff -> IU : 28b: declineCancellation()
+  note right of IU : nothing is sent, nothing changes
+end
 
 @enduml
