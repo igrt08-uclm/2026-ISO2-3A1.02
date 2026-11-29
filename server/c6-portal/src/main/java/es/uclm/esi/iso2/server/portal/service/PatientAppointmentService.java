@@ -86,6 +86,11 @@ public class PatientAppointmentService implements IPatientAppointmentService {
                 roleManagementService, auditRecorder, Clock.systemDefaultZone());
     }
 
+    /**
+     * Lists the upcoming booked or rescheduled appointments of the patient linked to the requester (UC01). If the test
+     * type of an appointment cannot be read (access denied or invalid), the appointment is still listed, with an empty
+     * name and preparation.
+     */
     @Override
     public List<PatientAppointmentView> getMyUpcomingAppointments(String requester)
             throws AccessDeniedException, ValidationException {
@@ -99,9 +104,17 @@ public class PatientAppointmentService implements IPatientAppointmentService {
                 .toList();
         List<PatientAppointmentView> views = new ArrayList<>();
         for (Appointment appointment : upcoming) {
-            TestType testType = systemParameterService.getTestType(requester, appointment.getTestTypeId());
+            String name = "";
+            String preparation = "";
+            try {
+                TestType testType = systemParameterService.getTestType(requester, appointment.getTestTypeId());
+                name = testType.getName();
+                preparation = testType.getPreparation();
+            } catch (AccessDeniedException | ValidationException e) {
+                // The appointment is listed anyway, with an empty name and preparation.
+            }
             boolean pending = requests.findPendingByAppointment(appointment.getAppointmentId()) != null;
-            views.add(new PatientAppointmentView(appointment, testType.getName(), testType.getPreparation(), pending));
+            views.add(new PatientAppointmentView(appointment, name, preparation, pending));
         }
         auditRecorder.register(requester, ACCESSED, PATIENT + patientId);
         return views;
