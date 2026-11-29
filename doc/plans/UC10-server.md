@@ -56,7 +56,7 @@ Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -
 - [x] 2. `server`: module `c7-reports` with the repository interface and the in-memory repository. (80907b9)
 - [x] 3. `server`: `ProcedureExecutionService`. (30e1ae7, 77313e3)
 - [x] 4. Tests and their design, from the table of cases of Testing; `mvn -B -ntp clean verify` with coverage. (f7bdaa0, d15befa, Adam Gouram)
-- [ ] 5. Verification, line of #196 in `C7-context.md` and close of the plan.
+- [x] 5. Verification, line of #196 in `C7-context.md` and close of the plan. (815e3a8)
 
 ## Verification
 
