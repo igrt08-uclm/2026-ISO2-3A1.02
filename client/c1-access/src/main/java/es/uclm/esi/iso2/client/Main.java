@@ -12,6 +12,7 @@ import es.uclm.esi.iso2.client.configuration.presentation.IU_ManageIntegrations;
 import es.uclm.esi.iso2.client.orders.presentation.IU_OrderFollowUp;
 import es.uclm.esi.iso2.client.orders.presentation.IU_OrderProcedure;
 import es.uclm.esi.iso2.client.patients.presentation.IU_ManagePatients;
+import es.uclm.esi.iso2.client.portal.presentation.IU_PatientAppointments;
 import es.uclm.esi.iso2.common.access.contracts.IAuthenticationService;
 import es.uclm.esi.iso2.common.access.contracts.IRoleManagementService;
 import es.uclm.esi.iso2.common.access.domain.UserAccount;
@@ -33,6 +34,7 @@ import es.uclm.esi.iso2.server.configuration.service.IntegrationManagementServic
 import es.uclm.esi.iso2.server.configuration.service.SystemParameterService;
 import es.uclm.esi.iso2.server.orders.service.ClinicalOrderService;
 import es.uclm.esi.iso2.server.patients.service.PatientService;
+import es.uclm.esi.iso2.server.portal.service.PatientAppointmentService;
 import java.awt.Container;
 import java.time.Clock;
 import javax.swing.JFrame;
@@ -71,6 +73,8 @@ public final class Main {
             patientService, systemParameterService, roleManagementService, auditService);
     private final DailyScheduleService dailyScheduleService = new DailyScheduleService(appointmentRepository,
             patientService, systemParameterService, roleManagementService, auditService);
+    private final PatientAppointmentService patientAppointmentService = new PatientAppointmentService(
+            appointmentService, systemParameterService, roleManagementService, auditService);
 
     /**
      * Starts the application in the event dispatch thread of Swing: it loads the initial data of the components and
@@ -115,7 +119,7 @@ public final class Main {
                 roleManagementService.getPermissions(user.getUsername()), () -> showManageRoles(user),
                 () -> showConfigureSystem(user), () -> showManageIntegrations(user), () -> showManagePatients(user),
                 () -> showOrderProcedure(user), () -> showOrderFollowUp(user), () -> showManageAppointments(user),
-                () -> showManageWaitlist(user), () -> showDailySchedule(user)));
+                () -> showManageWaitlist(user), () -> showDailySchedule(user), () -> showPatientAppointments(user)));
     }
 
     private void showManageRoles(UserAccount user) {
@@ -166,6 +170,12 @@ public final class Main {
         window.setTitle(APPLICATION_TITLE + " - Manage waitlist");
         show(new IU_ManageWaitlist(waitlistService, appointmentService, systemParameterService,
                 user.getUsername(), this::confirm,
+                () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
+    }
+
+    private void showPatientAppointments(UserAccount user) {
+        window.setTitle(APPLICATION_TITLE + " - My appointments");
+        show(new IU_PatientAppointments(patientAppointmentService, user.getUsername(), this::confirm,
                 () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
     }
 
