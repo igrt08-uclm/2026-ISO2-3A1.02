@@ -18,6 +18,7 @@
 - **Q6 – Section 6 of #193 names `createReport`, `updateReport`, `validateReport`, `getReport` and `getReportByPatient`; the approved design has six other operations. Which one?** **A:** The approved design (#225). The difference stays recorded here (David Calzado Olmo, 29/11/2026).
 - **Q7 – Several errors in one call?** **A:** A blank id, or a report or execution that does not exist, stops with that single error; every other error that applies is returned in one `ValidationException` (David Calzado Olmo, 29/11/2026).
 - **Q8 – What does `saveDraft` keep of an existing draft?** **A:** `reportId`, `author` and `createdAt`; `findings`, `impression` and `imageReferences` are replaced (David Calzado Olmo, 29/11/2026).
+- **Q9 – When does `saveDraft` call `getStudy`?** **A:** Only after every other check passes (execution, assignment, validated report, findings and impression) and with `imageReferences` not empty: a rejected call must not read clinical data or leave a `STUDY_ACCESSED` event in C2 (D58). Image errors are therefore reported only when the rest is valid, an exception to Q7. The patient ids of the `PATIENTS:` target stay distinct, in the order of the list, joined by `,`, and tests may assert it (Denis Ionescu, Design, comment on #199, 29/11/2026). Change approved by David Calzado Olmo, 29/11/2026.
 
 ## Files
 
@@ -50,7 +51,7 @@ From C7-design.md, *UC09 – DiagnosticReportService*; the texts of the errors a
 - Every operation first checks `WRITE_REPORTS`; if missing, registers `ACCESS_DENIED` and throws `AccessDeniedException`.
 - `getMyReportableExecutions`: performed executions of the requester, newest first, with patient name, test type name and report; registers `REPORTS_ACCESSED` with `PATIENTS:` and the distinct patient ids.
 - `openReport`: execution checks; author mode (physician of the execution) or review mode (draft of another author), otherwise "not assigned". Returns report, addenda (oldest first) and study; the study is `null` if `getStudy` throws `ValidationException`.
-- `saveDraft`: execution checks, assignment, validated report, findings and impression (required, at most 4000 characters) and images (Q7). `getStudy` is only called with images. Creates `REP-0001`… or updates the draft (Q8); registers `REPORT_SAVED`.
+- `saveDraft`: execution checks, assignment, validated report, findings and impression (required, at most 4000 characters) and images (Q7). `getStudy` is only called with images and when every other check passes (Q9). Creates `REP-0001`… or updates the draft (Q8); registers `REPORT_SAVED`.
 - `getReportsToValidate`: drafts of other authors, oldest first; registers `REPORTS_ACCESSED` with `REPORTS:` and the report ids.
 - `validateReport`: report checks, not already validated and not the own report; saves the validated copy and registers `REPORT_VALIDATED`.
 - `addAddendum`: report checks, not a draft, requester is the physician of the execution, text required (at most 2000 characters). Saves `ADD-0001`… and registers `ADDENDUM_ADDED`; the report does not change.
@@ -79,8 +80,6 @@ Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -
 
 - **In progress:** nothing
 - **Next step:** step 4, tests of `DiagnosticReportService` and of the new classes of `common` once Testing gives the table of cases (Q5)
-- **Open questions:** not blocking, for the table of cases; the tests should not assert them until Design decides:
-  - `saveDraft` with images calls `getStudy` even when the call is already rejected (not assigned, not performed or validated), so C2 registers `STUDY_ACCESSED` (the design does not fix the order; Q7).
-  - The patient ids of the `PATIENTS:` audit target follow the order of the list (newest execution first); the design only says "joined by `,`".
+- **Open questions:** none from steps 1 to 3 (both answered in Q9)
 - **Coverage:** `mvn -B -ntp clean verify` without tests of UC09 fails in `common` (77.6 % of lines, 68.2 % of branches; minimum 80 and 70), expected under Q5. `clean verify -Djacoco.skip=true` is green on 29/11/2026
 - **Last update:** 29/11/2026, David Calzado Olmo
