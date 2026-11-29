@@ -19,6 +19,7 @@
 - **Q7 – Several errors in one call?** **A:** A blank id, or a report or execution that does not exist, stops with that single error; every other error that applies is returned in one `ValidationException` (David Calzado Olmo, 29/11/2026).
 - **Q8 – What does `saveDraft` keep of an existing draft?** **A:** `reportId`, `author` and `createdAt`; `findings`, `impression` and `imageReferences` are replaced (David Calzado Olmo, 29/11/2026).
 - **Q9 – When does `saveDraft` call `getStudy`?** **A:** Only after every other check passes (execution, assignment, validated report, findings and impression) and with `imageReferences` not empty: a rejected call must not read clinical data or leave a `STUDY_ACCESSED` event in C2 (D58). Image errors are therefore reported only when the rest is valid, an exception to Q7. The patient ids of the `PATIENTS:` target stay distinct, in the order of the list, joined by `,`, and tests may assert it (Denis Ionescu, Design, comment on #199, 29/11/2026). Change approved by David Calzado Olmo, 29/11/2026.
+- **Q10 – Order of the addenda, ties of dates and numbering of the ids (P6, P7 and P9 of the test design)?** **A:** The current behaviour stays, decided by Implementation as internal behaviour: addenda and entries with the same date keep the order in which they were stored; each service counts the ids from 1, skips the stored ones and uses at least four digits (David Calzado Olmo, 29/11/2026, comment on #266).
 
 ## Files
 
@@ -80,6 +81,6 @@ Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -
 
 - **In progress:** nothing
 - **Next step:** pull request to `develop` when the member asks, and review by another member
-- **Open questions:** Design is asked to confirm the current behaviour that the tests do not assert (P3 to P10 of section 5 of the test design)
+- **Open questions:** Design is asked to confirm P3, P4, P5, P8 and P10 of section 5 of the test design (comments on #266); the tests do not assert them
 - **Coverage:** met in every module; the only branch of `DiagnosticReportService` not covered is the `null` image (P5)
 - **Last update:** 29/11/2026, David Calzado Olmo
