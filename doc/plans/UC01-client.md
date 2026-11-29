@@ -136,4 +136,5 @@ Expected texts come only from `C6-design.md:227-234`; where Q8 marks a text as o
   (a) the values of *Confirmed* (`Yes` / `No`); (b) where and how the empty list is shown; (c) the text of an
   unexpected error. To Ignacio: (d) the version `1.2.10-SNAPSHOT` of `client-c1-access`. Implementation: the dialog of Q6
   cannot be reached by a headless test, so its few lines may lower the coverage of `client-c6-portal`.
+- Review of 29/11/2026: the denied state is reset and the old rows are cleared on denial; the texts of the screen, the constructors of IU_Welcome and the public loadData stay as they are (Design / later).
 - **Last update:** 29/11/2026, Javier
