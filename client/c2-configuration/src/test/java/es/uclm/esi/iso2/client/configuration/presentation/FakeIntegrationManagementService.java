@@ -4,6 +4,7 @@ import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.configuration.contracts.IIntegrationManagementService;
 import es.uclm.esi.iso2.common.configuration.domain.ConnectionTestResult;
 import es.uclm.esi.iso2.common.configuration.domain.HospitalSystemType;
+import es.uclm.esi.iso2.common.configuration.domain.ImagingStudy;
 import es.uclm.esi.iso2.common.configuration.domain.IntegrationConfiguration;
 import es.uclm.esi.iso2.common.configuration.domain.IntegrationMode;
 import es.uclm.esi.iso2.common.configuration.domain.IntegrationStatus;
@@ -151,5 +152,11 @@ class FakeIntegrationManagementService implements IIntegrationManagementService 
             return new ConnectionTestResult(false, 0, "real mode not available in this version");
         }
         return new ConnectionTestResult(true, responseTimeMs, "Connection OK");
+    }
+
+    /** The UC20 screen does not request imaging studies. */
+    @Override
+    public ImagingStudy getStudy(String requester, String studyId) {
+        throw new UnsupportedOperationException("Not used by the UC20 screen");
     }
 }

@@ -3,6 +3,7 @@ package es.uclm.esi.iso2.common.configuration.contracts;
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.configuration.domain.ConnectionTestResult;
 import es.uclm.esi.iso2.common.configuration.domain.HospitalSystemType;
+import es.uclm.esi.iso2.common.configuration.domain.ImagingStudy;
 import es.uclm.esi.iso2.common.configuration.domain.IntegrationConfiguration;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import java.util.List;
@@ -54,4 +55,18 @@ public interface IIntegrationManagementService {
      * @throws AccessDeniedException if the requester does not have the permission
      */
     ConnectionTestResult testConnection(String requester, HospitalSystemType system) throws AccessDeniedException;
+
+    /**
+     * Reads an imaging study of the RIS/PACS so that a diagnostic report can link its images (UC09, D67). It needs
+     * the permission {@code WRITE_REPORTS}, not {@code CONFIGURE_INTEGRATIONS}, and the RIS/PACS integration must be
+     * active. Every read is audited as {@code STUDY_ACCESSED}.
+     *
+     * @param requester the username of the user who asks
+     * @param studyId the id of the study
+     * @return the study, with the references of its images
+     * @throws AccessDeniedException if the requester does not have the permission
+     * @throws ValidationException if the study id is blank ("The study is required") or the RIS/PACS integration is
+     *         not active ("RIS/PACS is not available")
+     */
+    ImagingStudy getStudy(String requester, String studyId) throws AccessDeniedException, ValidationException;
 }

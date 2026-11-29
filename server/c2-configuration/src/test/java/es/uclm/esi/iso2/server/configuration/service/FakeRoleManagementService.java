@@ -14,7 +14,7 @@ import java.util.Map;
  * the patch C2 1.1.2 (#174) {@code druiz} (active, with ORDER_PROCEDURES only), {@code aortega} (active, with
  * MANAGE_APPOINTMENTS only), {@code rmoreno} (inactive, with ORDER_PROCEDURES) and {@code cvega} (inactive, with
  * MANAGE_APPOINTMENTS), and no {@code nobody}. Only the two reads that C2 uses are implemented; {@code hasPermission}
- * is the default method.
+ * is the default method. The C2 1.1.3 patch adds one active and one inactive account per new read permission.
  */
 class FakeRoleManagementService implements IRoleManagementService {
     private static final Permission MANAGE_ROLES = new Permission("MANAGE_ROLES", "Manage roles");
@@ -25,6 +25,9 @@ class FakeRoleManagementService implements IRoleManagementService {
             new Permission("ORDER_PROCEDURES", "Order diagnostic and periodic follow-up procedures");
     private static final Permission MANAGE_APPOINTMENTS =
             new Permission("MANAGE_APPOINTMENTS", "Manage appointments, waitlists and daily schedules");
+    private static final Permission USE_PATIENT_PORTAL = new Permission("USE_PATIENT_PORTAL", "Use the patient portal");
+    private static final Permission RECORD_EXECUTIONS = new Permission("RECORD_EXECUTIONS", "Record executions");
+    private static final Permission WRITE_REPORTS = new Permission("WRITE_REPORTS", "Write reports");
 
     private static final List<UserAccount> USERS = List.of(
             new UserAccount("admin", "Laura Sánchez Ruiz", "laura.sanchez@sescam.test", true, List.of()),
@@ -34,17 +37,29 @@ class FakeRoleManagementService implements IRoleManagementService {
             new UserAccount("druiz", "Daniel Ruiz Torres", "daniel.ruiz@sescam.test", true, List.of()),
             new UserAccount("aortega", "Ana Ortega Vidal", "ana.ortega@sescam.test", true, List.of()),
             new UserAccount("rmoreno", "Raúl Moreno Gil", "raul.moreno@sescam.test", false, List.of()),
-            new UserAccount("cvega", "Carmen Vega Ramos", "carmen.vega@sescam.test", false, List.of()));
+            new UserAccount("cvega", "Carmen Vega Ramos", "carmen.vega@sescam.test", false, List.of()),
+            new UserAccount("portal", "Portal User", "portal@sescam.test", true, List.of()),
+            new UserAccount("portalOff", "Inactive Portal User", "portal.off@sescam.test", false, List.of()),
+            new UserAccount("executor", "Execution User", "executor@sescam.test", true, List.of()),
+            new UserAccount("executorOff", "Inactive Execution User", "executor.off@sescam.test", false, List.of()),
+            new UserAccount("writer", "Report Writer", "writer@sescam.test", true, List.of()),
+            new UserAccount("writerOff", "Inactive Report Writer", "writer.off@sescam.test", false, List.of()));
 
-    private static final Map<String, List<Permission>> PERMISSIONS = Map.of(
-            "admin", List.of(MANAGE_ROLES, CONFIGURE_SYSTEM, CONFIGURE_INTEGRATIONS),
-            "lmartin", List.of(CONFIGURE_SYSTEM),
-            "mgarcia", List.of(),
-            "pnavarro", List.of(CONFIGURE_SYSTEM, CONFIGURE_INTEGRATIONS),
-            "druiz", List.of(ORDER_PROCEDURES),
-            "aortega", List.of(MANAGE_APPOINTMENTS),
-            "rmoreno", List.of(ORDER_PROCEDURES),
-            "cvega", List.of(MANAGE_APPOINTMENTS));
+    private static final Map<String, List<Permission>> PERMISSIONS = Map.ofEntries(
+            Map.entry("admin", List.of(MANAGE_ROLES, CONFIGURE_SYSTEM, CONFIGURE_INTEGRATIONS)),
+            Map.entry("lmartin", List.of(CONFIGURE_SYSTEM)),
+            Map.entry("mgarcia", List.of()),
+            Map.entry("pnavarro", List.of(CONFIGURE_SYSTEM, CONFIGURE_INTEGRATIONS)),
+            Map.entry("druiz", List.of(ORDER_PROCEDURES)),
+            Map.entry("aortega", List.of(MANAGE_APPOINTMENTS)),
+            Map.entry("rmoreno", List.of(ORDER_PROCEDURES)),
+            Map.entry("cvega", List.of(MANAGE_APPOINTMENTS)),
+            Map.entry("portal", List.of(USE_PATIENT_PORTAL)),
+            Map.entry("portalOff", List.of(USE_PATIENT_PORTAL)),
+            Map.entry("executor", List.of(RECORD_EXECUTIONS)),
+            Map.entry("executorOff", List.of(RECORD_EXECUTIONS)),
+            Map.entry("writer", List.of(WRITE_REPORTS)),
+            Map.entry("writerOff", List.of(WRITE_REPORTS)));
 
     @Override
     public List<UserAccount> getUsers() {

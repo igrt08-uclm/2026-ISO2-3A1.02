@@ -10,21 +10,26 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.configuration.domain.ConnectionTestResult;
 import es.uclm.esi.iso2.common.configuration.domain.HospitalSystemType;
+import es.uclm.esi.iso2.common.configuration.domain.ImagingStudy;
 import es.uclm.esi.iso2.common.configuration.domain.IntegrationConfiguration;
 import es.uclm.esi.iso2.common.configuration.domain.IntegrationMode;
 import es.uclm.esi.iso2.common.configuration.domain.IntegrationStatus;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import es.uclm.esi.iso2.server.configuration.persistence.InMemoryConfigurationRepository;
 import es.uclm.esi.iso2.server.configuration.service.RecordingAuditRecorder.AuditEntry;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -53,6 +58,7 @@ class IntegrationManagementServiceTest {
     private FakeHospitalSystem ehr;
     private FakeHospitalSystem admissions;
     private FakeHospitalSystem risPacs;
+    private InMemoryConfigurationRepository<IntegrationConfiguration> repository;
     private IntegrationManagementService service;
 
     @BeforeEach
@@ -68,9 +74,9 @@ class IntegrationManagementServiceTest {
         ehr = newEhr;
         admissions = newAdmissions;
         risPacs = newRisPacs;
+        repository = new InMemoryConfigurationRepository<>(configuration -> configuration.getSystem().name());
         service = new IntegrationManagementService(
-                new InMemoryConfigurationRepository<>(configuration -> configuration.getSystem().name()),
-                new FakeRoleManagementService(), audit, sso, ehr, admissions, risPacs);
+                repository, new FakeRoleManagementService(), audit, sso, ehr, admissions, risPacs);
     }
 
     /** The gateway double that the service uses for a system. */
@@ -90,6 +96,127 @@ class IntegrationManagementServiceTest {
     private static IntegrationConfiguration simulated(HospitalSystemType system, boolean enabled) {
         return new IntegrationConfiguration(system, "", Map.of(), enabled, IntegrationMode.SIMULATED,
                 IntegrationStatus.ACTIVE);
+    }
+
+    /** Study access cases of the C2 1.1.3 patch. */
+    @Nested
+    @DisplayName("RIS/PACS study access")
+    class StudyAccessTests {
+        private static final String WRITER = "writer";
+        private static final String STUDY_ID = "S";
+
+        @Test
+        @DisplayName("TC20S-63: a report writer receives the RIS/PACS study and the access is audited")
+        void writerReadsStudyAndAuditsAccess() throws Exception {
+            // Arrange
+            seedRisPacs(IntegrationStatus.ACTIVE);
+            List<IntegrationConfiguration> before = repository.findAll();
+            int auditSize = audit.entries().size();
+
+            // Act
+            ImagingStudy study = service.getStudy(WRITER, STUDY_ID);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of(STUDY_ID), risPacs.studyRequests()),
+                    () -> assertEquals(STUDY_ID, study.getStudyId()),
+                    () -> assertEquals("CT", study.getModality()),
+                    () -> assertEquals(LocalDate.of(2026, 11, 29), study.getStudyDate()),
+                    () -> assertEquals(List.of("A", "B", "C"), study.getImageReferences()),
+                    () -> assertEquals(List.of(new AuditEntry(WRITER, "STUDY_ACCESSED", "STUDY:S")),
+                            audit.entries().subList(auditSize, audit.entries().size())),
+                    () -> assertEquals(before, repository.findAll()));
+        }
+
+        @ParameterizedTest(name = "{0} requests [{1}] with status {2}")
+        @MethodSource("deniedStudyRequests")
+        @DisplayName("TC20S-64: study permission is checked before validation")
+        void studyPermissionPrecedesValidation(String requester, String id, IntegrationStatus status) {
+            // Arrange
+            seedRisPacs(status);
+            List<IntegrationConfiguration> before = repository.findAll();
+            int auditSize = audit.entries().size();
+
+            // Act
+            assertThrows(AccessDeniedException.class, () -> service.getStudy(requester, id));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of(new AuditEntry(requester, DENIED, "INTEGRATION")),
+                            audit.entries().subList(auditSize, audit.entries().size())),
+                    this::assertNoGatewayCalls,
+                    () -> assertEquals(before, repository.findAll()));
+        }
+
+        @ParameterizedTest(name = "ID [{0}] with status {1}")
+        @MethodSource("blankStudyRequests")
+        @DisplayName("TC20S-65: a blank study ID is rejected before checking RIS/PACS availability")
+        void blankStudyIdPrecedesAvailability(String id, IntegrationStatus status) {
+            // Arrange
+            seedRisPacs(status);
+            List<IntegrationConfiguration> before = repository.findAll();
+            int auditSize = audit.entries().size();
+
+            // Act
+            ValidationException failure = assertThrows(ValidationException.class, () -> service.getStudy(WRITER, id));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of("The study is required"), failure.getErrors()),
+                    this::assertNoGatewayCalls,
+                    () -> assertEquals(auditSize, audit.entries().size()),
+                    () -> assertEquals(before, repository.findAll()));
+        }
+
+        @ParameterizedTest(name = "status {0}")
+        @NullSource
+        @EnumSource(value = IntegrationStatus.class, names = {"INACTIVE", "ERROR"})
+        @DisplayName("TC20S-66: missing or non-active RIS/PACS configuration prevents study access")
+        void unavailableRisPacsPreventsStudyRead(IntegrationStatus status) {
+            // Arrange
+            seedRisPacs(status);
+            List<IntegrationConfiguration> before = repository.findAll();
+            int auditSize = audit.entries().size();
+
+            // Act
+            ValidationException failure = assertThrows(ValidationException.class,
+                    () -> service.getStudy(WRITER, STUDY_ID));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of("RIS/PACS is not available"), failure.getErrors()),
+                    this::assertNoGatewayCalls,
+                    () -> assertEquals(auditSize, audit.entries().size()),
+                    () -> assertEquals(before, repository.findAll()));
+        }
+
+        private static Stream<Arguments> deniedStudyRequests() {
+            return Stream.of(PHYSICIAN, ADMIN, "writerOff")
+                    .flatMap(requester -> Stream.of(Arguments.of(requester, STUDY_ID, IntegrationStatus.ACTIVE),
+                            Arguments.of(requester, "", null)));
+        }
+
+        private static Stream<Arguments> blankStudyRequests() {
+            return Stream.of(
+                    Arguments.of(null, IntegrationStatus.ACTIVE),
+                    Arguments.of("", IntegrationStatus.ACTIVE),
+                    Arguments.of(" ", IntegrationStatus.ACTIVE),
+                    Arguments.of(" ", null));
+        }
+
+        private void seedRisPacs(IntegrationStatus status) {
+            if (status != null) {
+                repository.save(new IntegrationConfiguration(HospitalSystemType.RIS_PACS, "", Map.of(), true,
+                        IntegrationMode.SIMULATED, status));
+            }
+        }
+
+        private void assertNoGatewayCalls() {
+            assertAll(
+                    () -> assertEquals(0, totalPings()),
+                    () -> assertTrue(List.of(sso, ehr, admissions, risPacs).stream()
+                            .allMatch(gateway -> gateway.studyRequests().isEmpty())));
+        }
     }
 
     private static IntegrationConfiguration real(HospitalSystemType system, String endpoint, boolean enabled) {
