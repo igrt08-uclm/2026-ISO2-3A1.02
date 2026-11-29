@@ -59,7 +59,7 @@ C7-design.md. Getters for the tests, as in `IU_DailySchedule`.
 
 Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -B -ntp verify -Djacoco.skip=true` (Q3).
 
-- [ ] 1. Module `client/c7-reports` and `IU_RecordExecution`.
+- [x] 1. Module `client/c7-reports` and `IU_RecordExecution`. (fe80088)
 - [ ] 2. `IU_Welcome`: <em>Record execution</em>.
 - [ ] 3. `Main`: service and screen; dependencies and version of `client-c1-access`.
 - [ ] 4. Tests and their design, from the table of cases of Testing; `mvn -B -ntp clean verify` with coverage.
@@ -76,7 +76,7 @@ The pull request is merged after the one of the server (#196).
 
 ## Status
 
-- **In progress:** nothing
-- **Next step:** step 1, `client/c7-reports/pom.xml`
+- **In progress:** step 2 (David Calzado Olmo)
+- **Next step:** step 2, `IU_Welcome`
 - **Open questions:** table of cases of UC10 client (Testing), needed for step 4
 - **Last update:** 29/11/2026, David Calzado Olmo
