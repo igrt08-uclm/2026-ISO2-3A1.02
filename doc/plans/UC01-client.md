@@ -91,7 +91,7 @@ flowchart LR
 Tick each step with the hash of its commit. No tests: they are Adam's (rule 17). Check each step with
 `mvn -B -ntp verify -Djacoco.skip=true -pl client/c1-access -am` (the coverage of `common` is red until Adam's tests,
 `doc/plans/UC01-server.md`, *State for Adam*).
-- [ ] 1. **Build (rule 9, Q1):** module `client/c6-portal` `1.0.0-SNAPSHOT` with an empty source tree, its `<module>`
+- [x] 1. (64228a4) **Build (rule 9, Q1):** module `client/c6-portal` `1.0.0-SNAPSHOT` with an empty source tree, its `<module>`
       and its `dependencyManagement` entry. Commit `build(UC01): module client-c6-portal (#188)`.
 - [ ] 2. **client – screen:** `IU_PatientAppointments` in `es.uclm.esi.iso2.client.portal.presentation` with the
       constructor and the nine public methods of the design, the dialog of Q6, the enabled states of Q5 and the
@@ -127,7 +127,7 @@ Expected texts come only from `C6-design.md:227-234`; where Q8 marks a text as o
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 1, `client/c6-portal/pom.xml`, once Javier approves the plan.
+- **Next step:** step 2, `IU_PatientAppointments` in `client/c6-portal`.
 - **Open questions:** to Javier, all of Q1-Q9 (chosen without asking, to review). To Design (Marcos and Denis):
   (a) the values of *Confirmed* (`Yes` / `No`); (b) where and how the empty list is shown; (c) the text of an
   unexpected error. To Ignacio: (d) the version `1.2.10-SNAPSHOT` of `client-c1-access`. Implementation: the dialog of Q6
