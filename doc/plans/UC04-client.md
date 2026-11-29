@@ -100,8 +100,8 @@ Tick each step with the hash of its commit. No tests: they are Adam's (rule 17).
 - [x] 3. **client – navigation:** the new `IU_Welcome` constructor and button (Q1), and in `Main` the
       `PatientFeedbackService`, `showPatientFeedback` and the call. Commit
       `feat(UC04): open the incident reports and surveys from the welcome screen (#191)`. (`738a730`)
-- [ ] 4. **Context:** the #191 line of `doc/plans/C6-context.md`. Commit
-      `docs(UC04): state of the client sub-issue in the C6 context (#191)`.
+- [x] 4. **Context:** the #191 line of `doc/plans/C6-context.md`. Commit
+      `docs(UC04): state of the client sub-issue in the C6 context (#191)`. (`c4cc0ca`)
 - [ ] 5. **Hand over to Adam:** fill *State for Adam*, update *Status*; no push.
 
 ## Risks
@@ -135,7 +135,7 @@ text.
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 4: the #191 line of `doc/plans/C6-context.md`.
+- **Next step:** step 5: fill *State for Adam* and update *Status* (no push).
 - **Open questions:** To Design (Marcos and Denis): (a) the values of the column *Status* (Q7, the enum name for now);
   (b) the entry point of the screen (Q1, button on the welcome screen). To Ignacio: (c) the versions
   `client-c6-portal` `1.1.0-SNAPSHOT` and `client-c1-access` `1.2.13-SNAPSHOT`.
