@@ -51,9 +51,9 @@ From C7-design.md, *UC10 – ProcedureExecutionService*; the texts of the errors
 
 Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -B -ntp verify -Djacoco.skip=true` (Q1).
 
-- [ ] 1. `common`: `ProcedureExecution`, `ExecutionFormView`, `IProcedureExecutionService`, package; `common` `1.14.0-SNAPSHOT`.
-- [ ] 2. `server`: module `c7-reports` with the repository interface and the in-memory repository.
-- [ ] 3. `server`: `ProcedureExecutionService`.
+- [x] 1. `common`: `ProcedureExecution`, `ExecutionFormView`, `IProcedureExecutionService`, package; `common` `1.14.0-SNAPSHOT`. (2bc1eb9)
+- [x] 2. `server`: module `c7-reports` with the repository interface and the in-memory repository. (80907b9)
+- [x] 3. `server`: `ProcedureExecutionService`. (30e1ae7)
 - [ ] 4. Tests and their design, from the table of cases of Testing; `mvn -B -ntp clean verify` with coverage.
 - [ ] 5. Verification, line of #196 in `C7-context.md` and close of the plan.
 
@@ -68,6 +68,6 @@ Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -
 ## Status
 
 - **In progress:** nothing
-- **Next step:** step 1, `common/…/reports/domain/ProcedureExecution.java`
+- **Next step:** step 4, tests of `ProcedureExecutionService` and of the classes of `common`, when Testing gives the table of cases (the code of steps 1 to 3 is only compiled: no test of UC10 yet)
 - **Open questions:** table of cases of UC10 server (Testing), needed for step 4
 - **Last update:** 29/11/2026, David Calzado Olmo
