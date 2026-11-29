@@ -81,7 +81,7 @@ Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -
 
 ## Status
 
-- **In progress:** nothing
+- **In progress:** step 1
 - **Next step:** step 1, `IU_DiagnosticReports`
 - **Open questions:** Design is asked to confirm Q3 to Q10; Q10 waits for #265
 - **Last update:** 29/11/2026, David Calzado Olmo
