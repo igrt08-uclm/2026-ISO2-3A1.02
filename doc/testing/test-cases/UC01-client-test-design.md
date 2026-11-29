@@ -118,13 +118,18 @@ write scripted. All input data and responses in the tests are synthetic fixtures
 - **Q1 (Javier/Design).** If access is denied during the refresh after a successful mutation, should the stale rows
   be cleared and actions disabled as well as showing the generic refresh error? TC01C-24 checks the generic
   error specified by V233. Direct load and action denials follow V234 and R.
+  Current behaviour (Javier, 29/11), not asserted until Design confirms it: "The list could not be refreshed" is shown and the rows are kept.
 - **Q2 (Javier/Design).** Should C6 treat a null list returned by the service as empty or as a contract failure?
   The contract declares a list. The automated empty cases supply an empty list.
+  Current behaviour (Javier, 29/11), not asserted until Design confirms it: treated as an empty list.
 - **Q3 (Javier/Design).** After an unsuccessful read other than denial, should a previous table and its selection
   be preserved or cleared? The plan specifies the visible error and spells out clearing only for denial.
+  Current behaviour (Javier, 29/11), not asserted until Design confirms it: rows and selection are kept.
 - **Q4 (Javier/Design).** Should the screen restore selection after successful refresh? The plan specifies the
   restored data and message and leaves selection unspecified. The tests use explicit selection.
+  Current behaviour (Javier, 29/11), not asserted until Design confirms it: the selection is NOT restored.
 - **Q5 (Coordinator via Javier).** Confirm the `client-c1-access` version from P Q2.
+  Current behaviour (Javier, 29/11), not asserted until Design confirms it: 1.2.10-SNAPSHOT (a build fact, not a test case).
 
 **Manual cases.** Run these on a graphical session. The headless suite covers the submit handler. The native
 `JOptionPane` path and the Welcome navigation in `client-c1-access` require their own fixture.
