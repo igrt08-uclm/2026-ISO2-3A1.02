@@ -92,8 +92,8 @@ has its Javadoc in English (rule 18).
 ## Steps
 Tick each step with the hash of its commit (green `mvn -B verify`, `-Djacoco.skip=true` per Q8). No tests: they are
 Adam's (rule 17).
-- [ ] 1. **Build (rule 9, granted):** `common` `1.17.0-SNAPSHOT` and `server-c6-portal` `1.1.0-SNAPSHOT` in the three
-      poms. Commit `build(UC04): server-c6-portal 1.1.0 and common 1.17.0 (#192)`.
+- [x] 1. **Build (rule 9, granted):** `common` `1.17.0-SNAPSHOT` and `server-c6-portal` `1.1.0-SNAPSHOT` in the three
+      poms. Commit `21c8894`.
 - [ ] 2. **common – domain:** `SurveyAspect`, `IncidentReport`, `SatisfactionSurvey`. Commit
       `feat(UC04): incident report and satisfaction survey in common (#192)`.
 - [ ] 3. **common – contract:** `IPatientFeedbackService`. Commit `feat(UC04): contract of the patient feedback service (#192)`.
@@ -138,7 +138,7 @@ Expected results come only from `C6-design.md` and #192; where a point is open, 
 
 ## Status
 - **In progress:** nothing
-- **Next step:** Javier approves the plan; then step 1 (poms).
+- **Next step:** step 2, `SurveyAspect`, `IncidentReport` and `SatisfactionSurvey` in `common`.
 - **Open questions:** (a) to Design (Marcos and Denis): can a past `EXECUTED` appointment receive a survey
   (`C6-design.md:41` vs `:216`)? Provisional: yes. (b) to Ignacio: versions `common` 1.17.0-SNAPSHOT and
   `server-c6-portal` 1.1.0-SNAPSHOT.
