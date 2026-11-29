@@ -108,8 +108,8 @@ Tick each step with the hash of its commit (green `mvn -B verify`). No tests: th
       lookup and manageable checks, and the six operations (one class that implements the whole contract, so no stub
       or temporary method is committed, rule 5). Commit
       `feat(UC01): patient appointments service (list, confirm, reschedule request, cancel, admissions) (#189)`. Done in 0909ca1.
-- [ ] 6. **Context:** update the #189 line of `doc/plans/C6-context.md`. Commit
-      `docs(UC01): state of the server sub-issue in the C6 context (#189)`.
+- [x] 6. **Context:** update the #189 line of `doc/plans/C6-context.md`. Commit
+      `docs(UC01): state of the server sub-issue in the C6 context (#189)`. Done in 65a517f.
 - [ ] 7. **Hand over to Adam:** fill *State for Adam*, update *Status*; no push.
 
 ## State for Adam
@@ -139,7 +139,7 @@ Expected results come only from `C6-design.md` and #189; where they are open, ch
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 6 (line of #189 in `doc/plans/C6-context.md`).
+- **Next step:** step 7 (hand over to Adam: fill *State for Adam*).
 - **Open questions:** to Design (Marcos and Denis): (a) text for an `EXECUTED` appointment (provisional: "Executed appointments cannot be modified"); name of the boolean getter of `PatientAppointmentView` (provisional: `hasPendingRescheduleRequest()`); (b) the double
   `APPOINTMENT_CONFIRMED`/`APPOINTMENT_CANCELLED` entries of C5 and C6; (c) `ACCESS_DENIED` or a prefixed action;
   (d) whether `getPendingRescheduleRequests` audits on success; (e) behaviour when `getTestType` fails. To Adam: the
