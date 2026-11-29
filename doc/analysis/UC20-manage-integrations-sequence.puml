@@ -12,25 +12,51 @@ entity "AuditLog" as Audit
 boundary "IU_HospitalSystem" as HospIU
 actor "Hospital System" as HospSys
 
+== View integrations ==
 Admin -> IU : 1: openIntegrations()
 IU -> Ctrl : 2: obtainIntegrations()
 Ctrl -> UserAcc : 3: hasPermission(admin, CONFIGURE_INTEGRATIONS)
-Ctrl -> Config : 4: obtainAll()
-Ctrl --> IU : 5: showIntegrations(integrations)
+alt permission granted
+  Ctrl -> Config : 4: obtainAll()
+  Ctrl --> IU : 5: showIntegrations(integrations)
+else no permission
+  Ctrl -> Audit : 3a: register(admin, ACCESS_DENIED, CONFIGURE_INTEGRATIONS)
+  Ctrl --> IU : 3b: showError(accessDenied)
+end
 
+== Edit integration ==
 Admin -> IU : 6: modifyIntegration(system, settings, enabled, mode)
 IU -> Ctrl : 7: saveIntegration(system, settings, enabled, mode)
 Ctrl -> UserAcc : 8: hasPermission(admin, CONFIGURE_INTEGRATIONS)
-Ctrl -> Config : 9: validate(settings)
-Ctrl -> Config : 10: update(system, settings, enabled, mode)
-Ctrl -> Audit : 11: register(admin, INTEGRATION_CHANGED, system)
-Ctrl --> IU : 12: showConfirmation()
+alt permission granted
+  Ctrl -> Config : 9: validate(settings)
+  alt valid settings
+    Ctrl -> Config : 10: update(system, settings, enabled, mode)
+    Ctrl -> Audit : 11: register(admin, INTEGRATION_CHANGED, system)
+    Ctrl --> IU : 12: showConfirmation()
+  else invalid settings
+    Ctrl --> IU : 12a: showError(validationErrors)
+  end
+else no permission
+  Ctrl -> Audit : 8a: register(admin, ACCESS_DENIED, CONFIGURE_INTEGRATIONS)
+  Ctrl --> IU : 8b: showError(accessDenied)
+end
 
+== Test connection ==
 Admin -> IU : 13: requestTest(system)
 IU -> Ctrl : 14: testConnection(system)
 Ctrl -> Config : 15: obtainConfig(system)
 Ctrl -> HospIU : 16: testConnection(system, settings, mode)
-HospIU -> HospSys : 17: ping()
-Ctrl --> IU : 18: showTestResult(result)
+alt real mode
+  HospIU -> HospSys : 17: ping()
+  alt external system responds in time
+    Ctrl --> IU : 18: showTestResult(result)
+  else timeout or connection error
+    Ctrl --> IU : 18a: showTestResult(errorReason)
+  end
+else simulated mode
+  note right of HospIU : responds without contacting\nthe external system
+  Ctrl --> IU : 18b: showTestResult(simulatedResult)
+end
 
 @enduml
