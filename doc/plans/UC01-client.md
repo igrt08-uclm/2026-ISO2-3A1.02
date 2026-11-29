@@ -18,7 +18,7 @@ order of 29/11/2026)*.
   `server-c6-portal`, `pom.xml:56-59`), in a separate build step (step 1). *(recommended answer, chosen without asking,
   Javier's order of 29/11/2026)*
 - **Q2 – Wiring in the application?** **A:** As UC13 (`doc/plans/UC13-client.md`, *Files*): `client-c1-access` goes
-  from `1.2.9` to `1.2.10-SNAPSHOT` and depends on `server-c6-portal` and `client-c6-portal`; `Main` creates
+  from `1.2.10-SNAPSHOT` to `1.2.11-SNAPSHOT` (Meeting 10: UC01 takes the next versions after UC10) and depends on `server-c6-portal` and `client-c6-portal`; `Main` creates
   `PatientAppointmentService` with its short constructor (`PatientAppointmentService.java:82-84`) and opens the screen;
   `IU_Welcome` gets one more constructor with `onPatientAppointments`, shown only with `USE_PATIENT_PORTAL`
   (`InMemoryRoleRepository.java:22` grants it to `PATIENT`). No fake service: the design does not ask for one.
@@ -82,7 +82,7 @@ flowchart LR
 | `client/c6-portal/pom.xml` | create | the module (rule 9, Q1) |
 | `client/pom.xml`, `pom.xml` | change | `<module>c6-portal</module>`; `client-c6-portal` `1.0.0-SNAPSHOT` in `dependencyManagement` (rule 9, Q1) |
 | `client/c6-portal/.../client/portal/presentation/IU_PatientAppointments.java` | create | the screen, with Javadoc |
-| `client/c1-access/pom.xml` | change | `1.2.10-SNAPSHOT`, dependencies `server-c6-portal` and `client-c6-portal` (rule 9, Q2) |
+| `client/c1-access/pom.xml` | change | `1.2.11-SNAPSHOT` (Meeting 10: UC01 takes the next versions after UC10), dependencies `server-c6-portal` and `client-c6-portal` (rule 9, Q2) |
 | `client/c1-access/.../access/presentation/IU_Welcome.java` | change | constructor with `onPatientAppointments`, button *My appointments* (Q3) |
 | `client/c1-access/.../client/Main.java` | change | the service, `showPatientAppointments` and the new `IU_Welcome` call |
 | `doc/plans/C6-context.md` | change | only the line of #188 (rule 23) |
@@ -134,7 +134,7 @@ Expected texts come only from `C6-design.md:227-234`; where Q8 marks a text as o
 - **Next step:** Javier reviews Q1-Q9 and pushes; Adam adds the tests of `common`, `server-c6-portal` and `client-c6-portal`; the pull requests only with a green build. Then UC04 (#190, #192, #191).
 - **Open questions:** to Javier, all of Q1-Q9 (chosen without asking, to review). To Design (Marcos and Denis):
   (a) the values of *Confirmed* (`Yes` / `No`); (b) where and how the empty list is shown; (c) the text of an
-  unexpected error. To Ignacio: (d) the version `1.2.10-SNAPSHOT` of `client-c1-access`. Implementation: the dialog of Q6
+  unexpected error. To Ignacio: (d) the version `1.2.11-SNAPSHOT` of `client-c1-access` (Meeting 10: UC01 takes the next versions after UC10). Implementation: the dialog of Q6
   cannot be reached by a headless test, so its few lines may lower the coverage of `client-c6-portal`.
 - Review of 29/11/2026: the denied state is reset and the old rows are cleared on denial; the texts of the screen, the constructors of IU_Welcome and the public loadData stay as they are (Design / later).
 - **Last update:** 29/11/2026, Javier
