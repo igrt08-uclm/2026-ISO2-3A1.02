@@ -44,7 +44,7 @@
 | Issue | Branch | Status |
 |---|---|---|
 | #195 UC10 – Client (C7 v1.0.0) | `feature/UC10-client` | open |
-| #196 UC10 – Server (C7 v1.0.0) | `feature/UC10-server` | open |
+| #196 UC10 – Server (C7 v1.0.0) | `feature/UC10-server` | code, tests (TC10S-01 to 49, TC10C-01 to 03) and verification done on 29/11; pull request pending |
 | #198 UC09 – Client (C7 v1.1.0) | `feature/UC09-client` | open |
 | #199 UC09 – Server (C7 v1.1.0) | `feature/UC09-server` | open |
 | #193 C7 design (UC10, UC09) | `feature/c7-design` | merged in #225 |
