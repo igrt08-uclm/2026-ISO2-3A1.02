@@ -96,8 +96,7 @@ Adam's (rule 17).
       poms. Commit `21c8894`.
 - [x] 2. **common – domain:** `SurveyAspect`, `IncidentReport`, `SatisfactionSurvey`. Commit `89830a0`.
 - [x] 3. **common – contract:** `IPatientFeedbackService`. Commit `ef247d2`.
-- [ ] 4. **server – persistence:** both repository interfaces and their in-memory implementations. Commit
-      `feat(UC04): in-memory repositories of incident reports and surveys (#192)`.
+- [x] 4. **server – persistence:** both repository interfaces and their in-memory implementations. Commit `774acc2`.
 - [ ] 5. **server – service:** `PatientFeedbackService` with both constructors, the copied helpers and the three
       operations (one class implementing the whole contract, no stub, rule 5). Commit
       `feat(UC04): patient feedback service (list, incident report, satisfaction survey) (#192)`.
@@ -137,7 +136,7 @@ Expected results come only from `C6-design.md` and #192; where a point is open, 
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 4, both repository interfaces and their in-memory implementations in `server-c6-portal`.
+- **Next step:** step 5, `PatientFeedbackService` in `server-c6-portal` (`server/portal/service`).
 - **Open questions:** (a) to Design (Marcos and Denis): can a past `EXECUTED` appointment receive a survey
   (`C6-design.md:41` vs `:216`)? Provisional: yes. (b) to Ignacio: versions `common` 1.17.0-SNAPSHOT and
   `server-c6-portal` 1.1.0-SNAPSHOT.
