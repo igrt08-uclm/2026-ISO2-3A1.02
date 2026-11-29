@@ -111,9 +111,12 @@ public class PatientAppointmentService implements IPatientAppointmentService {
     public Appointment confirmAppointment(String requester, String appointmentId)
             throws AccessDeniedException, ValidationException {
         checkPermission(requester, USE_PATIENT_PORTAL);
-        findManageable(requester, linkedPatientId(requester), appointmentId);
+        Appointment current = findManageable(requester, linkedPatientId(requester), appointmentId);
+        boolean alreadyConfirmed = current.isConfirmedByPatient();
         Appointment confirmed = appointmentService.confirmAppointment(requester, appointmentId);
-        auditRecorder.register(requester, CONFIRMED, APPOINTMENT + appointmentId);
+        if (!alreadyConfirmed) {
+            auditRecorder.register(requester, CONFIRMED, APPOINTMENT + appointmentId);
+        }
         return confirmed;
     }
 
