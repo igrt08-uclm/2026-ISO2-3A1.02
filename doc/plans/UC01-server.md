@@ -98,8 +98,8 @@ Tick each step with the hash of its commit (green `mvn -B verify`). No tests: th
 - [x] 1. **Build (rule 9, granted):** `common` `1.14.0-SNAPSHOT`, module `server/c6-portal` `1.0.0-SNAPSHOT`, its
       `<module>` and its `dependencyManagement` entry, with an empty source tree. Commit
       `build(UC01): module server-c6-portal and common 1.14.0-SNAPSHOT (#189)`. Done in 7e28fe6.
-- [ ] 2. **common – domain:** `package-info`, `RescheduleRequestStatus`, `RescheduleRequest`, `PatientAppointmentView`,
-      with Javadoc. Commit `feat(UC01): reschedule request and patient appointment view in common (#189)`.
+- [x] 2. **common – domain:** `package-info`, `RescheduleRequestStatus`, `RescheduleRequest`, `PatientAppointmentView`,
+      with Javadoc. Commit `feat(UC01): reschedule request and patient appointment view in common (#189)`. Done in 48899d9.
 - [ ] 3. **common – contract:** `IPatientAppointmentService` with the six operations and Javadoc. Commit
       `feat(UC01): contract of the patient appointments service (#189)`.
 - [ ] 4. **server – persistence:** `IRescheduleRequestRepository` and `InMemoryRescheduleRequestRepository`. Commit
@@ -114,6 +114,8 @@ Tick each step with the hash of its commit (green `mvn -B verify`). No tests: th
 
 ## State for Adam
 (Filled in at step 7: classes, constructors to use with a fixed `Clock`, and the provisional behaviours above.)
+
+Coverage of common (D-033): decided by Javier on 29/11/2026 to commit the steps with the full build red on coverage until Adam adds his tests; each step is checked with -Djacoco.skip=true.
 
 ## Cases to cover
 Expected results come only from `C6-design.md` and #189; where they are open, check the error state, not the text.
@@ -137,9 +139,10 @@ Expected results come only from `C6-design.md` and #189; where they are open, ch
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 2 (`common` domain: `package-info`, `RescheduleRequestStatus`, `RescheduleRequest`, `PatientAppointmentView`).
+- **Next step:** step 3 (`common` contract: `IPatientAppointmentService`).
 - **Open questions:** to Design (Marcos and Denis): (a) text for an `EXECUTED` appointment; (b) the double
   `APPOINTMENT_CONFIRMED`/`APPOINTMENT_CANCELLED` entries of C5 and C6; (c) `ACCESS_DENIED` or a prefixed action;
   (d) whether `getPendingRescheduleRequests` audits on success; (e) behaviour when `getTestType` fails. To Adam: the
   new classes of `common` may lower its coverage below D-033 until his tests exist.
+- **Coverage of common (D-033):** decided by Javier on 29/11/2026 to commit the steps with the full build red on coverage until Adam adds his tests; each step is checked with `-Djacoco.skip=true`.
 - **Last update:** 29/11/2026, Javier
