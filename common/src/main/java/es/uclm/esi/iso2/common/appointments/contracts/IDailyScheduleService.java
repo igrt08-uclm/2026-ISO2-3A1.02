@@ -8,11 +8,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Reads the daily schedule of the admissions staff and the worklists of a room or of a physician (UC14, C5 1.2.0).
+ * Reads the daily schedule of the admissions staff and the worklists of a room or of a physician (UC14, C5).
  * Only the booked appointments of the day are shown, in time order, with the patient, the test type and its
  * preparation; a cancelled appointment is never shown (D43). Every access needs the permission
- * {@code MANAGE_APPOINTMENTS} (D37) and is registered in the audit log as {@code SCHEDULE_ACCESSED} or
- * {@code WORKLIST_ACCESSED} (UC19). It only reads: it changes no data.
+ * {@code MANAGE_APPOINTMENTS} (D37) — and {@link #getPhysicianWorklist(String, LocalDate, String)} also accepts
+ * {@code RECORD_EXECUTIONS} when {@code physician} equals {@code requester} (D62) — and is registered in the audit log
+ * as {@code SCHEDULE_ACCESSED} or {@code WORKLIST_ACCESSED} (UC19). It only reads: it changes no data.
  */
 public interface IDailyScheduleService {
     /**
@@ -43,11 +44,13 @@ public interface IDailyScheduleService {
     /**
      * Returns the worklist of a physician for a day, in time order.
      *
-     * @param requester the username of the admissions staff
+     * @param requester the username of the admissions staff, or of the physician themselves with
+     *     {@code RECORD_EXECUTIONS}
      * @param date the day of the worklist
      * @param physician the username of the physician who ordered the tests
      * @return the booked appointments of that physician that day; empty if there are none
-     * @throws AccessDeniedException if the requester does not have {@code MANAGE_APPOINTMENTS}
+     * @throws AccessDeniedException if the requester has neither {@code MANAGE_APPOINTMENTS} nor
+     *     {@code RECORD_EXECUTIONS} with {@code physician} equal to {@code requester}
      * @throws ValidationException if the day or the physician is not given, or the data of an appointment cannot be
      *     read
      */
