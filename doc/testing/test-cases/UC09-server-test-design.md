@@ -88,13 +88,14 @@ are returned by C3 and C2 doubles. When RIS/PACS is active, `getStudy(requester,
 - **Each use, `validateReport` and `addAddendum`:** valid transitions, boundaries (`2000` vs `2001`), stop-early on
   blank/unknown `reportId` (Plan Q7), every isolated rejection, and combined multi-error rejections (`TC09S-49`,
   `TC09S-59`).
-- **Confirmed behaviours (Plan Q10 and Q11):** `TC09S-63`–`TC09S-83` and `TC09C-09`–`TC09C-13` assert exact multi-error
+- **Confirmed behaviours (Plan Q10 and Q11):** `TC09S-63`–`TC09S-83` and `TC09C-80`–`TC09C-84` assert exact multi-error
   check order (P3), whitespace normalization and length counting (P4), `null` and repeated image references (P5),
   addenda stored order (P6), stable ordering on timestamp ties (P7), empty audit targets `PATIENTS:`/`REPORTS:` (P8),
   per-service ID counter skipping stored IDs and 5-digit rollover (P9), and DTO defensive copies and non-validating
   constructors (P10).
 - **Totals:** 83 service cases (`TC09S-01` to `TC09S-83`: 7 reportable executions, 14 open report, 32 save draft, 7
-  reports to validate, 8 validate report, 15 add addendum) and 13 common-domain cases (`TC09C-01` to `TC09C-13`). Blank
+  reports to validate, 8 validate report, 15 add addendum) and 13 common-domain cases (`TC09C-01` to `TC09C-08` and
+  `TC09C-80` to `TC09C-84`). Blank
   inputs cover `null`, `""` and `"   "`.
 
 ## 3. Coverage (white box planned from the design)
@@ -249,6 +250,7 @@ string of exactly `n` repetitions of `x`.
 
 The DTOs hold data; the service enforces the domain rules in R1–R8. `IDiagnosticReportService` declares the six
 operations and exceptions, exercised by `TC09S-01` to `TC09S-83`.
+TC09C-80.. are numbered apart because TC09C-09 onwards belongs to the client (#198).
 
 | ID | Class and input | Expected result and postcondition | Source | Planned JUnit method |
 |---|---|---|---|---|
@@ -260,13 +262,13 @@ operations and exceptions, exercised by `TC09S-01` to `TC09S-83`.
 | TC09C-06 | Construct `ReportableExecutionView` with a report and with `report = null` | Getters expose `execution`, `patientName`, `testTypeName` and `report` (both present and `null`) | [C7 common UML, lines 72–79](../../design/common/C7-common.puml#L72-L79), [C7 design, line 112](../../plans/C7-design.md#L112) | `exposesReportableExecutionViewWithAndWithoutReport` |
 | TC09C-07 | Construct `ReportWorkspaceView` with `execution`, `study`, `report` and `[ADD-0001]` | Getters expose all 4 fields | [C7 common UML, lines 81–88](../../design/common/C7-common.puml#L81-L88), [C7 design, line 113](../../plans/C7-design.md#L113) | `exposesReportWorkspaceViewFields` |
 | TC09C-08 | Construct `ReportWorkspaceView` with `study = null`, `report = null`, `addenda = null` | Getters expose `execution` and `null` for `study`, `report` and `addenda` | [C7 common UML, lines 81–88](../../design/common/C7-common.puml#L81-L88), [C7 design, line 113](../../plans/C7-design.md#L113), `ReportWorkspaceView` Javadoc | `allowsNullStudyReportAndAddendaInWorkspaceView` |
-| TC09C-09 | Construct `DiagnosticReport` with a mutable `imageReferences` list (`["A1-IMG-1"]`), then mutate the caller list and attempt to mutate `getImageReferences()` | `getImageReferences()` keeps `["A1-IMG-1"]` unaffected by caller mutation and throws `UnsupportedOperationException` on modification | Plan Q11 (P10, Design), `DiagnosticReport` Javadoc | `copiesImageReferencesDefensivelyInDiagnosticReport` |
-| TC09C-10 | Construct `DiagnosticReport` with all 11 arguments `null` | Constructor does not validate or throw; all getters return `null` (including `imageReferences = null`) | Plan Q11 (P10, Design) | `acceptsUnvalidatedValuesInDiagnosticReportConstructor` |
-| TC09C-11 | Construct `Addendum` with all 5 arguments `null` | Constructor does not validate or throw; all getters return `null` | Plan Q11 (P10, Design) | `acceptsUnvalidatedValuesInAddendumConstructor` |
-| TC09C-12 | Construct `ReportableExecutionView` with all 4 arguments `null` | Constructor does not validate or throw; all getters return `null` | Plan Q11 (P10, Design) | `acceptsUnvalidatedValuesInReportableExecutionViewConstructor` |
-| TC09C-13 | Construct `ReportWorkspaceView` with a mutable `addenda` list (then mutate caller list and attempt to mutate `getAddenda()`), and construct another with all 4 arguments `null` | Non-null `addenda` is defensively copied and unmodifiable; all-`null` constructor does not validate or throw and keeps `addenda = null` | Plan Q11 (P10, Design), `ReportWorkspaceView` Javadoc | `copiesAddendaDefensivelyAndAllowsUnvalidatedValuesInWorkspaceView` |
+| TC09C-80 | Construct `DiagnosticReport` with a mutable `imageReferences` list (`["A1-IMG-1"]`), then mutate the caller list and attempt to mutate `getImageReferences()` | `getImageReferences()` keeps `["A1-IMG-1"]` unaffected by caller mutation and throws `UnsupportedOperationException` on modification | Plan Q11 (P10, Design), `DiagnosticReport` Javadoc | `copiesImageReferencesDefensivelyInDiagnosticReport` |
+| TC09C-81 | Construct `DiagnosticReport` with all 11 arguments `null` | Constructor does not validate or throw; all getters return `null` (including `imageReferences = null`) | Plan Q11 (P10, Design) | `acceptsUnvalidatedValuesInDiagnosticReportConstructor` |
+| TC09C-82 | Construct `Addendum` with all 5 arguments `null` | Constructor does not validate or throw; all getters return `null` | Plan Q11 (P10, Design) | `acceptsUnvalidatedValuesInAddendumConstructor` |
+| TC09C-83 | Construct `ReportableExecutionView` with all 4 arguments `null` | Constructor does not validate or throw; all getters return `null` | Plan Q11 (P10, Design) | `acceptsUnvalidatedValuesInReportableExecutionViewConstructor` |
+| TC09C-84 | Construct `ReportWorkspaceView` with a mutable `addenda` list (then mutate caller list and attempt to mutate `getAddenda()`), and construct another with all 4 arguments `null` | Non-null `addenda` is defensively copied and unmodifiable; all-`null` constructor does not validate or throw and keeps `addenda = null` | Plan Q11 (P10, Design), `ReportWorkspaceView` Javadoc | `copiesAddendaDefensivelyAndAllowsUnvalidatedValuesInWorkspaceView` |
 
 ## 5. Not covered / Not defined
 
 None — P3–P10 were confirmed by Implementation (Plan Q10) and Design (Plan Q11) on 29/11/2026 (#266) and are covered by
-`TC09S-63` to `TC09S-83` and `TC09C-09` to `TC09C-13`.
+`TC09S-63` to `TC09S-83` and `TC09C-80` to `TC09C-84`.

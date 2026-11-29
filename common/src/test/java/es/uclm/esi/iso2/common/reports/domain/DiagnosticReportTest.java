@@ -85,7 +85,7 @@ class DiagnosticReportTest {
     }
 
     @Test
-    @DisplayName("TC09C-09 copies image references defensively in diagnostic report")
+    @DisplayName("TC09C-80 copies image references defensively in diagnostic report")
     void copiesImageReferencesDefensivelyInDiagnosticReport() {
         LocalDateTime createdAt = LocalDateTime.of(2026, 11, 29, 9, 0, 0);
         List<String> mutableImages = new ArrayList<>(List.of("A1-IMG-1"));
@@ -100,7 +100,7 @@ class DiagnosticReportTest {
     }
 
     @Test
-    @DisplayName("TC09C-10 accepts unvalidated values in diagnostic report constructor")
+    @DisplayName("TC09C-81 accepts unvalidated values in diagnostic report constructor")
     void acceptsUnvalidatedValuesInDiagnosticReportConstructor() {
         DiagnosticReport report = new DiagnosticReport(null, null, null, null, null, null, null, null, null, null,
                 null);

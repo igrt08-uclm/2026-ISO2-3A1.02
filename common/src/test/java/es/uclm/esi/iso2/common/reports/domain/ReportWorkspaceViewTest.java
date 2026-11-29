@@ -53,7 +53,7 @@ class ReportWorkspaceViewTest {
     }
 
     @Test
-    @DisplayName("TC09C-13 copies addenda defensively and allows unvalidated values in workspace view")
+    @DisplayName("TC09C-84 copies addenda defensively and allows unvalidated values in workspace view")
     void copiesAddendaDefensivelyAndAllowsUnvalidatedValuesInWorkspaceView() {
         LocalDateTime now = LocalDateTime.of(2026, 11, 29, 10, 15, 30);
         Addendum first = new Addendum("ADD-0001", "REP-0001", "p1", now, "First");

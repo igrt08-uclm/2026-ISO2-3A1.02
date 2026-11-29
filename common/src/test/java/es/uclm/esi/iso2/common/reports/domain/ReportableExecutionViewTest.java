@@ -36,7 +36,7 @@ class ReportableExecutionViewTest {
     }
 
     @Test
-    @DisplayName("TC09C-12 accepts unvalidated values in reportable execution view constructor")
+    @DisplayName("TC09C-83 accepts unvalidated values in reportable execution view constructor")
     void acceptsUnvalidatedValuesInReportableExecutionViewConstructor() {
         ReportableExecutionView view = new ReportableExecutionView(null, null, null, null);
 

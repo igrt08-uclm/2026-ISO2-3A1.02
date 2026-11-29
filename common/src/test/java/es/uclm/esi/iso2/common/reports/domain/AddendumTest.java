@@ -33,7 +33,7 @@ class AddendumTest {
     }
 
     @Test
-    @DisplayName("TC09C-11 accepts unvalidated values in addendum constructor")
+    @DisplayName("TC09C-82 accepts unvalidated values in addendum constructor")
     void acceptsUnvalidatedValuesInAddendumConstructor() {
         Addendum addendum = new Addendum(null, null, null, null, null);
 
