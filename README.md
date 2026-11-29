@@ -11,7 +11,7 @@ A Java client–server application for the radiodiagnostics service of SESCAM. P
 | | |
 |---|---|
 | **Latest tagged version** | [v0.5.0](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/tree/v0.5.0) (26 November 2026): C5 Appointment planning (UC13, UC15 and UC14). C4 Clinical orders was tagged as [v0.4.0](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/tree/v0.4.0) (UC06 and UC07). |
-| **In progress** | Milestone 4: C6 Patient portal and C7 Execution and reports. Requirements, analysis and design are on `develop`. The next step is to assign implementation owners and sequence the required cross-component patches. |
+| **In progress** | Milestone 4: C6 Patient portal and C7 Execution and reports. Requirements, analysis and design are on `develop`, with the patches C1 1.2.5, C3 1.0.2 and C4 1.1.1. Pending: the patches of C5 ([#245](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/245)) and C2 ([#246](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/246)), and the implementation and testing of UC01, UC04, UC10 and UC09. |
 | **Delivery** | Version 1.0.0 on 15 December 2026 |
 
 The full calendar, with the component, use cases, versions and date of every iteration, is on the wiki page [Traceability and releases](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/wiki/Traceability-and-releases).
@@ -59,7 +59,7 @@ server/          Aggregator of the server submodules, one per component
 client/          Aggregator of the client submodules, one per component
   c1-access/       C1: Swing windows (IU_ classes) and Main, which starts the application
 doc/             Official UML models (PlantUML), analysis decisions, plans and tests
-  use-cases/     Use case diagrams (General_UC and C1–C5) in PlantUML (`.puml`)
+  use-cases/     Use case diagrams (General_UC and C1–C7) in PlantUML (`.puml`)
   analysis/      Analysis class diagram and UC sequence diagrams in PlantUML (`.puml`)
   design/        Design class diagrams (`.puml`), shared `common/` includes, and `.png` previews
   plans/         Plan of each use case or task, written before implementing it
