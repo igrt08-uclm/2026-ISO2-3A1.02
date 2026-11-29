@@ -313,8 +313,9 @@ public class IU_RecordExecution extends JPanel {
         return field.isEnabled() ? field.getText().trim() : "";
     }
 
-    /** Reads the same day again; the confirmation is only replaced if this fails. */
+    /** Reads the same day again and writes it in Date; the confirmation is only replaced if this fails. */
     private void reloadWorklist() {
+        txtDate.setText(DAY.format(loadedDate));
         try {
             List<ScheduleEntry> entries = procedureExecutionService.getMyWorklist(requester, loadedDate);
             showWorklist(entries);
