@@ -103,10 +103,14 @@ Tick each step with the hash of its commit. No tests: they are Adam's (rule 17).
       `feat(UC01): open my appointments from the welcome screen (#188)`.
 - [x] 5. (ca2f989) **Context:** the #188 line of `doc/plans/C6-context.md`. Commit
       `docs(UC01): state of the client sub-issue in the C6 context (#188)`.
-- [ ] 6. **Hand over to Adam:** fill *State for Adam*, update *Status*; no push.
+- [x] 6. **Hand over to Adam:** fill *State for Adam*, update *Status*; no push.
 
 ## State for Adam
-Filled in step 6.
+State of 29/11/2026, at the end of step 5. Steps 1 to 5 are committed (screen in `17dad21`, navigation in `db8413d`, the poms in `64228a4` and `b956e5f`); nothing is pushed yet.
+- Screen: `IU_PatientAppointments` in `client/c6-portal`, built with the contract `IPatientAppointmentService`; the constructor takes the service, the username, a `Predicate<String>` to confirm (pass a fake in tests) and the action of *Back*. Getters for the tests: the table, the status message and the three action buttons.
+- Navigation: `IU_Welcome` has a new 14-parameter constructor (the 13-parameter one delegates to it with `null`), so the existing tests still compile; the button *My appointments* (Alt+Y) appears only with `USE_PATIENT_PORTAL` and a non-null action.
+- The full build with JaCoCo fails only on the coverage of `common` (0.79 < 0.80, D-033) until Adam adds the tests of `common`; every module builds with `mvn -B -ntp verify -Djacoco.skip=true -pl client/c6-portal -am`. The dialog of the reschedule request cannot be reached by a headless test, so its lines may lower the coverage of `client-c6-portal`.
+- Texts and decisions chosen without asking Javier (his order of 29/11/2026) are Q1-Q9 above; the open texts (Q8) are checked by state, not by text.
 
 ## Cases to cover
 Expected texts come only from `C6-design.md:227-234`; where Q8 marks a text as open, check the state, not the text.
@@ -127,7 +131,7 @@ Expected texts come only from `C6-design.md:227-234`; where Q8 marks a text as o
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 6, hand over to Adam (fill *State for Adam*).
+- **Next step:** Javier reviews Q1-Q9 and pushes; Adam adds the tests of `common`, `server-c6-portal` and `client-c6-portal`; the pull requests only with a green build. Then UC04 (#190, #192, #191).
 - **Open questions:** to Javier, all of Q1-Q9 (chosen without asking, to review). To Design (Marcos and Denis):
   (a) the values of *Confirmed* (`Yes` / `No`); (b) where and how the empty list is shown; (c) the text of an
   unexpected error. To Ignacio: (d) the version `1.2.10-SNAPSHOT` of `client-c1-access`. Implementation: the dialog of Q6
