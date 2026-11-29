@@ -13,8 +13,8 @@ Answered by Javier on 29/11/2026.
 - **Q1 – New module and poms (rule 9)?** **A:** Yes: `server/c6-portal` (`artifactId` `server-c6-portal`), its
   `<module>` in `server/pom.xml` and its entry in the `dependencyManagement` of the parent `pom.xml`, in a separate
   build step (step 1). Permission granted for that step only.
-- **Q2 – Versions?** **A:** `server-c6-portal` `1.0.0-SNAPSHOT`; `common` from `1.13.0-SNAPSHOT` to `1.14.0-SNAPSHOT`
-  (`common/pom.xml:14`, `pom.xml:29`); parent stays `0.5.0` (the product version is the coordinator's).
+- **Q2 – Versions?** **A:** `server-c6-portal` `1.0.0-SNAPSHOT`; `common` from `1.14.0-SNAPSHOT` to `1.15.0-SNAPSHOT`
+  (Meeting 10: UC01 takes the next versions after UC10) (`common/pom.xml:14`, `pom.xml:29`); parent stays `0.5.0` (the product version is the coordinator's).
 - **Q3 – Contracts in `common`?** **A:** This sub-issue creates `es.uclm.esi.iso2.common.portal.{domain,contracts}`:
   `PatientAppointmentView`, `RescheduleRequest` (with `handled()`), `RescheduleRequestStatus`,
   `IPatientAppointmentService` (`C6-common.puml:4-43`, `C6-design.md:89-110`).
@@ -78,7 +78,7 @@ flowchart LR
 ## Files
 | File | Action | What |
 |---|---|---|
-| `common/pom.xml`, `pom.xml` | change | `common` `1.14.0-SNAPSHOT`; `server-c6-portal` `1.0.0-SNAPSHOT` in `dependencyManagement` (rule 9, granted) |
+| `common/pom.xml`, `pom.xml` | change | `common` `1.15.0-SNAPSHOT` (Meeting 10: UC01 takes the next versions after UC10); `server-c6-portal` `1.0.0-SNAPSHOT` in `dependencyManagement` (rule 9, granted) |
 | `server/pom.xml` | change | `<module>c6-portal</module>` (rule 9, granted) |
 | `server/c6-portal/pom.xml` | create | the module, depends only on `common` (and JUnit in test scope), as `server/c5-appointments/pom.xml` (rule 9, granted) |
 | `common/.../common/portal/package-info.java` | create | package Javadoc |
