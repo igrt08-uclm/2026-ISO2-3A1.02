@@ -60,9 +60,9 @@ From C7-design.md, *UC09 – DiagnosticReportService*; the texts of the errors a
 
 Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -B -ntp verify -Djacoco.skip=true` (Q5).
 
-- [ ] 1. `common`: `ReportStatus`, `DiagnosticReport`, `Addendum`, the two views, `IDiagnosticReportService`; `common` `1.15.0-SNAPSHOT`.
-- [ ] 2. `server`: report and addendum repositories; `server-c7-reports` `1.1.0-SNAPSHOT`.
-- [ ] 3. `server`: `DiagnosticReportService`.
+- [x] 1. `common`: `ReportStatus`, `DiagnosticReport`, `Addendum`, the two views, `IDiagnosticReportService`; `common` `1.15.0-SNAPSHOT`. (798d3ac)
+- [x] 2. `server`: report and addendum repositories; `server-c7-reports` `1.1.0-SNAPSHOT`. (8439888)
+- [x] 3. `server`: `DiagnosticReportService`. (b6bb4d1)
 - [ ] 4. Tests and their design, from the table of cases of Testing; `mvn -B -ntp clean verify` with coverage.
 - [ ] 5. Verification, line of #199 in `C7-context.md` and close of the plan.
 
@@ -77,7 +77,7 @@ Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -
 
 ## Status
 
-- **In progress:** step 1
-- **Next step:** step 1
+- **In progress:** nothing
+- **Next step:** step 4, tests of `DiagnosticReportService` and of the new classes of `common` once Testing gives the table of cases (Q5)
 - **Open questions:** none
 - **Last update:** 29/11/2026, David Calzado Olmo
