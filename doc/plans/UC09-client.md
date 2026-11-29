@@ -64,8 +64,8 @@ listed in the questions are copied from C7-design.md. Getters for the tests.
 
 Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -B -ntp verify -Djacoco.skip=true` (Q2).
 
-- [x] 0. Fast-forward the branch to `origin/develop` (one merge commit behind, same files) and commit this plan.
-- [x] 1. `IU_DiagnosticReports`; `client-c7-reports` `1.1.0-SNAPSHOT`. (5601f28)
+- [x] 0. Fast-forward the branch to `origin/develop` (one merge commit behind, same files) and commit this plan. (dae1825)
+- [x] 1. `IU_DiagnosticReports`; `client-c7-reports` `1.1.0-SNAPSHOT`. (5601f28, 9aa07c7)
 - [x] 2. `IU_Welcome`: <em>Diagnostic reports</em>. (00258ac)
 - [x] 3. `Main`: shared repository, service and screen; version of `client-c1-access`. (d1de6c2)
 - [ ] 4. Tests and their design, from the table of cases of Testing; `mvn -B -ntp clean verify` with coverage.
