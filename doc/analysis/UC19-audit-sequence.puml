@@ -11,8 +11,8 @@ entity "UserAccount" as UserAcc
 
 Admin -> IU : 1: enterFilters(dateRange, user, event, patient)
 IU -> Ctrl : 2: searchRecords(filters)
-Ctrl -> UserAcc : 3: hasRole(admin, SYSTEM_ADMINISTRATOR)
-alt administrator role granted
+Ctrl -> UserAcc : 3: hasPermission(admin, CONSULT_AUDIT)
+alt permission granted
   Ctrl -> Audit : 4: validateFilters(filters)
   alt valid filters
     Ctrl -> Audit : 5: search(filters)
