@@ -101,7 +101,8 @@ Adam's (rule 17).
       operations (one class implementing the whole contract, no stub, rule 5). Commit `dcb658f`.
 - [x] 6. **Context:** update the #192 line of `doc/plans/C6-context.md`. Commit
       `docs(UC04): state of the server sub-issue in the C6 context (#192)`. Commit `c0f5b4f`.
-- [ ] 7. **Hand over to Adam:** fill *State for Adam*, update *Status*; no push.
+- [x] 7. **Hand over to Adam:** fill *State for Adam*, update *Status*; no push. Commit
+      `docs(UC04): state for the tests (#192)` (the one that ticks this step).
 
 ## Risks
 - Versions may collide with another branch that takes `common` 1.17.0 (open question b): only step 1 would change.
@@ -111,10 +112,49 @@ Adam's (rule 17).
   entries (same as UC01).
 
 ## State for Adam
-To be filled at step 7.
+**Done (steps 1-6, no tests, no push):** on `feature/UC04-server` the server of UC04 is implemented. Last code
+commits: `21c8894` (poms), `89830a0` (domain), `ef247d2` (contract), `774acc2` (repositories), `dcb658f` (service),
+`14cebca` (Javadoc tags), `c0f5b4f` (C6 context).
+
+**Modules and classes**
+- `common` (1.17.0-SNAPSHOT), package `es.uclm.esi.iso2.common.portal`: `domain/SurveyAspect`, `domain/IncidentReport`,
+  `domain/SatisfactionSurvey` (immutable, unmodifiable `ratings`, `comments` never null) and
+  `contracts/IPatientFeedbackService` (`getMyAppointments`, `submitIncidentReport`, `submitSatisfactionSurvey`).
+- `server/c6-portal` (`server-c6-portal` 1.1.0-SNAPSHOT), package `es.uclm.esi.iso2.server.portal`:
+  `persistence/IIncidentReportRepository` + `InMemoryIncidentReportRepository`,
+  `persistence/ISatisfactionSurveyRepository` + `InMemorySatisfactionSurveyRepository` (both start empty),
+  `service/PatientFeedbackService` (two constructors: full, with repositories and `Clock`; and the short one with
+  in-memory repositories and `Clock.systemDefaultZone()`).
+- Dependencies to mock or fake: `IRoleManagementService` (C1), `IAuditRecorder` (C1), `IAppointmentService` (C5),
+  `ISystemParameterService` (C2); use a fixed `Clock` for the time cases.
+
+**Build**
+- Per module while tests are missing: `mvn -B -ntp verify -Djacoco.skip=true -pl server/c6-portal -am` filtered as in
+  `agents/token-efficiency.md`. Last run: `BUILD SUCCESS` (84 tests of the existing modules, none for UC04).
+- Full `mvn -B verify` will fail on the coverage check of `server-c6-portal` (and possibly of `common`) until Adam's
+  tests exist (Q8, D-033). This is expected, not a defect.
+
+**Do not touch:** production code, poms, `AGENTS.md`, `DECISIONS.md`, `agents/`, `doc/design/`; `PatientAppointmentService`
+(UC01) is untouched on purpose. Put the tests in `server/c6-portal/src/test/java` (same package as the class) and, if
+you test the domain classes, in `common/src/test/java`. If a test finds a defect in the code, report it in the pull
+request; do not fix the code in a test commit.
+
+**Decisions that fix the expected behaviour:** Q2 (survey for `EXECUTED` accepted provisionally), Q3 (order of the checks:
+permission, linked patient, blank id, not found, then for the survey cancelled, not past, already has survey, ratings,
+comments; ratings and comments errors come together in one `ValidationException`), Q4 (texts are trimmed; null
+comments saved as `""`), Q5 (ids `INC-%04d` / `SRV-%04d` from `findAll().size() + 1`), Q9 (no seed data).
+
+**Open questions that affect the tests (do not fix them in an assertion; check the error state or the keyword)**
+1. Survey for a past `EXECUTED` appointment: accepted today; `C6-design.md:41` vs `:216`. Open to Design (Marcos, Denis).
+2. Audit of rejected submissions: today only the permission denial (`ACCESS_DENIED`) is audited; a rejected report or
+   survey (validation error) leaves no audit entry. Not specified by Design; do not assert either way until decided.
+3. Incident report about a `CANCELLED` appointment: accepted today (any status, `C6-design.md:213`); confirm with Design.
+4. Versions `common` 1.17.0-SNAPSHOT and `server-c6-portal` 1.1.0-SNAPSHOT: to be confirmed by Ignacio.
+5. Coverage: `server-c6-portal` stays below the D-033 minimum (80 % lines, 70 % branches) until Adam's tests are in.
 
 ## Cases to cover
-Expected results come only from `C6-design.md` and #192; where a point is open, check the error state, not the text.
+Expected results come only from `C6-design.md:178-221` and #192, and the decisions Q1-Q9 above; where a point is open (see
+*State for Adam*), check the error state, not the text. No test is written by the implementation agent (rule 17).
 - Permission: with/without `USE_PATIENT_PORTAL` in each operation; denial registered as `ACCESS_DENIED`.
 - Linked patient: null, blank, valid.
 - Appointment id: null, blank, unknown, of another patient, own.
@@ -135,8 +175,9 @@ Expected results come only from `C6-design.md` and #192; where a point is open, 
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 7, hand over to Adam (fill *State for Adam*, update *Status*; no push).
+- **Next step:** Adam writes the JUnit tests from *Cases to cover* (rule 17). Nothing is pushed until Javier orders it; the pull request is opened by Adam.
 - **Open questions:** (a) to Design (Marcos and Denis): can a past `EXECUTED` appointment receive a survey
   (`C6-design.md:41` vs `:216`)? Provisional: yes. (b) to Ignacio: versions `common` 1.17.0-SNAPSHOT and
-  `server-c6-portal` 1.1.0-SNAPSHOT.
+  `server-c6-portal` 1.1.0-SNAPSHOT. (c) to Design: audit of rejected submissions and incident about a `CANCELLED`
+  appointment (see *State for Adam*).
 - **Last update:** 29/11/2026, Javier
