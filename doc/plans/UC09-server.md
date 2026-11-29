@@ -64,22 +64,22 @@ Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -
 - [x] 1. `common`: `ReportStatus`, `DiagnosticReport`, `Addendum`, the two views, `IDiagnosticReportService`; `common` `1.15.0-SNAPSHOT`. (798d3ac) Raised to `1.16.0-SNAPSHOT` after merging `develop` (Q4).
 - [x] 2. `server`: report and addendum repositories; `server-c7-reports` `1.1.0-SNAPSHOT`. (8439888)
 - [x] 3. `server`: `DiagnosticReportService`. (b6bb4d1)
-- [ ] 4. Tests and their design, from the table of cases of Testing; `mvn -B -ntp clean verify` with coverage.
-- [ ] 5. Verification, line of #199 in `C7-context.md` and close of the plan.
+- [x] 4. Tests and their design, from the table of cases of Testing; `mvn -B -ntp clean verify` with coverage. (4c61b25, fac262f, by Adam Gouram, Testing)
+- [x] 5. Verification, line of #199 in `C7-context.md` and close of the plan.
 
 ## Verification
 
-- [ ] A report is only created for an executed procedure of a patient assigned to the physician.
-- [ ] A report is validated by a physician who is not its author; a validated report is never edited, only completed with addenda.
-- [ ] Every report action is registered in the audit log (UC19).
-- [ ] Interfaces match the contracts of the approved design (Q6).
-- [ ] `mvn -B -ntp clean verify` is green.
+- [x] A report is only created for an executed procedure of a patient assigned to the physician (TC09S-27, 28 and 36).
+- [x] A report is validated by a physician who is not its author; a validated report is never edited, only completed with addenda (TC09S-29, 43, 48, 50, 55 and 62).
+- [x] Every report action is registered in the audit log (UC19): saved, validated, addendum, lists and denied access (TC09S-01, 03, 19, 38, 43 and 50). `openReport` registers nothing in C7, as designed; C2 registers `STUDY_ACCESSED` when the study is read.
+- [x] Interfaces match the contracts of the approved design (Q6): the six operations of `IDiagnosticReportService` are those of `common/C7-common.puml`.
+- [x] `mvn -B -ntp clean verify` is green on 29/11/2026 (`fac262f`): `DiagnosticReportServiceTest` 62 tests; `server-c7-reports` 98.6 % of lines and 98.1 % of branches; `common` 90.3 % and 86.4 %.
 - [ ] Outside the agent: links in the wiki, human review of the code and review of the tests.
 
 ## Status
 
 - **In progress:** nothing
-- **Next step:** step 4, tests of `DiagnosticReportService` and of the new classes of `common` once Testing gives the table of cases (Q5)
-- **Open questions:** none from steps 1 to 3 (both answered in Q9)
-- **Coverage:** `mvn -B -ntp clean verify` without tests of UC09 fails in `common` (77.6 % of lines, 68.2 % of branches; minimum 80 and 70), expected under Q5. `clean verify -Djacoco.skip=true` is green on 29/11/2026
+- **Next step:** pull request to `develop` when the member asks, and review by another member
+- **Open questions:** Design is asked to confirm the current behaviour that the tests do not assert (P3 to P10 of section 5 of the test design)
+- **Coverage:** met in every module; the only branch of `DiagnosticReportService` not covered is the `null` image (P5)
 - **Last update:** 29/11/2026, David Calzado Olmo
