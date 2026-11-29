@@ -97,9 +97,9 @@ Tick each step with the hash of its commit. No tests: they are Adam's (rule 17).
       constructor and the eight public methods of the design (`C6-client-design.puml:43-51`), the tabs of Q2, the
       controls of Q3-Q4, the enabled states of Q5, the mnemonics of Q6, the column of Q7, the behaviour of Q8 and the
       accessors of Q9, with Javadoc in English (rule 18). Commit `feat(UC04): screen of the incident reports and surveys (#191)`. (`f4400b3`)
-- [ ] 3. **client – navigation:** the new `IU_Welcome` constructor and button (Q1), and in `Main` the
+- [x] 3. **client – navigation:** the new `IU_Welcome` constructor and button (Q1), and in `Main` the
       `PatientFeedbackService`, `showPatientFeedback` and the call. Commit
-      `feat(UC04): open the patient feedback from the welcome screen (#191)`.
+      `feat(UC04): open the incident reports and surveys from the welcome screen (#191)`. (`738a730`)
 - [ ] 4. **Context:** the #191 line of `doc/plans/C6-context.md`. Commit
       `docs(UC04): state of the client sub-issue in the C6 context (#191)`.
 - [ ] 5. **Hand over to Adam:** fill *State for Adam*, update *Status*; no push.
@@ -135,7 +135,7 @@ text.
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 3: new `IU_Welcome` constructor and button (Q1) in `client/c1-access`, and `Main.showPatientFeedback`.
+- **Next step:** step 4: the #191 line of `doc/plans/C6-context.md`.
 - **Open questions:** To Design (Marcos and Denis): (a) the values of the column *Status* (Q7, the enum name for now);
   (b) the entry point of the screen (Q1, button on the welcome screen). To Ignacio: (c) the versions
   `client-c6-portal` `1.1.0-SNAPSHOT` and `client-c1-access` `1.2.13-SNAPSHOT`.
