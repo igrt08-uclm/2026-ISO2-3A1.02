@@ -339,22 +339,38 @@ public class IU_PatientFeedback extends JPanel {
         return row < 0 || row >= views.size() ? null : views.get(row);
     }
 
-    /** The table of appointments (for the tests). */
+    /**
+     * The table of appointments (for the tests).
+     *
+     * @return the table that lists the appointments of the patient
+     */
     public JTable getAppointmentsTable() {
         return table;
     }
 
-    /** The text of the message area (for the tests). */
+    /**
+     * The text of the message area (for the tests).
+     *
+     * @return the message currently shown in the status label
+     */
     public String getStatusMessage() {
         return lblStatus.getText();
     }
 
-    /** The <em>Submit incident report</em> button (for the tests). */
+    /**
+     * The <em>Submit incident report</em> button (for the tests).
+     *
+     * @return the button that sends the incident report
+     */
     public JButton getIncidentButton() {
         return btnIncident;
     }
 
-    /** The <em>Submit satisfaction survey</em> button (for the tests). */
+    /**
+     * The <em>Submit satisfaction survey</em> button (for the tests).
+     *
+     * @return the button that sends the satisfaction survey
+     */
     public JButton getSurveyButton() {
         return btnSurvey;
     }
