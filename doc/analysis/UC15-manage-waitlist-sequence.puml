@@ -16,31 +16,82 @@ entity "AuditLog" as Audit
 Staff -> IU : 1: selectTestType(testTypeId)
 IU -> Ctrl : 2: obtainWaitlist(testTypeId)
 Ctrl -> UserAcc : 3: hasPermission(staff, MANAGE_APPOINTMENTS)
-Ctrl -> Entry : 4: getEntries(testTypeId)
-Ctrl -> ApptCtrl : 5: obtainFreeSlots(testTypeId)
-Ctrl --> IU : 6: showWaitlist(entries, openings)
+alt permission granted
+  Ctrl -> Entry : 4: getEntries(testTypeId)
+  Ctrl -> ApptCtrl : 5: obtainFreeSlots(testTypeId)
+  alt waitlist and openings available
+    Ctrl --> IU : 6: showWaitlist(entries, openings)
+  else waitlist or openings empty
+    Ctrl --> IU : 6a: showEmptyState(entries, openings)
+  end
+else no permission
+  Ctrl -> Audit : 3a: register(staff, ACCESS_DENIED, MANAGE_APPOINTMENTS)
+  Ctrl --> IU : 3b: showError(accessDenied)
+end
 
 == Add or update waitlist entry ==
 Staff -> IU : 7: saveEntry(needId, tier)
 IU -> Ctrl : 8: saveEntry(needId, tier)
 Ctrl -> UserAcc : 9: hasPermission(staff, MANAGE_APPOINTMENTS)
-Ctrl -> Priority : 10: isConfiguredTier(tier)
-Ctrl -> Entry : 11: save(needId, tier, date)
-Ctrl -> Audit : 12: register(staff, WAITLIST_CHANGED, needId)
-Ctrl --> IU : 13: showConfirmation()
+alt permission granted
+  Ctrl -> Priority : 10: isConfiguredTier(tier)
+  alt configured priority tier
+    Ctrl -> Entry : 11: save(needId, tier, date)
+    Ctrl -> Audit : 12: register(staff, WAITLIST_CHANGED, needId)
+    Ctrl --> IU : 13: showConfirmation()
+  else tier is not a configured priority
+    Ctrl --> IU : 13a: showError(invalidTier)
+  end
+else no permission
+  Ctrl -> Audit : 9a: register(staff, ACCESS_DENIED, MANAGE_APPOINTMENTS)
+  Ctrl --> IU : 9b: showError(accessDenied)
+end
+
+== Remove waitlist entry (D-022) ==
+Staff -> IU : 7a: removeEntry(entryId)
+IU --> Staff : 7b: askConfirmation()
+alt staff confirms
+  IU -> Ctrl : 7c: removeEntry(entryId)
+  Ctrl -> UserAcc : 7d: hasPermission(staff, MANAGE_APPOINTMENTS)
+  alt permission granted
+    Ctrl -> Entry : 7e: markRemoved(entryId)
+    note right : status change only,\nnever deleted (D-022)
+    Ctrl -> Audit : 7f: register(staff, WAITLIST_REMOVED, entryId)
+    Ctrl --> IU : 7g: showConfirmation()
+  else no permission
+    Ctrl -> Audit : 7h: register(staff, ACCESS_DENIED, MANAGE_APPOINTMENTS)
+    Ctrl --> IU : 7i: showError(accessDenied)
+  end
+else staff does not confirm
+  Staff -> IU : 7j: declineRemoval()
+  note right of IU : nothing is sent, nothing changes
+end
 
 == Propose patient and fill opening ==
 Staff -> IU : 14: selectOpening(opening)
 IU -> Ctrl : 15: proposePatient(opening)
 Ctrl -> Entry : 16: getFirstSuitable(testTypeId, opening)
-Ctrl --> IU : 17: showProposal(entry)
+alt suitable patient found
+  Ctrl --> IU : 17: showProposal(entry)
+else no suitable patient
+  Ctrl --> IU : 17a: showNoSuitablePatient()
+end
 
 Staff -> IU : 18: confirmBooking(entryId, opening)
 IU -> Ctrl : 19: fillOpening(entryId, opening)
 Ctrl -> UserAcc : 20: hasPermission(staff, MANAGE_APPOINTMENTS)
-Ctrl -> ApptCtrl : 21: <<include>> book(needId, opening)
-Ctrl -> Entry : 22: close(entryId)
-Ctrl -> Audit : 23: register(staff, OPENING_FILLED, entryId)
-Ctrl --> IU : 24: showConfirmation(appointment)
+alt permission granted
+  Ctrl -> ApptCtrl : 21: <<include>> book(needId, opening)
+  alt opening still free
+    Ctrl -> Entry : 22: close(entryId)
+    Ctrl -> Audit : 23: register(staff, OPENING_FILLED, entryId)
+    Ctrl --> IU : 24: showConfirmation(appointment)
+  else opening no longer free
+    Ctrl --> IU : 24a: showError(slotUnavailable)
+  end
+else no permission
+  Ctrl -> Audit : 20a: register(staff, ACCESS_DENIED, MANAGE_APPOINTMENTS)
+  Ctrl --> IU : 20b: showError(accessDenied)
+end
 
 @enduml

@@ -10,21 +10,42 @@ entity "UserAccount" as UserAcc
 entity "Patient" as Patient
 entity "AuditLog" as Audit
 
+== Search patients ==
 Staff -> IU : 1: searchPatient(filters)
 IU -> Ctrl : 2: searchPatients(filters)
 Ctrl -> UserAcc : 3: hasPermission(staff, MANAGE_PATIENTS)
-Ctrl -> Patient : 4: search(filters)
-Ctrl -> Audit : 5: register(staff, PATIENT_ACCESSED, patientIds)
-Ctrl --> IU : 6: showPatients(patients)
+alt permission granted
+  Ctrl -> Patient : 4: search(filters)
+  Ctrl -> Audit : 5: register(staff, PATIENT_ACCESSED, patientIds)
+  Ctrl --> IU : 6: showPatients(patients)
+else no permission
+  Ctrl -> Audit : 3a: register(staff, ACCESS_DENIED, MANAGE_PATIENTS)
+  Ctrl --> IU : 3b: showError(accessDenied)
+end
 
+== Register or modify patient ==
 Staff -> IU : 7: enterPatientData(patientId, patientData)
 IU -> Ctrl : 8: savePatient(patientId, patientData)
 Ctrl -> UserAcc : 9: hasPermission(staff, MANAGE_PATIENTS)
-Ctrl -> Patient : 10: validate(patientData)
-Ctrl -> Patient : 11: findByIdentifier(identifier)
-Ctrl -> Patient : 12a: create(patientData)
-Ctrl -> Patient : 12b: update(patientId, patientData)
-Ctrl -> Audit : 13: register(staff, PATIENT_REGISTERED | PATIENT_MODIFIED, patientId)
-Ctrl --> IU : 14: showConfirmation(patient)
+alt permission granted
+  Ctrl -> Patient : 10: validate(patientData)
+  Ctrl -> Patient : 11: findByIdentifier(identifier)
+  alt valid data and no duplicate identifier
+    alt new patient
+      Ctrl -> Patient : 12a: create(patientData)
+    else existing patient
+      Ctrl -> Patient : 12b: update(patientId, patientData)
+    end
+    Ctrl -> Audit : 13: register(staff, PATIENT_REGISTERED | PATIENT_MODIFIED, patientId)
+    Ctrl --> IU : 14: showConfirmation(patient)
+  else required field missing or invalid
+    Ctrl --> IU : 14a: showError(validationErrors)
+  else patient with the same identifier already exists
+    Ctrl --> IU : 14b: showExistingPatient(existingPatient)
+  end
+else no permission
+  Ctrl -> Audit : 9a: register(staff, ACCESS_DENIED, MANAGE_PATIENTS)
+  Ctrl --> IU : 9b: showError(accessDenied)
+end
 
 @enduml

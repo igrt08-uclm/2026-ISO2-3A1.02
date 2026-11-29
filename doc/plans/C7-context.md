@@ -8,7 +8,7 @@
 |---|---|
 | **Component** | C7 Execution and reports · module `c7-reports` · UC10 → 1.0.0, UC09 → 1.1.0 ([agents/components.md](../../agents/components.md)) |
 | **Iteration** | It7 · Milestone 4 · component issue #193 |
-| **Last update** | 25/11/2026, Denis Ionescu, pull request #225 (design) |
+| **Last update** | 29/11/2026, status of the design (#225) and of the dependency on UC14 |
 
 ## Decisions that apply
 - D-011 – Only UC10 and UC09 are modelled in It7 (AN-C7 D56).
@@ -43,11 +43,11 @@
 ## Sub-issues
 | Issue | Branch | Status |
 |---|---|---|
-| #195 UC10 – Client (C7 v1.0.0) | `feature/UC10-client` | open |
-| #196 UC10 – Server (C7 v1.0.0) | `feature/UC10-server` | open |
+| #195 UC10 – Client (C7 v1.0.0) | `feature/UC10-client` | code, tests (TC10C-04 to 40) and automated verification done on 29/11; manual check and merge pending |
+| #196 UC10 – Server (C7 v1.0.0) | `feature/UC10-server` | code, tests (TC10S-01 to 49, TC10C-01 to 03) and verification done on 29/11; pull request pending |
 | #198 UC09 – Client (C7 v1.1.0) | `feature/UC09-client` | open |
 | #199 UC09 – Server (C7 v1.1.0) | `feature/UC09-server` | open |
-| #193 C7 design (UC10, UC09) | `feature/c7-design` | PR #225 open |
+| #193 C7 design (UC10, UC09) | `feature/c7-design` | merged in #225 |
 
 ## Links
 - Use case issues: #194 (UC10), #197 (UC09) · analysis: [AN-C7-DECISIONS.md](../analysis/AN-C7-DECISIONS.md),
@@ -56,4 +56,4 @@
 ## Discrepancies between sources
 - AN-C7 D59 proposes a new association `Patient * — 1 UserAccount`; the design uses the existing
   `Appointment.physician` instead (C7-design Q3). AN-C7 D59 stays *To confirm* until the team approves the design.
-- UC10 depends on UC14 (`getPhysicianWorklist`), which is designed in C5 but not yet implemented.
+- UC10 depends on UC14 (`getPhysicianWorklist`, merged in #238 and #239); its access for `RECORD_EXECUTIONS` comes in the patch of C5 (#245).
