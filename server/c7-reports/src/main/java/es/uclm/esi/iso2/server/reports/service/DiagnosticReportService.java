@@ -167,8 +167,9 @@ public class DiagnosticReportService implements IDiagnosticReportService {
         } else if (impression.length() > MAX_REPORT_TEXT_LENGTH) {
             errors.add("The impression must be at most " + MAX_REPORT_TEXT_LENGTH + " characters");
         }
-        errors.addAll(imageErrors(requester, execution, images));
         throwIfAny(errors);
+        // Images go last: a rejected call must not read the study in RIS/PACS (D58)
+        throwIfAny(imageErrors(requester, execution, images));
         DiagnosticReport draft = new DiagnosticReport(
                 existing == null ? nextReportId() : existing.getReportId(),
                 executionId,
