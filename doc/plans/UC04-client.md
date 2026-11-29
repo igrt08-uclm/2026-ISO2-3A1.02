@@ -91,8 +91,8 @@ Tick each step with the hash of its commit. No tests: they are Adam's (rule 17).
 | 4 | Context line of #191 | doc | docs | `doc/plans/C6-context.md` |
 | 5 | Hand over to Adam (no push) | doc | docs | this plan |
 
-- [ ] 1. **Build (rule 9, Q10):** `client-c6-portal` `1.1.0-SNAPSHOT` (its pom and the root `dependencyManagement`) and
-      `client-c1-access` `1.2.13-SNAPSHOT`. Commit `build(UC04): versions of the patient feedback client (#191)`.
+- [x] 1. **Build (rule 9, Q10):** `client-c6-portal` `1.1.0-SNAPSHOT` (its pom and the root `dependencyManagement`) and
+      `client-c1-access` `1.2.13-SNAPSHOT`. Commit `build(UC04): versions of the patient feedback client (#191)`. (`46cae09`)
 - [ ] 2. **client – screen:** `IU_PatientFeedback` in `es.uclm.esi.iso2.client.portal.presentation` with the
       constructor and the eight public methods of the design (`C6-client-design.puml:43-51`), the tabs of Q2, the
       controls of Q3-Q4, the enabled states of Q5, the mnemonics of Q6, the column of Q7, the behaviour of Q8 and the
@@ -135,7 +135,7 @@ text.
 
 ## Status
 - **In progress:** nothing
-- **Next step:** Javier approves the plan; then step 1 (poms).
+- **Next step:** step 2: `IU_PatientFeedback` in `client/c6-portal` (`es.uclm.esi.iso2.client.portal.presentation`).
 - **Open questions:** To Design (Marcos and Denis): (a) the values of the column *Status* (Q7, the enum name for now);
   (b) the entry point of the screen (Q1, button on the welcome screen). To Ignacio: (c) the versions
   `client-c6-portal` `1.1.0-SNAPSHOT` and `client-c1-access` `1.2.13-SNAPSHOT`.
