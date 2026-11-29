@@ -19,5 +19,6 @@
     <module>c3-patients</module>
     <module>c4-orders</module>
     <module>c5-appointments</module>
+    <module>c7-reports</module>
   </modules>
 </project>

@@ -65,6 +65,11 @@
       </dependency>
       <dependency>
         <groupId>es.uclm.esi.iso2</groupId>
+        <artifactId>client-c7-reports</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>es.uclm.esi.iso2</groupId>
         <artifactId>client-c3-patients</artifactId>
         <version>1.0.0</version>
       </dependency>
