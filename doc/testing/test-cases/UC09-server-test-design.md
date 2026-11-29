@@ -11,8 +11,9 @@ JUnit 6 test classes: `DiagnosticReportServiceTest` under
 [#199](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/199) establish the requirements.
 **R1–R8** refer to the eight numbered rules under
 [UC09 – DiagnosticReportService](../../plans/C7-design.md#uc09--diagnosticreportservice), including the shared
-validation rule immediately above them. **Plan Q2, Q3, Q6, Q7, Q8** refer to the answers recorded in
-[UC09 server plan](../../plans/UC09-server.md#questions-and-answers) (David Calzado Olmo, 29/11/2026) and the handoff
+validation rule immediately above them. **Plan Q2, Q3, Q6, Q7, Q8, Q9** refer to the answers recorded in
+[UC09 server plan](../../plans/UC09-server.md#questions-and-answers) (David Calzado Olmo and Denis Ionescu, 29/11/2026;
+Q9 implemented in commit `a602fca`) and the handoff
 comment on [#199](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/199). **D57–D67** refer to
 [AN-C7](../../analysis/AN-C7-DECISIONS.md). **Common** refers to
 [C7-common.puml, lines 38–99](../../design/common/C7-common.puml#L38-L99), **Server** to
@@ -82,14 +83,14 @@ are returned by C3 and C2 doubles. When RIS/PACS is active, `getStudy(requester,
   `not assigned`).
 - **Each use, `saveDraft`:** creation (`REP-0001`, `REP-0002`), draft update preserving identity/author/creation date
   (Plan Q8), `null`/empty/valid/invalid/RIS-down images, length boundaries (`4000` vs `4001`) for findings and
-  impression, stop-early on blank/unknown `executionId` (Plan Q7), and multi-error aggregation without images (to avoid
-  open point P1).
+  impression, stop-early on blank/unknown `executionId` (Plan Q7), multi-error aggregation across non-image checks, and
+  skipping `getStudy` when any earlier check fails (Plan Q9, `TC09S-60`–`TC09S-62`).
 - **Each use, `validateReport` and `addAddendum`:** valid transitions, boundaries (`2000` vs `2001`), stop-early on
   blank/unknown `reportId` (Plan Q7), every isolated rejection, and combined multi-error rejections (`TC09S-49`,
   `TC09S-59`).
-- **Totals:** 59 service cases (`TC09S-01` to `TC09S-59`: 5 reportable executions, 13 open report, 19 save draft, 5
+- **Totals:** 62 service cases (`TC09S-01` to `TC09S-62`: 5 reportable executions, 13 open report, 22 save draft, 5
   reports to validate, 7 validate report, 10 add addendum) and 8 common-domain cases (`TC09C-01` to `TC09C-08`). Blank
-  inputs cover both `null` and `""` (7 cases with two blank inputs each → 66 service input combinations).
+  inputs cover both `null` and `""` (7 cases with two blank inputs each → 69 service input combinations).
 
 ## 3. Coverage (white box planned from the design)
 
@@ -109,13 +110,15 @@ These are coverage targets for the planned JUnit cases on `DiagnosticReportServi
 | `openReport`: `report == null` (addenda list) | 06 | 07, 08 |
 | `loadStudy`: `getStudy` throws `ValidationException` (`openReport` / `saveDraft`) | 10 / 34 | 06 / 21 |
 | `saveDraft`: `imageReferences == null` | 20 | 19, 21 |
-| `saveDraft`: `!Objects.equals(execution.getPhysician(), requester)` | 28, 36 | 19 |
-| `saveDraft`: `existing != null && existing.getStatus() == VALIDATED` | 29, 37 | 19, 22 |
-| `saveDraft`: `findings` blank / `findings.length() > 4000` | 30 / 31 | 19 / 23 |
+| `saveDraft`: `!Objects.equals(execution.getPhysician(), requester)` | 28, 36, 60 | 19 |
+| `saveDraft`: `existing != null && existing.getStatus() == VALIDATED` | 29, 37, 62 | 19, 22 |
+| `saveDraft`: `findings` blank / `findings.length() > 4000` | 30, 61 / 31 | 19 / 23 |
 | `saveDraft`: `impression` blank / `impression.length() > 4000` | 32 / 33 | 19 / 23 |
+| `saveDraft`: `throwIfAny(errors)` before image check (Plan Q9) | 27, 36, 60, 61, 62 | 19, 21, 34, 35 |
 | `imageErrors`: `images.isEmpty()` | 19, 20 | 21, 34, 35 |
 | `imageErrors`: `study == null` | 34 | 21, 35 |
 | `imageErrors`: image not in study | 35 | 21 |
+| `saveDraft`: `throwIfAny(imageErrors)` after pre-checks pass (Plan Q9) | 34, 35 | 19, 20, 21 |
 | `saveDraft`: `existing == null` (new draft vs update) | 19, 20 | 22 |
 | `getReportsToValidate`: `!Objects.equals(report.getAuthor(), requester)` | 38 | 38, 39 |
 | `getReportsToValidate`: `row` catches `ValidationException` (C3 / C2) | 41, 42 | 38 |
@@ -135,6 +138,7 @@ These are coverage targets for the planned JUnit cases on `DiagnosticReportServi
 | `openReport`: `reviewMode` | `C1: report != null` AND `C2: status == DRAFT` AND `C3: author != requester` | `09` vs `15` (`C1`), `09` vs `16` (`C2`), `09` vs `17` (`C3`) |
 | `openReport`: access denied | `C1: !authorMode` AND `C2: !reviewMode` | `15` vs `06` (`C1`: author flips outcome), `15` vs `09` (`C2`: review flips outcome) |
 | `saveDraft`: already validated | `C1: existing != null` AND `C2: existing.status == VALIDATED` | `29` vs `19` (`C1`: no report vs validated), `29` vs `22` (`C2`: draft vs validated) |
+| `saveDraft`: image check invokes `getStudy` (Plan Q9) | `C1: pre-image checks pass` AND `C2: !images.isEmpty()` | `21` vs `60, 61, 62` (`C1`: pre-image rejection skips `getStudy`), `21` vs `19, 20` (`C2`: empty/null images skips `getStudy`) |
 | `blank(text)` | `C1: text == null` OR `C2: text.isBlank()` | `12/25/30/32/45/53/57` (`null` vs valid for `C1`; `""` vs valid for `C2`) |
 
 *(Note: in `imageErrors`, `image == null || !study.getImageReferences().contains(image)` has a `null`-element branch whose
@@ -154,7 +158,7 @@ string of exactly `n` repetitions of `x`.
 
 | ID | Operation | Inputs and precondition | Expected result and postcondition | Source | Planned JUnit method |
 |---|---|---|---|---|---|
-| TC09S-01 | `getMyReportableExecutions` | `p1`. Own performed `E1` (`08:00`, `P1`, `T1`, no report), `E2` (`09:00`, `P2`, `T2`, `R2` DRAFT), `E3` (`10:00`, `P1`, `T1`, `R3` VALIDATED); own unperformed `E4`; `p2`'s performed `E5` | Returns `[E3, E2, E1]` newest-first with full patient names, test type names and reports (`R3`, `R2`, `null`); excludes `E4` and `E5`. Audits `(p1, REPORTS_ACCESSED, PATIENTS:<P1 and P2 joined by ,>)` (order not asserted; see section 5). No write | R1, R2, D57, D58, D62, Common, Seq 3–8 | `returnsOwnPerformedExecutionsNewestFirst` |
+| TC09S-01 | `getMyReportableExecutions` | `p1`. Own performed `E1` (`08:00`, `P1`, `T1`, no report), `E2` (`09:00`, `P2`, `T2`, `R2` DRAFT), `E3` (`10:00`, `P1`, `T1`, `R3` VALIDATED); own unperformed `E4`; `p2`'s performed `E5` | Returns `[E3, E2, E1]` newest-first with full patient names, test type names and reports (`R3`, `R2`, `null`); excludes `E4` and `E5`. Audits `(p1, REPORTS_ACCESSED, PATIENTS:P1,P2)` (distinct patient ids in the order of the returned list, joined by `,`). No write | R1, R2, Plan Q9, D57, D58, D62, Common, Seq 3–8 | `returnsOwnPerformedExecutionsNewestFirst` |
 | TC09S-02 | `getMyReportableExecutions` | `p1`. Only unperformed `E4` and `p2`'s `E5` in repository | Returns empty list. Audits `(p1, REPORTS_ACCESSED, PATIENTS:)` (see section 5). No write | R1, R2, D58, Common | `returnsEmptyReportableExecutionsList` |
 | TC09S-03 | `getMyReportableExecutions` | `staff` | Deny | R1, D57, D58, #199, Seq 3a | `deniesReportableExecutionsWithoutPermission` |
 | TC09S-04 | `getMyReportableExecutions` | `p1`. Own performed `E1`; C3 `getPatient(p1, P1)` throws `ValidationException` | Throws `IllegalStateException` wrapping the `ValidationException`. No C7 audit or write | Plan Q3, #199 comment | `wrapsMissingPatientInReportableExecutions` |
@@ -213,11 +217,14 @@ string of exactly `n` repetitions of `x`.
 | TC09S-57 | `addAddendum` | `p1`, own `VALIDATED` `REP-0001`, text `null` or `""` | VE: `"The addendum text is required"`. No addendum stored, no audit | R8, #199, Seq 48c | `requiresAddendumText` |
 | TC09S-58 | `addAddendum` | `p1`, own `VALIDATED` `REP-0001`, `2001×a` | VE: `"The addendum must be at most 2000 characters"`. No addendum stored, no audit | R8 | `rejectsLongAddendumText` |
 | TC09S-59 | `addAddendum` | `p2`, `DRAFT` `REP-0001` (execution `E1` belongs to `p1`), `""` | One VE: `"The report is still a draft; edit the draft instead"`, `"The patient of report REP-0001 is not assigned to you"` and `"The addendum text is required"`. No addendum stored, no audit | Shared rule, R8, Plan Q7 | `collectsDraftUnassignedAndBlankTextErrorsOnAddendum` |
+| TC09S-60 | `saveDraft` | `p2`, `p1`'s performed `E1`, `"Normal chest"`, `"No acute findings"`, `["A1-IMG-1"]` | VE with only `"The patient of procedure E1 is not assigned to you"`; `getStudy` NOT called (no `STUDY_ACCESSED`); nothing stored, no audit | Plan Q9, R3, R5, D58 | `skipsGetStudyWhenUnassignedOnSaveDraft` |
+| TC09S-61 | `saveDraft` | `p1`, `E1`, `""`, `"No acute findings"`, `["OTHER-IMG-9"]` | VE with only `"The findings are required"` (image errors are not reported when another check fails); `getStudy` NOT called; nothing stored, no audit | Plan Q9, R5, D58 | `skipsGetStudyWhenFindingsInvalidOnSaveDraft` |
+| TC09S-62 | `saveDraft` | `p1`, own `E1` with `VALIDATED` `REP-0001`, `"New findings"`, `"New impression"`, `["A1-IMG-1"]` | VE with only `"The report is validated and cannot be edited; add an addendum instead"`; `getStudy` NOT called; `REP-0001` unchanged, no audit | Plan Q9, R5, D58 | `skipsGetStudyWhenReportAlreadyValidatedOnSaveDraft` |
 
 ### Common classes of UC09
 
 The DTOs hold data; the service enforces the domain rules in R1–R8. `IDiagnosticReportService` declares the six
-operations and exceptions, exercised by `TC09S-01` to `TC09S-59`.
+operations and exceptions, exercised by `TC09S-01` to `TC09S-62`.
 
 | ID | Class and input | Expected result and postcondition | Source | Planned JUnit method |
 |---|---|---|---|---|
@@ -235,16 +242,6 @@ operations and exceptions, exercised by `TC09S-01` to `TC09S-59`.
 The following points are not fixed by `doc/plans/C7-design.md`, `doc/plans/UC09-server.md` or `#197`/`#199`. None of
 their current behaviours are asserted in the test cases above until Design confirms them.
 
-- **P1. `getStudy` called before rejecting `saveDraft` (open point in `UC09-server.md` Status & `#199`).** Current
-  behaviour (David, 29/11), not asserted until Design confirms it: `saveDraft` with non-empty `imageReferences` calls
-  `integrationManagementService.getStudy` even when the call is already rejected (not performed, not assigned or already
-  validated), so C2 registers `STUDY_ACCESSED` (the design does not fix the validation order; Plan Q7). Multi-error
-  cases `TC09S-36` and `TC09S-37` pass an empty image list so they do not depend on this behaviour.
-- **P2. Order of patient IDs in `PATIENTS:` audit target (open point in `UC09-server.md` Status & `#199`).** Current
-  behaviour (David, 29/11), not asserted until Design confirms it: `getMyReportableExecutions` builds `"PATIENTS:" +`
-  the distinct patient IDs in the order of the returned list (newest execution first, keeping the first occurrence of
-  each patient ID); `C7-design.md` only says they are joined by `,`. `TC09S-01` asserts only the set of comma-separated
-  IDs, not their order.
 - **P3. Error message ordering in multi-error `ValidationException`.** Current behaviour (David, 29/11), not asserted
   until Design confirms it: errors are collected in check order (not performed → not assigned → validated → findings →
   impression → images in `saveDraft`; already validated → own report in `validateReport`; draft → not assigned → text in
