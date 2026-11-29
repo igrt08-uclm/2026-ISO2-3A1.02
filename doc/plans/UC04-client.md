@@ -93,10 +93,10 @@ Tick each step with the hash of its commit. No tests: they are Adam's (rule 17).
 
 - [x] 1. **Build (rule 9, Q10):** `client-c6-portal` `1.1.0-SNAPSHOT` (its pom and the root `dependencyManagement`) and
       `client-c1-access` `1.2.13-SNAPSHOT`. Commit `build(UC04): versions of the patient feedback client (#191)`. (`46cae09`)
-- [ ] 2. **client – screen:** `IU_PatientFeedback` in `es.uclm.esi.iso2.client.portal.presentation` with the
+- [x] 2. **client – screen:** `IU_PatientFeedback` in `es.uclm.esi.iso2.client.portal.presentation` with the
       constructor and the eight public methods of the design (`C6-client-design.puml:43-51`), the tabs of Q2, the
       controls of Q3-Q4, the enabled states of Q5, the mnemonics of Q6, the column of Q7, the behaviour of Q8 and the
-      accessors of Q9, with Javadoc in English (rule 18). Commit `feat(UC04): screen of the patient feedback (#191)`.
+      accessors of Q9, with Javadoc in English (rule 18). Commit `feat(UC04): screen of the incident reports and surveys (#191)`. (`f4400b3`)
 - [ ] 3. **client – navigation:** the new `IU_Welcome` constructor and button (Q1), and in `Main` the
       `PatientFeedbackService`, `showPatientFeedback` and the call. Commit
       `feat(UC04): open the patient feedback from the welcome screen (#191)`.
@@ -135,7 +135,7 @@ text.
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 2: `IU_PatientFeedback` in `client/c6-portal` (`es.uclm.esi.iso2.client.portal.presentation`).
+- **Next step:** step 3: new `IU_Welcome` constructor and button (Q1) in `client/c1-access`, and `Main.showPatientFeedback`.
 - **Open questions:** To Design (Marcos and Denis): (a) the values of the column *Status* (Q7, the enum name for now);
   (b) the entry point of the screen (Q1, button on the welcome screen). To Ignacio: (c) the versions
   `client-c6-portal` `1.1.0-SNAPSHOT` and `client-c1-access` `1.2.13-SNAPSHOT`.
