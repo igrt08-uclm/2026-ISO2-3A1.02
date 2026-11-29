@@ -19,13 +19,16 @@ import java.util.regex.Pattern;
  * Manages the demographic data of the patients (UC12). Every operation checks that the requester is an active user
  * with the permission {@code MANAGE_PATIENTS}, validates the data, never deletes, and registers every access and
  * change in the audit log (D26). The search and the read of a patient also accept an active user with
- * {@code ORDER_PROCEDURES} (UC06 and UC07) or {@code MANAGE_APPOINTMENTS} (UC13, UC15 and UC14). The server gives
- * each patient its id ({@code P-0001}, {@code P-0002}...).
+ * {@code ORDER_PROCEDURES} (UC06 and UC07) or {@code MANAGE_APPOINTMENTS} (UC13, UC15 and UC14); the read of a
+ * patient also accepts {@code RECORD_EXECUTIONS} (UC10) and {@code WRITE_REPORTS} (UC09). The server gives each
+ * patient its id ({@code P-0001}, {@code P-0002}...).
  */
 public class PatientService implements IPatientService {
     private static final String MANAGE_PATIENTS = "MANAGE_PATIENTS";
     private static final String ORDER_PROCEDURES = "ORDER_PROCEDURES";
     private static final String MANAGE_APPOINTMENTS = "MANAGE_APPOINTMENTS";
+    private static final String RECORD_EXECUTIONS = "RECORD_EXECUTIONS";
+    private static final String WRITE_REPORTS = "WRITE_REPORTS";
     private static final String ACCESSED = "PATIENT_ACCESSED";
     private static final String REGISTERED = "PATIENT_REGISTERED";
     private static final String MODIFIED = "PATIENT_MODIFIED";
@@ -99,7 +102,7 @@ public class PatientService implements IPatientService {
 
     @Override
     public Patient getPatient(String requester, String patientId) throws AccessDeniedException, ValidationException {
-        checkReadPermission(requester, resourceOf(patientId));
+        checkPatientReadPermission(requester, resourceOf(patientId));
         Patient patient = existing(patientId);
         auditRecorder.register(requester, ACCESSED, resourceOf(patientId));
         return patient;
@@ -190,6 +193,27 @@ public class PatientService implements IPatientService {
         if (!roleManagementService.hasPermission(requester, MANAGE_PATIENTS)
                 && !roleManagementService.hasPermission(requester, ORDER_PROCEDURES)
                 && !roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS)) {
+            auditRecorder.register(requester, ACCESS_DENIED, resource);
+            throw new AccessDeniedException(requester);
+        }
+    }
+
+    /**
+     * Checks the read of one patient: the requester must be an active user with {@code MANAGE_PATIENTS},
+     * {@code ORDER_PROCEDURES}, {@code MANAGE_APPOINTMENTS}, {@code RECORD_EXECUTIONS} (UC10) or
+     * {@code WRITE_REPORTS} (UC09); if not, the denial is registered with the resource and the access is denied. The
+     * search does not accept the last two ({@link #checkReadPermission(String, String)}).
+     *
+     * @param requester the username of the user who reads; it may be {@code null}
+     * @param resource the resource that is read, registered if the access is denied
+     * @throws AccessDeniedException if the requester has none of the five permissions
+     */
+    private void checkPatientReadPermission(String requester, String resource) throws AccessDeniedException {
+        if (!roleManagementService.hasPermission(requester, MANAGE_PATIENTS)
+                && !roleManagementService.hasPermission(requester, ORDER_PROCEDURES)
+                && !roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS)
+                && !roleManagementService.hasPermission(requester, RECORD_EXECUTIONS)
+                && !roleManagementService.hasPermission(requester, WRITE_REPORTS)) {
             auditRecorder.register(requester, ACCESS_DENIED, resource);
             throw new AccessDeniedException(requester);
         }
