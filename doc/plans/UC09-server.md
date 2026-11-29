@@ -79,5 +79,8 @@ Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -
 
 - **In progress:** nothing
 - **Next step:** step 4, tests of `DiagnosticReportService` and of the new classes of `common` once Testing gives the table of cases (Q5)
-- **Open questions:** none
+- **Open questions:** not blocking, for the table of cases; the tests should not assert them until Design decides:
+  - `saveDraft` with images calls `getStudy` even when the call is already rejected (not assigned, not performed or validated), so C2 registers `STUDY_ACCESSED` (the design does not fix the order; Q7).
+  - The patient ids of the `PATIENTS:` audit target follow the order of the list (newest execution first); the design only says "joined by `,`".
+- **Coverage:** `mvn -B -ntp clean verify` without tests of UC09 fails in `common` (77.6 % of lines, 68.2 % of branches; minimum 80 and 70), expected under Q5. `clean verify -Djacoco.skip=true` is green on 29/11/2026
 - **Last update:** 29/11/2026, David Calzado Olmo
