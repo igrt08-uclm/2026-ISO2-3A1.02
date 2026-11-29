@@ -13,7 +13,7 @@
 - **Q1 – The branch was 2 commits behind `develop` with no commits of its own.** **A:** Fast-forward it to `develop` (`1c9c312`) (David Calzado Olmo, 29/11/2026).
 - **Q2 – `DiagnosticReportService` reads the executions that UC10 stores, and `Main` builds the service of UC10 with a private repository.** **A:** Both constructors of `DiagnosticReportService` receive the `IProcedureExecutionRepository`; no default one is created for it. `Main` gives the same instance to both services in the client, #198 (David Calzado Olmo, 29/11/2026).
 - **Q3 – `getMyReportableExecutions` and `getReportsToValidate` only declare `AccessDeniedException`, but `getPatient` and `getTestType` also throw `ValidationException`.** **A:** It is turned into an `IllegalStateException`: patients and test types are never deleted (D-022), so it can only be a programming error (David Calzado Olmo, 29/11/2026).
-- **Q4 – Versions?** **A:** `common` from `1.14.0-SNAPSHOT` to `1.15.0-SNAPSHOT` (new contracts, D-036); `server-c7-reports` from `1.0.0-SNAPSHOT` to `1.1.0-SNAPSHOT`; the `pom.xml` files of the table below may be changed (David Calzado Olmo, 29/11/2026).
+- **Q4 – Versions?** **A:** `common` from `1.14.0-SNAPSHOT` to `1.15.0-SNAPSHOT` (new contracts, D-036); `server-c7-reports` from `1.0.0-SNAPSHOT` to `1.1.0-SNAPSHOT`; the `pom.xml` files of the table below may be changed (David Calzado Olmo, 29/11/2026). Changed the same day: #264 (UC01 client) reached `develop` first with `1.15.0-SNAPSHOT`, so UC09 takes `common` `1.16.0-SNAPSHOT` (Meeting 10: the one merged later takes the next version) (David Calzado Olmo, 29/11/2026).
 - **Q5 – Tests and coverage (D-033), with no test design of UC09 yet?** **A:** As in UC10: the tests go in this branch, with the table of cases of Testing (rule 17). Until it arrives, each step is checked with `mvn -B -ntp verify -Djacoco.skip=true`; the pull request waits for the tests (David Calzado Olmo, 29/11/2026).
 - **Q6 – Section 6 of #193 names `createReport`, `updateReport`, `validateReport`, `getReport` and `getReportByPatient`; the approved design has six other operations. Which one?** **A:** The approved design (#225). The difference stays recorded here (David Calzado Olmo, 29/11/2026).
 - **Q7 – Several errors in one call?** **A:** A blank id, or a report or execution that does not exist, stops with that single error; every other error that applies is returned in one `ValidationException` (David Calzado Olmo, 29/11/2026).
@@ -31,7 +31,7 @@ Only the UC09 part of the design. The wiring in `Main` (module `client/c1-access
 | `common/src/main/java/…/common/reports/domain/ReportableExecutionView.java` | create | execution, patient name, test type name and report |
 | `common/src/main/java/…/common/reports/domain/ReportWorkspaceView.java` | create | execution, study, report and addenda |
 | `common/src/main/java/…/common/reports/contracts/IDiagnosticReportService.java` | create | the six operations of the design |
-| `common/pom.xml`, `pom.xml` | change | `common` `1.15.0-SNAPSHOT` |
+| `common/pom.xml`, `pom.xml` | change | `common` `1.16.0-SNAPSHOT` (Q4) |
 | `server/c7-reports/pom.xml`, `pom.xml` | change | `server-c7-reports` `1.1.0-SNAPSHOT` and its managed version |
 | `server/c7-reports/src/main/java/…/server/reports/persistence/IDiagnosticReportRepository.java` | create | `findById`, `findByExecution`, `findByStatus`, `findAll`, `save` |
 | `server/c7-reports/src/main/java/…/server/reports/persistence/InMemoryDiagnosticReportRepository.java` | create | `LinkedHashMap`, `findById` and `findByExecution` return `null` when there is none (D-030) |
@@ -60,7 +60,7 @@ From C7-design.md, *UC09 – DiagnosticReportService*; the texts of the errors a
 
 Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -B -ntp verify -Djacoco.skip=true` (Q5).
 
-- [x] 1. `common`: `ReportStatus`, `DiagnosticReport`, `Addendum`, the two views, `IDiagnosticReportService`; `common` `1.15.0-SNAPSHOT`. (798d3ac)
+- [x] 1. `common`: `ReportStatus`, `DiagnosticReport`, `Addendum`, the two views, `IDiagnosticReportService`; `common` `1.15.0-SNAPSHOT`. (798d3ac) Raised to `1.16.0-SNAPSHOT` after merging `develop` (Q4).
 - [x] 2. `server`: report and addendum repositories; `server-c7-reports` `1.1.0-SNAPSHOT`. (8439888)
 - [x] 3. `server`: `DiagnosticReportService`. (b6bb4d1)
 - [ ] 4. Tests and their design, from the table of cases of Testing; `mvn -B -ntp clean verify` with coverage.
