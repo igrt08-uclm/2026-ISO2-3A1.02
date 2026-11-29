@@ -62,13 +62,24 @@ flowchart LR
   - **B (common + server-c5-appointments tests):** `mvn -o -B -ntp -pl common,server/c5-appointments verify`
 
 ## Steps
-- [ ] **1. `common`: `AppointmentStatus.EXECUTED`, `Appointment.confirmedByPatient`, `IAppointmentService`, `IDailyScheduleService` Javadoc** (Q1, Q3–Q7).
-- [ ] **2. `server-c5-appointments`: `AppointmentService`, `DailyScheduleService`, `AppointmentSeedData`** (Q2–Q8).
-- [ ] **3. Versions** (Q9).
-- [ ] **4. Hand over to Adam.** Tick steps 1 to 3, fill in *State for Adam* and **Status**. No push until Javier says so.
+- [x] **1. `common`: `AppointmentStatus.EXECUTED`, `Appointment.confirmedByPatient`, `IAppointmentService`, `IDailyScheduleService` Javadoc** (Q1, Q3–Q7). — `b7c557b`
+- [x] **2. `server-c5-appointments`: `AppointmentService`, `DailyScheduleService`, `AppointmentSeedData`** (Q2–Q8). — `c4da14d`
+- [x] **3. Versions** (Q9). — `3f0d3e2`
+- [x] **4. Hand over to Adam.** Tick steps 1 to 3, fill in *State for Adam* and **Status**. No push until Javier says so.
 
 ## State for Adam
-*To be filled in step 4.*
+State of 29/11/2026, at the end of step 3. The code of the patch is in `b7c557b` (`common`), `c4da14d` (`server-c5-appointments`) and `3f0d3e2` (versions). The main code of all 14 modules compiles (`mvn -B -ntp -Dmaven.test.skip=true -Djacoco.skip=true verify` → `BUILD SUCCESS`). Tests to adapt in this branch (nothing else fails in `common` or `server-c5-appointments`):
+- `common` (`Tests run: 61, Failures: 1, Errors: 0`):
+  - `AppointmentModelTest.appointmentStatus`: now 4 values (`BOOKED`, `RESCHEDULED`, `CANCELLED`, `EXECUTED`).
+- `server-c5-appointments` (`Tests run: 168, Failures: 5, Errors: 0`), all due to the new past seed appointment `APT-0004` (`NEED-0005`, `P-0001`, `BOOKED`, `day.minusDays(7)` 09:00–09:20):
+  - `AppointmentServiceTest.seedIsLoadedInAnEmptySystem`: now 4 appointments (`APT-0001..APT-0004`, needs `NEED-0001, NEED-0002, NEED-0003, NEED-0005`, statuses `BOOKED, CANCELLED, RESCHEDULED, BOOKED`).
+  - `AppointmentServiceTest.seedIsLoadedOnlyOnceAndNotAudited`: expected 3, now 4.
+  - `AppointmentServiceTest.idsContinueAfterTheSeed`: next id after seed is now `APT-0005`.
+  - `AppointmentServiceTest.seedOfAMondayIsOnTuesday` and `seedOfAFridayIsOnMonday`: the three upcoming appointments are on `nextWorkingDay`; `APT-0004` is on `nextWorkingDay.minusDays(7)`.
+- `client-c5-appointments` (`src/test`):
+  - `FakeAppointmentService` implements `IAppointmentService` and needs stubs for `confirmAppointment`, `getAppointment` and `markAppointmentExecuted`.
+- Note (Q10): `agents/` is not changed here (rule 23); #245 says the opposite.
+- Note (Q4): when a patient relying on `USE_PATIENT_PORTAL` cancels an appointment, `AppointmentService.releaseNeed` calls `orderService.markSchedulingNeedPending(requester, needId)` directly (without calling `getPendingSchedulingNeeds`), matching C4 1.1.1 (D53).
 
 ## Cases to cover
 Adam designs the table (rule 17); these are the cases that the decisions of this plan define:
@@ -91,6 +102,8 @@ Adam designs the table (rule 17); these are the cases that the decisions of this
 - [ ] The pull request is approved by the owner of C5 (D-036).
 
 ## Status
-- **In progress:** step 1
-- **Next step:** implement steps 1 to 3 and hand over to Adam.
-- **Last update:** 29/11/2026, Javier Villanueva Crespo — plan created on `feature/C5-patch-1.2.1`.
+- **In progress:** nothing
+- **Next step:** Javier pushes `feature/C5-patch-1.2.1` and tells Adam, who adapts the tests of *State for Adam* and adds the cases of *Cases to cover* in this branch. Then `mvn -B verify` must be green (coverage included) and the pull request (`Closes #245`) is opened and approved by the owner of C5 (D-036). The patch of C2 (#246, `common` 1.13.0) follows after.
+- **Open questions:**
+  1. Owner of C5: approval of the patch and of `common` 1.12.0-SNAPSHOT (D-036).
+- **Last update:** 29/11/2026, Javier Villanueva Crespo — steps 1-4 done; main code compiles across all 14 modules; only the expected failures of *State for Adam* in `common` (1), `server-c5-appointments` (5) and `FakeAppointmentService` in `client-c5-appointments`.
