@@ -7,6 +7,7 @@ import es.uclm.esi.iso2.common.access.contracts.IRoleManagementService;
 import es.uclm.esi.iso2.common.configuration.contracts.IIntegrationManagementService;
 import es.uclm.esi.iso2.common.configuration.domain.ConnectionTestResult;
 import es.uclm.esi.iso2.common.configuration.domain.HospitalSystemType;
+import es.uclm.esi.iso2.common.configuration.domain.ImagingStudy;
 import es.uclm.esi.iso2.common.configuration.domain.IntegrationConfiguration;
 import es.uclm.esi.iso2.common.configuration.domain.IntegrationMode;
 import es.uclm.esi.iso2.common.configuration.domain.IntegrationStatus;
@@ -37,6 +38,9 @@ public class IntegrationManagementService implements IIntegrationManagementServi
     private static final String CHANGED = "INTEGRATION_CHANGED";
     private static final String ACCESS_DENIED = "INTEGRATION_ACCESS_DENIED";
     private static final String RESOURCE = "INTEGRATION";
+    private static final String WRITE_REPORTS = "WRITE_REPORTS";
+    private static final String STUDY_ACCESSED = "STUDY_ACCESSED";
+    private static final String STUDY = "STUDY:";
     private static final String HTTP = "http://";
     private static final String HTTPS = "https://";
     private static final long NANOSECONDS_PER_MILLISECOND = 1_000_000L;
@@ -171,6 +175,24 @@ public class IntegrationManagementService implements IIntegrationManagementServi
             case ADMISSIONS -> admissions.ping();
             case RIS_PACS -> risPacs.ping();
         };
+    }
+
+    @Override
+    public ImagingStudy getStudy(String requester, String studyId) throws AccessDeniedException, ValidationException {
+        if (!roleManagementService.hasPermission(requester, WRITE_REPORTS)) {
+            auditRecorder.register(requester, ACCESS_DENIED, RESOURCE);
+            throw new AccessDeniedException(requester);
+        }
+        if (studyId == null || studyId.isBlank()) {
+            throw new ValidationException(List.of("The study is required"));
+        }
+        IntegrationConfiguration risPacs = integrations.findById(HospitalSystemType.RIS_PACS.name());
+        if (risPacs == null || risPacs.getStatus() != IntegrationStatus.ACTIVE) {
+            throw new ValidationException(List.of("RIS/PACS is not available"));
+        }
+        ImagingStudy study = this.risPacs.getStudy(studyId);
+        auditRecorder.register(requester, STUDY_ACCESSED, STUDY + studyId);
+        return study;
     }
 
     /** The requester must exist, be active and have CONFIGURE_INTEGRATIONS; if not, it is registered and denied. */
