@@ -143,12 +143,20 @@ A C6 unit test records C6 events. M confirms that real C5 and C6 events both rem
 
 ## 5. Not covered / Not defined
 
+Confirmed by Design (Marcos, #189, 29/11): EXECUTED appointments are neither listed nor modified, with the text "Executed appointments cannot be modified"; confirm and cancel keep the double audit entry; denials are audited as ACCESS_DENIED; reads are not audited. The existing cases already cover these points.
+
 - **Q1 (Javier/Design).** Is a secondary key required when eligible appointments have equal start times (C4)?
+  Current behaviour (Javier, 29/11), not asserted until Design confirms it: no second criterion, stable sort by time, so the order of C5 is kept.
 - **Q2 (Javier/Design).** What is the behaviour if C5 lookup, confirmation or cancellation fails after its own side effects?
   The plan specifies C6 validation, delegation and normal auditing.
+  Current behaviour (Javier, 29/11), not asserted until Design confirms it: no rollback, the exception goes up and nothing is audited (checked in confirm).
 - **Q3 (Javier/Design).** Does request ID formatting have specified behaviour beyond four digits?
+  Current behaviour (Javier, 29/11), not asserted until Design confirms it: REQ-%04d with size+1, after 9999 it continues as REQ-10000, no limit.
 - **Q4 (Javier/Design).** Should a raw value longer than 500 characters pass when trimming brings it to 500?
   The handoff describes trimming before validation, while C6 design lines 206–207 give the limit without specifying that order.
+  Current behaviour (Javier, 29/11), not asserted until Design confirms it: 500-character limit applied after strip.
+- **Q5 (Javier/Design).** Are C6/C7 DTO lists validated or defensively copied?
+  Current behaviour (Javier, 29/11), not asserted until Design confirms it: lists are neither validated nor copied, returned as they are.
 - **Integration.** The C6 module depends on `common` and does not link the C5 implementation. Service tests verify C5
   calls and C6 audit. A cross-component fixture would wire C4/C5/C6 with one audit recorder and a future booked
   appointment. Confirm once and repeat to check that C6 audits only the transition and C5 keeps its own events.
