@@ -163,7 +163,7 @@ public class IU_DiagnosticReports extends JPanel {
             area.setWrapStyleWord(true);
         }
         JScrollPane images = new JScrollPane(imagesPanel);
-        images.setPreferredSize(new Dimension(450, 60));
+        images.setPreferredSize(new Dimension(450, 75));
         JScrollPane addenda = new JScrollPane(addendaList);
         addenda.setPreferredSize(new Dimension(450, 50));
 
