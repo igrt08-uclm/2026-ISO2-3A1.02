@@ -32,7 +32,7 @@ asked to confirm them in the pull request.
 | `client/c7-reports/src/main/java/es/uclm/esi/iso2/client/reports/presentation/IU_RecordExecution.java` | create | screen of the design |
 | `client/c1-access/src/main/java/…/access/presentation/IU_Welcome.java` | change | button <em>Record execution</em> |
 | `client/c1-access/src/main/java/es/uclm/esi/iso2/client/Main.java` | change | `ProcedureExecutionService` and the screen |
-| `client/c1-access/pom.xml`, `pom.xml` | change | dependencies on `server-c7-reports` and `client-c7-reports`; `client-c1-access` `1.2.10-SNAPSHOT` |
+| `client/c1-access/pom.xml` | change | dependencies on `server-c7-reports` and `client-c7-reports`; `client-c1-access` `1.2.10-SNAPSHOT` |
 | `client/c7-reports/src/test/java/…`, `client/c1-access/src/test/java/…` | create (step 4) | one method per case of the table of Testing |
 | `doc/testing/test-cases/UC10-client-test-design.md`, `doc/testing/test-cases/README.md` | create, change (step 4) | design of those cases, as given by Testing |
 | `doc/plans/C7-context.md` | change (step 5) | only the line of #195 |
@@ -61,7 +61,7 @@ Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -
 
 - [x] 1. Module `client/c7-reports` and `IU_RecordExecution`. (fe80088)
 - [x] 2. `IU_Welcome`: <em>Record execution</em>. (557a052)
-- [ ] 3. `Main`: service and screen; dependencies and version of `client-c1-access`.
+- [x] 3. `Main`: service and screen; dependencies and version of `client-c1-access`. (3157135)
 - [ ] 4. Tests and their design, from the table of cases of Testing; `mvn -B -ntp clean verify` with coverage.
 - [ ] 5. Verification, line of #195 in `C7-context.md` and close of the plan.
 
@@ -76,7 +76,7 @@ The pull request is merged after the one of the server (#196).
 
 ## Status
 
-- **In progress:** step 3 (David Calzado Olmo)
-- **Next step:** step 3, `Main`
+- **In progress:** nothing
+- **Next step:** step 4, tests of `IU_RecordExecution` and of the button of `IU_Welcome`, when Testing gives the table of cases (no test of the client yet)
 - **Open questions:** table of cases of UC10 client (Testing), needed for step 4
 - **Last update:** 29/11/2026, David Calzado Olmo
