@@ -588,7 +588,7 @@ class ProcedureExecutionServiceTest {
 
         ValidationException failure = assertThrows(ValidationException.class, () -> service.recordExecution(P1, submitted));
 
-        assertEquals(1, failure.getErrors().size());
+        assertEquals(List.of("The appointment A1 is not in your worklist"), failure.getErrors());
         assertSame(appointment, appointments.get("A1"));
         assertTrue(executions.findAll().isEmpty());
         assertTrue(audit.isEmpty());
