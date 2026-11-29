@@ -96,7 +96,7 @@ Tick each step with the hash of its commit. No tests: they are Adam's (rule 17).
 - [x] 2. (17dad21) **client – screen:** `IU_PatientAppointments` in `es.uclm.esi.iso2.client.portal.presentation` with the
       constructor and the nine public methods of the design, the dialog of Q6, the enabled states of Q5 and the
       accessors of Q9, with Javadoc. Commit `feat(UC01): screen of the patient appointments (#188)`.
-- [ ] 3. **Build (rule 9, Q2):** `client-c1-access` `1.2.10-SNAPSHOT` with `server-c6-portal` and `client-c6-portal`.
+- [x] 3. (b956e5f) **Build (rule 9, Q2):** `client-c1-access` `1.2.10-SNAPSHOT` with `server-c6-portal` and `client-c6-portal`.
       Commit `build(UC01): client-c1-access depends on the patient portal (#188)`.
 - [ ] 4. **client – navigation:** the new `IU_Welcome` constructor and button (Q3), and in `Main` the
       `PatientAppointmentService`, `showPatientAppointments` and the call. Commit
@@ -127,7 +127,7 @@ Expected texts come only from `C6-design.md:227-234`; where Q8 marks a text as o
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 3, `client/c1-access/pom.xml`.
+- **Next step:** step 4, `IU_Welcome` and `Main` in `client/c1-access`.
 - **Open questions:** to Javier, all of Q1-Q9 (chosen without asking, to review). To Design (Marcos and Denis):
   (a) the values of *Confirmed* (`Yes` / `No`); (b) where and how the empty list is shown; (c) the text of an
   unexpected error. To Ignacio: (d) the version `1.2.10-SNAPSHOT` of `client-c1-access`. Implementation: the dialog of Q6
