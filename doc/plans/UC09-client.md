@@ -22,7 +22,7 @@ asked to confirm them in the pull request.
 - **Q7 – After an action?** **A:** After saving or adding an addendum the report stays open and up to date; after validating it is closed. With errors the screen keeps what was written.
 - **Q8 – RIS/PACS unavailable?** **A:** The screen shows `The images of this study could not be loaded from RIS/PACS.`, the report can be saved without images, and the images already linked are shown checked and can be unchecked.
 - **Q9 – Spaces?** **A:** The screen trims findings, impression and addendum, as in UC10.
-- **Q10 – Several errors?** **A:** Joined with `; `. Decision of Design reported by Testing, still to be confirmed by Design in #265.
+- **Q10 – Several errors?** **A:** Joined with `; `. Confirmed by Design (Denis Ionescu, 29/11/2026, comment on #265).
 - **Q11 – Validation before the confirmation (#265)?** **A:** It does not apply: the only confirmation is <em>Validate report</em>, where the screen only has the report id.
 
 ## Files
@@ -68,20 +68,20 @@ Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -
 - [x] 1. `IU_DiagnosticReports`; `client-c7-reports` `1.1.0-SNAPSHOT`. (5601f28, 9aa07c7)
 - [x] 2. `IU_Welcome`: <em>Diagnostic reports</em>. (00258ac)
 - [x] 3. `Main`: shared repository, service and screen; version of `client-c1-access`. (d1de6c2)
-- [ ] 4. Tests and their design, from the table of cases of Testing; `mvn -B -ntp clean verify` with coverage.
+- [x] 4. Tests and their design, from the table of cases of Testing; `mvn -B -ntp clean verify` with coverage. (729129f, d2aa8d9, by Testing)
 - [ ] 5. Verification, line of #198 in `C7-context.md` and close of the plan.
 
 ## Verification
 
-- [ ] The screen has the operations and texts of the design and the button of the welcome screen; the interfaces match the contracts.
-- [ ] If a mandatory field is missing, the screen shows the error and nothing is saved (#198).
+- [x] The screen has the operations and texts of the design and the button of the welcome screen; the interfaces match the contracts.
+- [x] If a mandatory field is missing, the screen shows the error and nothing is saved (#198): TC09C-26, 27 and 39, with the rules of the server.
 - [ ] Manual check: `mgarcia` writes and saves a report; a second physician (role given to another account in <em>Manage roles</em>) validates it; `mgarcia` adds an addendum.
-- [ ] `mvn -B -ntp clean verify` is green.
+- [x] `mvn -B -ntp clean verify` is green (29/11, at d2aa8d9). Lines / branches: `client-c7-reports` 99.6 % / 94.0 %, `client-c1-access` 81.8 % / 87.7 %. Also green merged with `develop` (13fdc75).
 - [ ] Outside the agent: links in the wiki, human review of the code and review of the tests.
 
 ## Status
 
-- **In progress:** nothing
-- **Next step:** step 4, the tests of `IU_DiagnosticReports` and of the button, when Testing gives the table of cases
-- **Open questions:** Design is asked to confirm Q3 to Q10; Q10 waits for #265
+- **In progress:** step 5
+- **Next step:** manual check of David; after #269 is merged, bring `develop` into the branch and change the line of #198 in `C7-context.md` (the lines next to it change in #269); then close the plan
+- **Open questions:** Design is asked to confirm Q3 to Q9 and to answer Q1 and Q3 to Q6 of section 5 of the [test design](../testing/test-cases/UC09-client-test-design.md)
 - **Last update:** 29/11/2026, David Calzado Olmo
