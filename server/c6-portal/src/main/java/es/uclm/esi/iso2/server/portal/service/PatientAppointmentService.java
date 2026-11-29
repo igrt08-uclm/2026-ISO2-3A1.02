@@ -126,9 +126,11 @@ public class PatientAppointmentService implements IPatientAppointmentService {
         checkPermission(requester, USE_PATIENT_PORTAL);
         String patientId = linkedPatientId(requester);
         findManageable(requester, patientId, appointmentId);
+        String dates = preferredDates == null ? null : preferredDates.strip();
+        String why = reason == null ? null : reason.strip();
         List<String> errors = new ArrayList<>();
-        checkText(preferredDates, "Preferred dates", "Preferred dates are required", errors);
-        checkText(reason, "The reason", "The reason is required", errors);
+        checkText(dates, "Preferred dates", "Preferred dates are required", errors);
+        checkText(why, "The reason", "The reason is required", errors);
         if (!errors.isEmpty()) {
             throw new ValidationException(errors);
         }
@@ -137,7 +139,7 @@ public class PatientAppointmentService implements IPatientAppointmentService {
         }
         String requestId = String.format("REQ-%04d", requests.findAll().size() + 1);
         RescheduleRequest request = new RescheduleRequest(requestId, appointmentId, patientId,
-                LocalDateTime.now(clock), preferredDates, reason, RescheduleRequestStatus.PENDING);
+                LocalDateTime.now(clock), dates, why, RescheduleRequestStatus.PENDING);
         requests.save(request);
         auditRecorder.register(requester, REQUESTED, RESCHEDULE_REQUEST + requestId);
         return request;
