@@ -94,8 +94,7 @@ Tick each step with the hash of its commit (green `mvn -B verify`, `-Djacoco.ski
 Adam's (rule 17).
 - [x] 1. **Build (rule 9, granted):** `common` `1.17.0-SNAPSHOT` and `server-c6-portal` `1.1.0-SNAPSHOT` in the three
       poms. Commit `21c8894`.
-- [ ] 2. **common – domain:** `SurveyAspect`, `IncidentReport`, `SatisfactionSurvey`. Commit
-      `feat(UC04): incident report and satisfaction survey in common (#192)`.
+- [x] 2. **common – domain:** `SurveyAspect`, `IncidentReport`, `SatisfactionSurvey`. Commit `89830a0`.
 - [ ] 3. **common – contract:** `IPatientFeedbackService`. Commit `feat(UC04): contract of the patient feedback service (#192)`.
 - [ ] 4. **server – persistence:** both repository interfaces and their in-memory implementations. Commit
       `feat(UC04): in-memory repositories of incident reports and surveys (#192)`.
@@ -138,7 +137,7 @@ Expected results come only from `C6-design.md` and #192; where a point is open, 
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 2, `SurveyAspect`, `IncidentReport` and `SatisfactionSurvey` in `common`.
+- **Next step:** step 3, `IPatientFeedbackService` in `common/.../portal/contracts`.
 - **Open questions:** (a) to Design (Marcos and Denis): can a past `EXECUTED` appointment receive a survey
   (`C6-design.md:41` vs `:216`)? Provisional: yes. (b) to Ignacio: versions `common` 1.17.0-SNAPSHOT and
   `server-c6-portal` 1.1.0-SNAPSHOT.
