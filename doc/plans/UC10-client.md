@@ -44,7 +44,7 @@ does not repeat the domain rules: it shows the errors of the server. The texts n
 C7-design.md. Getters for the tests, as in `IU_DailySchedule`.
 
 - **Opening:** title `Procedure Execution`, `Date` with today, empty table, form empty and disabled.
-- **`loadWorklist(date)`:** empties the table and the form; `showWorklist(entries)` fills the columns `Time` (`HH:mm`), `Appointment`, `Patient`, `Test type`, `Room`; with no entries, `showEmptyWorklist()`.
+- **`loadWorklist(date)`:** writes the day in `Date`, empties the table and the form; `showWorklist(entries)` fills the columns `Time` (`HH:mm`), `Appointment`, `Patient`, `Test type`, `Room`; with no entries, `showEmptyWorklist()`.
 - **`onSelectProcedure(appointmentId)`:** `startExecution` and `showExecutionForm(form)`: read-only patient (full name), test type and safety information; <em>Procedure performed</em> checked, the other fields empty. Consent and contrast enabled as in Q8; <em>Incident description</em> only with <em>Incident</em>. If it fails, the form stays empty and disabled.
 - **`onSaveExecution()`:** asks through `confirm`; if declined, nothing is sent. Sends a `ProcedureExecution` with the appointment id and the data of the form (disabled fields as `false` or `""`; identifiers, physician and time are set by the server). On success, `showConfirmation` with the text of the design, empties the form and reloads the worklist of the same day; if the reload fails, `Execution recorded, but the worklist could not be refreshed.`
 - **`showAccessDenied()`:** empties the table and the form, disables every input and keeps <em>Back</em> enabled.

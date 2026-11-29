@@ -224,11 +224,13 @@ public class IU_RecordExecution extends JPanel {
     }
 
     /**
-     * Reads the worklist of the physician for a day and shows it. The previous list and form are emptied first.
+     * Reads the worklist of the physician for a day and shows it, with that day in the field <em>Date</em>. The
+     * previous list and form are emptied first.
      *
      * @param date the day of the worklist
      */
     public void loadWorklist(LocalDate date) {
+        txtDate.setText(DAY.format(date));
         clearList();
         showInformation("");
         try {
