@@ -14,22 +14,43 @@ entity "DiagnosticOrder" as Order
 entity "SchedulingNeed" as Need
 entity "AuditLog" as Audit
 
+== Open order form ==
 Physician -> IU : 1: selectPatient(patientId)
 IU -> Ctrl : 2: startOrder(patientId)
 Ctrl -> UserAcc : 3: hasPermission(physician, ORDER_PROCEDURES)
-Ctrl -> Patient : 4: getPatient(patientId)
-Ctrl -> TestType : 5: getActiveTestTypes()
-Ctrl -> Priority : 6: getPriorities()
-Ctrl -> Order : 7: getOrdersByPatient(patientId)
-Ctrl --> IU : 8: showOrderForm(patient, testTypes, priorities, orders)
+alt permission granted
+  Ctrl -> Patient : 4: getPatient(patientId)
+  alt patient is active
+    Ctrl -> TestType : 5: getActiveTestTypes()
+    note right : deactivated test types\nare not offered (D-022)
+    Ctrl -> Priority : 6: getPriorities()
+    Ctrl -> Order : 7: getOrdersByPatient(patientId)
+    Ctrl --> IU : 8: showOrderForm(patient, testTypes, priorities, orders)
+  else patient not found or not active
+    Ctrl --> IU : 4a: showError(inactivePatient)
+  end
+else no permission
+  Ctrl -> Audit : 3a: register(physician, ACCESS_DENIED, ORDER_PROCEDURES)
+  Ctrl --> IU : 3b: showError(accessDenied)
+end
 
+== Create diagnostic order ==
 Physician -> IU : 9: enterOrder(testTypeId, indication, justification, priorityId)
 IU -> Ctrl : 10: createOrder(patientId, testTypeId, indication, justification, priorityId)
 Ctrl -> UserAcc : 11: hasPermission(physician, ORDER_PROCEDURES)
-Ctrl -> Order : 12: validate(patientId, testTypeId, indication, justification, priorityId)
-Ctrl -> Order : 13: create(patientId, testTypeId, indication, justification, priorityId, physician)
-Ctrl -> Need : 14: create(orderId)
-Ctrl -> Audit : 15: register(physician, ORDER_CREATED, orderId)
-Ctrl --> IU : 16: showConfirmation(order)
+alt permission granted
+  Ctrl -> Order : 12: validate(patientId, testTypeId, indication, justification, priorityId)
+  alt valid order
+    Ctrl -> Order : 13: create(patientId, testTypeId, indication, justification, priorityId, physician)
+    Ctrl -> Need : 14: create(orderId)
+    Ctrl -> Audit : 15: register(physician, ORDER_CREATED, orderId)
+    Ctrl --> IU : 16: showConfirmation(order)
+  else mandatory field missing or patient, test type or priority invalid
+    Ctrl --> IU : 16a: showError(validationErrors)
+  end
+else no permission
+  Ctrl -> Audit : 11a: register(physician, ACCESS_DENIED, ORDER_PROCEDURES)
+  Ctrl --> IU : 11b: showError(accessDenied)
+end
 
 @enduml

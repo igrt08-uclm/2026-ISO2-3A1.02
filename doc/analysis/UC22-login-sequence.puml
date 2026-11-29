@@ -15,10 +15,23 @@ entity "AuditLog" as Audit
 User -> IU : 1: enterCredentials(user, password)
 IU -> Ctrl : 2: authenticate(user, password)
 Ctrl -> UserAcc : 3: obtainUser(user)
-Ctrl -> AuthIU : 4: validateCredentials(user, password)
-AuthIU -> SSO : 5: validate(user, password)
-Ctrl -> Role : 6: obtainRole(user)
-Ctrl -> Audit : 7: registerAccess(user)
-Ctrl --> IU : 8: showFunctionalities(permissions)
+alt user exists
+  Ctrl -> AuthIU : 4: validateCredentials(user, password)
+  AuthIU -> SSO : 5: validate(user, password)
+  alt credentials valid and account active
+    Ctrl -> Role : 6: obtainRole(user)
+    Ctrl -> Audit : 7: registerAccess(user)
+    Ctrl --> IU : 8: showFunctionalities(permissions)
+  else wrong password
+    Ctrl -> Audit : 5a: register(user, LOGIN_FAILED, WRONG_PASSWORD)
+    Ctrl --> IU : 5b: showError(wrongPassword)
+  else account inactive
+    Ctrl -> Audit : 5c: register(user, LOGIN_FAILED, INACTIVE_USER)
+    Ctrl --> IU : 5d: showError(inactiveUser)
+  end
+else unknown user
+  Ctrl -> Audit : 3a: register(user, LOGIN_FAILED, UNKNOWN_USER)
+  Ctrl --> IU : 3b: showError(unknownUser)
+end
 
 @enduml
