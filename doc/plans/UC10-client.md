@@ -64,7 +64,7 @@ Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -
 - [x] 2. `IU_Welcome`: <em>Record execution</em>. (557a052)
 - [x] 3. `Main`: service and screen; dependencies and version of `client-c1-access`. (3157135)
 - [x] 4. Tests and their design, from the table of cases of Testing; `mvn -B -ntp clean verify` with coverage. (1881af6, Adam Gouram)
-- [ ] 5. Verification, line of #195 in `C7-context.md` and close of the plan.
+- [x] 5. Verification, line of #195 in `C7-context.md` and close of the plan. (07d1a4d)
 
 ## Verification
 
