@@ -110,10 +110,16 @@ Tick each step with the hash of its commit (green `mvn -B verify`). No tests: th
       `feat(UC01): patient appointments service (list, confirm, reschedule request, cancel, admissions) (#189)`. Done in 0909ca1.
 - [x] 6. **Context:** update the #189 line of `doc/plans/C6-context.md`. Commit
       `docs(UC01): state of the server sub-issue in the C6 context (#189)`. Done in 65a517f.
-- [ ] 7. **Hand over to Adam:** fill *State for Adam*, update *Status*; no push.
+- [x] 7. **Hand over to Adam:** fill *State for Adam*, update *Status*; no push.
 
 ## State for Adam
-(Filled in at step 7: classes, constructors to use with a fixed `Clock`, and the provisional behaviours above.)
+State of 29/11/2026, at the end of step 6. Steps 1 to 6 are committed (code in `48899d9`, `c8f47e5`, `db58702` and `0909ca1`); the plan, the context of C6 and the poms are committed too. Nothing is pushed.
+- Classes: `common.portal.domain` (`RescheduleRequest` with `handled()`, `RescheduleRequestStatus`, `PatientAppointmentView`), `common.portal.contracts.IPatientAppointmentService` (six operations) and, in `server-c6-portal`, `IRescheduleRequestRepository`, `InMemoryRescheduleRequestRepository` and `PatientAppointmentService`.
+- Constructors of `PatientAppointmentService`: the complete one (repository, `IAppointmentService`, `ISystemParameterService`, `IRoleManagementService`, `IAuditRecorder`, `Clock`), to inject a fixed `Clock` and test doubles; and the default one (empty in-memory repository and system clock).
+- Provisional behaviours (Design has not answered): a future `EXECUTED` appointment is neither listed nor modifiable (text "Executed appointments cannot be modified"); denials are registered as `ACCESS_DENIED` with the permission as resource; `getPendingRescheduleRequests` does not audit; the error of `getTestType` is propagated. Check the error state, not the text, where the plan says it is open.
+- The accessor of `PatientAppointmentView` is `hasPendingRescheduleRequest()` (name not confirmed).
+- The full build with the tests fails on the coverage of `common` (0.79 < 0.80, D-033) until Adam adds the tests of `common`. Run the module with `mvn -B -ntp verify -Djacoco.skip=true -pl server/c6-portal -am`.
+- C5 also audits `APPOINTMENT_ACCESSED`, `APPOINTMENT_CONFIRMED` and `APPOINTMENT_CANCELLED` when C6 delegates, so each action leaves extra entries (open question b).
 
 Coverage of common (D-033): decided by Javier on 29/11/2026 to commit the steps with the full build red on coverage until Adam adds his tests; each step is checked with -Djacoco.skip=true.
 
@@ -139,7 +145,7 @@ Expected results come only from `C6-design.md` and #189; where they are open, ch
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 7 (hand over to Adam: fill *State for Adam*).
+- **Next step:** Javier pushes the branch and tells Adam (tests of `common` and of `server-c6-portal`); the pull request only after Adam's tests, so that the build is green. Then the client of UC01 (#188).
 - **Open questions:** to Design (Marcos and Denis): (a) text for an `EXECUTED` appointment (provisional: "Executed appointments cannot be modified"); name of the boolean getter of `PatientAppointmentView` (provisional: `hasPendingRescheduleRequest()`); (b) the double
   `APPOINTMENT_CONFIRMED`/`APPOINTMENT_CANCELLED` entries of C5 and C6; (c) `ACCESS_DENIED` or a prefixed action;
   (d) whether `getPendingRescheduleRequests` audits on success; (e) behaviour when `getTestType` fails. To Adam: the
