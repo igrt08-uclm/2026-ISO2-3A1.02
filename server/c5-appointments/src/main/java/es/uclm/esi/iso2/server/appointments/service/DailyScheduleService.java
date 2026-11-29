@@ -23,12 +23,14 @@ import java.util.Map;
 /**
  * Reads the daily schedule and the worklists of the admissions staff (UC14, Control_DailySchedule). Only the booked
  * appointments of the day are shown, in time order, with the patient, the test type and its preparation; a cancelled
- * appointment is never shown (D43). Every access needs {@code MANAGE_APPOINTMENTS}; a denied attempt is registered as
- * {@code SCHEDULE_ACCESS_DENIED}, the schedule as {@code SCHEDULE_ACCESSED} and the worklists as
- * {@code WORKLIST_ACCESSED}. It only reads: it changes no data.
+ * appointment is never shown (D43). Every access needs {@code MANAGE_APPOINTMENTS}, except
+ * {@code getPhysicianWorklist} which also accepts {@code RECORD_EXECUTIONS} when {@code physician} equals
+ * {@code requester} (D62); a denied attempt is registered as {@code SCHEDULE_ACCESS_DENIED}, the schedule as
+ * {@code SCHEDULE_ACCESSED} and the worklists as {@code WORKLIST_ACCESSED}. It only reads: it changes no data.
  */
 public class DailyScheduleService implements IDailyScheduleService {
     private static final String MANAGE_APPOINTMENTS = "MANAGE_APPOINTMENTS";
+    private static final String RECORD_EXECUTIONS = "RECORD_EXECUTIONS";
     private static final String DENIED = "SCHEDULE_ACCESS_DENIED";
     private static final String SCHEDULE_ACCESSED = "SCHEDULE_ACCESSED";
     private static final String WORKLIST_ACCESSED = "WORKLIST_ACCESSED";
@@ -97,7 +99,7 @@ public class DailyScheduleService implements IDailyScheduleService {
     @Override
     public List<ScheduleEntry> getPhysicianWorklist(String requester, LocalDate date, String physician)
             throws AccessDeniedException, ValidationException {
-        checkPermission(requester, SCHEDULE);
+        checkPhysicianWorklistPermission(requester, physician);
         List<String> errors = new ArrayList<>();
         if (date == null) {
             errors.add("The day is required");
@@ -118,6 +120,17 @@ public class DailyScheduleService implements IDailyScheduleService {
     private void checkPermission(String requester, String resource) throws AccessDeniedException {
         if (!roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS)) {
             auditRecorder.register(requester, DENIED, resource);
+            throw new AccessDeniedException(requester);
+        }
+    }
+
+    /** Accepts MANAGE_APPOINTMENTS, or RECORD_EXECUTIONS only when the requester asks for their own worklist. */
+    private void checkPhysicianWorklistPermission(String requester, String physician) throws AccessDeniedException {
+        boolean allowed = roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS)
+                || (roleManagementService.hasPermission(requester, RECORD_EXECUTIONS)
+                        && requester != null && requester.equals(physician));
+        if (!allowed) {
+            auditRecorder.register(requester, DENIED, SCHEDULE);
             throw new AccessDeniedException(requester);
         }
     }
