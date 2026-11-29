@@ -631,6 +631,107 @@ class IU_RecordExecutionTest {
         });
     }
 
+    @Test
+    @DisplayName("TC10C-42 shows access denied message when refresh is denied after save")
+    void showsAccessDeniedMessageWhenRefreshIsDeniedAfterSave() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            openSelected();
+            fillPerformed();
+            service.loadFailure = denied();
+
+            button("Save execution").doClick(0);
+
+            assertCalls(load(DAY), start("A1"), save(), load(DAY));
+            assertDenied();
+            assertFalse(screen.getStatusMessage().contains("EXE-0001"));
+        });
+    }
+
+    @Test
+    @DisplayName("TC10C-43 trims surrounding spaces in date field")
+    void trimsSurroundingSpacesInDateField() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            open();
+            date().setText("  30/11/2026  ");
+
+            button("Load worklist").doClick(0);
+
+            assertCalls(load(DAY));
+            assertEquals(2, table().getRowCount());
+            assertRow(0, "09:00", "A1", "Test Patient", "Radiograph", "R1");
+            assertRow(1, "11:00", "A2", "Test Patient", "Radiograph", "R2");
+        });
+    }
+
+    @Test
+    @DisplayName("TC10C-44 trims surrounding spaces in clinical fields")
+    void trimsSurroundingSpacesInClinicalFields() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            openSelected();
+            checkBox("Safety checks completed").setSelected(true);
+            checkBox("Patient consent confirmed").setSelected(true);
+            field("Contrast substance").setText("  Contrast A  ");
+            field("Contrast dose").setText("  10 mL  ");
+            setIncident("  Mild nausea  ");
+            service.resultHasIncident = true;
+            service.upcoming = List.of(ENTRY_A2);
+
+            button("Save execution").doClick(0);
+
+            assertClinicalPayload(true, true, true, "Contrast A", "10 mL", true, "Mild nausea");
+            assertSaved("Execution EXE-0001 recorded for appointment A1. The incident has been registered.");
+        });
+    }
+
+    @Test
+    @DisplayName("TC10C-45 keeps success message when refresh after save is empty")
+    void keepsSuccessMessageWhenRefreshAfterSaveIsEmpty() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            openSelected();
+            fillPerformed();
+            service.upcoming = List.of();
+
+            button("Save execution").doClick(0);
+
+            assertSaved("Execution EXE-0001 recorded for appointment A1.");
+            assertEquals(0, table().getRowCount());
+            assertFalse(screen.getStatusMessage().contains("You have no pending procedures for this day."));
+        });
+    }
+
+    @Test
+    @DisplayName("TC10C-46 keeps draft on unexpected save failure")
+    void keepsDraftOnUnexpectedSaveFailure() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            openSelected();
+            fillPerformed();
+            setIncident("Mild nausea");
+            Draft before = draft();
+            service.saveFailure = offline();
+
+            button("Save execution").doClick(0);
+
+            assertRejectedSave(before, "The execution could not be recorded: Offline");
+        });
+    }
+
+    @Test
+    @DisplayName("TC10C-47 clears worklist and form on invalid date")
+    void clearsWorklistAndFormOnInvalidDate() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            openSelected();
+            fillPerformed();
+            date().setText("30-11-2026");
+
+            button("Load worklist").doClick(0);
+
+            assertCalls(load(DAY), start("A1"));
+            assertMessages(BAD_DATE);
+            assertEquals(0, table().getRowCount());
+            assertEmptyForm();
+        });
+    }
+
     private void open() {
         screen = new IU_RecordExecution(service, REQUESTER, prompt -> {
             prompts.add(prompt);

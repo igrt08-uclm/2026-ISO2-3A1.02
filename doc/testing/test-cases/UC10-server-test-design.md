@@ -18,6 +18,7 @@ C7 design Q2 gives the concrete service interface for #193 §6. C7 design Q3 use
 for D59–D60 ([discrepancy recorded in C7-context](../../plans/C7-context.md#discrepancies-between-sources)).
 D56 places UC10 before UC09. D64–D67 and the report eligibility rule in D62 belong to UC09's design.
 References to **David Q1–Q3** point to the design answers of 29/11/2026 recorded in section 5.
+References to **Marcos PR #256 (S-Q6)** point to [Marcos's Design comment in PR #256](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/256) (29/11/2026), confirming spaces-only text as empty, no server trimming and length limits applied to the text as received.
 
 **Fixtures.** Reset the execution repository and audit recorder per case. Use an injected clock fixed at
 `2026-11-29T10:15:30Z` in UTC, giving `executedAt = 2026-11-29T10:15:30` (U5).
@@ -37,13 +38,13 @@ A fixture name identifies test data independently of production seed data.
 | Worklist | Date and schedule | Date given / absent, matching entries / none | 2026-11-29, `null` (Limit Val.), same day / adjacent day, zero entries (Limit Val.) |
 | Worklist / appointment checks | Physician | Own / another / unassigned | `p1` / `p2` / `null`; different physicians for the same patient (Conjeture) |
 | Worklist / appointment checks | Appointment status | Eligible / ineligible | `BOOKED`, `RESCHEDULED` / `CANCELLED`, `EXECUTED` |
-| Start / record | Appointment ID and lookup | Existing / unknown / blank | `A1`, `AX`, `null`, `""` (Limit Val.) |
+| Start / record | Appointment ID and lookup | Existing / unknown / blank | `A1`, `AX`, `null`, `""`, `"   "` (Limit Val.) |
 | Start / record | Existing execution | Absent / present | 0 / 1 for `A1` (Limit Val.); pre-existing execution with a booked appointment (Conjeture) |
 | Record | Execution input | Present / absent | `V` / `null` (Limit Val.) |
 | Record | `performed` | Performed / not performed | true / false, including values sent for checks and contrast when false (Conjeture) |
 | Record | Safety and consent | Required / optional, confirmed / unchecked | Nonblank / empty safety information, consent required true / false, both check flags true / false |
-| Record | Contrast | Required / optional; each field blank / valid / too long | Required true / false; `null`, `""`, lengths 1, 100, 101 (Limit Val.), optional text supplied (Conjeture) |
-| Record | Incident and description | Incident present / absent; description blank / valid / too long | true / false; `null`, `""`, lengths 1, 1000, 1001 (Limit Val.), description with flag false (Conjeture) |
+| Record | Contrast | Required / optional; each field blank / valid (including surrounding spaces) / too long | Required true / false; `null`, `""`, `"   "`, lengths 1, 100, 101, `" " + 99×x + " "` (Limit Val.), `"  Contrast A  "`, `"  10 mL  "`, optional text supplied (Conjeture) |
+| Record | Incident and description | Incident present / absent; description blank / valid (including surrounding spaces) / too long | true / false; `null`, `""`, `"   "`, lengths 1, 1000, 1001, `" " + 999×i + " "` (Limit Val.), `"  Mild nausea  "`, description with flag false (Conjeture) |
 | Record | Generated fields | First / next identifier, data from appointment and clock, empty / conflicting client values | `EXE-0001` / `EXE-0002` (Limit Val.), two distinct appointments, patient/type/physician/clock fixtures, five pre-filled fields (Conjeture) |
 
 ## 2. Combination of the values
@@ -61,8 +62,10 @@ A fixture name identifies test data independently of production seed data.
   Exercise each required text at 1 and at its inclusive maximum and reject one character above it. Blank variants
   denote separate inputs to the same planned case. Include a submission with five independent errors and a second
   submission for an already recorded appointment. TC10S-47 pairs valid clinical data with conflicting values for all
-  five server-filled fields.
-- **Totals:** 49 service cases (4 worklist, 10 start, 35 record) cover 54 input combinations after expanding the five
+  five server-filled fields. TC10S-50–TC10S-55 exercise whitespace handling confirmed by Design (Marcos PR #256, S-Q6):
+  spaces-only identifiers and clinical fields rejected as required, surrounding spaces preserved on non-blank text, and
+  maximum length counted on the un-trimmed text.
+- **Totals:** 55 service cases (4 worklist, 11 start, 40 record) cover 60 input combinations after expanding the five
   rows with two blank inputs. Three common-domain cases are listed below. The full string domain has no finite case count.
 
 ## 3. Coverage (white box planned from the design)
@@ -77,7 +80,7 @@ These are coverage targets for the planned JUnit cases. Coverage will be measure
 | Worklist date present | 01 | 04 |
 | Worklist status eligible | 01 (booked and rescheduled) | 01 (cancelled and executed) |
 | Record payload present | 15 | 18 |
-| Appointment ID blank, start / record | 08 / 19 | 05 / 15 |
+| Appointment ID blank, start / record | 08, 50 / 19, 51 | 05 / 15 |
 | Appointment exists, start / record | 05 / 15 | 09 / 20 |
 | Appointment belongs to requester, start / record | 05 / 15 | 10 / 21, 49 |
 | Appointment cancelled, start / record | 11 / 22 | 05 / 15 |
@@ -86,11 +89,11 @@ These are coverage targets for the planned JUnit cases. Coverage will be measure
 | Safety confirmation missing when required | 26 | 15, 27 |
 | Consent confirmation missing when required | 28 | 15, 29 |
 | Contrast required when performed | 15 | 30 |
-| Required substance blank / dose blank | 31 / 34 | 15 |
-| Required substance >100 / dose >100 | 33 / 36 | 32 / 35 |
+| Required substance blank / dose blank | 31, 52 / 34, 52 | 15, 53 |
+| Required substance >100 / dose >100 | 33, 54 / 36, 54 | 32, 53 / 35, 53 |
 | Not performed without incident | 40 | 39 |
 | Incident present | 39 | 15 |
-| Incident description blank / >1000 | 41 / 43 | 42 for both |
+| Incident description blank / >1000 | 41, 52 / 43, 55 | 42, 53 for both |
 | Collected validation errors present | 14, 25, 38, 48 | 05, 15 |
 
 **Condition/decision and MC/DC.** The planned pairs below hold the other condition fixed at the design level.
@@ -183,6 +186,12 @@ D61, D62, Common, Server; Seq 24–26 for audit and return). In the table, `F`, 
 | TC10S-47 | `recordExecution` | V with `executionId = EXE-0099`, `patientId = P9`, `testTypeId = T9`, `physician = p2`, `executedAt = 2000-01-01T09:00:00` | Saved(EXE-0001, A1, T, T, T, Contrast A, 10 mL, F, "") as in TC10S-15. Returned and persisted fields use EXE-0001, P1, T1, p1 and 2026-11-29T10:15:30 | U5, Common, David Q2 | `overwritesClientSuppliedServerFields` |
 | TC10S-48 | `recordExecution` | V with safety unchecked for own A1 CANCELLED | One VE: "The appointment A1 is cancelled" and "The safety checks must be confirmed". No order asserted | Shared validation rule, U3/U5, David Q1 | `collectsAppointmentAndClinicalErrors` |
 | TC10S-49 | `recordExecution` | `p1`, valid V for BOOKED A1 with `physician = null` | VE: "The appointment A1 is not in your worklist". No execution write, C5 status change or C7 audit | [UC10 server plan, lines 45–47](../../plans/UC10-server.md#L45-L47), [UC10 server plan Q5](../../plans/UC10-server.md), U3/U5, [David's fix](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/commit/77313e3d51662f8148955ab3e911d52ce44e937f) | `rejectsAppointmentWithoutPhysician` |
+| TC10S-50 | `startExecution` | `p1`, appointment ID `"   "` (spaces only) | VE: "The appointment is required". No C5 lookup or C7 audit | Marcos PR #256 (S-Q6), U3–U4 | `rejectsSpacesOnlyAppointmentIdOnStart` |
+| TC10S-51 | `recordExecution` | V with appointment ID `"   "` (spaces only) | VE: "The appointment is required". No C5 lookup, execution write or C7 audit | Marcos PR #256 (S-Q6), U3/U5 | `rejectsSpacesOnlyAppointmentIdOnRecord` |
+| TC10S-52 | `recordExecution` | V with substance `"   "`, dose `"   "`, incident true and description `"   "` | VE: "The contrast substance is required", "The contrast dose is required" and "The incident description is required" | Marcos PR #256 (S-Q6), U5 | `rejectsSpacesOnlyClinicalFields` |
+| TC10S-53 | `recordExecution` | V with substance `"  Contrast A  "`, dose `"  10 mL  "`, incident true and description `"  Mild nausea  "` | Saved(EXE-0001, A1, T, T, T, "  Contrast A  ", "  10 mL  ", T, "  Mild nausea  ") — surrounding spaces kept as received | Marcos PR #256 (S-Q6), U5 | `keepsSurroundingSpacesInClinicalFields` |
+| TC10S-54 | `recordExecution` | V with substance `" " + 99×s + " "` (101 chars) and dose `" " + 99×d + " "` (101 chars) | VE: "The contrast substance must be at most 100 characters" and "The contrast dose must be at most 100 characters" | Marcos PR #256 (S-Q6), U5 | `countsSurroundingSpacesTowardContrastLimits` |
+| TC10S-55 | `recordExecution` | V with incident true and description `" " + 999×i + " "` (1001 chars) | VE: "The incident description must be at most 1000 characters" | Marcos PR #256 (S-Q6), U5 | `countsSurroundingSpacesTowardIncidentLimit` |
 
 ### Common classes of UC10
 
@@ -202,7 +211,6 @@ operations and exceptions. The service cases exercise that contract.
 - **Q3. C5 lookup and integration audit.** Design answer (David, 29/11). C7 propagates the [C5 lookup exception](../../../common/src/main/java/es/uclm/esi/iso2/common/appointments/contracts/IAppointmentService.java#L122-L133) for an unknown appointment with the same message. Neither C5 nor C7 records an event for that call (TC10S-09/20). Integration retains C5 and C3 events alongside C7 events. Successful `startExecution` has no C7 event of its own.
 - **Q4. Dependency failures and competing calls.** *Current behaviour (David, 29/11), not asserted until Design confirms it*: C7 lets dependency exceptions propagate, with the test-type rule already confirmed in Q1. A save failure after C5 marks an appointment leaves it marked. Validation, marking and saving are separate calls without concurrency protection across them.
 - **Q5. Worklist ties.** *Current behaviour (David, 29/11), not asserted until Design confirms it*: C7 sorts by start alone and preserves the order supplied by C5 for entries with the same start.
-- **Q6. Text normalization.** *Current behaviour (David, 29/11), not asserted until Design confirms it*: spaces-only input counts as empty. The blank cases assert null and empty input. Nonblank text keeps its surrounding spaces, and length limits apply to the supplied text.
 - **Q7. ID counter edge cases.** *Current behaviour (David, 29/11), not asserted until Design confirms it*: the counter is per service instance. It starts from zero on construction and skips IDs already in the repository, so a reconstructed service can fill a gap. The four-digit format sets a minimum width, so EXE-10000 follows EXE-9999 if available.
 - **Q8. Active patient precondition.** *Current behaviour (David, 29/11), not asserted until Design confirms it*: C7 applies no additional active-patient check. `startExecution` reads the linked patient through C3, and `recordExecution` takes the patient ID from the appointment.
 - **Q9. Missing physician message.** Closed (doc/plans/UC10-server.md Q5, David Calzado Olmo, 29/11/2026). Answer: same message as an appointment of another physician, `"The appointment A1 is not in your worklist"`. TC10S-49 asserts it.

@@ -34,4 +34,16 @@ class ReportableExecutionViewTest {
                 () -> assertEquals("CT Chest", withoutReport.getTestTypeName()),
                 () -> assertNull(withoutReport.getReport()));
     }
+
+    @Test
+    @DisplayName("TC09C-83 accepts unvalidated values in reportable execution view constructor")
+    void acceptsUnvalidatedValuesInReportableExecutionViewConstructor() {
+        ReportableExecutionView view = new ReportableExecutionView(null, null, null, null);
+
+        assertAll(
+                () -> assertNull(view.getExecution()),
+                () -> assertNull(view.getPatientName()),
+                () -> assertNull(view.getTestTypeName()),
+                () -> assertNull(view.getReport()));
+    }
 }

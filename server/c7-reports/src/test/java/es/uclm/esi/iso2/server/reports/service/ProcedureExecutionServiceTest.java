@@ -595,6 +595,60 @@ class ProcedureExecutionServiceTest {
         assertTrue(effects.isEmpty());
     }
 
+    @Test
+    @DisplayName("TC10S-50 rejects spaces-only appointment id on start")
+    void rejectsSpacesOnlyAppointmentIdOnStart() {
+        assertValidation(() -> service.startExecution(P1, "   "), "The appointment is required");
+        assertTrue(appointmentReads.isEmpty());
+    }
+
+    @Test
+    @DisplayName("TC10S-51 rejects spaces-only appointment id on record")
+    void rejectsSpacesOnlyAppointmentIdOnRecord() {
+        assertValidation(() -> service.recordExecution(P1, input("   ", VALID)), "The appointment is required");
+        assertTrue(appointmentReads.isEmpty());
+    }
+
+    @Test
+    @DisplayName("TC10S-52 rejects spaces-only clinical fields")
+    void rejectsSpacesOnlyClinicalFields() {
+        add(own(BOOKED, "A1"));
+        Clinical spacesOnly = new Clinical(true, true, true, "   ", "   ", true, "   ");
+
+        assertRecordValidation(spacesOnly, "The contrast substance is required", "The contrast dose is required",
+                "The incident description is required");
+    }
+
+    @Test
+    @DisplayName("TC10S-53 keeps surrounding spaces in clinical fields")
+    void keepsSurroundingSpacesInClinicalFields() throws Exception {
+        Appointment appointment = add(own(BOOKED, "A1"));
+        Clinical withSpaces = new Clinical(true, true, true, "  Contrast A  ", "  10 mL  ", true, "  Mild nausea  ");
+
+        ProcedureExecution result = service.recordExecution(P1, input("A1", withSpaces));
+
+        assertSaved(result, "EXE-0001", appointment, withSpaces);
+    }
+
+    @Test
+    @DisplayName("TC10S-54 counts surrounding spaces toward contrast limits")
+    void countsSurroundingSpacesTowardContrastLimits() {
+        add(own(BOOKED, "A1"));
+        Clinical paddedContrast = performedWithContrast(" " + "s".repeat(99) + " ", " " + "d".repeat(99) + " ");
+
+        assertRecordValidation(paddedContrast, "The contrast substance must be at most 100 characters",
+                "The contrast dose must be at most 100 characters");
+    }
+
+    @Test
+    @DisplayName("TC10S-55 counts surrounding spaces toward incident limit")
+    void countsSurroundingSpacesTowardIncidentLimit() {
+        add(own(BOOKED, "A1"));
+        Clinical paddedIncident = performedWithIncident(" " + "i".repeat(999) + " ");
+
+        assertRecordValidation(paddedIncident, "The incident description must be at most 1000 characters");
+    }
+
     private void assertDenied(Executable action) {
         AccessDeniedException failure = assertThrows(AccessDeniedException.class, action);
 
