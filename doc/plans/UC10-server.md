@@ -6,7 +6,7 @@
 | **Use case** | #194 · FR10 · C7 `1.0.0` |
 | **Specification** | #194, #196, [AN-C7-DECISIONS.md](../analysis/AN-C7-DECISIONS.md) (D57, D58, D60–D63) and [UC10-record-execution-sequence.puml](../analysis/UC10-record-execution-sequence.puml) |
 | **Design** | [C7-server-design.puml](../design/C7-server-design.puml), [common/C7-common.puml](../design/common/C7-common.puml), [C7-design.md](C7-design.md) (*UC10 – ProcedureExecutionService*); contracts: section 6 of #193 as designed (Q4) |
-| **Plan approved by** | David Calzado Olmo, 29/11/2026 (steps 1 to 3) |
+| **Plan approved by** | David Calzado Olmo, 29/11/2026 (steps 1 to 5) |
 
 ## Questions and answers
 
@@ -14,6 +14,7 @@
 - **Q2 – Versions and new module?** **A:** `common` goes from `1.13.0-SNAPSHOT` to `1.14.0-SNAPSHOT` (new contracts, D-036); new module `server-c7-reports` `1.0.0-SNAPSHOT`; the `pom.xml` files of the table below may be changed (David Calzado Olmo, 29/11/2026).
 - **Q3 – An appointment that fails several checks (another physician and cancelled)?** **A:** Every error that applies is returned in one `ValidationException`, as the first line of the domain rules of C7-design.md says (David Calzado Olmo, 29/11/2026).
 - **Q4 – Section 6 of #193 names `recordExecution(appointmentId, physicianId, …)` and `getExecutionDetails`; the approved design has `getMyWorklist`, `startExecution` and `recordExecution(requester, execution)`. Which one?** **A:** The approved design (#225). The difference stays recorded here (David Calzado Olmo, 29/11/2026).
+- **Q5 – Which message does an appointment without a physician give (Q9 of the test design)?** **A:** The one of the design for an appointment whose physician is not the requester: `"The appointment " + appointmentId + " is not in your worklist"` ([C7-design.md](C7-design.md), appointment checks) (David Calzado Olmo, 29/11/2026).
 
 ## Files
 
@@ -54,20 +55,20 @@ Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -
 - [x] 1. `common`: `ProcedureExecution`, `ExecutionFormView`, `IProcedureExecutionService`, package; `common` `1.14.0-SNAPSHOT`. (2bc1eb9)
 - [x] 2. `server`: module `c7-reports` with the repository interface and the in-memory repository. (80907b9)
 - [x] 3. `server`: `ProcedureExecutionService`. (30e1ae7, 77313e3)
-- [ ] 4. Tests and their design, from the table of cases of Testing; `mvn -B -ntp clean verify` with coverage.
-- [ ] 5. Verification, line of #196 in `C7-context.md` and close of the plan.
+- [x] 4. Tests and their design, from the table of cases of Testing; `mvn -B -ntp clean verify` with coverage. (f7bdaa0, d15befa, Adam Gouram)
+- [x] 5. Verification, line of #196 in `C7-context.md` and close of the plan. (815e3a8)
 
 ## Verification
 
-- [ ] An execution is only recorded once for a booked appointment, with the safety and consent requirements of its test type checked (tests pending).
-- [ ] Every execution and incident recorded is registered in the audit log (tests pending).
-- [ ] Interfaces match the contracts of the approved design (Q4).
-- [ ] `mvn -B -ntp clean verify` is green, coverage included.
+- [x] An execution is only recorded once for a booked appointment, with the safety and consent requirements of its test type checked (TC10S-15, 16, 22 to 29 and 44).
+- [x] Every execution and incident recorded is registered in the audit log (TC10S-15, 39 and 42).
+- [x] Interfaces match the contracts of the approved design (Q4): the three operations of `IProcedureExecutionService` are those of `common/C7-common.puml`.
+- [x] `mvn -B -ntp clean verify` is green on 29/11/2026 (`d15befa`): `server-c7-reports` 49 tests, 93.8 % of lines and 97.2 % of branches; `common` 68 tests, 88.0 % and 83.3 %.
 - [ ] Outside the agent: links in the wiki, human review of the code and review of the tests.
 
 ## Status
 
 - **In progress:** nothing
-- **Next step:** step 4, tests of `ProcedureExecutionService` and of the classes of `common`, when Testing gives the table of cases (the code of steps 1 to 3 is only compiled: no test of UC10 yet)
-- **Open questions:** table of cases of UC10 server (Testing), needed for step 4
+- **Next step:** push and pull request to `develop` when the member asks, and review by another member
+- **Open questions:** Design is asked to confirm the current behaviour that the test design does not assert (Q1 and Q4 to Q8 of the test design)
 - **Last update:** 29/11/2026, David Calzado Olmo
