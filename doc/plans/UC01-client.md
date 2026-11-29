@@ -101,7 +101,7 @@ Tick each step with the hash of its commit. No tests: they are Adam's (rule 17).
 - [x] 4. (db8413d) **client – navigation:** the new `IU_Welcome` constructor and button (Q3), and in `Main` the
       `PatientAppointmentService`, `showPatientAppointments` and the call. Commit
       `feat(UC01): open my appointments from the welcome screen (#188)`.
-- [ ] 5. **Context:** the #188 line of `doc/plans/C6-context.md`. Commit
+- [x] 5. (ca2f989) **Context:** the #188 line of `doc/plans/C6-context.md`. Commit
       `docs(UC01): state of the client sub-issue in the C6 context (#188)`.
 - [ ] 6. **Hand over to Adam:** fill *State for Adam*, update *Status*; no push.
 
@@ -127,7 +127,7 @@ Expected texts come only from `C6-design.md:227-234`; where Q8 marks a text as o
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 5, the #188 line of `doc/plans/C6-context.md`.
+- **Next step:** step 6, hand over to Adam (fill *State for Adam*).
 - **Open questions:** to Javier, all of Q1-Q9 (chosen without asking, to review). To Design (Marcos and Denis):
   (a) the values of *Confirmed* (`Yes` / `No`); (b) where and how the empty list is shown; (c) the text of an
   unexpected error. To Ignacio: (d) the version `1.2.10-SNAPSHOT` of `client-c1-access`. Implementation: the dialog of Q6
