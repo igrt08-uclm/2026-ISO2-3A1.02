@@ -45,7 +45,7 @@ public class PatientAppointmentView {
     }
 
     /** Returns {@code true} if the appointment has a pending reschedule request. */
-    public boolean hasPendingRescheduleRequest() {
+    public boolean isPendingRescheduleRequest() {
         return hasPendingRescheduleRequest;
     }
 }
