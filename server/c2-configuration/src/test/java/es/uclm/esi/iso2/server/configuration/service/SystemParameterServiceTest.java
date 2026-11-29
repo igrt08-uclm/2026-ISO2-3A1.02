@@ -23,12 +23,15 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -654,13 +657,14 @@ class SystemParameterServiceTest {
         private static final List<String> READ_GROUPS =
                 List.of("TEST_TYPE", "TEST_TYPE", "SCHEDULE", "APPOINTMENT_POLICY", "PRIORITY");
 
-        /** Saves, as the administrator, one entry of every group (five audit entries). */
-        private void saveOneEntryOfEachGroup() throws Exception {
+        /** Saves one entry of every group as the administrator and returns the seeded test type. */
+        private TestType saveOneEntryOfEachGroup() throws Exception {
             saveUrgentPriority();
-            service.createTestType(ADMIN, headCt());
+            TestType testType = service.createTestType(ADMIN, headCt());
             service.saveProtocol(ADMIN, new Protocol("P1", "Protocol", "Steps", true));
             service.saveSchedule(ADMIN, schedule(LocalTime.of(8, 0), LocalTime.of(15, 0)));
             service.saveAppointmentPolicy(ADMIN, new AppointmentPolicy("A1", "Policy", "Rule", true));
+            return testType;
         }
 
         /** The five reads of the patch, in the order of {@link #READ_GROUPS}. */
@@ -866,6 +870,81 @@ class SystemParameterServiceTest {
                     () -> assertEquals(assertThrows(ValidationException.class,
                             () -> service.getTestType(ADMIN, "NOPE")).getErrors(), error.getErrors()),
                     () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        @ParameterizedTest(name = "requester {0}")
+        @ValueSource(strings = {CONFIGURATOR, ORDERING_PHYSICIAN, ADMISSIONS, "portal", "executor", "writer"})
+        @DisplayName("TC17S-44: each active singleton grant allows a single test-type read without audit")
+        void singleGrantReadsOneTestType(String requester) throws Exception {
+            // Arrange
+            TestType expected = saveOneEntryOfEachGroup();
+            List<List<?>> before = parameterContents();
+            int auditSize = audit.entries().size();
+
+            // Act
+            TestType actual = service.getTestType(requester, "CT-HEAD");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(expected, actual),
+                    () -> assertEquals(before, parameterContents()),
+                    () -> assertEquals(auditSize, audit.entries().size()));
+        }
+
+        @ParameterizedTest(name = "requester {0}")
+        @ValueSource(strings = {PHYSICIAN, "portalOff", "executorOff", "writerOff"})
+        @DisplayName("TC17S-45: a single test-type read without an effective grant is denied and audited")
+        void noEffectiveGrantDeniesOneTestType(String requester) throws Exception {
+            // Arrange
+            saveOneEntryOfEachGroup();
+            List<List<?>> before = parameterContents();
+            int auditSize = audit.entries().size();
+
+            // Act
+            assertThrows(AccessDeniedException.class, () -> service.getTestType(requester, "CT-HEAD"));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of(new AuditEntry(requester, DENIED, "TEST_TYPE")),
+                            audit.entries().subList(auditSize, audit.entries().size())),
+                    () -> assertEquals(before, parameterContents()));
+        }
+
+        @ParameterizedTest(name = "{0} reads {1}")
+        @MethodSource("newGrantCollectionReads")
+        @DisplayName("TC17S-46: the new singleton grants cannot read parameter collections")
+        void newGrantCannotReadParameterCollections(String requester, String group) throws Exception {
+            // Arrange
+            saveOneEntryOfEachGroup();
+            List<List<?>> before = parameterContents();
+            int auditSize = audit.entries().size();
+            Executable read = switch (group) {
+                case "TEST_TYPE" -> () -> service.getTestTypes(requester);
+                case "SCHEDULE" -> () -> service.getSchedules(requester);
+                case "APPOINTMENT_POLICY" -> () -> service.getAppointmentPolicies(requester);
+                case "PRIORITY" -> () -> service.getPriorities(requester);
+                default -> throw new IllegalArgumentException(group);
+            };
+
+            // Act
+            assertThrows(AccessDeniedException.class, read);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of(new AuditEntry(requester, DENIED, group)),
+                            audit.entries().subList(auditSize, audit.entries().size())),
+                    () -> assertEquals(before, parameterContents()));
+        }
+
+        private static Stream<Arguments> newGrantCollectionReads() {
+            return Stream.of("portal", "executor", "writer")
+                    .flatMap(requester -> Stream.of("TEST_TYPE", "SCHEDULE", "APPOINTMENT_POLICY", "PRIORITY")
+                            .map(group -> Arguments.of(requester, group)));
+        }
+
+        private List<List<?>> parameterContents() throws AccessDeniedException {
+            return List.of(service.getTestTypes(ADMIN), service.getProtocols(ADMIN), service.getSchedules(ADMIN),
+                    service.getAppointmentPolicies(ADMIN), service.getPriorities(ADMIN));
         }
     }
 }
