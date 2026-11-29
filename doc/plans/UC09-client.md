@@ -66,7 +66,7 @@ Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -
 
 - [x] 0. Fast-forward the branch to `origin/develop` (one merge commit behind, same files) and commit this plan.
 - [x] 1. `IU_DiagnosticReports`; `client-c7-reports` `1.1.0-SNAPSHOT`. (5601f28)
-- [ ] 2. `IU_Welcome`: <em>Diagnostic reports</em>.
+- [x] 2. `IU_Welcome`: <em>Diagnostic reports</em>. (00258ac)
 - [ ] 3. `Main`: shared repository, service and screen; version of `client-c1-access`.
 - [ ] 4. Tests and their design, from the table of cases of Testing; `mvn -B -ntp clean verify` with coverage.
 - [ ] 5. Verification, line of #198 in `C7-context.md` and close of the plan.
@@ -81,7 +81,7 @@ Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -
 
 ## Status
 
-- **In progress:** step 2
-- **Next step:** step 2, `IU_Welcome`
+- **In progress:** step 3
+- **Next step:** step 3, `Main`
 - **Open questions:** Design is asked to confirm Q3 to Q10; Q10 waits for #265
 - **Last update:** 29/11/2026, David Calzado Olmo
