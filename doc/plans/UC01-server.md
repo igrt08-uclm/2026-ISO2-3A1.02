@@ -100,8 +100,8 @@ Tick each step with the hash of its commit (green `mvn -B verify`). No tests: th
       `build(UC01): module server-c6-portal and common 1.14.0-SNAPSHOT (#189)`. Done in 7e28fe6.
 - [x] 2. **common – domain:** `package-info`, `RescheduleRequestStatus`, `RescheduleRequest`, `PatientAppointmentView`,
       with Javadoc. Commit `feat(UC01): reschedule request and patient appointment view in common (#189)`. Done in 48899d9.
-- [ ] 3. **common – contract:** `IPatientAppointmentService` with the six operations and Javadoc. Commit
-      `feat(UC01): contract of the patient appointments service (#189)`.
+- [x] 3. **common – contract:** `IPatientAppointmentService` with the six operations and Javadoc. Commit
+      `feat(UC01): contract of the patient appointments service (#189)`. Done in c8f47e5.
 - [ ] 4. **server – persistence:** `IRescheduleRequestRepository` and `InMemoryRescheduleRequestRepository`. Commit
       `feat(UC01): in-memory repository of reschedule requests (#189)`.
 - [ ] 5. **server – service:** `PatientAppointmentService` with both constructors, the permission, linked-patient,
@@ -139,7 +139,7 @@ Expected results come only from `C6-design.md` and #189; where they are open, ch
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 3 (`common` contract: `IPatientAppointmentService`).
+- **Next step:** step 4 (`server-c6-portal` persistence: `IRescheduleRequestRepository`, `InMemoryRescheduleRequestRepository`).
 - **Open questions:** to Design (Marcos and Denis): (a) text for an `EXECUTED` appointment; (b) the double
   `APPOINTMENT_CONFIRMED`/`APPOINTMENT_CANCELLED` entries of C5 and C6; (c) `ACCESS_DENIED` or a prefixed action;
   (d) whether `getPendingRescheduleRequests` audits on success; (e) behaviour when `getTestType` fails. To Adam: the
