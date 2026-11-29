@@ -252,6 +252,7 @@ public class IU_PatientAppointments extends JPanel {
      * @param appointments the appointments to show, in the order to display
      */
     public void showAppointments(List<PatientAppointmentView> appointments) {
+        denied = false;
         views.clear();
         views.addAll(appointments);
         model.setRowCount(0);
@@ -268,6 +269,7 @@ public class IU_PatientAppointments extends JPanel {
 
     /** Empties the table and says that the patient has no upcoming appointments. */
     public void showNoAppointments() {
+        denied = false;
         views.clear();
         model.setRowCount(0);
         showInformation(NO_APPOINTMENTS);
@@ -284,9 +286,14 @@ public class IU_PatientAppointments extends JPanel {
         lblStatus.setText(errors.size() == 1 ? "⚠ " + errors.get(0) : "⚠ " + String.join(" ", errors));
     }
 
-    /** Explains that the user does not have the permission and disables the actions, keeping <em>Back</em>. */
+    /**
+     * Explains that the user does not have the permission, empties the table and disables the actions, keeping
+     * <em>Back</em>.
+     */
     public void showAccessDenied() {
         denied = true;
+        views.clear();
+        model.setRowCount(0);
         updateButtons();
         lblStatus.setForeground(ERROR_COLOR);
         lblStatus.setText("⚠ " + DENIED_MESSAGE);
