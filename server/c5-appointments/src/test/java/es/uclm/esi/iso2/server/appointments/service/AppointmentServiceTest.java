@@ -3,6 +3,7 @@ package es.uclm.esi.iso2.server.appointments.service;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -18,8 +19,10 @@ import es.uclm.esi.iso2.common.orders.domain.DiagnosticOrder;
 import es.uclm.esi.iso2.common.orders.domain.SchedulingNeed;
 import es.uclm.esi.iso2.common.orders.domain.SchedulingNeedStatus;
 import es.uclm.esi.iso2.common.shared.ValidationException;
+import es.uclm.esi.iso2.server.appointments.service.TestDoubles.AppointmentFields;
 import es.uclm.esi.iso2.server.appointments.service.TestDoubles.AppointmentRepositoryFake;
 import es.uclm.esi.iso2.server.appointments.service.TestDoubles.FakeClinicalOrderService;
+import es.uclm.esi.iso2.server.appointments.service.TestDoubles.FakeClinicalOrderService.PendingRelease;
 import es.uclm.esi.iso2.server.appointments.service.TestDoubles.FakePatientService;
 import es.uclm.esi.iso2.server.appointments.service.TestDoubles.FakeRoleManagementService;
 import es.uclm.esi.iso2.server.appointments.service.TestDoubles.FakeSystemParameterService;
@@ -34,6 +37,7 @@ import java.time.LocalTime;
 import java.time.ZoneOffset;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -41,6 +45,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -1046,12 +1051,17 @@ class AppointmentServiceTest {
             service.loadSeedData();
             List<Appointment> loaded = seed();
             assertAll(
-                    () -> assertEquals(List.of("APT-0001", "APT-0002", "APT-0003"),
+                    () -> assertEquals(List.of("APT-0001", "APT-0002", "APT-0003", "APT-0004"),
                             loaded.stream().map(Appointment::getAppointmentId).toList()),
-                    () -> assertEquals(List.of("NEED-0001", "NEED-0002", "NEED-0003"),
+                    () -> assertEquals(List.of("NEED-0001", "NEED-0002", "NEED-0003", "NEED-0005"),
                             loaded.stream().map(Appointment::getNeedId).toList()),
                     () -> assertEquals(List.of(AppointmentStatus.BOOKED, AppointmentStatus.CANCELLED,
-                            AppointmentStatus.RESCHEDULED), loaded.stream().map(Appointment::getStatus).toList()),
+                            AppointmentStatus.RESCHEDULED, AppointmentStatus.BOOKED),
+                            loaded.stream().map(Appointment::getStatus).toList()),
+                    () -> assertEquals(PATIENT, loaded.get(3).getPatientId()),
+                    () -> assertEquals(PHYSICIAN, loaded.get(3).getPhysician()),
+                    () -> assertEquals(at(LocalDate.of(2026, 11, 18), 9, 0), loaded.get(3).getStart()),
+                    () -> assertEquals(at(LocalDate.of(2026, 11, 18), 9, 20), loaded.get(3).getEnd()),
                     () -> assertTrue(loaded.stream().allMatch(appointment ->
                             "CT-HEAD".equals(appointment.getTestTypeId())
                                     && "Room CT-1".equals(appointment.getRoom()))));
@@ -1072,31 +1082,32 @@ class AppointmentServiceTest {
             service.loadSeedData();
             service.loadSeedData();
             assertAll(
-                    () -> assertEquals(3, appointments.findAll().size()),
+                    () -> assertEquals(4, appointments.findAll().size()),
                     () -> assertTrue(audit.entries().isEmpty()));
         }
 
         @Test
-        @DisplayName("TC13S-76 after the seed, the next appointment is APT-0004")
+        @DisplayName("TC13S-76 after the seed, the next appointment is APT-0005")
         void idsContinueAfterTheSeed() throws AccessDeniedException, ValidationException {
             service.loadSeedData();
-            assertEquals("APT-0004", bookFirst().getAppointmentId());
+            assertEquals("APT-0005", bookFirst().getAppointmentId());
         }
 
         @Test
-        @DisplayName("TC13S-72 started on a Monday, the seed is on the Tuesday after it")
+        @DisplayName("TC13S-72 Monday startup seeds three appointments next Tuesday and one a week earlier")
         void seedOfAMondayIsOnTuesday() {
             serviceAt("2026-11-23T08:00:00Z").loadSeedData();
-            assertTrue(seed().stream()
-                    .allMatch(appointment -> LocalDate.of(2026, 11, 24).equals(appointment.getStart().toLocalDate())));
+            assertEquals(List.of(TUESDAY, TUESDAY, TUESDAY, LocalDate.of(2026, 11, 17)),
+                    seed().stream().map(appointment -> appointment.getStart().toLocalDate()).toList());
         }
 
         @Test
-        @DisplayName("TC13S-73 started on a Friday, the seed is on the Monday after it")
+        @DisplayName("TC13S-73 Friday startup seeds three appointments next Monday and one a week earlier")
         void seedOfAFridayIsOnMonday() {
             serviceAt("2026-11-27T08:00:00Z").loadSeedData();
-            assertTrue(seed().stream()
-                    .allMatch(appointment -> LocalDate.of(2026, 11, 30).equals(appointment.getStart().toLocalDate())));
+            LocalDate monday = LocalDate.of(2026, 11, 30);
+            assertEquals(List.of(monday, monday, monday, LocalDate.of(2026, 11, 23)),
+                    seed().stream().map(appointment -> appointment.getStart().toLocalDate()).toList());
         }
 
         @ParameterizedTest
@@ -1105,6 +1116,481 @@ class AppointmentServiceTest {
         @DisplayName("TC13S-89 the next working day of Monday, Thursday, Friday, Saturday and Sunday")
         void nextWorkingDay(LocalDate day, LocalDate expected) {
             assertEquals(expected, AppointmentService.nextWorkingDay(day));
+        }
+    }
+
+    /** Tests the C5 1.2.1 confirmation, ownership and execution cases of patch #245. */
+    @Nested
+    @DisplayName("10. Patient confirmation, ownership and execution")
+    class PatientConfirmationAndExecution {
+        private static final String APPOINTMENT_ID = "APT-0001";
+        private static final String APPOINTMENT_RESOURCE = "APPOINTMENT:" + APPOINTMENT_ID;
+        private static final String PATIENT_RESOURCE = "PATIENT:" + PATIENT;
+        private static final String REQUESTER = ADMIN;
+        private static final String MANAGER = "MANAGE_APPOINTMENTS";
+        private static final String PORTAL = "USE_PATIENT_PORTAL";
+        private static final String RECORDER = "RECORD_EXECUTIONS";
+        private static final String CONFIRMED = "APPOINTMENT_CONFIRMED";
+        private static final String EXECUTED = "APPOINTMENT_EXECUTED";
+        private static final String CANCELLED_MESSAGE = "The appointment APT-0001 is cancelled";
+        private static final String EXECUTED_MESSAGE = "The appointment APT-0001 has already been executed";
+
+        /** Captures C4's pending-list and release calls before the operation. */
+        private record NeedCalls(int lookups, List<PendingRelease> releases) {
+        }
+
+        private Appointment arrangeAppointment(AppointmentStatus status, boolean confirmed, TimeSlot timeSlot) {
+            Appointment appointment = new Appointment(APPOINTMENT_ID, NEEDED, PATIENT, TEST_TYPE, ROOM, PHYSICIAN,
+                    timeSlot.getStart(), timeSlot.getEnd(), status, confirmed);
+            appointments.save(appointment);
+            orders.forceStatus(NEEDED, SchedulingNeedStatus.BOOKED);
+            return appointment;
+        }
+
+        private void grantPortal(String linkedPatient) {
+            roles.grantOnly(REQUESTER, PORTAL);
+            roles.linkPatient(REQUESTER, linkedPatient);
+        }
+
+        private List<AppointmentFields> repositoryFields() {
+            return appointments.findAll().stream().map(AppointmentFields::of).toList();
+        }
+
+        private NeedCalls needCalls() {
+            return new NeedCalls(orders.pendingCalls(), orders.pendingReleases());
+        }
+
+        private void assertMutation(Appointment before, Appointment result, TimeSlot expectedSlot,
+                AppointmentStatus expectedStatus, boolean expectedConfirmation) {
+            AppointmentFields expected = new AppointmentFields(before.getAppointmentId(), before.getNeedId(),
+                    before.getPatientId(), before.getTestTypeId(), expectedSlot.getRoom(), before.getPhysician(),
+                    expectedSlot.getStart(), expectedSlot.getEnd(), expectedStatus, expectedConfirmation);
+            assertAll(
+                    () -> assertEquals(expected, AppointmentFields.of(result)),
+                    () -> assertEquals(List.of(expected), repositoryFields()));
+        }
+
+        private void assertAuditDelta(int before, String requester, String action, String resource) {
+            assertEquals(List.of(new AuditEntry(requester, action, resource)),
+                    audit.entries().subList(before, audit.entries().size()));
+        }
+
+        private void assertRefusal(Executable operation, String resource) {
+            List<AppointmentFields> before = repositoryFields();
+            NeedCalls callsBefore = needCalls();
+            int auditBefore = audit.entries().size();
+            SchedulingNeedStatus needBefore = orders.need(NEEDED).getStatus();
+
+            // Act
+            AccessDeniedException denied = assertThrows(AccessDeniedException.class, operation);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(REQUESTER, denied.getRequester()),
+                    () -> assertAuditDelta(auditBefore, REQUESTER, DENIED, resource),
+                    () -> assertEquals(before, repositoryFields()),
+                    () -> assertEquals(callsBefore, needCalls()),
+                    () -> assertEquals(needBefore, orders.need(NEEDED).getStatus()));
+        }
+
+        private void assertValidationRefusal(Executable operation, String message) {
+            List<AppointmentFields> before = repositoryFields();
+            NeedCalls callsBefore = needCalls();
+            List<AuditEntry> auditBefore = List.copyOf(audit.entries());
+            SchedulingNeedStatus needBefore = orders.need(NEEDED).getStatus();
+
+            // Act
+            ValidationException failure = assertThrows(ValidationException.class, operation);
+
+            // Assert
+            if (message != null) {
+                assertEquals(List.of(message), failure.getErrors());
+            }
+            assertAll(
+                    () -> assertEquals(auditBefore, audit.entries()),
+                    () -> assertEquals(before, repositoryFields()),
+                    () -> assertEquals(callsBefore, needCalls()),
+                    () -> assertEquals(needBefore, orders.need(NEEDED).getStatus()));
+        }
+
+        /** Checks both admitted grants and both eligible statuses, one minute after the clock. */
+        @ParameterizedTest
+        @CsvSource({
+            "MANAGE_APPOINTMENTS, BOOKED", "MANAGE_APPOINTMENTS, RESCHEDULED",
+            "USE_PATIENT_PORTAL, BOOKED", "USE_PATIENT_PORTAL, RESCHEDULED"
+        })
+        @DisplayName("TC13S-102 a manager or the linked patient confirms an eligible appointment")
+        void confirmsEligibleAppointment(String grant, AppointmentStatus status)
+                throws AccessDeniedException, ValidationException {
+            // Arrange
+            roles.grantOnly(REQUESTER, grant);
+            if (PORTAL.equals(grant)) {
+                roles.linkPatient(REQUESTER, PATIENT);
+            }
+            TimeSlot timeSlot = slot(8, 1);
+            Appointment before = arrangeAppointment(status, false, timeSlot);
+            NeedCalls callsBefore = needCalls();
+            int auditBefore = audit.entries().size();
+
+            // Act
+            Appointment confirmed = service.confirmAppointment(REQUESTER, APPOINTMENT_ID);
+
+            // Assert
+            assertMutation(before, confirmed, timeSlot, status, true);
+            assertAuditDelta(auditBefore, REQUESTER, CONFIRMED, APPOINTMENT_RESOURCE);
+            assertEquals(callsBefore, needCalls());
+        }
+
+        /** Checks that the second confirmation returns the same fields without adding an audit entry. */
+        @Test
+        @DisplayName("TC13S-103 repeated confirmation is idempotent")
+        void repeatedConfirmationIsIdempotent() throws AccessDeniedException, ValidationException {
+            // Arrange
+            grantPortal(PATIENT);
+            TimeSlot timeSlot = slot(9, 0);
+            Appointment before = arrangeAppointment(AppointmentStatus.BOOKED, false, timeSlot);
+            NeedCalls callsBefore = needCalls();
+            int auditBefore = audit.entries().size();
+
+            // Act
+            Appointment first = service.confirmAppointment(REQUESTER, APPOINTMENT_ID);
+            Appointment second = service.confirmAppointment(REQUESTER, APPOINTMENT_ID);
+
+            // Assert
+            assertMutation(before, first, timeSlot, AppointmentStatus.BOOKED, true);
+            assertEquals(AppointmentFields.of(first), AppointmentFields.of(second));
+            assertAuditDelta(auditBefore, REQUESTER, CONFIRMED, APPOINTMENT_RESOURCE);
+            assertEquals(callsBefore, needCalls());
+        }
+
+        /** Checks the specific refusal for each terminal appointment status. */
+        @ParameterizedTest
+        @EnumSource(value = AppointmentStatus.class, names = {"CANCELLED", "EXECUTED"})
+        @DisplayName("TC13S-104 a terminal appointment cannot be confirmed")
+        void refusesTerminalConfirmation(AppointmentStatus status) {
+            // Arrange
+            grantPortal(PATIENT);
+            arrangeAppointment(status, false, slot(9, 0));
+            String message = status == AppointmentStatus.CANCELLED ? CANCELLED_MESSAGE : EXECUTED_MESSAGE;
+
+            assertValidationRefusal(() -> service.confirmAppointment(REQUESTER, APPOINTMENT_ID), message);
+        }
+
+        /** Checks that both a mismatched link and an absent link deny confirmation. */
+        @ParameterizedTest
+        @NullSource
+        @ValueSource(strings = "P-0002")
+        @DisplayName("TC13S-105 portal confirmation requires ownership")
+        void refusesConfirmationWithoutOwnership(String linkedPatient) {
+            // Arrange
+            grantPortal(linkedPatient);
+            arrangeAppointment(AppointmentStatus.BOOKED, false, slot(9, 0));
+
+            assertRefusal(() -> service.confirmAppointment(REQUESTER, APPOINTMENT_ID), APPOINTMENT_RESOURCE);
+        }
+
+        /** Checks that all portal operations also accept only authorized requesters. */
+        @ParameterizedTest
+        @ValueSource(strings = {"confirm", "cancel", "list"})
+        @DisplayName("TC13S-106 confirmation, cancellation and patient listing require a portal or manager grant")
+        void requiresPortalOrManager(String operation) {
+            // Arrange
+            arrangeAppointment(AppointmentStatus.BOOKED, false, slot(9, 0));
+            Executable call = switch (operation) {
+                case "confirm" -> () -> service.confirmAppointment(REQUESTER, APPOINTMENT_ID);
+                case "cancel" -> () -> service.cancelAppointment(REQUESTER, APPOINTMENT_ID);
+                case "list" -> () -> service.getAppointmentsOfPatient(REQUESTER, PATIENT);
+                default -> throw new IllegalArgumentException(operation);
+            };
+
+            assertRefusal(call, APPOINTMENTS);
+        }
+
+        /** Checks refusal one minute before the fixed clock. */
+        @Test
+        @DisplayName("TC13S-107 a past appointment cannot be confirmed")
+        void refusesPastConfirmation() {
+            // Arrange
+            grantPortal(PATIENT);
+            arrangeAppointment(AppointmentStatus.BOOKED, false, slot(7, 59));
+
+            assertValidationRefusal(() -> service.confirmAppointment(REQUESTER, APPOINTMENT_ID),
+                    "The appointment APT-0001 is in the past");
+        }
+
+        /** Checks blank and unknown identifiers for confirmation. */
+        @ParameterizedTest
+        @NullAndEmptySource
+        @ValueSource(strings = {" ", "APT-9999"})
+        @DisplayName("TC13S-108 confirmation validates the appointment identifier")
+        void validatesConfirmationId(String id) {
+            // Arrange
+            roles.grantOnly(REQUESTER, MANAGER);
+            arrangeAppointment(AppointmentStatus.BOOKED, false, slot(9, 0));
+
+            assertValidationRefusal(() -> service.confirmAppointment(REQUESTER, id), null);
+        }
+
+        /** Checks that moving a confirmed appointment clears its confirmation. */
+        @Test
+        @DisplayName("TC13S-109 rescheduling clears patient confirmation")
+        void movingClearsConfirmation() throws AccessDeniedException, ValidationException {
+            // Arrange
+            roles.grantOnly(REQUESTER, MANAGER);
+            Appointment before = arrangeAppointment(AppointmentStatus.BOOKED, true, slot(9, 0));
+            TimeSlot destination = slot(9, 15);
+            NeedCalls callsBefore = needCalls();
+            int auditBefore = audit.entries().size();
+
+            // Act
+            Appointment moved = service.rescheduleAppointment(REQUESTER, APPOINTMENT_ID, destination);
+
+            // Assert
+            assertMutation(before, moved, destination, AppointmentStatus.RESCHEDULED, false);
+            assertAuditDelta(auditBefore, REQUESTER, RESCHEDULED, APPOINTMENT_RESOURCE);
+            assertEquals(callsBefore, needCalls());
+        }
+
+        /** Checks direct C4 release and slot availability after portal cancellation. */
+        @Test
+        @DisplayName("TC13S-110 portal cancellation directly releases the scheduling need")
+        void portalCancellationReleasesNeedDirectly() throws AccessDeniedException, ValidationException {
+            // Arrange
+            grantPortal(PATIENT);
+            TimeSlot originalSlot = slot(9, 0);
+            Appointment before = arrangeAppointment(AppointmentStatus.BOOKED, false, originalSlot);
+            NeedCalls callsBefore = needCalls();
+            int auditBefore = audit.entries().size();
+
+            // Act
+            Appointment cancelled = service.cancelAppointment(REQUESTER, APPOINTMENT_ID);
+
+            // Assert
+            assertMutation(before, cancelled, originalSlot, AppointmentStatus.CANCELLED,
+                    cancelled.isConfirmedByPatient());
+            assertAuditDelta(auditBefore, REQUESTER, CANCELLED, APPOINTMENT_RESOURCE);
+            assertEquals(callsBefore.lookups(), orders.pendingCalls());
+            assertEquals(List.of(new PendingRelease(REQUESTER, NEEDED)),
+                    orders.pendingReleases().subList(callsBefore.releases().size(), orders.pendingReleases().size()));
+            assertEquals(SchedulingNeedStatus.PENDING, orders.need(NEEDED).getStatus());
+            assertTrue(startsOf(service.getFreeSlots(STAFF, TEST_TYPE, TUESDAY, TUESDAY))
+                    .contains(originalSlot.getStart()));
+        }
+
+        /** Checks that both a mismatched link and an absent link deny cancellation. */
+        @ParameterizedTest
+        @NullSource
+        @ValueSource(strings = "P-0002")
+        @DisplayName("TC13S-111 portal cancellation requires ownership")
+        void refusesCancellationWithoutOwnership(String linkedPatient) {
+            // Arrange
+            grantPortal(linkedPatient);
+            arrangeAppointment(AppointmentStatus.BOOKED, false, slot(9, 0));
+
+            assertRefusal(() -> service.cancelAppointment(REQUESTER, APPOINTMENT_ID), APPOINTMENT_RESOURCE);
+        }
+
+        /** Checks staff moving and both staff and patient cancellation of executed appointments. */
+        @ParameterizedTest
+        @CsvSource({"MANAGE_APPOINTMENTS, true", "MANAGE_APPOINTMENTS, false", "USE_PATIENT_PORTAL, false"})
+        @DisplayName("TC13S-112 an executed appointment cannot be moved or cancelled")
+        void executedAppointmentCannotBeMovedOrCancelled(String grant, boolean move) {
+            // Arrange
+            roles.grantOnly(REQUESTER, grant);
+            if (PORTAL.equals(grant)) {
+                roles.linkPatient(REQUESTER, PATIENT);
+            }
+            arrangeAppointment(AppointmentStatus.EXECUTED, true, slot(9, 0));
+            Executable call = move ? () -> service.rescheduleAppointment(REQUESTER, APPOINTMENT_ID, slot(9, 15))
+                    : () -> service.cancelAppointment(REQUESTER, APPOINTMENT_ID);
+
+            assertValidationRefusal(call, EXECUTED_MESSAGE);
+        }
+
+        /** Checks that the patient's booked and cancelled appointments are both returned. */
+        @Test
+        @DisplayName("TC13S-113 the patient portal lists only the linked patient's appointments")
+        void portalListsLinkedPatientOnly() throws AccessDeniedException, ValidationException {
+            // Arrange
+            grantPortal(PATIENT);
+            arrangeAppointment(AppointmentStatus.BOOKED, false, slot(9, 0));
+            appointments.save(new Appointment("APT-0002", "NEED-0002", PATIENT, TEST_TYPE, ROOM, PHYSICIAN,
+                    TUESDAY.atTime(9, 15), TUESDAY.atTime(9, 30), AppointmentStatus.CANCELLED));
+            appointments.save(new Appointment("APT-0003", "NEED-0003", "P-0002", TEST_TYPE, ROOM, PHYSICIAN,
+                    TUESDAY.atTime(9, 30), TUESDAY.atTime(9, 45), AppointmentStatus.BOOKED));
+            List<AppointmentFields> before = repositoryFields();
+            NeedCalls callsBefore = needCalls();
+            int auditBefore = audit.entries().size();
+
+            // Act
+            List<Appointment> found = service.getAppointmentsOfPatient(REQUESTER, PATIENT);
+
+            // Assert
+            assertEquals(2, found.size());
+            assertEquals(Set.of(APPOINTMENT_ID, "APT-0002"),
+                    Set.copyOf(found.stream().map(Appointment::getAppointmentId).toList()));
+            assertEquals(before, repositoryFields());
+            assertAuditDelta(auditBefore, REQUESTER, ACCESSED, PATIENT_RESOURCE);
+            assertEquals(callsBefore, needCalls());
+        }
+
+        /** Checks a full individual appointment read under either staff grant. */
+        @ParameterizedTest
+        @ValueSource(strings = {MANAGER, RECORDER})
+        @DisplayName("TC13S-114 staff with either allowed grant can read an appointment")
+        void permittedStaffReadOneAppointment(String grant) throws AccessDeniedException, ValidationException {
+            // Arrange
+            roles.grantOnly(REQUESTER, grant);
+            Appointment stored = arrangeAppointment(AppointmentStatus.BOOKED, true, slot(9, 0));
+            List<AppointmentFields> before = repositoryFields();
+            NeedCalls callsBefore = needCalls();
+            int auditBefore = audit.entries().size();
+
+            // Act
+            Appointment found = service.getAppointment(REQUESTER, APPOINTMENT_ID);
+
+            // Assert
+            assertEquals(AppointmentFields.of(stored), AppointmentFields.of(found));
+            assertEquals(before, repositoryFields());
+            assertAuditDelta(auditBefore, REQUESTER, ACCESSED, APPOINTMENT_RESOURCE);
+            assertEquals(callsBefore, needCalls());
+        }
+
+        /** Checks denial of this staff operation with a portal grant alone or no grant. */
+        @ParameterizedTest
+        @ValueSource(booleans = {false, true})
+        @DisplayName("TC13S-115 an individual read requires a manager or execution grant")
+        void refusesAppointmentReadWithoutGrant(boolean portal) {
+            // Arrange
+            if (portal) {
+                grantPortal(PATIENT);
+            }
+            arrangeAppointment(AppointmentStatus.BOOKED, false, slot(9, 0));
+
+            assertRefusal(() -> service.getAppointment(REQUESTER, APPOINTMENT_ID), APPOINTMENTS);
+        }
+
+        /** Checks blank and unknown identifiers for individual reads. */
+        @ParameterizedTest
+        @NullAndEmptySource
+        @ValueSource(strings = {" ", "APT-9999"})
+        @DisplayName("TC13S-116 an individual read validates the appointment identifier")
+        void validatesAppointmentReadId(String id) {
+            // Arrange
+            roles.grantOnly(REQUESTER, MANAGER);
+            arrangeAppointment(AppointmentStatus.BOOKED, false, slot(9, 0));
+
+            assertValidationRefusal(() -> service.getAppointment(REQUESTER, id), null);
+        }
+
+        /** Checks both allowed grants, both starting statuses and both confirmation values. */
+        @ParameterizedTest
+        @CsvSource({
+            "MANAGE_APPOINTMENTS, BOOKED, false", "MANAGE_APPOINTMENTS, BOOKED, true",
+            "MANAGE_APPOINTMENTS, RESCHEDULED, false", "MANAGE_APPOINTMENTS, RESCHEDULED, true",
+            "RECORD_EXECUTIONS, BOOKED, false", "RECORD_EXECUTIONS, BOOKED, true",
+            "RECORD_EXECUTIONS, RESCHEDULED, false", "RECORD_EXECUTIONS, RESCHEDULED, true"
+        })
+        @DisplayName("TC13S-117 execution changes the status and preserves confirmation")
+        void executionPreservesConfirmation(String grant, AppointmentStatus status, boolean confirmed)
+                throws AccessDeniedException, ValidationException {
+            // Arrange
+            roles.grantOnly(REQUESTER, grant);
+            TimeSlot timeSlot = slot(9, 0);
+            Appointment before = arrangeAppointment(status, confirmed, timeSlot);
+            NeedCalls callsBefore = needCalls();
+            int auditBefore = audit.entries().size();
+
+            // Act
+            Appointment executed = service.markAppointmentExecuted(REQUESTER, APPOINTMENT_ID);
+
+            // Assert
+            assertMutation(before, executed, timeSlot, AppointmentStatus.EXECUTED, confirmed);
+            assertAuditDelta(auditBefore, REQUESTER, EXECUTED, APPOINTMENT_RESOURCE);
+            assertEquals(callsBefore, needCalls());
+            assertEquals(SchedulingNeedStatus.BOOKED, orders.need(NEEDED).getStatus());
+        }
+
+        /** Checks execution denial with a portal grant alone or no grant. */
+        @ParameterizedTest
+        @ValueSource(booleans = {false, true})
+        @DisplayName("TC13S-118 execution requires a manager or execution grant")
+        void refusesExecutionWithoutGrant(boolean portal) {
+            // Arrange
+            if (portal) {
+                grantPortal(PATIENT);
+            }
+            arrangeAppointment(AppointmentStatus.BOOKED, false, slot(9, 0));
+
+            assertRefusal(() -> service.markAppointmentExecuted(REQUESTER, APPOINTMENT_ID), APPOINTMENTS);
+        }
+
+        /** Checks the specific execution refusal for each terminal status. */
+        @ParameterizedTest
+        @EnumSource(value = AppointmentStatus.class, names = {"CANCELLED", "EXECUTED"})
+        @DisplayName("TC13S-119 a terminal appointment cannot be marked executed")
+        void refusesTerminalExecution(AppointmentStatus status) {
+            // Arrange
+            roles.grantOnly(REQUESTER, RECORDER);
+            arrangeAppointment(status, false, slot(9, 0));
+            String message = status == AppointmentStatus.CANCELLED ? CANCELLED_MESSAGE : EXECUTED_MESSAGE;
+
+            assertValidationRefusal(() -> service.markAppointmentExecuted(REQUESTER, APPOINTMENT_ID), message);
+        }
+
+        /** Checks blank and unknown identifiers for execution. */
+        @ParameterizedTest
+        @NullAndEmptySource
+        @ValueSource(strings = {" ", "APT-9999"})
+        @DisplayName("TC13S-120 execution validates the appointment identifier")
+        void validatesExecutionId(String id) {
+            // Arrange
+            roles.grantOnly(REQUESTER, RECORDER);
+            arrangeAppointment(AppointmentStatus.BOOKED, false, slot(9, 0));
+
+            assertValidationRefusal(() -> service.markAppointmentExecuted(REQUESTER, id), null);
+        }
+
+        /** Checks that the executed slot remains occupied in both availability and booking. */
+        @Test
+        @DisplayName("TC13S-121 execution retains the appointment slot")
+        void executedAppointmentRetainsSlot() throws AccessDeniedException, ValidationException {
+            // Arrange
+            roles.grantOnly(REQUESTER, RECORDER);
+            TimeSlot occupied = slot(9, 0);
+            Appointment before = arrangeAppointment(AppointmentStatus.BOOKED, false, occupied);
+            addSecondNeed("P-0002", TEST_TYPE);
+            String competingNeed = "NEED-0002";
+            NeedCalls callsBefore = needCalls();
+            int auditBefore = audit.entries().size();
+
+            // Act
+            Appointment executed = service.markAppointmentExecuted(REQUESTER, APPOINTMENT_ID);
+            assertAuditDelta(auditBefore, REQUESTER, EXECUTED, APPOINTMENT_RESOURCE);
+            assertEquals(callsBefore, needCalls());
+            List<LocalDateTime> free = startsOf(service.getFreeSlots(STAFF, TEST_TYPE, TUESDAY, TUESDAY));
+            List<AuditEntry> auditBeforeBooking = List.copyOf(audit.entries());
+            assertThrows(ValidationException.class, () -> service.bookAppointment(STAFF, competingNeed, occupied));
+
+            // Assert
+            assertMutation(before, executed, occupied, AppointmentStatus.EXECUTED, false);
+            assertFalse(free.contains(occupied.getStart()));
+            assertTrue(free.contains(slot(9, 15).getStart()));
+            assertEquals(SchedulingNeedStatus.PENDING, orders.need(competingNeed).getStatus());
+            assertEquals(auditBeforeBooking, audit.entries());
+        }
+
+        /** Checks that both a mismatched link and an absent link deny patient listing. */
+        @ParameterizedTest
+        @NullSource
+        @ValueSource(strings = "P-0002")
+        @DisplayName("TC13S-122 portal listing requires ownership of the requested patient")
+        void refusesPatientListWithoutOwnership(String linkedPatient) {
+            // Arrange
+            grantPortal(linkedPatient);
+            arrangeAppointment(AppointmentStatus.BOOKED, false, slot(9, 0));
+
+            assertRefusal(() -> service.getAppointmentsOfPatient(REQUESTER, PATIENT), PATIENT_RESOURCE);
         }
     }
 

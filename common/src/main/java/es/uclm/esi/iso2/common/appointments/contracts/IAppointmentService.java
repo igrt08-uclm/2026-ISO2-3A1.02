@@ -9,10 +9,11 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Books, moves and cancels the appointments of the patients (UC13, C5 1.0.0). Every operation needs the permission
- * {@code MANAGE_APPOINTMENTS} of the admissions staff (D37); a denied attempt and every booking, move or
- * cancellation is registered in the audit log (UC19). An appointment is never deleted: it is cancelled and its
- * slot is free again (D-022).
+ * Books, moves, confirms, executes and cancels the appointments of the patients (UC13, C5). Admissions staff use
+ * {@code MANAGE_APPOINTMENTS} (D37); patients with {@code USE_PATIENT_PORTAL} can read, confirm and cancel their own
+ * appointments (D48, D51, D53); staff with {@code RECORD_EXECUTIONS} can read one appointment and mark it as
+ * {@code EXECUTED} (D62). Every denied attempt and every state change is registered in the audit log (UC19). An
+ * appointment is never deleted: it is cancelled and its slot is free again (D-022).
  */
 public interface IAppointmentService {
     /**
@@ -56,26 +57,42 @@ public interface IAppointmentService {
             throws AccessDeniedException, ValidationException;
 
     /**
-     * Moves an appointment to a new free slot; the old slot is free again.
+     * Moves an appointment to a new free slot; the old slot is free again and {@code confirmedByPatient} is reset to
+     * {@code false} (D51).
      *
      * @param requester the username of the admissions staff who moves it
      * @param appointmentId the id of the appointment
      * @param newSlot the new slot
      * @return the appointment, with its new slot and the status {@code RESCHEDULED}
      * @throws AccessDeniedException if the requester does not have {@code MANAGE_APPOINTMENTS}
-     * @throws ValidationException with every reason if the move is not valid; nothing is saved
+     * @throws ValidationException with every reason if the move is not valid or the appointment is cancelled or
+     *         executed; nothing is saved
      */
     Appointment rescheduleAppointment(String requester, String appointmentId, TimeSlot newSlot)
             throws AccessDeniedException, ValidationException;
 
     /**
+     * Confirms attendance for an upcoming appointment (D51). Idempotent if already confirmed.
+     *
+     * @param requester the username of the admissions staff or of the linked patient
+     * @param appointmentId the id of the appointment
+     * @return the confirmed appointment
+     * @throws AccessDeniedException if the requester has neither {@code MANAGE_APPOINTMENTS} nor
+     *         {@code USE_PATIENT_PORTAL} for the linked patient of the appointment
+     * @throws ValidationException if the appointment does not exist, is in the past, or is cancelled or executed
+     */
+    Appointment confirmAppointment(String requester, String appointmentId)
+            throws AccessDeniedException, ValidationException;
+
+    /**
      * Cancels an appointment: its slot is free again and its scheduling need is pending in C4 again.
      *
-     * @param requester the username of the admissions staff who cancels it
+     * @param requester the username of the admissions staff or of the linked patient who cancels it
      * @param appointmentId the id of the appointment
      * @return the appointment, with the status {@code CANCELLED}
-     * @throws AccessDeniedException if the requester does not have {@code MANAGE_APPOINTMENTS}
-     * @throws ValidationException if the appointment does not exist or is already cancelled
+     * @throws AccessDeniedException if the requester has neither {@code MANAGE_APPOINTMENTS} nor
+     *         {@code USE_PATIENT_PORTAL} for the linked patient of the appointment
+     * @throws ValidationException if the appointment does not exist, is already cancelled or is executed
      */
     Appointment cancelAppointment(String requester, String appointmentId)
             throws AccessDeniedException, ValidationException;
@@ -92,12 +109,40 @@ public interface IAppointmentService {
     /**
      * Returns the appointments of a patient, cancelled ones included.
      *
-     * @param requester the username of the user who asks
+     * @param requester the username of the admissions staff or of the linked patient
      * @param patientId the internal id of the patient
      * @return the appointments of the patient; empty if there are none
-     * @throws AccessDeniedException if the requester does not have {@code MANAGE_APPOINTMENTS}
+     * @throws AccessDeniedException if the requester has neither {@code MANAGE_APPOINTMENTS} nor
+     *         {@code USE_PATIENT_PORTAL} for that linked patient
      * @throws ValidationException if the patient id is not given
      */
     List<Appointment> getAppointmentsOfPatient(String requester, String patientId)
+            throws AccessDeniedException, ValidationException;
+
+    /**
+     * Returns one appointment by its id (D62).
+     *
+     * @param requester the username of the user who asks
+     * @param appointmentId the id of the appointment
+     * @return the appointment
+     * @throws AccessDeniedException if the requester has neither {@code MANAGE_APPOINTMENTS} nor
+     *         {@code RECORD_EXECUTIONS}
+     * @throws ValidationException if the id is blank or there is no appointment with that id
+     */
+    Appointment getAppointment(String requester, String appointmentId)
+            throws AccessDeniedException, ValidationException;
+
+    /**
+     * Marks an appointment as {@code EXECUTED}; it keeps occupying its slot (D62).
+     *
+     * @param requester the username of the user who records the execution
+     * @param appointmentId the id of the appointment
+     * @return the appointment, with the status {@code EXECUTED}
+     * @throws AccessDeniedException if the requester has neither {@code MANAGE_APPOINTMENTS} nor
+     *         {@code RECORD_EXECUTIONS}
+     * @throws ValidationException if the id is blank, the appointment does not exist, or it is cancelled or already
+     *         executed
+     */
+    Appointment markAppointmentExecuted(String requester, String appointmentId)
             throws AccessDeniedException, ValidationException;
 }
