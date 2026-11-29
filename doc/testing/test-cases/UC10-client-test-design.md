@@ -127,15 +127,21 @@ and filtering have their own server tests. Screen assertions check the payload, 
 - **Q1 (David/Design).** Which message takes precedence when access is denied during the refresh after a successful
   save? P and V193 give a generic refresh message and permission-denial wording. TC10C-34 checks the denied controls
   and the completed write without choosing the combined message.
+  Current behaviour (David, 29/11), not asserted until Design confirms it: if the reload is denied, the message "Access denied: you do not have permission to record procedure executions." replaces the success message, the list and the form are emptied and everything is disabled except Back; the execution is already saved.
 - **Q2 (David/Design).** If Date is edited after loading and before saving, should successful refresh also restore the
   displayed Date to the loaded day? TC10C-24 verifies the date passed to the service.
+  Current behaviour (David, 29/11), not asserted until Design confirms it: the Date field keeps the edited value, although the reloaded list is the one of the loaded day.
 - **Q3 (David/Design).** Should the client trim contrast or incident text and date input, or forward/parse it as typed?
   P specifies the form data and date format without defining surrounding whitespace.
+  Current behaviour (David, 29/11), not asserted until Design confirms it: surrounding spaces are trimmed in the date, the contrast substance, the dose and the incident description. Note: the server does not trim (answer Q6 of UC10-server-test-design.md); the difference is left to Design.
 - **Q4 (David/Design).** If a nonempty worklist refreshes to empty after a save, should a separate empty-worklist
   indicator accompany the success status? The success status in V192 is asserted.
+  Current behaviour (David, 29/11), not asserted until Design confirms it: there is no separate indicator; the table stays empty and the success message is kept.
 - **Q5 (David/Design).** After an unexpected save failure, should the application preserve the draft as it does after
   validation errors? The current plan only guarantees preservation for validation.
+  Current behaviour (David, 29/11), not asserted until Design confirms it: after an unexpected failure when saving, the form keeps what was typed.
 - **Q6 (David/Design).** Should invalid date input clear a previously loaded list and draft? P Q5 sets the error text.
+  Current behaviour (David, 29/11), not asserted until Design confirms it: a badly written date empties the list and the form.
 - **Graphical integration, planned.** Log in as `mgarcia`, open Record execution from Welcome, verify the
   window title, load the first working day of the seeded appointments, save an execution with an incident through
   the real confirmation dialog, and verify same-day refresh and Back returning to Welcome. This is the
