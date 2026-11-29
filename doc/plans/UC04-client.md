@@ -102,7 +102,8 @@ Tick each step with the hash of its commit. No tests: they are Adam's (rule 17).
       `feat(UC04): open the incident reports and surveys from the welcome screen (#191)`. (`738a730`)
 - [x] 4. **Context:** the #191 line of `doc/plans/C6-context.md`. Commit
       `docs(UC04): state of the client sub-issue in the C6 context (#191)`. (`c4cc0ca`)
-- [ ] 5. **Hand over to Adam:** fill *State for Adam*, update *Status*; no push.
+- [x] 5. **Hand over to Adam:** fill *State for Adam*, update *Status*; no push. Commit
+      `docs(UC04): state for the tests (#191)` (the one that ticks this step).
 
 ## Risks
 - `IU_Welcome` gets a 15th constructor: the existing tests keep compiling only if the 14-parameter one delegates with
@@ -112,11 +113,59 @@ Tick each step with the hash of its commit. No tests: they are Adam's (rule 17).
 - The coverage of `common` stays at 0.79 < 0.80 (D-033) until Adam's tests; the full build with JaCoCo is red.
 
 ## State for Adam
-To be filled in step 5 (what is committed, constructors and getters, how to build, what is open).
+**Done (steps 1-4, no tests, push done by the orchestrator):** on `feature/UC04-client` the client of UC04 is
+implemented. Code commits: `46cae09` (versions), `f4400b3` (screen), `738a730` (navigation), `c4cc0ca` (C6 context) and
+the Javadoc tags of the accessors. Open the pull request when the tests are in.
+
+**Modules and classes**
+- `client/c6-portal` (`client-c6-portal` 1.1.0-SNAPSHOT), package `es.uclm.esi.iso2.client.portal.presentation`:
+  `IU_PatientFeedback extends JPanel`. Constructor `IU_PatientFeedback(IPatientFeedbackService, String requester,
+  Runnable onBack)`; it calls `loadData()` itself. Public methods: `loadData`, `onSubmitIncidentReport(String,
+  String)`, `onSubmitSatisfactionSurvey(String, Map<SurveyAspect, Integer>, String)`, `showAppointments`,
+  `showNoAppointments`, `showErrors`, `showAccessDenied`, `showConfirmation`.
+- Getters for the tests (Q9): `getAppointmentsTable()` (columns `ID`, `Date & Time` as `dd/MM/yyyy HH:mm`,
+  `Test Type`, `Room`, `Status`; not editable), `getStatusMessage()` (text of the status label: green for success, red
+  for errors), `getIncidentButton()`, `getSurveyButton()`. The text areas, the combos, the tabs and *Back* have no
+  getter: reach them through the component tree if needed.
+- `client/c1-access` (`client-c1-access` 1.2.13-SNAPSHOT): `IU_Welcome` has a new constructor with 15 parameters (the
+  last one is `Runnable onPatientFeedback`); the 14-parameter one delegates with `null`. Button *Incidents & surveys*
+  (Alt+S), shown only with `USE_PATIENT_PORTAL` and a non-null action; `COLUMNS` is now 14. `Main` has the
+  `PatientFeedbackService` and `showPatientFeedback`.
+
+**Behaviour (Q1-Q10)**
+- Buttons: *Submit incident report* (Alt+I) and *Submit satisfaction survey* (Alt+S) are enabled only with a row selected
+  and after no access denial; the status or the date of the appointment never disables them. After
+  `showAccessDenied` both are disabled and *Back* (Alt+K) stays enabled. Alt+I and Alt+S work only while their tab is
+  visible (open question c).
+- Combos: one per `SurveyAspect`, options empty, 1-5, starting empty; an empty choice goes to the map as `null`.
+  No client-side validation.
+- After a submission: on success the submitted form is emptied (text cleared, combos back to empty), the list is
+  reloaded and `"Incident report " + id + " submitted."` or `"Satisfaction survey " + id + " submitted. Thank you for
+  your feedback."` is shown; if the reload fails, `"Feedback submitted, but the appointment list could not be
+  refreshed."`. On `ValidationException` the fields are kept and every error is shown in red as it comes;
+  `AccessDeniedException` shows `"Access denied: you do not have permission to use the patient portal."`.
+- `loadData`: the list is shown in the order the server gives, `"You have no appointments available for feedback."`
+  when empty, `ValidationException` shows its errors, any other `RuntimeException` shows `"The appointments could not
+  be read: " + message` (not in the design; check the error state only).
+- Dependency to fake: `IPatientFeedbackService` (a stub or a lambda-like fake that returns `PatientAppointmentView`
+  lists and throws `AccessDeniedException` / `ValidationException`). Build the objects of `common` as the UC01 tests do.
+
+**Build**
+- Per module while tests are missing: `mvn -B -ntp verify -Djacoco.skip=true -pl client/c1-access -am` filtered as in
+  `agents/token-efficiency.md`. Last run on `client/c6-portal`: `BUILD SUCCESS` (84 tests of the existing modules, none
+  for UC04).
+- Full `mvn -B verify` stays red on the coverage of `common` (D-033) until the tests of UC04-server exist
+  (`doc/plans/UC04-server.md`, *State for Adam*); the full coverage of this sub-issue depends on them too.
+- Versions `client-c6-portal` 1.1.0-SNAPSHOT and `client-c1-access` 1.2.13-SNAPSHOT: to be confirmed by Ignacio.
+
+**Do not touch:** production code, poms, `AGENTS.md`, `DECISIONS.md`, `agents/`, `doc/design/`. Put the tests in
+`client/c6-portal/src/test/java` (same package as the class) and, for `IU_Welcome`, in
+`client/c1-access/src/test/java`. If a test finds a defect, report it in the pull request; do not fix the code in a
+test commit.
 
 ## Cases to cover
-Expected texts come only from `C6-design.md:212-221, 235-239`; where Q7 marks a value as open, check the state, not the
-text.
+Expected texts come only from `C6-design.md:160-169` (contract of the screen), `:212-221` (rules of the server) and
+`:235-239` (user-facing texts); where Q7 marks a value as open, check the state, not the text.
 - Load: several appointments (rows, column values, order as the server gives, every status), empty list,
   `AccessDeniedException`, `ValidationException` (no linked patient).
 - Enabled state: no selection (both submit buttons disabled), a row selected (both enabled), after an access denial
@@ -135,8 +184,12 @@ text.
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 5: fill *State for Adam* and update *Status* (no push).
-- **Open questions:** To Design (Marcos and Denis): (a) the values of the column *Status* (Q7, the enum name for now);
-  (b) the entry point of the screen (Q1, button on the welcome screen). To Ignacio: (c) the versions
-  `client-c6-portal` `1.1.0-SNAPSHOT` and `client-c1-access` `1.2.13-SNAPSHOT`.
+- **Next step:** Adam writes the tests (*Cases to cover*); then the full `mvn -B verify` and the PR to `develop`, opened
+  by Adam (the push is already done).
+- **Open questions:** To Design (Marcos and Denis): (a) the values of the column *Status* (Q7, the enum name for now)
+  and the entry point of the screen (Q1, button on the welcome screen). To Ignacio: (b) the versions
+  `client-c6-portal` 1.1.0-SNAPSHOT and `client-c1-access` 1.2.13-SNAPSHOT. To Javier: (c) the mnemonics Alt+I and
+  Alt+S only work while their tab is visible; proposal: move the two submit buttons to the common bar under the tabs.
+  Minor notes of the review: (d) `loadData()` is called from the constructor (as UC01), and `IU_Welcome` keeps growing
+  constructors; a conflict with UC09 is likely in `COLUMNS`, the button columns and the pom of `client-c1-access`.
 - **Last update:** 29/11/2026
