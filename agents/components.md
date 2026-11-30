@@ -54,8 +54,8 @@ differ if a use case changes only one of them. `common` keeps one package per co
   the old cumulative numbering of D-014, and the table above replaces it.
 - **Patches of a finished component (D-036).** When a component needs a change in a finished one, the finished
   component raises PATCH, in its own branch and pull request approved by its owner, and `common` raises MINOR if
-  contracts are added to it. C1 is at 1.2.5 in the server and 1.2.13 in the client (#109, #112, #116, #172, #173, #244,
-  UC12-client, UC06-client, UC07-client, UC13-client, UC15-client, UC14-client, UC10-client, UC01-client and UC04-client);
+  contracts are added to it. C1 is at 1.2.5 in the server and 1.2.14 in the client (#109, #112, #116, #172, #173, #244,
+  UC12-client, UC06-client, UC07-client, UC13-client, UC15-client, UC14-client, UC10-client, UC01-client, UC04-client and UC09-client);
   `common` is at `1.17.0-SNAPSHOT`.
 - **The version of `common` (D-036).** UC06 raised it to `1.6.0` and UC07 to `1.8.0`: its two branches used
   `1.7.0` and `1.8.0`, and the team kept `1.8.0`. `1.8.0` is the version released in `v0.4.0`; UC13 added the
