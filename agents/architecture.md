@@ -3,7 +3,7 @@
 ## Code structure (D-016)
 Since D-032, each component is a Maven submodule of `server` and `client`, with its own version.
 ```
-radiodiagnostics/        parent pom, es.uclm.esi.iso2, product version (0.5.0 since release v0.5.0), Java 21, JUnit 6.1.3
+radiodiagnostics/        parent pom, es.uclm.esi.iso2, product version (0.5.0 on develop; 0.6.0 in the latest release), Java 21, JUnit 6.1.3
 ├── common/              shared contracts (interfaces and data classes), with its own version
 ├── server/              aggregator of the server submodules (one per component)
 │   ├── c1-access/       server of C1 (artifactId `server-c1-access`, version 1.2.5-SNAPSHOT), depends on common
@@ -31,6 +31,9 @@ radiodiagnostics/        parent pom, es.uclm.esi.iso2, product version (0.5.0 si
 - Client and server talk through **interfaces (contracts)** in `common` (D-016, #35): the server implements them and
   the client uses them. The communication is simulated with direct Java calls, not a network. The version of
   `common` is set once in the `<dependencyManagement>` of the parent pom. `common` is at `1.17.0-SNAPSHOT` after UC04-server.
+  `v0.6.0` publishes `1.17.0`, C6 1.1.0 and C7 server 1.1.0 / client 1.0.0; `develop` keeps the SNAPSHOT versions
+  above (UC09-client, #273, raised `client-c1-access` to 1.2.14-SNAPSHOT and `client-c7-reports` to
+  1.1.0-SNAPSHOT after the release branch).
 - The client starts the whole program: only `es.uclm.esi.iso2.client.Main` imports `server`, to create the services.
   The screens (`IU_` classes, Swing, D-030) only use `common`.
 - External hospital systems (SSO, EHR, admissions, RIS/PACS) are simulated behind interfaces. The SSO is `IAuthenticatorSystem`,
