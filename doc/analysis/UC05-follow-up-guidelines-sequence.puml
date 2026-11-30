@@ -19,8 +19,8 @@ Ctrl -> UserAcc : 3: hasPermission(patient, USE_PATIENT_PORTAL)
 alt permission granted
   Ctrl -> UserAcc : 4: getLinkedPatient(patient)
   Ctrl -> Order : 5: getFollowUpByPatient(patientId)
-  Ctrl -> Need : 6: getUpcomingNeeds(orderIds)
-  note right : due date from today on,\nPENDING or BOOKED (D73)
+  Ctrl -> Need : 6: getOpenNeeds(orderIds)
+  note right : due date from today on (PENDING or BOOKED)\nor overdue and still PENDING (D73)
   loop for each follow-up order
     Ctrl -> TestType : 7: getTestType(testTypeId)
   end

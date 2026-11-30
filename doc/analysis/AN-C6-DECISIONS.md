@@ -176,7 +176,7 @@ The messages of each sequence diagram are traced to these steps (AN-IT1 D06).
 **Main flow (follow-ups)**
 1. The patient opens their follow-ups. → msgs 1–2
 2. The system checks the permission and finds the linked patient (D48). → msgs 3–4
-3. The system reads the follow-up orders of the patient (UC07), their upcoming scheduling needs and the test type of each order (D73), registers the access and shows them. → msgs 5–9
+3. The system reads the follow-up orders of the patient (UC07), their upcoming and overdue pending scheduling needs and the test type of each order (D73), registers the access and shows them. → msgs 5–9
 
 **Main flow (clinical guidelines)**
 4. The patient selects the test type of a follow-up. → msgs 10–11
@@ -203,20 +203,20 @@ The messages of each sequence diagram are traced to these steps (AN-IT1 D06).
 - **Rationale:** Each component owns its data (D-023); changes in finished components go in D-036 patches.
 
 ### D71 – What UC03 lists
-- **Status:** Agreed (#274: requirements and answers 1–2) · To confirm for the physician and the "completed" rule
+- **Status:** Agreed (#274: requirements and answers 1–2; the physician and the "completed" rule confirmed by the team on 30/11/2026)
 - **Decision:** A completed procedure is a `ProcedureExecution` of the patient with `performed` = true (AN-C7 D62): a procedure that was not done is not in the history. Each one is listed with its date (`ProcedureExecution.date`), its test type (through its `Appointment`, msgs 6–7), the physician who recorded the execution (AN-C7 D61) and whether its report is available, the newest first. Only **VALIDATED** reports count as available (`getValidatedReports`, msg 8); a DRAFT is never shown to the patient.
-- **Alternatives:** The physician shown is the author of the report (AN-C7 D64) instead of the one who did the procedure: a question for Requirements, because #274 only says "physician".
+- **Alternatives:** The physician shown is the author of the report (AN-C7 D64) instead of the one who did the procedure.
 - **Rationale:** #274 asks for date, test type, physician and report state, and only validated reports for the patient.
 
 ### D72 – Report, addenda and images in UC03
-- **Status:** Agreed (#274) · To confirm for the images without a report
+- **Status:** Agreed (#274; the images without a report confirmed by the team on 30/11/2026)
 - **Decision:** When the patient opens one of their procedures (`belongsTo`, msg 15), the system reads its validated report (msg 16) with its addenda (AN-C7 D66, msg 18) and the images of its study through `IU_HospitalSystem` (`getStudy`, msgs 19–20), as UC09 does (AN-C7 D67). If RIS/PACS is not available, the report is shown without images (21a). If there is no validated report yet, nothing else is read: the images are not shown either (21b).
 - **Alternatives:** Show the images even without a validated report.
-- **Rationale:** #274 shows "its report and its images" together; images without the radiologist's report could be misread by the patient. This is a proposal for Requirements.
+- **Rationale:** #274 shows "its report and its images" together; images without the radiologist's report could be misread by the patient.
 
 ### D73 – What UC05 lists
-- **Status:** To confirm (#277 step 2 and its *Proposal* for the booked state)
-- **Decision:** The follow-ups are the `FollowUpOrder`s of the patient (UC07 msg 6, `getFollowUpByPatient`), with their test type and recurrence interval. For each order, the system shows its scheduling needs with a due date from today on (`getUpcomingNeeds`, msg 6), and whether each one is already booked: a need BOOKED has an appointment, a PENDING one does not (AN-C4 D33). The appointment itself is consulted in UC01.
+- **Status:** Agreed (#277 step 2; the needs listed confirmed by the team on 30/11/2026)
+- **Decision:** The follow-ups are the `FollowUpOrder`s of the patient (UC07 msg 6, `getFollowUpByPatient`), with their test type and recurrence interval. For each order, the system shows its scheduling needs with a due date from today on and the overdue ones that are still PENDING (`getOpenNeeds`, msg 6), and whether each one is already booked: a need BOOKED has an appointment, a PENDING one does not (AN-C4 D33). The appointment itself is consulted in UC01.
 - **Alternatives:** Also read the `Appointment` of each booked need to show its exact date (one more dependency on C5).
 - **Rationale:** #277 asks for "the date or interval foreseen and whether an appointment is already booked"; the need already has the due date and the booked state.
 
