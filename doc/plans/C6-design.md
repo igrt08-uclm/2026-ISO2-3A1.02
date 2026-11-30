@@ -304,7 +304,7 @@ Tick each step with the hash of its commit (green `mvn -B verify`).
 - Extend `doc/design/common/C6-common.puml` with C6 query contracts and view types. Extend `doc/design/C6-client-design.puml` and `doc/design/C6-server-design.puml` with the screens, services and dependencies. Render both matching PNGs.
 - Extend `doc/plans/C6-context.md` and this plan with the contracts, screen states, dependency handoffs and step evidence.
 - [x] UC03 design and verification (#274). PlantUML client and server previews rendered and inspected. `mvn -B verify` and `git diff --check` passed. Commit `8b09aa7`.
-- [ ] UC05 design and verification (#277).
+- [x] UC05 design and verification (#277). PlantUML client and server previews rendered and inspected. `mvn -B verify` and `git diff --check` passed. Commit `f2c54da`.
 
 ### UC03 · Procedure history (C6 1.2.0)
 
@@ -350,6 +350,7 @@ Tick each step with the hash of its commit (green `mvn -B verify`).
 
 ### Iteration 8 status
 
-- **In progress:** UC05, C6 follow-up and guideline contracts, diagrams and preview rendering.
-- **Next step:** Verify and commit UC05.
-- **External dependencies:** D-036 patch issues and owner approvals for C7 and C4, and owner approval for C2 #300. Confirm where to track the C2 imaging interface required by UC03.
+- **In progress:** nothing.
+- **Next step:** Publish the design branch and open a review PR with `Refs #274` and `Refs #277` when requested. Review the proposed dependency contracts in the UC03 and UC05 sections before Implementation starts.
+- **External dependencies:** D-036 patch issues and owner approvals for C7 patient reads and C4 follow-up reads, plus C2 owner approval for #300 and a tracking decision for the UC03 imaging contract.
+- **Last update:** 30/11/2026, Marcos Loro.
