@@ -8,7 +8,7 @@
 |---|---|
 | **Component** | C6 Patient portal · module `c6-portal` · UC01 → 1.0.0, UC04 → 1.1.0, UC03 → 1.2.0 and UC05 → 1.3.0 in It8 ([agents/components.md](../../agents/components.md)) |
 | **Iteration** | It6 · Milestone 4 · component issue #186 |
-| **Last update** | 25/11/2026, Marcos Loro, pull request #224 (design) |
+| **Last update** | 29/11/2026, status of the sub-issues after pull request #224 was merged |
 
 ## Decisions that apply
 - D-011, AN-C6 D45 – It6 covers UC01 and UC04 only; UC03 and UC05 are deferred to It8 (#186).
@@ -46,10 +46,10 @@
 Status: *open* · *PR #n open* · *merged in #n* · *deferred (Itn)*.
 | Issue | Branch | Status |
 |---|---|---|
-| #189 UC01 – Server (C6 v1.0.0) | `feature/UC01-server` | open (design in progress on `feature/c6-design`) |
-| #188 UC01 – Client (C6 v1.0.0) | `feature/UC01-client` | open (design in progress on `feature/c6-design`) |
-| #192 UC04 – Server (C6 v1.1.0) | `feature/UC04-server` | open (design in progress on `feature/c6-design`) |
-| #191 UC04 – Client (C6 v1.1.0) | `feature/UC04-client` | open (design in progress on `feature/c6-design`) |
+| #189 UC01 – Server (C6 v1.0.0) | `feature/UC01-server` | open (implemented on the branch, plan `doc/plans/UC01-server.md`) |
+| #188 UC01 – Client (C6 v1.0.0) | `feature/UC01-client` | open (screen and navigation implemented on the branch, plan `doc/plans/UC01-client.md`) |
+| #192 UC04 – Server (C6 v1.1.0) | `feature/UC04-server` | open (implemented on the branch, plan `doc/plans/UC04-server.md`) |
+| #191 UC04 – Client (C6 v1.1.0) | `feature/UC04-client` | open (screen and navigation implemented on the branch, plan `doc/plans/UC04-client.md`) |
 | UC03, UC05 (C6 v1.2.0, v1.3.0) | — | deferred (It8, Milestone 5) |
 
 ## Links
@@ -58,4 +58,3 @@ Status: *open* · *PR #n open* · *merged in #n* · *deferred (Itn)*.
 ## Discrepancies between sources
 - `#186` §6 drafts `getPatientAppointments(patientId)` and `submitIncidentReport(patientId, ...)`, whereas `#189` and AN-C6 D48 require resolving the patient from the authenticated `requester` (no client-supplied `patientId`). Design follows `#189` / D48 (`requester` first).
 - `UC04-patient-feedback-sequence.puml` checks `belongsTo`, `isPast`, and `existsFor` on satisfaction surveys without mentioning cancelled appointments; Design additionally requires `status != CANCELLED` (`C6-design.md`, UC04 rule 5).
-- `#186`–`#192` still have the *Analysis* RADIT box unticked although PR #217 (`feature/c6-analysis`) is merged (rule 22).

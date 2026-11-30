@@ -3,6 +3,7 @@ package es.uclm.esi.iso2.server.access.service;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
@@ -150,5 +151,93 @@ class RoleManagementServiceIntegrationTest {
                 () -> assertEquals(2, auditLog.find("action=PERMISSION_REVOKED").size()),
                 () -> assertThrows(AccessDeniedException.class, () -> auditService.getActivityLog("admin", null)),
                 () -> assertThrows(AccessDeniedException.class, () -> auditService.getActivityLog("mgarcia", null)));
+    }
+
+    /** Look up the patient link for jfernandez. */
+    @Test
+    @DisplayName("TC18S-13: Look up the patient link for jfernandez")
+    void tc18s13FindsFirstPatientLink() {
+        String patientId = roleService.getLinkedPatientId("jfernandez");
+
+        assertEquals("P-0001", patientId);
+    }
+
+    /** Look up the patient link for mgarcia. */
+    @Test
+    @DisplayName("TC18S-14: Look up the patient link for mgarcia")
+    void tc18s14FindsSecondPatientLink() {
+        String patientId = roleService.getLinkedPatientId("mgarcia");
+
+        assertEquals("P-0002", patientId);
+    }
+
+    /** Look up the patient link for admin. */
+    @Test
+    @DisplayName("TC18S-15: Look up the patient link for admin")
+    void tc18s15AccountWithoutLinkReturnsNull() {
+        String patientId = roleService.getLinkedPatientId("admin");
+
+        assertNull(patientId);
+    }
+
+    /** Look up the patient link for unknown-user. */
+    @Test
+    @DisplayName("TC18S-16: Look up the patient link for unknown-user")
+    void tc18s16UnknownUsernameReturnsNull() {
+        String patientId = roleService.getLinkedPatientId("unknown-user");
+
+        assertNull(patientId);
+    }
+
+    /** Look up the patient link for null. */
+    @Test
+    @DisplayName("TC18S-17: Look up the patient link for null")
+    void tc18s17NullUsernameReturnsNull() {
+        String patientId = roleService.getLinkedPatientId(null);
+
+        assertNull(patientId);
+    }
+
+    /** An inactive account exposes its patient link. */
+    @Test
+    @DisplayName("TC18S-18: An inactive account exposes its patient link")
+    void tc18s18InactiveAccountKeepsItsLink() {
+        users.save(new UserAccount("inactive", "Inactive", "inactive@test.test", false, List.of(), "P-0009"));
+
+        String patientId = roleService.getLinkedPatientId("inactive");
+
+        assertEquals("P-0009", patientId);
+    }
+
+    /** The stored patient link survives a role assignment.
+     * @throws AccessDeniedException if the administrator is denied
+     */
+    @Test
+    @DisplayName("TC18S-20: The stored patient link survives a role assignment")
+    void tc18s20AssignRoleKeepsPatientLink() throws AccessDeniedException {
+        UserAccount account = users.findByUsername("jfernandez");
+        Role changedRole = role("PHYSICIAN");
+
+        roleService.assignRole("admin", changedRole, account);
+
+        UserAccount saved = users.findByUsername("jfernandez");
+        assertEquals(List.of("PATIENT", "PHYSICIAN"), saved.getRoles().stream().map(Role::getId).toList());
+        assertEquals("P-0001", saved.getPatientId());
+    }
+
+    /** The stored patient link survives a role revocation.
+     * @throws AccessDeniedException if the administrator is denied
+     */
+    @Test
+    @DisplayName("TC18S-21: The stored patient link survives a role revocation")
+    void tc18s21RevokeRoleKeepsPatientLink() throws AccessDeniedException {
+        UserAccount account = users.findByUsername("mgarcia");
+        Role changedRole = role("PATIENT");
+
+        roleService.revokeRole("admin", changedRole, account);
+
+        UserAccount saved = users.findByUsername("mgarcia");
+        assertEquals(List.of("PHYSICIAN"), saved.getRoles().stream().map(Role::getId).toList());
+        assertEquals("P-0002", saved.getPatientId());
     }
 }

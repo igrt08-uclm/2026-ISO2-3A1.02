@@ -7,6 +7,7 @@ import es.uclm.esi.iso2.common.access.domain.Permission;
 import es.uclm.esi.iso2.common.access.domain.Role;
 import es.uclm.esi.iso2.common.access.domain.UserAccount;
 import es.uclm.esi.iso2.common.appointments.domain.Appointment;
+import es.uclm.esi.iso2.common.appointments.domain.AppointmentStatus;
 import es.uclm.esi.iso2.common.configuration.contracts.ISystemParameterService;
 import es.uclm.esi.iso2.common.configuration.domain.AppointmentPolicy;
 import es.uclm.esi.iso2.common.configuration.domain.Priority;
@@ -26,6 +27,7 @@ import es.uclm.esi.iso2.common.shared.ValidationException;
 import es.uclm.esi.iso2.server.appointments.persistence.InMemoryAppointmentRepository;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -42,6 +44,17 @@ import java.util.Set;
  * count the calls, so a test can check when a service of another component is not reached.
  */
 final class TestDoubles {
+    /** Describes the persisted fields independently of object identity. */
+    record AppointmentFields(String id, String need, String patient, String type, String room,
+            String physician, LocalDateTime start, LocalDateTime end, AppointmentStatus status, boolean confirmed) {
+        static AppointmentFields of(Appointment appointment) {
+            return new AppointmentFields(appointment.getAppointmentId(), appointment.getNeedId(),
+                    appointment.getPatientId(), appointment.getTestTypeId(), appointment.getRoom(),
+                    appointment.getPhysician(), appointment.getStart(), appointment.getEnd(),
+                    appointment.getStatus(), appointment.isConfirmedByPatient());
+        }
+    }
+
     /** Stores appointments normally until a test requests a save failure. */
     static final class AppointmentRepositoryFake extends InMemoryAppointmentRepository {
         private boolean rejectSaves;
@@ -74,8 +87,23 @@ final class TestDoubles {
                 new UserAccount("mgarcia", "Miguel García López", "miguel.garcia@sescam.test", true, List.of()),
                 new UserAccount("pnavarro", "Pedro Navarro Díaz", "pedro.navarro@sescam.test", false, List.of()));
 
-        private static final Map<String, List<Permission>> PERMISSIONS =
-                Map.of("lmartin", List.of(MANAGE_APPOINTMENTS));
+        private final Map<String, List<Permission>> permissions =
+                new LinkedHashMap<>(Map.of("lmartin", List.of(MANAGE_APPOINTMENTS)));
+        private final Map<String, String> linkedPatients = new LinkedHashMap<>();
+
+        void grantOnly(String username, String permissionCode) {
+            permissions.put(username, List.of(new Permission(permissionCode, permissionCode)));
+        }
+
+        void linkPatient(String username, String patientId) {
+            linkedPatients.put(username, patientId);
+        }
+
+        /** {@inheritDoc} */
+        @Override
+        public String getLinkedPatientId(String username) {
+            return linkedPatients.get(username);
+        }
 
         @Override
         public List<UserAccount> getUsers() {
@@ -84,7 +112,7 @@ final class TestDoubles {
 
         @Override
         public List<Permission> getPermissions(String username) {
-            return PERMISSIONS.getOrDefault(username, List.of());
+            return permissions.getOrDefault(username, List.of());
         }
 
         @Override
@@ -363,8 +391,12 @@ final class TestDoubles {
 
     /** C4: the pending needs and their orders, kept in memory so the tests can check what C5 asks for. */
     static final class FakeClinicalOrderService implements IClinicalOrderService {
+        record PendingRelease(String requester, String needId) {
+        }
+
         private final Map<String, SchedulingNeed> needs = new LinkedHashMap<>();
         private final Map<String, ClinicalOrder> orders = new LinkedHashMap<>();
+        private final List<PendingRelease> pendingReleases = new ArrayList<>();
         private int pendingCalls;
         private ValidationException pendingRejection;
 
@@ -386,6 +418,10 @@ final class TestDoubles {
 
         int pendingCalls() {
             return pendingCalls;
+        }
+
+        List<PendingRelease> pendingReleases() {
+            return List.copyOf(pendingReleases);
         }
 
         /**
@@ -424,9 +460,11 @@ final class TestDoubles {
             changeStatus(needId, SchedulingNeedStatus.BOOKED, "booked");
         }
 
+        /** {@inheritDoc} */
         @Override
         public void markSchedulingNeedPending(String requester, String needId)
                 throws AccessDeniedException, ValidationException {
+            pendingReleases.add(new PendingRelease(requester, needId));
             if (pendingRejection != null) {
                 throw pendingRejection;
             }

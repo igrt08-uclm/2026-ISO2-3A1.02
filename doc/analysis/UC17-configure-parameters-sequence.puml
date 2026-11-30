@@ -10,18 +10,35 @@ entity "UserAccount" as UserAcc
 entity "SystemParameter" as Param
 entity "AuditLog" as Audit
 
+== Consult parameters ==
 Admin -> IU : 1: selectGroup(group)
 IU -> Ctrl : 2: obtainEntries(group)
 Ctrl -> UserAcc : 3: hasPermission(admin, CONFIGURE_SYSTEM)
-Ctrl -> Param : 4: obtainEntries(group)
-Ctrl --> IU : 5: showEntries(entries)
+alt permission granted
+  Ctrl -> Param : 4: obtainEntries(group)
+  Ctrl --> IU : 5: showEntries(entries)
+else no permission
+  Ctrl -> Audit : 3a: register(admin, ACCESS_DENIED, CONFIGURE_SYSTEM)
+  Ctrl --> IU : 3b: showError(accessDenied)
+end
 
+== Create, edit or deactivate an entry ==
 Admin -> IU : 6: editEntry(operation, entryData)
 IU -> Ctrl : 7: saveEntry(group, operation, entryData)
 Ctrl -> UserAcc : 8: hasPermission(admin, CONFIGURE_SYSTEM)
-Ctrl -> Param : 9: validate(operation, entryData)
-Ctrl -> Param : 10: save(operation, entryData)
-Ctrl -> Audit : 11: register(admin, PARAMETER_CHANGED, entryData)
-Ctrl --> IU : 12: showConfirmation()
+alt permission granted
+  Ctrl -> Param : 9: validate(operation, entryData)
+  alt valid data
+    Ctrl -> Param : 10: save(operation, entryData)
+    note right : referenced entries can only\nbe deactivated, never deleted (D-022)
+    Ctrl -> Audit : 11: register(admin, PARAMETER_CHANGED, entryData)
+    Ctrl --> IU : 12: showConfirmation()
+  else missing required field, duplicate identifier or invalid value
+    Ctrl --> IU : 12a: showError(validationErrors)
+  end
+else no permission
+  Ctrl -> Audit : 8a: register(admin, ACCESS_DENIED, CONFIGURE_SYSTEM)
+  Ctrl --> IU : 8b: showError(accessDenied)
+end
 
 @enduml

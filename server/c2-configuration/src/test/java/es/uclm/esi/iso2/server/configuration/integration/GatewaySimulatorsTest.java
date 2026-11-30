@@ -1,8 +1,15 @@
 package es.uclm.esi.iso2.server.configuration.integration;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import es.uclm.esi.iso2.common.configuration.domain.ImagingStudy;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -44,5 +51,23 @@ class GatewaySimulatorsTest {
 
         // Assert
         assertTrue(answered);
+    }
+
+    @Test
+    @DisplayName("TC20S-67: the RIS/PACS simulator uses the clock's local date and names three images")
+    void studyUsesClockAndNamesThreeImages() {
+        // Arrange
+        Clock clock = Clock.fixed(Instant.parse("2026-11-29T23:30:00Z"), ZoneId.of("Europe/Madrid"));
+        RisPacsGatewaySimulator simulator = new RisPacsGatewaySimulator(clock);
+
+        // Act
+        ImagingStudy study = simulator.getStudy("S");
+
+        // Assert
+        assertAll(
+                () -> assertEquals("S", study.getStudyId()),
+                () -> assertEquals("SIMULATED", study.getModality()),
+                () -> assertEquals(LocalDate.of(2026, 11, 30), study.getStudyDate()),
+                () -> assertEquals(List.of("S-IMG-1", "S-IMG-2", "S-IMG-3"), study.getImageReferences()));
     }
 }

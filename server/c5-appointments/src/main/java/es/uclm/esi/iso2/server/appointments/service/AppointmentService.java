@@ -30,21 +30,26 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Books, moves and cancels the appointments of the patients (UC13, Control_ManageAppointments). Every operation needs
- * {@code MANAGE_APPOINTMENTS}; a denied attempt is registered as {@code APPOINTMENT_ACCESS_DENIED} and the bookings,
- * moves and cancellations as {@code APPOINTMENT_BOOKED}, {@code APPOINTMENT_RESCHEDULED} and
- * {@code APPOINTMENT_CANCELLED}. The free slots come from the schedule of the room of the test type and from the
- * appointments that are not cancelled, and an appointment is only booked in a free slot of the room of its test type,
- * inside the schedule and not in the past, for an active patient. Booking marks the scheduling need as booked in C4;
- * cancelling leaves it pending again. Appointments are never deleted (D-022).
+ * Books, moves, confirms, executes and cancels the appointments of the patients (UC13, Control_ManageAppointments).
+ * Admissions staff use {@code MANAGE_APPOINTMENTS}; patients with {@code USE_PATIENT_PORTAL} can read, confirm and
+ * cancel only the appointments of their linked patient (D48, D51, D53); staff with {@code RECORD_EXECUTIONS} can read
+ * an appointment and mark it as {@code EXECUTED} (D62). Denied attempts are registered as
+ * {@code APPOINTMENT_ACCESS_DENIED}, and state changes as {@code APPOINTMENT_BOOKED}, {@code APPOINTMENT_RESCHEDULED},
+ * {@code APPOINTMENT_CONFIRMED}, {@code APPOINTMENT_CANCELLED} and {@code APPOINTMENT_EXECUTED}. The free slots come
+ * from the schedule of the room of the test type and from the appointments that are not cancelled (so {@code EXECUTED}
+ * keeps its slot). Appointments are never deleted (D-022).
  */
 public class AppointmentService implements IAppointmentService {
     private static final String MANAGE_APPOINTMENTS = "MANAGE_APPOINTMENTS";
+    private static final String USE_PATIENT_PORTAL = "USE_PATIENT_PORTAL";
+    private static final String RECORD_EXECUTIONS = "RECORD_EXECUTIONS";
     private static final String DENIED = "APPOINTMENT_ACCESS_DENIED";
     private static final String ACCESSED = "APPOINTMENT_ACCESSED";
     private static final String BOOKED = "APPOINTMENT_BOOKED";
     private static final String RESCHEDULED = "APPOINTMENT_RESCHEDULED";
+    private static final String CONFIRMED = "APPOINTMENT_CONFIRMED";
     private static final String CANCELLED = "APPOINTMENT_CANCELLED";
+    private static final String EXECUTED = "APPOINTMENT_EXECUTED";
     private static final String APPOINTMENTS = "appointments";
     private static final String APPOINTMENT = "APPOINTMENT:";
     private static final DateTimeFormatter MOMENT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -99,8 +104,9 @@ public class AppointmentService implements IAppointmentService {
     }
 
     /**
-     * Loads three invented appointments, only if the system starts with no appointments at all. It is called when
-     * the program starts, not by a user, so it does not need a permission and it is not registered in the audit log.
+     * Loads four invented appointments (including a past one for {@code P-0001}), only if the system starts with no
+     * appointments at all. It is called when the program starts, not by a user, so it does not need a permission and
+     * it is not registered in the audit log.
      */
     public void loadSeedData() {
         if (appointments.findAll().isEmpty()) {
@@ -225,6 +231,9 @@ public class AppointmentService implements IAppointmentService {
         if (current.getStatus() == AppointmentStatus.CANCELLED) {
             throw new ValidationException(List.of("The appointment " + appointmentId + " is cancelled"));
         }
+        if (current.getStatus() == AppointmentStatus.EXECUTED) {
+            throw new ValidationException(List.of("The appointment " + appointmentId + " has already been executed"));
+        }
         TestType testType = readActiveTestType(requester, current.getTestTypeId());
         List<String> errors = slotErrors(newSlot, testType, current.getAppointmentId(), requester);
         if (!errors.isEmpty()) {
@@ -239,21 +248,58 @@ public class AppointmentService implements IAppointmentService {
     }
 
     @Override
-    public Appointment cancelAppointment(String requester, String appointmentId)
+    public Appointment confirmAppointment(String requester, String appointmentId)
             throws AccessDeniedException, ValidationException {
-        checkPermission(requester, APPOINTMENTS);
+        boolean staff = checkPortalOrStaffPermission(requester, APPOINTMENTS);
         if (blank(appointmentId)) {
             throw new ValidationException(List.of("The appointment is required"));
         }
         Appointment current = findAppointment(appointmentId);
+        if (!staff) {
+            checkPatientOwnership(requester, current.getPatientId(), APPOINTMENT + appointmentId);
+        }
+        if (current.getStatus() == AppointmentStatus.CANCELLED) {
+            throw new ValidationException(List.of("The appointment " + appointmentId + " is cancelled"));
+        }
+        if (current.getStatus() == AppointmentStatus.EXECUTED) {
+            throw new ValidationException(List.of("The appointment " + appointmentId + " has already been executed"));
+        }
+        if (current.getStart().isBefore(LocalDateTime.now(clock))) {
+            throw new ValidationException(List.of("The appointment " + appointmentId + " is in the past"));
+        }
+        if (current.isConfirmedByPatient()) {
+            return current;
+        }
+        Appointment confirmed = new Appointment(current.getAppointmentId(), current.getNeedId(),
+                current.getPatientId(), current.getTestTypeId(), current.getRoom(), current.getPhysician(),
+                current.getStart(), current.getEnd(), current.getStatus(), true);
+        appointments.save(confirmed);
+        auditRecorder.register(requester, CONFIRMED, APPOINTMENT + confirmed.getAppointmentId());
+        return confirmed;
+    }
+
+    @Override
+    public Appointment cancelAppointment(String requester, String appointmentId)
+            throws AccessDeniedException, ValidationException {
+        boolean staff = checkPortalOrStaffPermission(requester, APPOINTMENTS);
+        if (blank(appointmentId)) {
+            throw new ValidationException(List.of("The appointment is required"));
+        }
+        Appointment current = findAppointment(appointmentId);
+        if (!staff) {
+            checkPatientOwnership(requester, current.getPatientId(), APPOINTMENT + appointmentId);
+        }
         if (current.getStatus() == AppointmentStatus.CANCELLED) {
             throw new ValidationException(List.of("The appointment " + appointmentId + " is already cancelled"));
+        }
+        if (current.getStatus() == AppointmentStatus.EXECUTED) {
+            throw new ValidationException(List.of("The appointment " + appointmentId + " has already been executed"));
         }
         Appointment cancelled = new Appointment(current.getAppointmentId(), current.getNeedId(),
                 current.getPatientId(), current.getTestTypeId(), current.getRoom(), current.getPhysician(),
                 current.getStart(), current.getEnd(), AppointmentStatus.CANCELLED);
         appointments.save(cancelled);
-        releaseNeed(requester, current.getNeedId());
+        releaseNeed(requester, current.getNeedId(), staff);
         auditRecorder.register(requester, CANCELLED, APPOINTMENT + cancelled.getAppointmentId());
         return cancelled;
     }
@@ -268,17 +314,85 @@ public class AppointmentService implements IAppointmentService {
     @Override
     public List<Appointment> getAppointmentsOfPatient(String requester, String patientId)
             throws AccessDeniedException, ValidationException {
-        checkPermission(requester, APPOINTMENTS);
+        boolean staff = checkPortalOrStaffPermission(requester, APPOINTMENTS);
         if (blank(patientId)) {
             throw new ValidationException(List.of("The patient is required"));
+        }
+        if (!staff) {
+            checkPatientOwnership(requester, patientId, "PATIENT:" + patientId);
         }
         auditRecorder.register(requester, ACCESSED, "PATIENT:" + patientId);
         return appointments.findByPatient(patientId);
     }
 
+    @Override
+    public Appointment getAppointment(String requester, String appointmentId)
+            throws AccessDeniedException, ValidationException {
+        checkExecutionOrStaffPermission(requester, APPOINTMENTS);
+        if (blank(appointmentId)) {
+            throw new ValidationException(List.of("The appointment is required"));
+        }
+        Appointment found = findAppointment(appointmentId);
+        auditRecorder.register(requester, ACCESSED, APPOINTMENT + found.getAppointmentId());
+        return found;
+    }
+
+    @Override
+    public Appointment markAppointmentExecuted(String requester, String appointmentId)
+            throws AccessDeniedException, ValidationException {
+        checkExecutionOrStaffPermission(requester, APPOINTMENTS);
+        if (blank(appointmentId)) {
+            throw new ValidationException(List.of("The appointment is required"));
+        }
+        Appointment current = findAppointment(appointmentId);
+        if (current.getStatus() == AppointmentStatus.CANCELLED) {
+            throw new ValidationException(List.of("The appointment " + appointmentId + " is cancelled"));
+        }
+        if (current.getStatus() == AppointmentStatus.EXECUTED) {
+            throw new ValidationException(List.of("The appointment " + appointmentId + " has already been executed"));
+        }
+        Appointment executed = new Appointment(current.getAppointmentId(), current.getNeedId(),
+                current.getPatientId(), current.getTestTypeId(), current.getRoom(), current.getPhysician(),
+                current.getStart(), current.getEnd(), AppointmentStatus.EXECUTED, current.isConfirmedByPatient());
+        appointments.save(executed);
+        auditRecorder.register(requester, EXECUTED, APPOINTMENT + executed.getAppointmentId());
+        return executed;
+    }
+
     /** The requester must have MANAGE_APPOINTMENTS; if not, the attempt is registered and denied. */
     private void checkPermission(String requester, String resource) throws AccessDeniedException {
         if (!roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS)) {
+            auditRecorder.register(requester, DENIED, resource);
+            throw new AccessDeniedException(requester);
+        }
+    }
+
+    /** Returns {@code true} if the requester has MANAGE_APPOINTMENTS, {@code false} if only USE_PATIENT_PORTAL. */
+    private boolean checkPortalOrStaffPermission(String requester, String resource) throws AccessDeniedException {
+        if (roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS)) {
+            return true;
+        }
+        if (roleManagementService.hasPermission(requester, USE_PATIENT_PORTAL)) {
+            return false;
+        }
+        auditRecorder.register(requester, DENIED, resource);
+        throw new AccessDeniedException(requester);
+    }
+
+    /** The requester must have MANAGE_APPOINTMENTS or RECORD_EXECUTIONS; if not, denied. */
+    private void checkExecutionOrStaffPermission(String requester, String resource) throws AccessDeniedException {
+        if (!roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS)
+                && !roleManagementService.hasPermission(requester, RECORD_EXECUTIONS)) {
+            auditRecorder.register(requester, DENIED, resource);
+            throw new AccessDeniedException(requester);
+        }
+    }
+
+    /** Ensures a patient-portal user only acts on the appointments of their own linked patient (D48). */
+    private void checkPatientOwnership(String requester, String patientId, String resource)
+            throws AccessDeniedException {
+        String linkedPatientId = roleManagementService.getLinkedPatientId(requester);
+        if (blank(linkedPatientId) || !linkedPatientId.equals(patientId)) {
             auditRecorder.register(requester, DENIED, resource);
             throw new AccessDeniedException(requester);
         }
@@ -413,19 +527,23 @@ public class AppointmentService implements IAppointmentService {
     }
 
     /**
-     * Puts the need of a cancelled appointment back to pending in C4. When C4 already lists it as pending, C4 is not
-     * asked again, so the cancellation does not depend on the text of any answer of C4; every other failure of C4
-     * reaches the caller.
+     * Puts the need of a cancelled appointment back to pending in C4. Admissions staff check first whether C4 already
+     * lists it as pending; a patient relying on {@code USE_PATIENT_PORTAL} calls {@code markSchedulingNeedPending}
+     * directly because C4 only accepts {@code USE_PATIENT_PORTAL} on that method (D53).
      *
      * @param requester the user who cancels
      * @param needId the id of the scheduling need of the appointment
+     * @param staff {@code true} if the requester has {@code MANAGE_APPOINTMENTS}
      * @throws AccessDeniedException when C4 denies the requester
      * @throws ValidationException when C4 rejects the change
      */
-    private void releaseNeed(String requester, String needId) throws AccessDeniedException, ValidationException {
-        for (SchedulingNeed pending : orderService.getPendingSchedulingNeeds(requester)) {
-            if (needId.equals(pending.getNeedId())) {
-                return;
+    private void releaseNeed(String requester, String needId, boolean staff)
+            throws AccessDeniedException, ValidationException {
+        if (staff) {
+            for (SchedulingNeed pending : orderService.getPendingSchedulingNeeds(requester)) {
+                if (needId.equals(pending.getNeedId())) {
+                    return;
+                }
             }
         }
         orderService.markSchedulingNeedPending(requester, needId);

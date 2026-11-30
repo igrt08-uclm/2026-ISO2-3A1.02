@@ -22,12 +22,16 @@ import java.util.function.Predicate;
  * requester is an active user with the permission {@code CONFIGURE_SYSTEM}, validates the data, deactivates instead
  * of deleting, and registers every change in the audit log. The reads of the test types, schedules, appointment
  * policies and priorities also accept an active user with {@code ORDER_PROCEDURES} (UC06 and UC07) or
- * {@code MANAGE_APPOINTMENTS} (UC13, UC15 and UC14).
+ * {@code MANAGE_APPOINTMENTS} (UC13, UC15 and UC14). Reading one test type also accepts {@code USE_PATIENT_PORTAL}
+ * (UC01 and UC04), {@code RECORD_EXECUTIONS} (UC10) and {@code WRITE_REPORTS} (UC09).
  */
 public class SystemParameterService implements ISystemParameterService {
     private static final String CONFIGURE_SYSTEM = "CONFIGURE_SYSTEM";
     private static final String ORDER_PROCEDURES = "ORDER_PROCEDURES";
     private static final String MANAGE_APPOINTMENTS = "MANAGE_APPOINTMENTS";
+    private static final String USE_PATIENT_PORTAL = "USE_PATIENT_PORTAL";
+    private static final String RECORD_EXECUTIONS = "RECORD_EXECUTIONS";
+    private static final String WRITE_REPORTS = "WRITE_REPORTS";
     private static final String CREATED = "PARAMETER_CREATED";
     private static final String UPDATED = "PARAMETER_UPDATED";
     private static final String DEACTIVATED = "PARAMETER_DEACTIVATED";
@@ -109,7 +113,7 @@ public class SystemParameterService implements ISystemParameterService {
 
     @Override
     public TestType getTestType(String requester, String testTypeId) throws AccessDeniedException, ValidationException {
-        checkReadPermission(requester, TEST_TYPE);
+        checkTestTypeReadPermission(requester);
         return existing(testTypes, testTypeId, "test type");
     }
 
@@ -284,6 +288,26 @@ public class SystemParameterService implements ISystemParameterService {
                 && !roleManagementService.hasPermission(requester, ORDER_PROCEDURES)
                 && !roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS)) {
             auditRecorder.register(requester, ACCESS_DENIED, group);
+            throw new AccessDeniedException(requester);
+        }
+    }
+
+    /**
+     * Checks the read of one test type: the permissions of {@link #checkReadPermission(String, String)} or
+     * {@code USE_PATIENT_PORTAL}, {@code RECORD_EXECUTIONS} or {@code WRITE_REPORTS}; if the requester has none, the
+     * denial is registered with the group of the test types and the access is denied.
+     *
+     * @param requester the username of the user who reads; it may be {@code null}
+     * @throws AccessDeniedException if the requester has none of the six permissions
+     */
+    private void checkTestTypeReadPermission(String requester) throws AccessDeniedException {
+        if (!canConfigure(requester)
+                && !roleManagementService.hasPermission(requester, ORDER_PROCEDURES)
+                && !roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS)
+                && !roleManagementService.hasPermission(requester, USE_PATIENT_PORTAL)
+                && !roleManagementService.hasPermission(requester, RECORD_EXECUTIONS)
+                && !roleManagementService.hasPermission(requester, WRITE_REPORTS)) {
+            auditRecorder.register(requester, ACCESS_DENIED, TEST_TYPE);
             throw new AccessDeniedException(requester);
         }
     }

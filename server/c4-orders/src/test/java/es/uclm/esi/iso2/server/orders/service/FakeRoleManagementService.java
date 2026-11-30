@@ -12,8 +12,9 @@ import java.util.Map;
  * Test double of {@link IRoleManagementService} with the users of the test design of UC06: {@code mgarcia} (active
  * physician, with ORDER_PROCEDURES), {@code lmartin} (active Admissions staff, with MANAGE_APPOINTMENTS),
  * {@code pnavarro} (inactive physician, with ORDER_PROCEDURES), {@code admin} (active, with the permissions of C2 and
- * C1 but not of C4) and {@code jfernandez} (active patient, no permission); {@code nobody} does not exist. Only the
- * two reads that {@code hasPermission} uses are implemented.
+ * C1 but not of C4) and {@code jfernandez} (active patient, no permission). The C4 1.1.1 test design adds
+ * {@code portalActive} and {@code portalInactive}, both assigned only USE_PATIENT_PORTAL.
+ * {@code nobody} does not exist. Only the two reads that {@code hasPermission} uses are implemented.
  */
 class FakeRoleManagementService implements IRoleManagementService {
     private static final Permission MANAGE_ROLES = new Permission("MANAGE_ROLES", "Manage roles");
@@ -24,20 +25,26 @@ class FakeRoleManagementService implements IRoleManagementService {
             new Permission("ORDER_PROCEDURES", "Order diagnostic and periodic follow-up procedures");
     private static final Permission MANAGE_APPOINTMENTS =
             new Permission("MANAGE_APPOINTMENTS", "Manage appointments, waitlists and daily schedules");
+    private static final Permission USE_PATIENT_PORTAL =
+            new Permission("USE_PATIENT_PORTAL", "Use the patient portal");
 
     private static final List<UserAccount> USERS = List.of(
             new UserAccount("admin", "Laura Sánchez Ruiz", "laura.sanchez@sescam.test", true, List.of()),
             new UserAccount("mgarcia", "Miguel García López", "miguel.garcia@sescam.test", true, List.of()),
             new UserAccount("lmartin", "Lucía Martín Pérez", "lucia.martin@sescam.test", true, List.of()),
             new UserAccount("jfernandez", "Juan Fernández Gómez", "juan.fernandez@sescam.test", true, List.of()),
-            new UserAccount("pnavarro", "Pedro Navarro Díaz", "pedro.navarro@sescam.test", false, List.of()));
+            new UserAccount("pnavarro", "Pedro Navarro Díaz", "pedro.navarro@sescam.test", false, List.of()),
+            new UserAccount("portalActive", "Active Portal User", "portal.active@sescam.test", true, List.of()),
+            new UserAccount("portalInactive", "Inactive Portal User", "portal.inactive@sescam.test", false, List.of()));
 
     private static final Map<String, List<Permission>> PERMISSIONS = Map.of(
             "admin", List.of(MANAGE_ROLES, CONFIGURE_SYSTEM, CONFIGURE_INTEGRATIONS),
             "mgarcia", List.of(ORDER_PROCEDURES),
             "lmartin", List.of(MANAGE_APPOINTMENTS),
             "jfernandez", List.of(),
-            "pnavarro", List.of(ORDER_PROCEDURES));
+            "pnavarro", List.of(ORDER_PROCEDURES),
+            "portalActive", List.of(USE_PATIENT_PORTAL),
+            "portalInactive", List.of(USE_PATIENT_PORTAL));
 
     @Override
     public List<UserAccount> getUsers() {

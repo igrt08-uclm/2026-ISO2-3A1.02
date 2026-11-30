@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.common.access.domain;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,5 +46,32 @@ class UserAccountTest {
         assertAll(
                 () -> assertEquals(1, account.getRoles().size()),
                 () -> assertEquals("PHYSICIAN", account.getRoles().get(0).getId()));
+    }
+
+    /** Read patient link after account construction. */
+    @Test
+    @DisplayName("TC18S-10: Read patient link after account construction")
+    void tc18s10LegacyConstructorHasNoLink() {
+        UserAccount account = new UserAccount("ana", "Ana", "ana@test.test", true, List.of(patient));
+
+        assertNull(account.getPatientId());
+    }
+
+    /** Read patient link after account construction. */
+    @Test
+    @DisplayName("TC18S-11: Read patient link after account construction")
+    void tc18s11ConstructorStoresLink() {
+        UserAccount account = new UserAccount("ana", "Ana", "ana@test.test", true, List.of(patient), "P-0001");
+
+        assertEquals("P-0001", account.getPatientId());
+    }
+
+    /** Read patient link after account construction. */
+    @Test
+    @DisplayName("TC18S-12: Read patient link after account construction")
+    void tc18s12ConstructorAcceptsNullLink() {
+        UserAccount account = new UserAccount("ana", "Ana", "ana@test.test", true, List.of(patient), null);
+
+        assertNull(account.getPatientId());
     }
 }

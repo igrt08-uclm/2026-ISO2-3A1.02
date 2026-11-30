@@ -14,9 +14,11 @@ import es.uclm.esi.iso2.common.configuration.contracts.ISystemParameterService;
 import es.uclm.esi.iso2.common.configuration.domain.TestType;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import es.uclm.esi.iso2.server.appointments.persistence.InMemoryAppointmentRepository;
+import es.uclm.esi.iso2.server.appointments.service.TestDoubles.AppointmentFields;
 import es.uclm.esi.iso2.server.appointments.service.TestDoubles.FakePatientService;
 import es.uclm.esi.iso2.server.appointments.service.TestDoubles.FakeRoleManagementService;
 import es.uclm.esi.iso2.server.appointments.service.TestDoubles.RecordingAuditRecorder;
+import es.uclm.esi.iso2.server.appointments.service.TestDoubles.RecordingAuditRecorder.AuditEntry;
 import java.lang.reflect.Proxy;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -26,6 +28,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Tests of {@link DailyScheduleService} (UC14 server, C5 1.2.0, #137). Each test names the case of the test design
@@ -45,6 +50,7 @@ class DailyScheduleServiceTest {
     private InMemoryAppointmentRepository appointments;
     private FakePatientService patients;
     private RecordingAuditRecorder audit;
+    private FakeRoleManagementService roles;
     private int testTypeReads;
     private DailyScheduleService service;
 
@@ -54,8 +60,8 @@ class DailyScheduleServiceTest {
         patients = new FakePatientService();
         audit = new RecordingAuditRecorder();
         testTypeReads = 0;
-        service = new DailyScheduleService(appointments, patients, parameters(), new FakeRoleManagementService(),
-                audit);
+        roles = new FakeRoleManagementService();
+        service = new DailyScheduleService(appointments, patients, parameters(), roles, audit);
         save("APT-0001", DAY.atTime(9, 15), CHEST, "P-0002", PHYSICIAN, AppointmentStatus.BOOKED);
         save("APT-0002", DAY.atTime(9, 0), CHEST, "P-0001", PHYSICIAN, AppointmentStatus.RESCHEDULED);
         save("APT-0003", DAY.atTime(10, 0), BLOOD, "P-0001", "jfernandez", AppointmentStatus.BOOKED);
@@ -228,6 +234,78 @@ class DailyScheduleServiceTest {
 
         // Act and assert
         assertRejected(() -> service.getPhysicianWorklist(STAFF, DAY, PHYSICIAN), 1);
+    }
+
+    /** Checks that managers and physicians with the execution grant can read the specified worklist. */
+    @ParameterizedTest
+    @CsvSource({"admin, MANAGE_APPOINTMENTS", "mgarcia, RECORD_EXECUTIONS"})
+    @DisplayName("TC14S-17 a manager or the physician with the execution grant reads the worklist")
+    void physicianWorklistAllowsManagerOrOwnRecorder(String requester, String grant)
+            throws AccessDeniedException, ValidationException {
+        // Arrange
+        roles.grantOnly(requester, grant);
+        List<AppointmentFields> before = repositoryFields();
+
+        // Act
+        List<ScheduleEntry> entries = service.getPhysicianWorklist(requester, DAY, PHYSICIAN);
+
+        // Assert
+        assertAll(
+                () -> assertEquals(List.of("APT-0002", "APT-0001"), idsOf(entries)),
+                () -> assertEquals(List.of(new AuditEntry(requester, "WORKLIST_ACCESSED",
+                        "physician:mgarcia@2026-11-24")), audit.entries()),
+                () -> assertEquals(before, repositoryFields()));
+    }
+
+    /** Checks the refusal of external worklists and requests made without a grant. */
+    @ParameterizedTest
+    @CsvSource({"mgarcia, true, jfernandez", "mgarcia, false, mgarcia", "admin, false, mgarcia"})
+    @DisplayName("TC14S-18 another physician or a requester without a grant is denied the worklist")
+    void physicianWorklistDeniesOtherOrUngranted(String requester, boolean recorder, String physician) {
+        // Arrange
+        if (recorder) {
+            roles.grantOnly(requester, "RECORD_EXECUTIONS");
+        }
+        List<AppointmentFields> before = repositoryFields();
+
+        // Act
+        AccessDeniedException denied = assertThrows(AccessDeniedException.class,
+                () -> service.getPhysicianWorklist(requester, DAY, physician));
+
+        // Assert
+        assertScheduleDenied(requester, denied, before);
+    }
+
+    /** Checks that the execution grant applies only to the recorder's physician worklist. */
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    @DisplayName("TC14S-19 the execution grant cannot read the general or room schedule")
+    void executionGrantCannotReadGeneralOrRoomSchedule(boolean roomWorklist) {
+        // Arrange
+        roles.grantOnly(PHYSICIAN, "RECORD_EXECUTIONS");
+        List<AppointmentFields> before = repositoryFields();
+        Executable read = roomWorklist ? () -> service.getRoomWorklist(PHYSICIAN, DAY, "Room 1")
+                : () -> service.getDailySchedule(PHYSICIAN, DAY);
+
+        // Act
+        AccessDeniedException denied = assertThrows(AccessDeniedException.class, read);
+
+        // Assert
+        assertScheduleDenied(PHYSICIAN, denied, before);
+    }
+
+    private List<AppointmentFields> repositoryFields() {
+        return appointments.findAll().stream().map(AppointmentFields::of).toList();
+    }
+
+    private void assertScheduleDenied(String requester, AccessDeniedException denied, List<AppointmentFields> before) {
+        assertAll(
+                () -> assertEquals(requester, denied.getRequester()),
+                () -> assertEquals(List.of(new AuditEntry(requester, "SCHEDULE_ACCESS_DENIED", "schedule")),
+                        audit.entries()),
+                () -> assertEquals(0, patients.getPatientCalls()),
+                () -> assertEquals(0, testTypeReads),
+                () -> assertEquals(before, repositoryFields()));
     }
 
     /** C2: it only reads {@code TT-01} and {@code TT-02}, each with a preparation, and counts the reads. */

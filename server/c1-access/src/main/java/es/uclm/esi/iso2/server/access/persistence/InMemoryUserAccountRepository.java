@@ -21,11 +21,11 @@ public class InMemoryUserAccountRepository implements IUserAccountRepository {
             new UserAccount("admin", "Laura Sánchez Ruiz", "laura.sanchez@sescam.test", true,
                     List.of(SYSTEM_ADMINISTRATOR)),
             new UserAccount("mgarcia", "Miguel García López", "miguel.garcia@sescam.test", true,
-                    List.of(PHYSICIAN, PATIENT)),
+                    List.of(PHYSICIAN, PATIENT), "P-0002"),
             new UserAccount("lmartin", "Lucía Martín Pérez", "lucia.martin@sescam.test", true,
                     List.of(ADMISSIONS_STAFF)),
             new UserAccount("jfernandez", "Juan Fernández Gómez", "juan.fernandez@sescam.test", true,
-                    List.of(PATIENT)),
+                    List.of(PATIENT), "P-0001"),
             new UserAccount("pnavarro", "Pedro Navarro Díaz", "pedro.navarro@sescam.test", false,
                     List.of(PHYSICIAN))));
 
