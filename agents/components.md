@@ -37,7 +37,7 @@ differ if a use case changes only one of them. `common` keeps one package per co
 | C4 Clinical orders | `c4-orders` | UC06 → 1.0.0, UC07 → 1.1.0 (v0.6.0 publishes 1.1.1 in the server and 1.1.0 in the client; now 1.1.1-SNAPSHOT in the server, after the patch #248), UC08 → 1.2.0 (It9) |
 | C5 Appointment planning | `c5-appointments` | UC13 → 1.0.0, UC15 → 1.1.0, UC14 → 1.2.0 (v0.6.0 publishes 1.2.1 in the server and 1.2.0 in the client; now 1.2.1-SNAPSHOT in the server, after the patch #245) |
 | C6 Patient portal | `c6-portal` | UC01 → 1.0.0, UC04 → 1.1.0 (v0.6.0 publishes 1.1.0 on both sides), UC03 → 1.2.0 and UC05 → 1.3.0 (It8) |
-| C7 Execution and reports | `c7-reports` | UC10 → 1.0.0, UC09 → 1.1.0 (v0.6.0 publishes server 1.1.0 and client 1.0.0, with C7 in progress; now client 1.1.0-SNAPSHOT on `develop`; the patch 1.1.1 is pending in #265 and v0.7.0) |
+| C7 Execution and reports | `c7-reports` | UC10 → 1.0.0, UC09 → 1.1.0 (v0.6.0 publishes server 1.1.0 and client 1.0.0, with C7 in progress; now client 1.1.1-SNAPSHOT on `develop`, after the patch #265, merged in #306; v0.7.0 pending) |
 | C8 Notifications | `c8-notifications` | UC02 → 1.0.0 |
 | C9 Statistics | `c9-statistics` | UC11 → 1.0.0, UC16 → 1.1.0, UC21 → 1.2.0 |
 
