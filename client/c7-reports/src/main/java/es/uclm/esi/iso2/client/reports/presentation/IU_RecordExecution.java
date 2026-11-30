@@ -20,6 +20,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import javax.swing.JButton;
@@ -36,8 +37,9 @@ import javax.swing.table.DefaultTableModel;
 /**
  * Screen of UC10 (C7, {@code IU_RecordExecution}): the physician reads their worklist of a day, selects an
  * appointment, fills the execution form (with the incident, if there was one) and saves it. A saved execution cannot
- * be changed (D61), so the screen asks for confirmation first. The domain rules are checked by the server: the screen
- * only shows its errors. It only talks to the contract {@link IProcedureExecutionService} of {@code common}.
+ * be changed (D61), so the screen asks for confirmation first. Before asking, it checks the data missing in the form
+ * (#265); the server checks every domain rule again and the screen shows its errors. It only talks to the contract
+ * {@link IProcedureExecutionService} of {@code common}.
  */
 public class IU_RecordExecution extends JPanel {
     private static final long serialVersionUID = 1L;
@@ -270,20 +272,27 @@ public class IU_RecordExecution extends JPanel {
     }
 
     /**
-     * Asks for confirmation and records the execution written in the open form. After a success the form is emptied and
-     * the worklist is read again; after an error the form keeps what was written.
+     * Checks what can be known from the open form, asks for confirmation and records the execution written in it. If
+     * something is missing, it shows the errors without asking. After a success the form is emptied and the worklist is
+     * read again; after an error the form keeps what was written.
      */
     public void onSaveExecution() {
         if (currentForm == null) {
             return;
         }
         String appointmentId = currentForm.getAppointment().getAppointmentId();
+        ProcedureExecution execution = readForm(appointmentId);
+        List<String> formErrors = findFormErrors(execution, currentForm.getTestType());
+        if (!formErrors.isEmpty()) {
+            showErrors(formErrors);
+            return;
+        }
         if (!confirm.test("Record the execution of appointment " + appointmentId
                 + "? It cannot be changed afterwards.")) {
             return;
         }
         try {
-            ProcedureExecution saved = procedureExecutionService.recordExecution(requester, readForm(appointmentId));
+            ProcedureExecution saved = procedureExecutionService.recordExecution(requester, execution);
             String message = "Execution " + saved.getExecutionId() + " recorded for appointment " + appointmentId
                     + ".";
             if (saved.isIncident()) {
@@ -311,6 +320,33 @@ public class IU_RecordExecution extends JPanel {
 
     private static String enabledText(JTextField field) {
         return field.isEnabled() ? field.getText().trim() : "";
+    }
+
+    /** The missing data that the screen can see before asking, with the texts of the server, which checks them again. */
+    private static List<String> findFormErrors(ProcedureExecution execution, TestType testType) {
+        List<String> errors = new ArrayList<>();
+        if (execution.isPerformed()) {
+            if (!testType.getSafetyInfo().isBlank() && !execution.isSafetyChecked()) {
+                errors.add("The safety checks must be confirmed");
+            }
+            if (testType.isRequiresConsent() && !execution.isConsentChecked()) {
+                errors.add("The patient's consent must be confirmed");
+            }
+            if (testType.isRequiresContrast()) {
+                if (execution.getContrastSubstance().isBlank()) {
+                    errors.add("The contrast substance is required");
+                }
+                if (execution.getContrastDose().isBlank()) {
+                    errors.add("The contrast dose is required");
+                }
+            }
+        } else if (!execution.isIncident()) {
+            errors.add("A procedure that was not performed needs an incident with the reason");
+        }
+        if (execution.isIncident() && execution.getIncidentDescription().isBlank()) {
+            errors.add("The incident description is required");
+        }
+        return errors;
     }
 
     /** Reads the same day again and writes it in Date; the confirmation is only replaced if this fails. */
@@ -375,7 +411,7 @@ public class IU_RecordExecution extends JPanel {
      */
     public void showErrors(List<String> errors) {
         txtStatus.setForeground(ERROR_COLOR);
-        txtStatus.setText("⚠ " + String.join(" ", errors));
+        txtStatus.setText("⚠ " + String.join("; ", errors));
     }
 
     /** Empties the screen, explains that the user does not have the permission and disables everything but Back. */
