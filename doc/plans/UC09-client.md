@@ -69,19 +69,19 @@ Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -
 - [x] 2. `IU_Welcome`: <em>Diagnostic reports</em>. (00258ac)
 - [x] 3. `Main`: shared repository, service and screen; version of `client-c1-access`. (d1de6c2)
 - [x] 4. Tests and their design, from the table of cases of Testing; `mvn -B -ntp clean verify` with coverage. (729129f, d2aa8d9, by Testing)
-- [ ] 5. Verification, line of #198 in `C7-context.md` and close of the plan.
+- [x] 5. Verification, line of #198 in `C7-context.md` and close of the plan.
 
 ## Verification
 
 - [x] The screen has the operations and texts of the design and the button of the welcome screen; the interfaces match the contracts.
 - [x] If a mandatory field is missing, the screen shows the error and nothing is saved (#198): TC09C-26, 27 and 39, with the rules of the server.
-- [ ] Manual check: `mgarcia` writes and saves a report; a second physician (role given to another account in <em>Manage roles</em>) validates it; `mgarcia` adds an addendum.
+- [x] Manual check: `mgarcia` writes and saves a report; a second physician (role given to another account in <em>Manage roles</em>) validates it; `mgarcia` adds an addendum. Passed (30/11, Adam Gouram, comment on #273).
 - [x] `mvn -B -ntp clean verify` is green (29/11, at d2aa8d9). Lines / branches: `client-c7-reports` 99.6 % / 94.0 %, `client-c1-access` 81.8 % / 87.7 %. Also green merged with `develop` (13fdc75). Green after merging `b7ef516` (30/11): 1996 tests, `client-c1-access` 81.3 % / 88.1 %.
 - [ ] Outside the agent: links in the wiki, human review of the code and review of the tests.
 
 ## Status
 
-- **In progress:** step 5
-- **Next step:** manual check, being done by Testing (Adam Gouram) on 30/11; then approval of #273 and close the plan. Testing agreed with the line changed in `IU_WelcomeDiagnosticReportsTest`
+- **In progress:** nothing
+- **Next step:** merge #273, approved by Testing (Adam Gouram) on 30/11, who also reviewed the line changed in `IU_WelcomeDiagnosticReportsTest`
 - **Open questions:** Design is asked to confirm Q3 to Q9 and to answer Q1 and Q3 to Q6 of section 5 of the [test design](../testing/test-cases/UC09-client-test-design.md)
 - **Last update:** 30/11/2026, David Calzado Olmo

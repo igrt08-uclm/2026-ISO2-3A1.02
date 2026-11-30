@@ -45,7 +45,7 @@
 |---|---|---|
 | #195 UC10 – Client (C7 v1.0.0) | `feature/UC10-client` | merged in #256, manual check passed (comment in #256); tests TC10C-04 to 47 (the last ones in #268) |
 | #196 UC10 – Server (C7 v1.0.0) | `feature/UC10-server` | merged in #255; tests TC10S-01 to 55 (the last ones in #268) and TC10C-01 to 03 |
-| #198 UC09 – Client (C7 v1.1.0) | `feature/UC09-client` | PR #273 open (draft: manual check pending) |
+| #198 UC09 – Client (C7 v1.1.0) | `feature/UC09-client` | merged in #273; tests TC09C-09 to 46, manual check passed |
 | #199 UC09 – Server (C7 v1.1.0) | `feature/UC09-server` | merged in #266; tests TC09S-01 to 83 and TC09C-01 to 08 and 80 to 84 (the last ones in #268) |
 | #265 Patch of C7 client (C7 v1.0.1) | `feature/C7-patch-1.0.1` | open: validation before the confirmation and errors joined with `; ` |
 | #193 C7 design (UC10, UC09) | `feature/c7-design` | merged in #225 |
