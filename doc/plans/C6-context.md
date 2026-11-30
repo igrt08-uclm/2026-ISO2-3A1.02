@@ -52,7 +52,7 @@ Iteration 8 design (pending review):
 | UC03 #274 (D70–D72) | `IPatientProcedureHistoryService` and its views | `PatientProcedureHistoryService` | `IU_PatientProcedureHistory` | C7 patient reads and C2 server-side imaging |
 | UC05 #277 (D70, D73–D74) | `IPatientFollowUpService` and its views | `PatientFollowUpService` | `IU_PatientFollowUps` | C4 follow-up reads and C2 guidelines (#300) |
 
-The types are defined in `common/C6-common.puml`, `C6-server-design.puml`, and `C6-client-design.puml`. The proposed external contracts await owner review. See [C6 design](C6-design.md).
+The types are defined in `common/C6-common.puml`, `C6-server-design.puml`, and `C6-client-design.puml`. Both UC03 and UC05 require the PATIENT role and USE_PATIENT_PORTAL (#186 §6). C2 audits guideline consultations through the dedicated UC05 read; shared catalogue responses omit guideline text. The proposed external contracts await owner review in PR #317. See [C6 design](C6-design.md).
 Status: *open* · *PR #n open* · *merged in #n* · *deferred (Itn)*.
 | Issue | Branch | Status |
 |---|---|---|

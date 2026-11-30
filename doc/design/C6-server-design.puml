@@ -202,7 +202,8 @@ end note
 N3 .. PatientFeedbackService
 
 note right of PatientProcedureHistoryService
-  UC03 (C6 1.2.0): check USE_PATIENT_PORTAL and linked patient.
+  UC03 (C6 1.2.0): require PATIENT, USE_PATIENT_PORTAL
+  and the requester's linked patient. Audit authorization denials.
   List only own performed executions, newest first (D71).
   C7 verifies ownership and validated status before imaging (D72).
   Empty result from openProcedure means report pending.
@@ -210,11 +211,13 @@ note right of PatientProcedureHistoryService
 end note
 
 note right of PatientFollowUpService
-  UC05 (C6 1.3.0): check USE_PATIENT_PORTAL for both operations.
+  UC05 (C6 1.3.0): require PATIENT and USE_PATIENT_PORTAL
+  for both operations. Audit authorization denials.
   Resolve the linked patient for the follow-up list only.
   C4 returns PENDING and BOOKED needs due today or later
   and overdue needs still PENDING (D73).
-  Guidelines are optional general test-type information (D74).
+  C2 returns guidelines through the audited read (D74).
+  Shared catalogue responses omit guideline text.
 end note
 
 @enduml
