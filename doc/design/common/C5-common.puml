@@ -88,6 +88,8 @@ interface IAppointmentService {
   +getAppointmentsOfPatient(requester : String, patientId : String) : List<Appointment> throws AccessDeniedException, ValidationException
   +getAppointment(requester : String, appointmentId : String) : Appointment throws AccessDeniedException, ValidationException
   +markAppointmentExecuted(requester : String, appointmentId : String) : Appointment throws AccessDeniedException, ValidationException
+  +cancelAppointmentsOfPatient(requester : String, patientId : String) : PatientCancellation throws AccessDeniedException, ValidationException
+  +restorePatientCancellation(requester : String, cancellation : PatientCancellation) : void throws AccessDeniedException, ValidationException
 }
 !endsub
 
@@ -108,5 +110,13 @@ interface IDailyScheduleService {
   +getDailySchedule(requester : String, date : LocalDate) : Map<String, List<ScheduleEntry>> throws AccessDeniedException, ValidationException
   +getRoomWorklist(requester : String, date : LocalDate, room : String) : List<ScheduleEntry> throws AccessDeniedException, ValidationException
   +getPhysicianWorklist(requester : String, date : LocalDate, physician : String) : List<ScheduleEntry> throws AccessDeniedException, ValidationException
+}
+!endsub
+
+!startsub PatientCancellation
+class PatientCancellation <<entity>> {
+  -patientId : String
+  -cancelledAppointments : List<Appointment>
+  -removedEntries : List<WaitlistEntry>
 }
 !endsub

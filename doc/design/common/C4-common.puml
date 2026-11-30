@@ -38,6 +38,7 @@ class SchedulingNeed <<entity>> {
 enum SchedulingNeedStatus {
   PENDING
   BOOKED
+  CANCELLED
 }
 !endsub
 
@@ -50,5 +51,6 @@ interface IClinicalOrderService {
   +markSchedulingNeedBooked(requester : String, needId : String) : void throws AccessDeniedException, ValidationException
   +getOrder(requester : String, orderId : String) : ClinicalOrder throws AccessDeniedException, ValidationException
   +markSchedulingNeedPending(requester : String, needId : String) : void throws AccessDeniedException, ValidationException
+  +cancelPendingNeedsOfPatient(requester : String, patientId : String) : List<SchedulingNeed> throws AccessDeniedException, ValidationException
 }
 !endsub

@@ -35,6 +35,7 @@ package "server" {
       +markSchedulingNeedBooked(requester : String, needId : String) : void throws AccessDeniedException, ValidationException
       +getOrder(requester : String, orderId : String) : ClinicalOrder throws AccessDeniedException, ValidationException
       +markSchedulingNeedPending(requester : String, needId : String) : void throws AccessDeniedException, ValidationException
+      +cancelPendingNeedsOfPatient(requester : String, patientId : String) : List<SchedulingNeed> throws AccessDeniedException, ValidationException
       -checkPermission(requester : String) : void
       -validate(order : ClinicalOrder) : List<String>
       -createSchedulingNeeds(order : ClinicalOrder) : List<SchedulingNeed>
