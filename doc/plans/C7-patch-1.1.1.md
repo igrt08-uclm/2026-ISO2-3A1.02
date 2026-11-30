@@ -33,20 +33,20 @@ The tests (`IU_RecordExecutionTest`) are already in the branch and do not change
 Tick each step with the hash of its commit (green `mvn -B verify`).
 - [x] 1. (d574650) `IU_RecordExecution`: `findFormErrors` before the confirmation and separator `"; "` (turns the 13 red tests
   green).
-- [ ] 2. Version `1.1.1-SNAPSHOT` in both poms.
-- [ ] 3. Line of #265 in `C7-context.md` and final state of this plan.
+- [x] 2. (a58e395) Version `1.1.1-SNAPSHOT` in both poms.
+- [x] 3. (the commit of this update) Line of #265 in `C7-context.md` and final state of this plan.
 
 ## Verification
-- [ ] The client validates what it knows before the confirmation: TC7P-01 to 11, TC10C-28, 29 and 40.
-- [ ] Several errors are joined with `"; "`: TC7P-11 to 14.
-- [ ] `mvn -B clean verify` is green.
+- [x] The client validates what it knows before the confirmation: TC7P-01 to 11, TC10C-28, 29 and 40.
+- [x] Several errors are joined with `"; "`: TC7P-11 to 14.
+- [x] `mvn -B clean verify` is green (30/11/2026, 2010 tests, 0 failures).
 
 Baseline (30/11/2026, `f49027a`): 13 failures, all in `IU_RecordExecutionTest`, the ones announced by Testing.
 
 Out of this branch: the versions in `agents/` go in a `docs/` pull request (rule 23).
 
 ## Status
-- **In progress:** step 2
-- **Next step:** step 2, version in `client/c7-reports/pom.xml` and `pom.xml`.
+- **In progress:** nothing
+- **Next step:** push the branch and open the pull request to `develop`, when David asks for it.
 - **Open questions:** none
 - **Last update:** 30/11/2026, David Calzado
