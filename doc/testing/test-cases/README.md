@@ -18,7 +18,7 @@ Each file ends with what is not covered yet and the findings found while designi
 | C3 Patients | UC12 Manage patient demographic data | `UC12-server-test-design.md`, `UC12-client-test-design.md` |
 | C5 Appointment planning | UC15 Manage waitlists | `UC15-server-test-design.md`, `UC15-client-test-design.md` |
 | | UC14 Prepare the daily schedule and worklists | `UC14-server-test-design.md`, `UC14-client-test-design.md` |
-| C6 Patient portal | UC04 Submit incident reports and satisfaction surveys | `UC04-server-test-design.md` |
+| C6 Patient portal | UC04 Submit incident reports and satisfaction surveys | `UC04-server-test-design.md`, `UC04-client-test-design.md` |
 | C7 Execution and reports | UC10 Record procedure execution details and document incidents | `UC10-server-test-design.md`, `UC10-client-test-design.md` |
 | | UC09 Write, edit and review diagnostic reports | `UC09-server-test-design.md` |
 
