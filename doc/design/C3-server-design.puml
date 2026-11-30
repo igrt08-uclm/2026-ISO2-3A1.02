@@ -7,6 +7,7 @@ package "common" {
   package "Domain (entities)" {
     !includesub common/C3-common.puml!Patient
     !includesub common/C3-common.puml!Sex
+    !includesub common/C3-common.puml!DischargeResult
   }
 
   package "Contracts (interfaces)" {
@@ -15,6 +16,8 @@ package "common" {
     !includesub common/shared-contracts.puml!IAuditRecorder
     !includesub common/C3-common.puml!IPatientService
     !includesub common/C1-common.puml!IRoleManagementService
+    !includesub common/C5-common.puml!IAppointmentService
+    !includesub common/C4-common.puml!IClinicalOrderService
     !includesub common/shared-contracts.puml!ValidationException
   }
 
@@ -32,6 +35,7 @@ package "server" {
       +getPatient(requester : String, patientId : String) : Patient throws AccessDeniedException, ValidationException
       +registerPatient(requester : String, patient : Patient) : Patient throws AccessDeniedException, ValidationException, DuplicatePatientException
       +modifyPatient(requester : String, patientId : String, patient : Patient) : Patient throws AccessDeniedException, ValidationException
+      +dischargePatient(requester : String, patientId : String) : DischargeResult throws AccessDeniedException, ValidationException
     }
 
   }
@@ -69,6 +73,9 @@ PatientService ..> IRoleManagementService : <<use>>
 PatientService ..> ValidationException : <<throw>>
 PatientService ..> DuplicatePatientException : <<throw>>
 PatientService ..> AccessDeniedException : <<throw>>
+DischargeResult "0..*" -- "1" Patient : patient
+PatientService ..> IAppointmentService : <<use>>
+PatientService ..> IClinicalOrderService : <<use>>
 
 ' ==================== Notes ====================
 note as N1
@@ -79,14 +86,25 @@ N1 .. PatientService
 note as N2
   every access and change is registered:
   PATIENT_ACCESSED, PATIENT_REGISTERED, PATIENT_MODIFIED
-  (D26)
+  (D26); discharge: APPOINTMENT_CANCELLED, WAITLIST_REMOVED,
+  SCHEDULING_NEED_CANCELLED, PATIENT_DISCHARGED, written
+  only after every change is done (D77)
 end note
 N2 .. PatientService
 
 note as N3
-  no delete: patients are deactivated (D-022); discharge
-  comes in It8
+  no delete: patients are deactivated (D-022, D-024)
 end note
 N3 .. InMemoryPatientRepository
+
+note as N4
+  dischargePatient (UC12 It8, C3 1.1.0), all or nothing (D78):
+  1. C5 cancelAppointmentsOfPatient (appointments, waitlist;
+     needs back to PENDING as UC13)
+  2. C4 cancelPendingNeedsOfPatient
+     if it fails: C5 restorePatientCancellation, error
+  3. patient saved with active = false, then audit
+end note
+N4 .. DischargeResult
 
 @enduml
