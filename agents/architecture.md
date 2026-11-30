@@ -24,7 +24,7 @@ radiodiagnostics/        parent pom, es.uclm.esi.iso2, product version (0.5.0 on
     ├── c4-orders/       client of C4 (artifactId `client-c4-orders`, version 1.1.0), depends only on common
     ├── c5-appointments/ client of C5 (artifactId `client-c5-appointments`, version 1.2.0), depends only on common
     ├── c6-portal/       client of C6 (artifactId `client-c6-portal`, version 1.1.0-SNAPSHOT), depends only on common
-    └── c7-reports/      client of C7 (artifactId `client-c7-reports`, version 1.1.0-SNAPSHOT), depends only on common
+    └── c7-reports/      client of C7 (artifactId `client-c7-reports`, version 1.1.1-SNAPSHOT), depends only on common
 ```
 - One Java package per component in each module, e.g. `es.uclm.esi.iso2.server.access` for C1. A component's package
   is created in its own iteration; e.g. `es.uclm.esi.iso2.common.access` (C1) in `common`.
