@@ -31,7 +31,7 @@ The tests (`IU_RecordExecutionTest`) are already in the branch and do not change
 
 ## Steps
 Tick each step with the hash of its commit (green `mvn -B verify`).
-- [ ] 1. `IU_RecordExecution`: `findFormErrors` before the confirmation and separator `"; "` (turns the 13 red tests
+- [x] 1. (d574650) `IU_RecordExecution`: `findFormErrors` before the confirmation and separator `"; "` (turns the 13 red tests
   green).
 - [ ] 2. Version `1.1.1-SNAPSHOT` in both poms.
 - [ ] 3. Line of #265 in `C7-context.md` and final state of this plan.
@@ -46,7 +46,7 @@ Baseline (30/11/2026, `f49027a`): 13 failures, all in `IU_RecordExecutionTest`, 
 Out of this branch: the versions in `agents/` go in a `docs/` pull request (rule 23).
 
 ## Status
-- **In progress:** step 1
-- **Next step:** wait for the approval of the plan; then step 1, `IU_RecordExecution.onSaveExecution`.
+- **In progress:** step 2
+- **Next step:** step 2, version in `client/c7-reports/pom.xml` and `pom.xml`.
 - **Open questions:** none
 - **Last update:** 30/11/2026, David Calzado
