@@ -14,6 +14,7 @@ import es.uclm.esi.iso2.client.orders.presentation.IU_OrderProcedure;
 import es.uclm.esi.iso2.client.patients.presentation.IU_ManagePatients;
 import es.uclm.esi.iso2.client.portal.presentation.IU_PatientAppointments;
 import es.uclm.esi.iso2.client.portal.presentation.IU_PatientFeedback;
+import es.uclm.esi.iso2.client.reports.presentation.IU_DiagnosticReports;
 import es.uclm.esi.iso2.client.reports.presentation.IU_RecordExecution;
 import es.uclm.esi.iso2.common.access.contracts.IAuthenticationService;
 import es.uclm.esi.iso2.common.access.contracts.IRoleManagementService;
@@ -38,6 +39,8 @@ import es.uclm.esi.iso2.server.orders.service.ClinicalOrderService;
 import es.uclm.esi.iso2.server.patients.service.PatientService;
 import es.uclm.esi.iso2.server.portal.service.PatientAppointmentService;
 import es.uclm.esi.iso2.server.portal.service.PatientFeedbackService;
+import es.uclm.esi.iso2.server.reports.persistence.InMemoryProcedureExecutionRepository;
+import es.uclm.esi.iso2.server.reports.service.DiagnosticReportService;
 import es.uclm.esi.iso2.server.reports.service.ProcedureExecutionService;
 import java.awt.Container;
 import java.time.Clock;
@@ -81,9 +84,13 @@ public final class Main {
             appointmentService, systemParameterService, roleManagementService, auditService);
     private final PatientFeedbackService patientFeedbackService = new PatientFeedbackService(
             appointmentService, systemParameterService, roleManagementService, auditService);
+    /** Shared by UC10, which records the executions, and UC09, which writes their reports. */
+    private final InMemoryProcedureExecutionRepository executionRepository = new InMemoryProcedureExecutionRepository();
     private final ProcedureExecutionService procedureExecutionService = new ProcedureExecutionService(
-            dailyScheduleService, appointmentService, patientService, systemParameterService, roleManagementService,
-            auditService);
+            executionRepository, dailyScheduleService, appointmentService, patientService, systemParameterService,
+            roleManagementService, auditService, Clock.systemDefaultZone());
+    private final DiagnosticReportService diagnosticReportService = new DiagnosticReportService(executionRepository,
+            patientService, systemParameterService, integrationManagementService, roleManagementService, auditService);
 
     /**
      * Starts the application in the event dispatch thread of Swing: it loads the initial data of the components and
@@ -129,7 +136,8 @@ public final class Main {
                 () -> showConfigureSystem(user), () -> showManageIntegrations(user), () -> showManagePatients(user),
                 () -> showOrderProcedure(user), () -> showOrderFollowUp(user), () -> showManageAppointments(user),
                 () -> showManageWaitlist(user), () -> showDailySchedule(user), () -> showRecordExecution(user),
-                () -> showPatientAppointments(user), () -> showPatientFeedback(user)));
+                () -> showPatientAppointments(user), () -> showPatientFeedback(user),
+                () -> showDiagnosticReports(user)));
     }
 
     private void showManageRoles(UserAccount user) {
@@ -179,6 +187,12 @@ public final class Main {
     private void showRecordExecution(UserAccount user) {
         window.setTitle(APPLICATION_TITLE + " - Procedure execution");
         show(new IU_RecordExecution(procedureExecutionService, user.getUsername(), this::confirm,
+                () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
+    }
+
+    private void showDiagnosticReports(UserAccount user) {
+        window.setTitle(APPLICATION_TITLE + " - Diagnostic reports");
+        show(new IU_DiagnosticReports(diagnosticReportService, user.getUsername(), this::confirm,
                 () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
     }
 
