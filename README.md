@@ -11,7 +11,7 @@ A Java client–server application for the radiodiagnostics service of SESCAM. P
 | | |
 |---|---|
 | **Latest tagged version** | [v0.5.0](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/tree/v0.5.0) (26 November 2026): C5 Appointment planning (UC13, UC15 and UC14). C4 Clinical orders was tagged as [v0.4.0](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/tree/v0.4.0) (UC06 and UC07). |
-| **In progress** | Milestone 4 (due 29 November, late): C6 Patient portal and C7 Execution and reports. On `develop` on 30 November: UC01, UC04 and UC10 (server and client), the server of UC09, and the patches C1 1.2.5, C2 1.1.3, C3 1.0.2, C4 1.1.1 and C5 1.2.1. Pending: the client of UC09 ([#198](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/198)), the patch C7 1.0.1 ([#265](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/265)) and the releases v0.6.0 and v0.7.0. |
+| **In progress** | Milestone 4 (due 29 November, late): C6 Patient portal and C7 Execution and reports. On `develop` on 30 November: UC01, UC04, UC10 and UC09 (server and client), and the patches C1 1.2.5, C2 1.1.3, C3 1.0.2, C4 1.1.1 and C5 1.2.1. Pending: the patch C7 1.0.1 ([#265](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/265)) and the releases v0.6.0 and v0.7.0. |
 | **Delivery** | Version 1.0.0 on 15 December 2026 |
 
 The full calendar, with the component, use cases, versions and date of every iteration, is on the wiki page [Traceability and releases](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/wiki/Traceability-and-releases).

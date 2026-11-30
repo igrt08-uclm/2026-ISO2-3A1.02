@@ -14,7 +14,7 @@ radiodiagnostics/        parent pom, es.uclm.esi.iso2, product version (0.5.0 si
 │   ├── c6-portal/       server of C6 (artifactId `server-c6-portal`, version 1.1.0-SNAPSHOT), depends only on common
 │   └── c7-reports/      server of C7 (artifactId `server-c7-reports`, version 1.1.0-SNAPSHOT), depends only on common
 └── client/              aggregator of the client submodules (one per component)
-    ├── c1-access/       client of C1 (artifactId `client-c1-access`, version 1.2.13-SNAPSHOT), depends on common, server-c1-access and,
+    ├── c1-access/       client of C1 (artifactId `client-c1-access`, version 1.2.14-SNAPSHOT), depends on common, server-c1-access and,
     │                    because its `Main` starts the whole program, on server-c2-configuration, client-c2-configuration,
     │                    server-c3-patients, client-c3-patients, server-c4-orders, client-c4-orders,
     │                    server-c5-appointments, client-c5-appointments, server-c6-portal, client-c6-portal,
@@ -24,7 +24,7 @@ radiodiagnostics/        parent pom, es.uclm.esi.iso2, product version (0.5.0 si
     ├── c4-orders/       client of C4 (artifactId `client-c4-orders`, version 1.1.0), depends only on common
     ├── c5-appointments/ client of C5 (artifactId `client-c5-appointments`, version 1.2.0), depends only on common
     ├── c6-portal/       client of C6 (artifactId `client-c6-portal`, version 1.1.0-SNAPSHOT), depends only on common
-    └── c7-reports/      client of C7 (artifactId `client-c7-reports`, version 1.0.0-SNAPSHOT), depends only on common
+    └── c7-reports/      client of C7 (artifactId `client-c7-reports`, version 1.1.0-SNAPSHOT), depends only on common
 ```
 - One Java package per component in each module, e.g. `es.uclm.esi.iso2.server.access` for C1. A component's package
   is created in its own iteration; e.g. `es.uclm.esi.iso2.common.access` (C1) in `common`.
@@ -50,6 +50,6 @@ radiodiagnostics/        parent pom, es.uclm.esi.iso2, product version (0.5.0 si
   build fails below 80 % of lines or 70 % of branches in any module (D-033).
 - When a use case is delivered, the version of its component goes up (D-014, D-021, D-032). C1 is in `server/c1-access` (`server-c1-access`,
   1.2.5-SNAPSHOT after the patches #109, #112, #116, #172, #173 and #244) and `client/c1-access` (`client-c1-access`,
-  1.2.13-SNAPSHOT after UC12-client, #172 and the clients of UC06, UC07, UC13, UC15, UC14, UC10, UC01 and UC04). A component does not depend
+  1.2.14-SNAPSHOT after UC12-client, #172 and the clients of UC06, UC07, UC13, UC15, UC14, UC10, UC01, UC04 and UC09). A component does not depend
   on the module of another one: what they share is a contract in `common`, for example `IAuditRecorder` or `IAuthenticatorSystem`.
   Changing a `pom.xml` needs the member's approval (rule 9 in [AGENTS.md](../AGENTS.md)).
