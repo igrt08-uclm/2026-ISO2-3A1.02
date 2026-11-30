@@ -7,12 +7,12 @@
   <parent>
     <groupId>es.uclm.esi.iso2</groupId>
     <artifactId>radiodiagnostics</artifactId>
-    <version>0.6.0</version>
+    <version>0.7.0</version>
     <relativePath>../../pom.xml</relativePath>
   </parent>
 
   <artifactId>client-c1-access</artifactId>
-  <version>1.2.14-SNAPSHOT</version>
+  <version>1.2.14</version>
 
   <dependencies>
     <dependency>

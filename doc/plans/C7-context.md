@@ -8,7 +8,7 @@
 |---|---|
 | **Component** | C7 Execution and reports · module `c7-reports` · UC10 → 1.0.0, UC09 → 1.1.0, client patch #265 → 1.1.1 ([agents/components.md](../../agents/components.md)) |
 | **Iteration** | It7 · Milestone 4 · component issue #193 |
-| **Last update** | 30/11/2026, status after v0.6.0 and the versions of #265 |
+| **Last update** | 30/11/2026, v0.7.0 released with the C7 1.1.1 client patch (#265) |
 
 ## Decisions that apply
 - D-011 – Only UC10 and UC09 are modelled in It7 (AN-C7 D56).
@@ -51,7 +51,7 @@
 | #193 C7 design (UC10, UC09) | `feature/c7-design` | merged in #225 |
 
 v0.6.0 publishes C7 server 1.1.0 and client 1.0.0 (UC10 and the UC09 server; C7 in progress).
-v0.7.0 will publish the client 1.1.1 with #265.
+v0.7.0 publishes C7 server 1.1.0 and client 1.1.1 (UC10, UC09 and the #265 patch).
 
 ## Links
 - Use case issues: #194 (UC10), #197 (UC09) · analysis: [AN-C7-DECISIONS.md](../analysis/AN-C7-DECISIONS.md),
