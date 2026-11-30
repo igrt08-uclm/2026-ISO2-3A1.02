@@ -14,20 +14,30 @@ Patient --|> User
 package "C6 Client" {
   usecase "View and manage own scheduled appointments (Client)" as UC01_C
   usecase "Submit incident reports and satisfaction surveys (Client)" as UC04_C
+  usecase "Consult the history of own completed diagnostic procedures (Client)" as UC03_C
+  usecase "Consult clinical guidelines and follow-up scheduling information (Client)" as UC05_C
 }
 
 package "C6 Server" {
   usecase "View and manage own scheduled appointments (Server)" as UC01_S
   usecase "Submit incident reports and satisfaction surveys (Server)" as UC04_S
+  usecase "Consult the history of own completed diagnostic procedures (Server)" as UC03_S
+  usecase "Consult clinical guidelines and follow-up scheduling information (Server)" as UC05_S
 }
 
 Patient -- UC01_C
 Patient -- UC04_C
+Patient -- UC03_C
+Patient -- UC05_C
 
 UC01_C -- ServerActor
 UC04_C -- ServerActor
+UC03_C -- ServerActor
+UC05_C -- ServerActor
 
 ClientActor -- UC01_S
 ClientActor -- UC04_S
+ClientActor -- UC03_S
+ClientActor -- UC05_S
 
 @enduml

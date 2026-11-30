@@ -8,7 +8,7 @@
 |---|---|
 | **Component** | C6 Patient portal · module `c6-portal` · UC01 → 1.0.0, UC04 → 1.1.0, UC03 → 1.2.0 and UC05 → 1.3.0 in It8 ([agents/components.md](../../agents/components.md)) |
 | **Iteration** | It6 · Milestone 4 · component issue #186 |
-| **Last update** | 29/11/2026, status of the sub-issues after pull request #224 was merged |
+| **Last update** | 30/11/2026, status of the sub-issues after #257, #264, #270 and #271; v0.6.0 released |
 
 ## Decisions that apply
 - D-011, AN-C6 D45 – It6 covers UC01 and UC04 only; UC03 and UC05 are deferred to It8 (#186).
@@ -46,11 +46,14 @@
 Status: *open* · *PR #n open* · *merged in #n* · *deferred (Itn)*.
 | Issue | Branch | Status |
 |---|---|---|
-| #189 UC01 – Server (C6 v1.0.0) | `feature/UC01-server` | open (implemented on the branch, plan `doc/plans/UC01-server.md`) |
-| #188 UC01 – Client (C6 v1.0.0) | `feature/UC01-client` | open (screen and navigation implemented on the branch, plan `doc/plans/UC01-client.md`) |
-| #192 UC04 – Server (C6 v1.1.0) | `feature/UC04-server` | open (implemented on the branch, plan `doc/plans/UC04-server.md`) |
-| #191 UC04 – Client (C6 v1.1.0) | `feature/UC04-client` | open (screen and navigation implemented on the branch, plan `doc/plans/UC04-client.md`) |
+| #189 UC01 – Server (C6 v1.0.0) | `feature/UC01-server` | merged in #257 |
+| #188 UC01 – Client (C6 v1.0.0) | `feature/UC01-client` | merged in #264 |
+| #192 UC04 – Server (C6 v1.1.0) | `feature/UC04-server` | merged in #270 |
+| #191 UC04 – Client (C6 v1.1.0) | `feature/UC04-client` | merged in #271 |
 | UC03, UC05 (C6 v1.2.0, v1.3.0) | — | deferred (It8, Milestone 5) |
+
+v0.6.0 was tagged on 30/11/2026 from `b7ef516` ([PR #303](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/303));
+it publishes C6 1.1.0. C7 is in progress in the same branch (UC10 and the UC09 server).
 
 ## Links
 - Use case issues: #187 (UC01), #190 (UC04) · analysis: [AN-C6-DECISIONS.md](../analysis/AN-C6-DECISIONS.md), `doc/analysis/UC01-patient-appointments-sequence.puml`, `UC04-patient-feedback-sequence.puml` · design plan: [C6-design.md](C6-design.md) · use cases: `doc/use-cases/C6-use-cases.puml`
