@@ -77,7 +77,7 @@ Schedule --|> SystemParameter
 AuditLog -- Patient
 Patient -- ClinicalOrder
 TestType -- ClinicalOrder
-UserAccount -- ClinicalOrder
+UserAccount "1" -- "*" ClinicalOrder : asks for
 DiagnosticOrder -- Priority
 SchedulingNeed -- ClinicalOrder
 Appointment -- SchedulingNeed
