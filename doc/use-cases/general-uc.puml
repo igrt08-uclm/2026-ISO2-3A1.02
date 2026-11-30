@@ -2,7 +2,7 @@
 !include ../design/common/_style.puml
 left to right direction
 
-title General Use Case Diagram (C1–C5)
+title General Use Case Diagram (C1–C7)
 
 !includesub _actors.puml!User
 !includesub _actors.puml!SystemAdmin
@@ -33,6 +33,8 @@ usecase "Manage waitlists, triage priority tiers and calendar openings" as UC15
 usecase "Prepare the daily schedule and manage the worklists" as UC14
 usecase "View and manage own scheduled appointments" as UC01
 usecase "Submit incident reports and satisfaction surveys" as UC04
+usecase "Consult the history of own completed diagnostic procedures" as UC03
+usecase "Consult clinical guidelines and follow-up scheduling information" as UC05
 usecase "Record procedure execution details and document incidents" as UC10
 usecase "Write, edit and review diagnostic reports" as UC09
 
@@ -59,5 +61,7 @@ UC09 -- RisPacs
 
 Patient -- UC01
 Patient -- UC04
+Patient -- UC03
+Patient -- UC05
 
 @enduml
