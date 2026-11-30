@@ -20,6 +20,8 @@ class IU_ManageWaitlist <<boundary>>
 class IU_DailySchedule <<boundary>>
 class IU_PatientAppointments <<boundary>>
 class IU_PatientFeedback <<boundary>>
+class IU_PatientProcedureHistory <<boundary>>
+class IU_PatientFollowUps <<boundary>>
 class IU_RecordExecution <<boundary>>
 class IU_DiagnosticReports <<boundary>>
 
@@ -37,6 +39,8 @@ class Control_ManageWaitlist <<control>>
 class Control_DailySchedule <<control>>
 class Control_PatientAppointments <<control>>
 class Control_PatientFeedback <<control>>
+class Control_PatientProcedureHistory <<control>>
+class Control_PatientFollowUps <<control>>
 class Control_RecordExecution <<control>>
 class Control_DiagnosticReports <<control>>
 
@@ -186,6 +190,23 @@ Control_PatientFeedback -- Appointment
 Control_PatientFeedback -- IncidentReport
 Control_PatientFeedback -- SatisfactionSurvey
 Control_PatientFeedback -- AuditLog
+
+IU_PatientProcedureHistory -- Control_PatientProcedureHistory
+Control_PatientProcedureHistory -- IU_HospitalSystem
+Control_PatientProcedureHistory -- UserAccount
+Control_PatientProcedureHistory -- ProcedureExecution
+Control_PatientProcedureHistory -- Appointment
+Control_PatientProcedureHistory -- TestType
+Control_PatientProcedureHistory -- DiagnosticReport
+Control_PatientProcedureHistory -- Addendum
+Control_PatientProcedureHistory -- AuditLog
+
+IU_PatientFollowUps -- Control_PatientFollowUps
+Control_PatientFollowUps -- UserAccount
+Control_PatientFollowUps -- FollowUpOrder
+Control_PatientFollowUps -- SchedulingNeed
+Control_PatientFollowUps -- TestType
+Control_PatientFollowUps -- AuditLog
 
 ' ==================== C7 Associations ====================
 IU_RecordExecution -- Control_RecordExecution

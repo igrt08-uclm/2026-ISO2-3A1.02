@@ -1,0 +1,74 @@
+@startuml UC03_ProcedureHistory_Sequence
+!include ../design/common/_style.puml
+
+title UC03 – Consult the history of own completed diagnostic procedures (Analysis Sequence Diagram)
+
+actor "Patient" as Patient
+boundary "IU_PatientProcedureHistory" as IU
+control "Control_PatientProcedureHistory" as Ctrl
+entity "UserAccount" as UserAcc
+entity "ProcedureExecution" as Exec
+entity "Appointment" as Appt
+entity "TestType" as TestType
+entity "DiagnosticReport" as Report
+entity "Addendum" as Addendum
+entity "AuditLog" as Audit
+boundary "IU_HospitalSystem" as HospIU
+actor "RIS/PACS" as RisPacs
+
+== Own completed procedures ==
+Patient -> IU : 1: openProcedureHistory()
+IU -> Ctrl : 2: obtainProcedureHistory()
+Ctrl -> UserAcc : 3: hasPermission(patient, USE_PATIENT_PORTAL)
+alt permission granted
+  Ctrl -> UserAcc : 4: getLinkedPatient(patient)
+  Ctrl -> Exec : 5: getPerformedExecutions(patientId)
+  loop for each execution
+    Ctrl -> Appt : 6: getAppointment(appointmentId)
+    Ctrl -> TestType : 7: getTestType(testTypeId)
+  end
+  Ctrl -> Report : 8: getValidatedReports(executionIds)
+  note right : DRAFT reports are never\nshown to the patient (D71)
+  Ctrl -> Audit : 9: register(patient, PROCEDURE_HISTORY_ACCESSED, patientId)
+  alt there are completed procedures
+    Ctrl --> IU : 10: showProcedures(procedures)
+    note right of IU : newest first; date, test type,\nphysician, report available or not yet
+  else no completed procedures
+    Ctrl --> IU : 10a: showNoProcedures()
+  end
+else no permission
+  Ctrl -> Audit : 3a: register(patient, ACCESS_DENIED, USE_PATIENT_PORTAL)
+  Ctrl --> IU : 3b: showError(accessDenied)
+end
+
+== Open a procedure: report and images ==
+Patient -> IU : 11: selectProcedure(executionId)
+IU -> Ctrl : 12: openProcedure(executionId)
+Ctrl -> UserAcc : 13: hasPermission(patient, USE_PATIENT_PORTAL)
+alt permission granted
+  Ctrl -> UserAcc : 14: getLinkedPatient(patient)
+  Ctrl -> Exec : 15: belongsTo(executionId, patientId)
+  alt own and performed
+    Ctrl -> Report : 16: getValidatedReport(executionId)
+    Ctrl -> Audit : 17: register(patient, PROCEDURE_ACCESSED, executionId)
+    alt validated report
+      Ctrl -> Addendum : 18: getAddenda(reportId)
+      Ctrl -> HospIU : 19: getStudy(studyId)
+      HospIU -> RisPacs : 20: retrieveStudy(studyId)
+      alt images retrieved
+        Ctrl --> IU : 21: showProcedure(execution, report, addenda, images)
+      else RIS/PACS not available
+        Ctrl --> IU : 21a: showProcedureWithoutImages(execution, report, addenda)
+      end
+    else no validated report yet
+      Ctrl --> IU : 21b: showReportNotAvailable(execution)
+    end
+  else not found, not own or not performed
+    Ctrl --> IU : 21c: showError(reason)
+  end
+else no permission
+  Ctrl -> Audit : 13a: register(patient, ACCESS_DENIED, USE_PATIENT_PORTAL)
+  Ctrl --> IU : 13b: showError(accessDenied)
+end
+
+@enduml
