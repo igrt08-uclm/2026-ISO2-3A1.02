@@ -281,3 +281,77 @@ Tick each step with the hash of its commit (green `mvn -B verify`).
 - **Next step:** Review and merge PR #224 (`Refs #186`); once merged, tick the *Design* RADIT box on `#187`–`#192` (rule 22) and coordinate the D-036 PATCH PRs for C1, C2, C4, and C5 before UC01/UC04 implementation.
 - **Open questions:** none (all Step 2 defaults approved by Marcos on 25/11/2026).
 - **Last update:** 25/11/2026, Marcos Loro
+
+## Iteration 8 · Milestone 5
+
+| | |
+|---|---|
+| **Design branch** | `feature/c6-design-it8` from `develop` |
+| **Scope** | UC03 (C6 1.2.0, #274–#276) and UC05 (C6 1.3.0, #277–#279) |
+| **Sources** | #186 §6, #274, #277, [AN-C6 D68–D75](../analysis/AN-C6-DECISIONS.md), [UC03 analysis](../analysis/UC03-procedure-history-sequence.puml), [UC05 analysis](../analysis/UC05-follow-up-guidelines-sequence.puml) |
+| **Plan approved by** | Marcos Loro, 30/11/2026 |
+
+### Questions and answers
+
+- **D69 · Which audit events?** Use `PROCEDURE_HISTORY_ACCESSED`, `PROCEDURE_ACCESSED`, `FOLLOW_UPS_ACCESSED`, and `GUIDELINES_ACCESSED` for the four consultations, and `ACCESS_DENIED` for permission denials. Use requester and target identifier in the audit record. Exclude report, guideline and image content.
+- **D70 · Which components provide the data?** C7 owns performed executions, validated reports and addenda. C6 enriches the C7 history rows through the existing C2 `getTestType`, using the execution's test-type ID. C7 verifies ownership and validated status before calling a dedicated C2 server-side imaging contract. The existing `getStudy` keeps its `WRITE_REPORTS` check. C4 owns follow-up orders and open needs. C2 owns the guideline text under #300.
+- **D73 · Which needs appear?** Include needs dated today or later with state `PENDING` or `BOOKED`, and overdue needs still `PENDING`. Show the recurrence interval, need due date and whether it is booked. The appointment is consulted through UC01.
+- **D74 · How are guidelines stored and accessed?** One optional guideline text per test type, separate from preparation instructions. A requester with the `PATIENT` role and `USE_PATIENT_PORTAL` can read that general text through the audited guideline operation. The UC05 screen opens it from the selected follow-up's test type.
+- **D75 · Which screens and services?** Two read-only portal screens and one C6 service per screen. Show separate empty and unavailable states. Use “Procedure unavailable” for a missing, foreign, or unperformed procedure.
+
+### Files and steps
+
+- Extend `doc/design/common/C6-common.puml` with C6 query contracts and view types. Extend `doc/design/C6-client-design.puml` and `doc/design/C6-server-design.puml` with the screens, services and dependencies. Render both matching PNGs.
+- Extend `doc/plans/C6-context.md` and this plan with the contracts, screen states, dependency handoffs and step evidence.
+- [x] UC03 design and verification (#274). PlantUML client and server previews rendered and inspected. `mvn -B verify` and `git diff --check` passed. Commit `8b09aa7`.
+- [x] UC05 design and verification (#277). PlantUML client and server previews rendered and inspected. `mvn -B verify` and `git diff --check` passed. Commit `f2c54da`.
+- [x] PR #317 review corrections. The updated server preview was rendered and inspected. `mvn -B verify` and `git diff --check` passed. Commit `3d0a481`.
+
+### UC03 · Procedure history (C6 1.2.0)
+
+**Client.** The **My Procedure History** screen loads the patient's history and shows **Date**, **Test type**, **Physician**, and **Report** with the state **Available** or **Not yet available**. Selecting a row opens **Findings**, **Impression**, **Addenda**, and **Image references** returned by RIS/PACS, following the reference-based display of UC09. Back returns to the portal menu. Clear the detail on selection changes and read failures. Reuse the portal access-denied handling.
+
+| Result | Display |
+|---|---|
+| Empty history | No completed procedures. |
+| Own performed execution with a missing or draft report | The report is not available yet. |
+| Blank, missing, foreign, or unperformed execution ID | Procedure unavailable. |
+| Validated report with RIS/PACS unavailable | Images are currently unavailable. Keep the report and addenda visible. |
+
+**C6 service.** Both operations require an authenticated requester with the `PATIENT` role and `USE_PATIENT_PORTAL` (#186 §6). Check role membership and permission through C1 before reading data, audit a failed check as `ACCESS_DENIED`, then resolve the linked patient from `requester` via C1, and follow existing C6 validation for a missing linked patient. The history call maps C7 summaries to C6 views using C2 `getTestType`, sorts by execution date/time descending, and records `PROCEDURE_HISTORY_ACCESSED` for the linked patient, including an empty list. The open call obtains the authorized C7 result and records `PROCEDURE_ACCESSED` for the execution, including the pending-report path. It returns an empty `Optional` for a pending report and makes no imaging request. With a validated report, it requests the study and maps the report, addenda and study references to the C6 view. An unavailable study produces empty image references and `imagesUnavailable = true`. Authorization and validation failures propagate separately from imaging availability.
+
+**Proposed dependency contracts for D-036 owner review.** The C6 server diagram references these contracts.
+
+| Owner | Contract and behavior |
+|---|---|
+| C7 · `IPatientProcedureReadService` | `listPerformedProcedures(requester) : List<PerformedProcedureSummary>` returns execution ID, execution date/time, test-type ID, recording physician and validated-report availability. `readValidatedReport(requester, executionId) : Optional<ValidatedProcedureReport>` returns a validated report and its addenda, or empty for an own performed execution with no validated report. `readProcedureStudy(requester, executionId) : Optional<ImagingStudy>` repeats the ownership, performed and validated checks and returns empty for RIS/PACS unavailability. C7 requires both the `PATIENT` role and `USE_PATIENT_PORTAL`, audits denials, resolves the requester's linked patient on each operation, and maps missing, foreign and unperformed executions to the same validation error. |
+| C2 · `IValidatedReportImagingReader` | `readStudyForValidatedReport(requester, studyId) : Optional<ImagingStudy>` is an internal server dependency wired only into the C7 patient read service. C7 derives the key from the verified execution using the existing C7 RIS/PACS lookup convention. The portal client supplies only the execution ID. C2 checks RIS/PACS availability and audits the study read. An unavailable integration or failed upstream retrieval yields empty; other failures propagate. The existing `IIntegrationManagementService.getStudy` retains `WRITE_REPORTS`. |
+
+**Verification coverage.** Trace D69–D72 and #274 against the two contracts and the list/detail states, including denial when either the role or permission is missing, empty history, report pending, foreign or unperformed selection, and RIS/PACS failure. Unit and integration test design remains with Testing.
+
+### UC05 · Follow-ups and clinical guidelines (C6 1.3.0)
+
+**Client.** The **My Follow-ups** screen loads `getMyFollowUps(requester)` and displays **Test type** and **Recurrence interval (months)** for each order. Selecting a follow-up shows its **Due date** and **Status** rows, displayed as **Booked** or **Pending**, and loads **Clinical guidelines** through the selected order's test-type ID. Clear the previous selection's details and guideline text when changing rows. Keep the selected schedule visible when only the guideline lookup fails. Back returns to the portal menu. Reuse the portal access-denied handling.
+
+| Result | Display |
+|---|---|
+| Empty follow-up list | No follow-ups. |
+| Selected order with no open needs | No open scheduling needs. |
+| Known type with absent or blank guidelines | No clinical guidelines are available for this test type. |
+| Blank or unknown test-type ID on guideline lookup | Test type unavailable. |
+
+**C6 service.** Both operations require an authenticated requester with the `PATIENT` role and `USE_PATIENT_PORTAL` (#186 §6). Check role membership and permission through C1 before reading data and audit a failed check as `ACCESS_DENIED`. The list resolves the linked patient from `requester` using C1, calls the C4 read contract and maps results to C6 views with the C2 test-type name. It retains follow-up orders with zero open needs and records `FOLLOW_UPS_ACCESSED` for the linked patient even when the list is empty. The guideline read calls the audited C2 operation with `requester` and `testTypeId`. This read can run without a linked patient or follow-up. Neither operation accepts a patient ID from the client.
+
+| Owner | Proposed dependency contract for D-036 owner review |
+|---|---|
+| C4 · `IPatientFollowUpReadService` | `getOpenFollowUpSchedules(requester) : List<OpenFollowUpSchedule>` requires the `PATIENT` role and `USE_PATIENT_PORTAL`, audits denials, and resolves the linked patient from the requester. Each result combines an own `FollowUpOrder` and its qualifying `SchedulingNeed` list, which may be empty. Determine today once using the C4 clock. Include only `PENDING` and `BOOKED` with due date on or after today, and `PENDING` with due date before today. An overdue `BOOKED` need is excluded. If #301 introduces `CANCELLED`, it is excluded at every date. No appointment read is required. |
+| C2 · `IClinicalGuidelineReadService` (#300) | `getClinicalGuidelines(requester, testTypeId) : Optional<String>` requires the `PATIENT` role and `USE_PATIENT_PORTAL` and audits denials. C2 records `GUIDELINES_ACCESSED` once before returning any result for a known type, including an empty result for a type without guidelines. Blank IDs and unknown types produce validation errors. C2 stores the optional guideline text per test type. Existing shared catalogue responses, including `getTestType`, omit guideline text. UC17 administrators read and edit the field through the catalogue editor's configuration-only path, gated by `CONFIGURE_SYSTEM`. The C2 owner defines that editor contract in #300 and preserves the stored guideline when existing operations update other catalogue fields. |
+
+**Verification coverage.** Trace D69, D70, D73 and D74 against #277 and #300. Check the design paths for denial when either the role or permission is missing, for omission of guidelines from shared catalogue responses, for auditing each dedicated read of a known type, for authorized admin editing, and for no follow-ups, orders without open needs, needs due today, overdue pending and overdue booked needs, known types without guidelines and missing test types. Unit and integration test design remains with Testing.
+
+### Iteration 8 status
+
+- **In progress:** nothing.
+- **Next step:** Review the proposed dependency contracts in the UC03 and UC05 sections of [PR #317](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/317) with the C2, C4 and C7 owners. Sync #186 §6 after the signatures are approved.
+- **External dependencies:** D-036 patch issues and owner approvals for C7 patient reads and C4 follow-up reads, plus C2 owner approval for #300 and a tracking decision for the UC03 imaging contract.
+- **Last update:** 30/11/2026, Marcos Loro.

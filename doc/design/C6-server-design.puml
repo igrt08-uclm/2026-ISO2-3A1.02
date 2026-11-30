@@ -10,6 +10,11 @@ package "common" {
     !includesub common/C5-common.puml!AppointmentStatus
     !includesub common/C6-common.puml!IncidentReport
     !includesub common/C6-common.puml!PatientAppointmentView
+    !includesub common/C6-common.puml!PatientProcedureSummary
+    !includesub common/C6-common.puml!PatientProcedureDetail
+    !includesub common/C6-common.puml!PatientReportAddendum
+    !includesub common/C6-common.puml!PatientFollowUpView
+    !includesub common/C6-common.puml!PatientFollowUpNeedView
     !includesub common/C6-common.puml!RescheduleRequest
     !includesub common/C6-common.puml!RescheduleRequestStatus
     !includesub common/C6-common.puml!SatisfactionSurvey
@@ -22,6 +27,8 @@ package "common" {
     !includesub common/shared-contracts.puml!IAuditRecorder
     !includesub common/C6-common.puml!IPatientAppointmentService
     !includesub common/C6-common.puml!IPatientFeedbackService
+    !includesub common/C6-common.puml!IPatientProcedureHistoryService
+    !includesub common/C6-common.puml!IPatientFollowUpService
     !includesub common/C1-common.puml!IRoleManagementService
     !includesub common/C2-common.puml!ISystemParameterService
     !includesub common/shared-contracts.puml!ValidationException
@@ -44,6 +51,16 @@ package "server" {
       +getMyAppointments(requester : String) : List<PatientAppointmentView> throws AccessDeniedException, ValidationException
       +submitIncidentReport(requester : String, appointmentId : String, description : String) : IncidentReport throws AccessDeniedException, ValidationException
       +submitSatisfactionSurvey(requester : String, appointmentId : String, ratings : Map<SurveyAspect, Integer>, comments : String) : SatisfactionSurvey throws AccessDeniedException, ValidationException
+    }
+
+    class PatientProcedureHistoryService <<control>> {
+      +getCompletedProcedureHistory(requester : String) : List<PatientProcedureSummary> throws AccessDeniedException, ValidationException
+      +openProcedure(requester : String, executionId : String) : Optional<PatientProcedureDetail> throws AccessDeniedException, ValidationException
+    }
+
+    class PatientFollowUpService <<control>> {
+      +getMyFollowUps(requester : String) : List<PatientFollowUpView> throws AccessDeniedException, ValidationException
+      +getClinicalGuidelines(requester : String, testTypeId : String) : Optional<String> throws AccessDeniedException, ValidationException
     }
 
   }
@@ -105,6 +122,27 @@ package "server" {
 }
 
 ' ==================== Relationships ====================
+interface IPatientProcedureReadService <<C7 patch>>
+interface IValidatedReportImagingReader <<C2 patch>>
+interface IPatientFollowUpReadService <<C4 patch>>
+interface IClinicalGuidelineReadService <<C2 patch #300>>
+PatientProcedureHistoryService ..|> IPatientProcedureHistoryService
+PatientProcedureHistoryService ..> IPatientProcedureReadService : <<use>>
+PatientProcedureHistoryService ..> ISystemParameterService : test type name
+PatientProcedureHistoryService ..> IRoleManagementService : <<use>>
+PatientProcedureHistoryService ..> IAuditRecorder : <<use>>
+IPatientProcedureReadService ..> IValidatedReportImagingReader : C7 implementation calls
+IPatientProcedureHistoryService ..> PatientProcedureSummary : returns
+IPatientProcedureHistoryService ..> PatientProcedureDetail : returns
+PatientProcedureDetail "1" *-- "0..*" PatientReportAddendum : addenda
+PatientFollowUpService ..|> IPatientFollowUpService
+PatientFollowUpService ..> IPatientFollowUpReadService : own follow-up schedules
+PatientFollowUpService ..> IClinicalGuidelineReadService : guidelines
+PatientFollowUpService ..> ISystemParameterService : test type name
+PatientFollowUpService ..> IRoleManagementService : <<use>>
+PatientFollowUpService ..> IAuditRecorder : <<use>>
+IPatientFollowUpService ..> PatientFollowUpView : returns
+PatientFollowUpView "1" *-- "0..*" PatientFollowUpNeedView : open needs
 Appointment "*" -- "1" AppointmentStatus : status
 PatientAppointmentView "0..*" -- "1" Appointment : appointment
 RescheduleRequest "*" -- "1" RescheduleRequestStatus : status
@@ -162,5 +200,24 @@ note as N3
   INCIDENT_REPORTED, SURVEY_SUBMITTED (D47).
 end note
 N3 .. PatientFeedbackService
+
+note right of PatientProcedureHistoryService
+  UC03 (C6 1.2.0): require PATIENT, USE_PATIENT_PORTAL
+  and the requester's linked patient. Audit authorization denials.
+  List only own performed executions, newest first (D71).
+  C7 verifies ownership and validated status before imaging (D72).
+  Empty result from openProcedure means report pending.
+  Audit the list and each permitted open, including a pending report.
+end note
+
+note right of PatientFollowUpService
+  UC05 (C6 1.3.0): require PATIENT and USE_PATIENT_PORTAL
+  for both operations. Audit authorization denials.
+  Resolve the linked patient for the follow-up list only.
+  C4 returns PENDING and BOOKED needs due today or later
+  and overdue needs still PENDING (D73).
+  C2 returns guidelines through the audited read (D74).
+  Shared catalogue responses omit guideline text.
+end note
 
 @enduml
