@@ -8,7 +8,7 @@
 |---|---|
 | **Component** | C6 Patient portal · module `c6-portal` · UC01 → 1.0.0, UC04 → 1.1.0, UC03 → 1.2.0 and UC05 → 1.3.0 in It8 ([agents/components.md](../../agents/components.md)) |
 | **Iteration** | It6 · Milestone 4 · component issue #186 |
-| **Last update** | 29/11/2026, status of the sub-issues after pull request #224 was merged |
+| **Last update** | 30/11/2026, status of the sub-issues after #257, #264, #270 and #271 |
 
 ## Decisions that apply
 - D-011, AN-C6 D45 – It6 covers UC01 and UC04 only; UC03 and UC05 are deferred to It8 (#186).
@@ -46,10 +46,10 @@
 Status: *open* · *PR #n open* · *merged in #n* · *deferred (Itn)*.
 | Issue | Branch | Status |
 |---|---|---|
-| #189 UC01 – Server (C6 v1.0.0) | `feature/UC01-server` | open (implemented on the branch, plan `doc/plans/UC01-server.md`) |
-| #188 UC01 – Client (C6 v1.0.0) | `feature/UC01-client` | open (screen and navigation implemented on the branch, plan `doc/plans/UC01-client.md`) |
-| #192 UC04 – Server (C6 v1.1.0) | `feature/UC04-server` | open (implemented on the branch, plan `doc/plans/UC04-server.md`) |
-| #191 UC04 – Client (C6 v1.1.0) | `feature/UC04-client` | open (screen and navigation implemented on the branch, plan `doc/plans/UC04-client.md`) |
+| #189 UC01 – Server (C6 v1.0.0) | `feature/UC01-server` | merged in #257 |
+| #188 UC01 – Client (C6 v1.0.0) | `feature/UC01-client` | merged in #264 |
+| #192 UC04 – Server (C6 v1.1.0) | `feature/UC04-server` | merged in #270 |
+| #191 UC04 – Client (C6 v1.1.0) | `feature/UC04-client` | merged in #271 |
 | UC03, UC05 (C6 v1.2.0, v1.3.0) | — | deferred (It8, Milestone 5) |
 
 ## Links
