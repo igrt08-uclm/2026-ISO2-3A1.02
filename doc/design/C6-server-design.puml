@@ -13,6 +13,8 @@ package "common" {
     !includesub common/C6-common.puml!PatientProcedureSummary
     !includesub common/C6-common.puml!PatientProcedureDetail
     !includesub common/C6-common.puml!PatientReportAddendum
+    !includesub common/C6-common.puml!PatientFollowUpView
+    !includesub common/C6-common.puml!PatientFollowUpNeedView
     !includesub common/C6-common.puml!RescheduleRequest
     !includesub common/C6-common.puml!RescheduleRequestStatus
     !includesub common/C6-common.puml!SatisfactionSurvey
@@ -26,6 +28,7 @@ package "common" {
     !includesub common/C6-common.puml!IPatientAppointmentService
     !includesub common/C6-common.puml!IPatientFeedbackService
     !includesub common/C6-common.puml!IPatientProcedureHistoryService
+    !includesub common/C6-common.puml!IPatientFollowUpService
     !includesub common/C1-common.puml!IRoleManagementService
     !includesub common/C2-common.puml!ISystemParameterService
     !includesub common/shared-contracts.puml!ValidationException
@@ -53,6 +56,11 @@ package "server" {
     class PatientProcedureHistoryService <<control>> {
       +getCompletedProcedureHistory(requester : String) : List<PatientProcedureSummary> throws AccessDeniedException, ValidationException
       +openProcedure(requester : String, executionId : String) : Optional<PatientProcedureDetail> throws AccessDeniedException, ValidationException
+    }
+
+    class PatientFollowUpService <<control>> {
+      +getMyFollowUps(requester : String) : List<PatientFollowUpView> throws AccessDeniedException, ValidationException
+      +getClinicalGuidelines(requester : String, testTypeId : String) : Optional<String> throws AccessDeniedException, ValidationException
     }
 
   }
@@ -116,6 +124,8 @@ package "server" {
 ' ==================== Relationships ====================
 interface IPatientProcedureReadService <<C7 patch>>
 interface IValidatedReportImagingReader <<C2 patch>>
+interface IPatientFollowUpReadService <<C4 patch>>
+interface IClinicalGuidelineReadService <<C2 patch #300>>
 PatientProcedureHistoryService ..|> IPatientProcedureHistoryService
 PatientProcedureHistoryService ..> IPatientProcedureReadService : <<use>>
 PatientProcedureHistoryService ..> ISystemParameterService : test type name
@@ -125,6 +135,14 @@ IPatientProcedureReadService ..> IValidatedReportImagingReader : C7 implementati
 IPatientProcedureHistoryService ..> PatientProcedureSummary : returns
 IPatientProcedureHistoryService ..> PatientProcedureDetail : returns
 PatientProcedureDetail "1" *-- "0..*" PatientReportAddendum : addenda
+PatientFollowUpService ..|> IPatientFollowUpService
+PatientFollowUpService ..> IPatientFollowUpReadService : own follow-up schedules
+PatientFollowUpService ..> IClinicalGuidelineReadService : guidelines
+PatientFollowUpService ..> ISystemParameterService : test type name
+PatientFollowUpService ..> IRoleManagementService : <<use>>
+PatientFollowUpService ..> IAuditRecorder : <<use>>
+IPatientFollowUpService ..> PatientFollowUpView : returns
+PatientFollowUpView "1" *-- "0..*" PatientFollowUpNeedView : open needs
 Appointment "*" -- "1" AppointmentStatus : status
 PatientAppointmentView "0..*" -- "1" Appointment : appointment
 RescheduleRequest "*" -- "1" RescheduleRequestStatus : status
@@ -189,6 +207,14 @@ note right of PatientProcedureHistoryService
   C7 verifies ownership and validated status before imaging (D72).
   Empty result from openProcedure means report pending.
   Audit the list and each permitted open, including a pending report.
+end note
+
+note right of PatientFollowUpService
+  UC05 (C6 1.3.0): check USE_PATIENT_PORTAL for both operations.
+  Resolve the linked patient for the follow-up list only.
+  C4 returns PENDING and BOOKED needs due today or later
+  and overdue needs still PENDING (D73).
+  Guidelines are optional general test-type information (D74).
 end note
 
 @enduml

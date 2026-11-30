@@ -13,6 +13,8 @@ package "common" {
     !includesub common/C6-common.puml!PatientProcedureSummary
     !includesub common/C6-common.puml!PatientProcedureDetail
     !includesub common/C6-common.puml!PatientReportAddendum
+    !includesub common/C6-common.puml!PatientFollowUpView
+    !includesub common/C6-common.puml!PatientFollowUpNeedView
     !includesub common/C6-common.puml!RescheduleRequest
     !includesub common/C6-common.puml!RescheduleRequestStatus
     !includesub common/C6-common.puml!SatisfactionSurvey
@@ -24,6 +26,7 @@ package "common" {
     !includesub common/C6-common.puml!IPatientAppointmentService
     !includesub common/C6-common.puml!IPatientFeedbackService
     !includesub common/C6-common.puml!IPatientProcedureHistoryService
+    !includesub common/C6-common.puml!IPatientFollowUpService
     !includesub common/shared-contracts.puml!ValidationException
   }
 
@@ -60,6 +63,12 @@ package "Presentation" {
     +loadData() : void
     +onSelectProcedure(executionId : String) : void
   }
+
+  class IU_PatientFollowUps <<boundary>> {
+    +IU_PatientFollowUps(service : IPatientFollowUpService, requester : String, onBack : Runnable)
+    +loadData() : void
+    +onSelectFollowUp(orderId : String) : void
+  }
 }
 
 ' ==================== Relationships ====================
@@ -83,6 +92,11 @@ IPatientProcedureHistoryService ..> PatientProcedureDetail : returns
 IPatientProcedureHistoryService ..> AccessDeniedException : <<throw>>
 IPatientProcedureHistoryService ..> ValidationException : <<throw>>
 PatientProcedureDetail "1" *-- "0..*" PatientReportAddendum : addenda
+IU_PatientFollowUps ..> IPatientFollowUpService : <<use>>
+IPatientFollowUpService ..> PatientFollowUpView : returns
+IPatientFollowUpService ..> AccessDeniedException : <<throw>>
+IPatientFollowUpService ..> ValidationException : <<throw>>
+PatientFollowUpView "1" *-- "0..*" PatientFollowUpNeedView : open needs
 
 ' ==================== Notes ====================
 note as N1
@@ -106,6 +120,12 @@ note right of IU_PatientProcedureHistory
   UC03 (C6 1.2.0): select a completed procedure
   to read its validated report, addenda and image references.
   Separate empty history, pending report and unavailable images.
+end note
+
+note right of IU_PatientFollowUps
+  UC05 (C6 1.3.0): select a follow-up to see its open needs
+  and clinical guidelines for the selected test type.
+  Keep the schedule visible if guidelines fail to load.
 end note
 
 @enduml

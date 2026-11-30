@@ -113,3 +113,27 @@ interface IPatientProcedureHistoryService {
   +openProcedure(requester : String, executionId : String) : Optional<PatientProcedureDetail> throws AccessDeniedException, ValidationException
 }
 !endsub
+
+!startsub PatientFollowUpView
+class PatientFollowUpView <<view>> {
+  -orderId : String
+  -testTypeId : String
+  -testTypeName : String
+  -recurrenceIntervalMonths : int
+  -openNeeds : List<PatientFollowUpNeedView>
+}
+!endsub
+
+!startsub PatientFollowUpNeedView
+class PatientFollowUpNeedView <<view>> {
+  -dueDate : LocalDate
+  -booked : boolean
+}
+!endsub
+
+!startsub IPatientFollowUpService
+interface IPatientFollowUpService {
+  +getMyFollowUps(requester : String) : List<PatientFollowUpView> throws AccessDeniedException, ValidationException
+  +getClinicalGuidelines(requester : String, testTypeId : String) : Optional<String> throws AccessDeniedException, ValidationException
+}
+!endsub

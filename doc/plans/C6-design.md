@@ -303,7 +303,7 @@ Tick each step with the hash of its commit (green `mvn -B verify`).
 
 - Extend `doc/design/common/C6-common.puml` with C6 query contracts and view types. Extend `doc/design/C6-client-design.puml` and `doc/design/C6-server-design.puml` with the screens, services and dependencies. Render both matching PNGs.
 - Extend `doc/plans/C6-context.md` and this plan with the contracts, screen states, dependency handoffs and step evidence.
-- [ ] UC03 design and verification (#274).
+- [x] UC03 design and verification (#274). PlantUML client and server previews rendered and inspected. `mvn -B verify` and `git diff --check` passed. Commit `8b09aa7`.
 - [ ] UC05 design and verification (#277).
 
 ### UC03 · Procedure history (C6 1.2.0)
@@ -328,8 +328,28 @@ Tick each step with the hash of its commit (green `mvn -B verify`).
 
 **Verification coverage.** Trace D69–D72 and #274 against the two contracts and the list/detail states, including permission denial, empty history, report pending, foreign or unperformed selection, and RIS/PACS failure. Unit and integration test design remains with Testing.
 
+### UC05 · Follow-ups and clinical guidelines (C6 1.3.0)
+
+**Client.** The **My Follow-ups** screen loads `getMyFollowUps(requester)` and displays **Test type** and **Recurrence interval (months)** for each order. Selecting a follow-up shows its **Due date** and **Status** rows, displayed as **Booked** or **Pending**, and loads **Clinical guidelines** through the selected order's test-type ID. Clear the previous selection's details and guideline text when changing rows. Keep the selected schedule visible when only the guideline lookup fails. Back returns to the portal menu. Reuse the portal access-denied handling.
+
+| Result | Display |
+|---|---|
+| Empty follow-up list | No follow-ups. |
+| Selected order with no open needs | No open scheduling needs. |
+| Known type with absent or blank guidelines | No clinical guidelines are available for this test type. |
+| Blank or unknown test-type ID on guideline lookup | Test type unavailable. |
+
+**C6 service.** Both operations check `USE_PATIENT_PORTAL`, auditing a denial. The list resolves the linked patient from `requester` using C1, calls the C4 read contract and maps results to C6 views with the C2 test-type name. It retains follow-up orders with zero open needs and records `FOLLOW_UPS_ACCESSED` for the linked patient even when the list is empty. The guideline read calls C2 with `requester` and `testTypeId` and records `GUIDELINES_ACCESSED` for an existing test type, including one without guidelines. The guideline read needs the portal permission, and it can run without a linked patient or follow-up. Neither operation accepts a patient ID from the client.
+
+| Owner | Proposed dependency contract for D-036 owner review |
+|---|---|
+| C4 · `IPatientFollowUpReadService` | `getOpenFollowUpSchedules(requester) : List<OpenFollowUpSchedule>` checks `USE_PATIENT_PORTAL` and resolves the linked patient from the requester. Each result combines an own `FollowUpOrder` and its qualifying `SchedulingNeed` list, which may be empty. Determine today once using the C4 clock. Include only `PENDING` and `BOOKED` with due date on or after today, and `PENDING` with due date before today. An overdue `BOOKED` need is excluded. If #301 introduces `CANCELLED`, it is excluded at every date. No appointment read is required. |
+| C2 · `IClinicalGuidelineReadService` (#300) | `getClinicalGuidelines(requester, testTypeId) : Optional<String>` checks portal permission. An empty result means the known type has no guideline. Blank IDs and unknown types produce validation errors. The UC17 administrator edits the optional `TestType.clinicalGuidelines` text with the catalogue, using the existing configuration permission. Existing catalogue entries may have no guideline. |
+
+**Verification coverage.** Trace D69, D70, D73 and D74 against #277 and #300. Check the design paths for no permission, no follow-ups, orders without open needs, needs due today, overdue pending and overdue booked needs, known types without guidelines and missing test types. Unit and integration test design remains with Testing.
+
 ### Iteration 8 status
 
-- **In progress:** UC03, C6 procedure-history contracts, diagrams and preview rendering.
-- **Next step:** Verify and commit UC03, then design UC05.
+- **In progress:** UC05, C6 follow-up and guideline contracts, diagrams and preview rendering.
+- **Next step:** Verify and commit UC05.
 - **External dependencies:** D-036 patch issues and owner approvals for C7 and C4, and owner approval for C2 #300. Confirm where to track the C2 imaging interface required by UC03.
