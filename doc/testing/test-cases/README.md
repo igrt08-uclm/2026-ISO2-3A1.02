@@ -20,6 +20,7 @@ Each file ends with what is not covered yet and the findings found while designi
 | | UC14 Prepare the daily schedule and worklists | `UC14-server-test-design.md`, `UC14-client-test-design.md` |
 | C6 Patient portal | UC04 Submit incident reports and satisfaction surveys | `UC04-server-test-design.md`, `UC04-client-test-design.md` |
 | C7 Execution and reports | UC10 Record procedure execution details and document incidents | `UC10-server-test-design.md`, `UC10-client-test-design.md` |
+| | Patch 1.0.1 (#265), client validation before confirmation and error separator | `C7-patch-1.0.1-test-design.md` |
 | | UC09 Write, edit and review diagnostic reports | `UC09-server-test-design.md` |
 
 The test design of each new patch or use case is added here with its pull request.

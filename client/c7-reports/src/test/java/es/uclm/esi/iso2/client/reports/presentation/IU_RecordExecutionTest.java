@@ -27,6 +27,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -483,12 +484,10 @@ class IU_RecordExecutionTest {
             fillPerformed();
             checkBox("Safety checks completed").setSelected(false);
             Draft before = draft();
-            service.saveFailure = invalid("The safety checks must be confirmed");
 
             button("Save execution").doClick(0);
 
-            assertRejectedSave(before, "The safety checks must be confirmed");
-            assertClinicalPayload(true, false, true, "Contrast A", "10 mL", false, "");
+            assertBlockedBeforeConfirmation(before, "The safety checks must be confirmed");
         });
     }
 
@@ -501,12 +500,11 @@ class IU_RecordExecutionTest {
             field("Contrast substance").setText("");
             setIncident("");
             Draft before = draft();
-            service.saveFailure = invalid("The contrast substance is required", "The incident description is required");
 
             button("Save execution").doClick(0);
 
-            assertRejectedSave(before, "The contrast substance is required", "The incident description is required");
-            assertClinicalPayload(true, true, true, "", "10 mL", true, "");
+            assertBlockedBeforeConfirmation(before,
+                    "The contrast substance is required", "The incident description is required");
         });
     }
 
@@ -606,12 +604,10 @@ class IU_RecordExecutionTest {
             fillPerformed();
             checkBox("Patient consent confirmed").setSelected(false);
             Draft before = draft();
-            service.saveFailure = invalid("The patient's consent must be confirmed");
 
             button("Save execution").doClick(0);
 
-            assertRejectedSave(before, "The patient's consent must be confirmed");
-            assertClinicalPayload(true, true, false, "Contrast A", "10 mL", false, "");
+            assertBlockedBeforeConfirmation(before, "The patient's consent must be confirmed");
         });
     }
 
@@ -729,6 +725,228 @@ class IU_RecordExecutionTest {
             assertMessages(BAD_DATE);
             assertEquals(0, table().getRowCount());
             assertEmptyForm();
+        });
+    }
+
+    @Test
+    @DisplayName("TC7P-01 blocks save before confirmation when safety checks are unchecked and required")
+    void blocksSaveWhenSafetyUncheckedAndRequired() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            openSelected();
+            fillPerformed();
+            checkBox("Safety checks completed").setSelected(false);
+            Draft before = draft();
+
+            button("Save execution").doClick(0);
+
+            assertBlockedBeforeConfirmation(before, "The safety checks must be confirmed");
+        });
+    }
+
+    @Test
+    @DisplayName("TC7P-02 allows save when safety checks are unchecked and test type has blank safety info")
+    void allowsSaveWhenSafetyUncheckedAndSafetyInfoBlank() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            service.safetyInfo = "";
+            openSelected();
+            fillPerformed();
+            checkBox("Safety checks completed").setSelected(false);
+            service.upcoming = List.of(ENTRY_A2);
+
+            button("Save execution").doClick(0);
+
+            assertSaved("Execution EXE-0001 recorded for appointment A1.");
+            assertClinicalPayload(true, false, true, "Contrast A", "10 mL", false, "");
+        });
+    }
+
+    @Test
+    @DisplayName("TC7P-03 blocks save before confirmation when required consent is unchecked")
+    void blocksSaveWhenConsentUncheckedAndRequired() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            openSelected();
+            fillPerformed();
+            checkBox("Patient consent confirmed").setSelected(false);
+            Draft before = draft();
+
+            button("Save execution").doClick(0);
+
+            assertBlockedBeforeConfirmation(before, "The patient's consent must be confirmed");
+        });
+    }
+
+    @Test
+    @DisplayName("TC7P-04 blocks save before confirmation when required contrast substance is blank")
+    void blocksSaveWhenContrastSubstanceBlankAndRequired() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            openSelected();
+            fillPerformed();
+            field("Contrast substance").setText("   ");
+            Draft before = draft();
+
+            button("Save execution").doClick(0);
+
+            assertBlockedBeforeConfirmation(before, "The contrast substance is required");
+        });
+    }
+
+    @Test
+    @DisplayName("TC7P-05 blocks save before confirmation when required contrast dose is blank")
+    void blocksSaveWhenContrastDoseBlankAndRequired() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            openSelected();
+            fillPerformed();
+            field("Contrast dose").setText("   ");
+            Draft before = draft();
+
+            button("Save execution").doClick(0);
+
+            assertBlockedBeforeConfirmation(before, "The contrast dose is required");
+        });
+    }
+
+    @Test
+    @DisplayName("TC7P-06 allows save when consent and contrast are not required by the test type")
+    void allowsSaveWhenOptionalRequirementsAbsent() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            service.setRequirements(false, false);
+            openSelected();
+            checkBox("Safety checks completed").setSelected(true);
+            service.upcoming = List.of(ENTRY_A2);
+
+            button("Save execution").doClick(0);
+
+            assertSaved("Execution EXE-0001 recorded for appointment A1.");
+            assertClinicalPayload(true, true, false, "", "", false, "");
+        });
+    }
+
+    @Test
+    @DisplayName("TC7P-07 blocks save before confirmation when procedure is not performed and incident is unchecked")
+    void blocksSaveWhenNotPerformedWithoutIncident() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            openSelected();
+            checkBox("Procedure performed").doClick(0);
+            Draft before = draft();
+
+            button("Save execution").doClick(0);
+
+            assertBlockedBeforeConfirmation(before,
+                    "A procedure that was not performed needs an incident with the reason");
+        });
+    }
+
+    @Test
+    @DisplayName("TC7P-08 blocks save before confirmation when not performed with incident and blank description")
+    void blocksSaveWhenNotPerformedWithIncidentAndBlankDescription() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            openSelected();
+            checkBox("Procedure performed").doClick(0);
+            setIncident("   ");
+            Draft before = draft();
+
+            button("Save execution").doClick(0);
+
+            assertBlockedBeforeConfirmation(before, "The incident description is required");
+        });
+    }
+
+    @Test
+    @DisplayName("TC7P-09 allows save when not performed with incident reason even if test type requires checks")
+    void allowsSaveWhenNotPerformedWithIncidentAndReasonIgnoringClinicalRequirements() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            openSelected();
+            checkBox("Procedure performed").doClick(0);
+            setIncident("Patient refused");
+            service.resultHasIncident = true;
+            service.upcoming = List.of(ENTRY_A2);
+
+            button("Save execution").doClick(0);
+
+            assertSaved("Execution EXE-0001 recorded for appointment A1. The incident has been registered.");
+            assertClinicalPayload(false, false, false, "", "", true, "Patient refused");
+        });
+    }
+
+    @Test
+    @DisplayName("TC7P-10 blocks save before confirmation when performed with incident and blank description")
+    void blocksSaveWhenPerformedWithIncidentAndBlankDescription() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            openSelected();
+            fillPerformed();
+            setIncident("   ");
+            Draft before = draft();
+
+            button("Save execution").doClick(0);
+
+            assertBlockedBeforeConfirmation(before, "The incident description is required");
+        });
+    }
+
+    @Test
+    @DisplayName("TC7P-11 blocks save before confirmation and joins all client validation errors with semicolon")
+    void blocksSaveAndJoinsAllClientValidationErrorsWithSemicolon() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            openSelected();
+            setIncident("   ");
+            Draft before = draft();
+
+            button("Save execution").doClick(0);
+
+            assertBlockedBeforeConfirmation(before,
+                    "The safety checks must be confirmed",
+                    "The patient's consent must be confirmed",
+                    "The contrast substance is required",
+                    "The contrast dose is required",
+                    "The incident description is required");
+        });
+    }
+
+    @Test
+    @DisplayName("TC7P-12 shows a single error without a separator")
+    void showsSingleErrorWithoutSeparator() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            open();
+
+            screen.showErrors(List.of("The safety checks must be confirmed"));
+
+            assertEquals("⚠ The safety checks must be confirmed", screen.getStatusMessage());
+        });
+    }
+
+    @Test
+    @DisplayName("TC7P-13 joins multiple errors with semicolon and space")
+    void joinsMultipleErrorsWithSemicolonAndSpace() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            open();
+
+            screen.showErrors(List.of("First error", "Second error"));
+            assertEquals("⚠ First error; Second error", screen.getStatusMessage());
+
+            screen.showErrors(List.of("First error", "Second error", "Third error"));
+            assertEquals("⚠ First error; Second error; Third error", screen.getStatusMessage());
+        });
+    }
+
+    @Test
+    @DisplayName("TC7P-14 joins multiple server validation errors with semicolon after valid confirmation")
+    void joinsMultipleServerValidationErrorsWithSemicolonAfterValidConfirmation() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            openSelected();
+            fillPerformed();
+            Draft before = draft();
+            service.saveFailure = invalid(
+                    "The appointment A1 is cancelled",
+                    "The appointment A1 has already been executed");
+
+            button("Save execution").doClick(0);
+
+            assertEquals(List.of(QUESTION), prompts);
+            assertCalls(load(DAY), start("A1"), save());
+            assertEquals("⚠ The appointment A1 is cancelled; The appointment A1 has already been executed",
+                    screen.getStatusMessage());
+            assertEquals(before, draft());
+            assertTrue(button("Save execution").isEnabled());
         });
     }
 
@@ -888,6 +1106,27 @@ class IU_RecordExecutionTest {
         assertTrue(button("Save execution").isEnabled());
     }
 
+    private void assertBlockedBeforeConfirmation(Draft before, String... expectedErrors) {
+        assertTrue(prompts.isEmpty(), "Confirmation must not be asked when client validation fails");
+        assertCalls(load(DAY), start("A1"));
+        assertNull(service.submitted);
+        assertJoinedErrors(expectedErrors);
+        assertEquals(before, draft());
+        assertTrue(button("Save execution").isEnabled());
+    }
+
+    private void assertJoinedErrors(String... expectedErrors) {
+        String actual = screen.getStatusMessage();
+        assertTrue(actual.startsWith("⚠ "), actual);
+        if (expectedErrors.length == 1) {
+            assertEquals("⚠ " + expectedErrors[0], actual);
+            return;
+        }
+        List<String> parts = List.of(actual.substring("⚠ ".length()).split("; ", -1));
+        assertEquals(expectedErrors.length, parts.size(), actual);
+        assertEquals(Set.of(expectedErrors), Set.copyOf(parts), actual);
+    }
+
     private void assertClinicalPayload(boolean performed, boolean safety, boolean consent, String substance,
             String dose, boolean incident, String description) {
         ProcedureExecution sent = service.submitted;
@@ -974,6 +1213,7 @@ class IU_RecordExecutionTest {
         private List<ScheduleEntry> upcoming = List.of(ENTRY_A1, ENTRY_A2);
         private boolean consentRequired = true;
         private boolean contrastRequired = true;
+        private String safetyInfo = "Check the safety checklist";
         private boolean resultHasIncident;
         private ProcedureExecution submitted;
         private Exception loadFailure;
@@ -996,7 +1236,7 @@ class IU_RecordExecutionTest {
             Appointment appointment = upcoming.stream().map(ScheduleEntry::getAppointment)
                     .filter(candidate -> candidate.getAppointmentId().equals(id)).findFirst().orElseThrow();
             TestType type = new TestType("T1", "Radiograph", "Imaging", "R1", 30, "", contrastRequired,
-                    consentRequired, "Check the safety checklist", "ROUTINE", false, true);
+                    consentRequired, safetyInfo, "ROUTINE", false, true);
             return new ExecutionFormView(appointment, PATIENT, type);
         }
 
