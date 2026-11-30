@@ -82,6 +82,6 @@ Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -
 ## Status
 
 - **In progress:** step 5
-- **Next step:** manual check of David; after #269 is merged, bring `develop` into the branch and change the line of #198 in `C7-context.md` (the lines next to it change in #269); then close the plan
+- **Next step:** bring `develop` (`b7ef516`, after #271) into the branch. It conflicts in `client-c1-access/pom.xml`, `Main` and `IU_Welcome`; the resolution takes `client-c1-access` `1.2.14-SNAPSHOT` and adds a 16th callback after the one of UC04, so Testing has to add one `null` in TC09C-43 to 45 first (rule 17). Then the line of #198 in `C7-context.md`, the manual check of David and close the plan
 - **Open questions:** Design is asked to confirm Q3 to Q9 and to answer Q1 and Q3 to Q6 of section 5 of the [test design](../testing/test-cases/UC09-client-test-design.md)
-- **Last update:** 29/11/2026, David Calzado Olmo
+- **Last update:** 30/11/2026, David Calzado Olmo
