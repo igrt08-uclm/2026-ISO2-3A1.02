@@ -31,13 +31,13 @@ differ if a use case changes only one of them. `common` keeps one package per co
 | Component | Submodule folder | Use case → component version |
 |---|---|---|
 | C1 Access and security | `c1-access` | UC22 → 1.0.0, UC19 → 1.1.0, UC18 → 1.2.0 |
-| Common | `common` | UC06 → 1.6.0, UC07 → 1.8.0, UC13 → 1.8.0 (no MINOR raised), UC15 → 1.9.0, UC14 → 1.10.0 (v0.5.0), patches C1 1.2.5, C5 1.2.1 and C2 1.1.3 → 1.11.0 to 1.13.0, UC10 → 1.14.0, UC01 → 1.15.0, UC09 → 1.16.0, UC04 → 1.17.0 (v0.6.0; now 1.17.0-SNAPSHOT on `develop`) |
-| C2 Configuration and integrations | `c2-configuration` | UC17 → 1.0.0, UC20 → 1.1.0 (v0.6.0 publishes 1.1.3 in the server and 1.1.2 in the client; now 1.1.3-SNAPSHOT in the server, after the patch #246) |
-| C3 Patients | `c3-patients` | UC12 register and modify → 1.0.0 (v0.6.0 publishes 1.0.2 in the server and 1.0.0 in the client; now 1.0.2-SNAPSHOT in the server, after the patch #247), UC12 discharge → 1.1.0 (It8) |
-| C4 Clinical orders | `c4-orders` | UC06 → 1.0.0, UC07 → 1.1.0 (v0.6.0 publishes 1.1.1 in the server and 1.1.0 in the client; now 1.1.1-SNAPSHOT in the server, after the patch #248), UC08 → 1.2.0 (It9) |
-| C5 Appointment planning | `c5-appointments` | UC13 → 1.0.0, UC15 → 1.1.0, UC14 → 1.2.0 (v0.6.0 publishes 1.2.1 in the server and 1.2.0 in the client; now 1.2.1-SNAPSHOT in the server, after the patch #245) |
+| Common | `common` | UC06 → 1.6.0, UC07 → 1.8.0, UC13 → 1.8.0 (no MINOR raised), UC15 → 1.9.0, UC14 → 1.10.0 (v0.5.0), patches C1 1.2.5, C5 1.2.1 and C2 1.1.3 → 1.11.0 to 1.13.0, UC10 → 1.14.0, UC01 → 1.15.0, UC09 → 1.16.0, UC04 → 1.17.0 (v0.6.0; `1.17.0` in v0.7.0) |
+| C2 Configuration and integrations | `c2-configuration` | UC17 → 1.0.0, UC20 → 1.1.0 (v0.6.0 publishes 1.1.3 in the server and 1.1.2 in the client; the server patch is #246) |
+| C3 Patients | `c3-patients` | UC12 register and modify → 1.0.0 (v0.6.0 publishes 1.0.2 in the server and 1.0.0 in the client; the server patch is #247), UC12 discharge → 1.1.0 (It8) |
+| C4 Clinical orders | `c4-orders` | UC06 → 1.0.0, UC07 → 1.1.0 (v0.6.0 publishes 1.1.1 in the server and 1.1.0 in the client; the server patch is #248), UC08 → 1.2.0 (It9) |
+| C5 Appointment planning | `c5-appointments` | UC13 → 1.0.0, UC15 → 1.1.0, UC14 → 1.2.0 (v0.6.0 publishes 1.2.1 in the server and 1.2.0 in the client; the server patch is #245) |
 | C6 Patient portal | `c6-portal` | UC01 → 1.0.0, UC04 → 1.1.0 (v0.6.0 publishes 1.1.0 on both sides), UC03 → 1.2.0 and UC05 → 1.3.0 (It8) |
-| C7 Execution and reports | `c7-reports` | UC10 → 1.0.0, UC09 → 1.1.0 (v0.6.0 publishes server 1.1.0 and client 1.0.0, with C7 in progress; now client 1.1.1-SNAPSHOT on `develop`, after the patch #265, merged in #306; v0.7.0 pending) |
+| C7 Execution and reports | `c7-reports` | UC10 → 1.0.0, UC09 → 1.1.0 (v0.6.0 publishes server 1.1.0 and client 1.0.0, with C7 in progress; v0.7.0 publishes server 1.1.0 and client 1.1.1, with UC09 and the patch #265, merged in #306) |
 | C8 Notifications | `c8-notifications` | UC02 → 1.0.0 |
 | C9 Statistics | `c9-statistics` | UC11 → 1.0.0, UC16 → 1.1.0, UC21 → 1.2.0 |
 
@@ -56,14 +56,15 @@ differ if a use case changes only one of them. `common` keeps one package per co
   component raises PATCH, in its own branch and pull request approved by its owner, and `common` raises MINOR if
   contracts are added to it. On `develop`, C1 is at 1.2.5 in the server and 1.2.14 in the client (#109, #112, #116, #172, #173, #244,
   UC12-client, UC06-client, UC07-client, UC13-client, UC15-client, UC14-client, UC10-client, UC01-client, UC04-client and UC09-client);
-  `common` is at `1.17.0-SNAPSHOT`. `v0.6.0` publishes C1 1.2.5 (server) and 1.2.13 (client; UC09-client, #273, raised it to
-  1.2.14-SNAPSHOT after the release branch), `common` 1.17.0, C6 1.1.0, and C7 server 1.1.0 / client 1.0.0 (C7 in progress).
+  `common` is at `1.17.0`. `v0.6.0` published C1 1.2.5 (server) and 1.2.13 (client), `common` 1.17.0, C6 1.1.0, and C7
+  server 1.1.0 / client 1.0.0 (C7 in progress). `v0.7.0` publishes C1 client 1.2.14 (UC09-client, #273) and C7 client
+  1.1.1 (#265).
 - **The version of `common` (D-036).** UC06 raised it to `1.6.0` and UC07 to `1.8.0`: its two branches used
   `1.7.0` and `1.8.0`, and the team kept `1.8.0`. `1.8.0` is the version released in `v0.4.0`; UC13 added the
   `appointments` package without raising the MINOR, UC15 used `1.9.0-SNAPSHOT` and UC14 raised it to
   `1.10.0-SNAPSHOT` (D-036), so `release/0.5.0` publishes `1.10.0`, as the table above says. `1.9.0` is not
   released on its own: UC15 and UC14 ship in the same product version. `v0.6.0` publishes `1.17.0`, after UC10,
-  UC01, UC09 and UC04; `develop` stays at `1.17.0-SNAPSHOT`.
+  UC01, UC09 and UC04; `v0.7.0` keeps `1.17.0`.
 - If a submodule name of the table is not the one used in the repository, the repository wins: tell the member and
   this file is corrected.
 
