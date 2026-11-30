@@ -15,7 +15,7 @@
 
 ---
 
-## Questions and answers
+## Questions and answers (Step 2)
 
 Pending points of the analysis, answered by Denis (Design of C3) on 30/11/2026:
 
@@ -83,6 +83,39 @@ Pending points of the analysis, answered by Denis (Design of C3) on 30/11/2026:
 | `doc/design/C3-*.png`, `C4-*.png`, `C5-*.png` | re-rendered with `plantuml -tpng` (D-046) |
 
 *(Rule 23 / D-048: `AGENTS.md`, `DECISIONS.md`, `agents/*.md` and `.github/` are not modified.)*
+
+---
+
+## Target design specification
+
+### Packages & Maven modules (D-032)
+- `common`: `es.uclm.esi.iso2.common.patients.{domain,contracts}` (C3), plus the patch types in `common.orders` (C4) and `common.appointments` (C5)
+- `server/c3-patients`: `es.uclm.esi.iso2.server.patients.{service,persistence}`
+- `client/c3-patients`: `es.uclm.esi.iso2.client.patients.presentation`
+
+### 1. Domain
+
+| Class | Component | Attributes | Notes |
+|---|---|---|---|
+| `DischargeResult` «entity» | C3 `common` | `-patient : Patient`, `-cancelledAppointmentIds : List<String>`, `-removedWaitlistEntryIds : List<String>`, `-cancelledNeedIds : List<String>` | Result of a discharge, not persisted; lists may be empty. |
+| `PatientCancellation` «entity» | C5 `common` (#302) | `-patientId : String`, `-cancelledAppointments : List<Appointment>`, `-removedEntries : List<WaitlistEntry>` | The appointments and entries **as they were before** the change, so they can be restored (Q3). |
+| `SchedulingNeedStatus` «enumeration» | C4 `common` (#301) | `PENDING`, `BOOKED`, **`CANCELLED`** | New value (D79). |
+
+Existing types used: `Patient` (`active` becomes `false`), `Appointment`, `AppointmentStatus`, `WaitlistEntry`, `WaitlistStatus` (C5), `SchedulingNeed` (C4).
+
+### 2. Contracts
+- **`IPatientService` (C3 1.1.0):** `+dischargePatient(requester : String, patientId : String) : DischargeResult throws AccessDeniedException, ValidationException`
+- **`IAppointmentService` (C5 patch #302):**
+  - `+cancelAppointmentsOfPatient(requester : String, patientId : String) : PatientCancellation throws AccessDeniedException, ValidationException`
+  - `+restorePatientCancellation(requester : String, cancellation : PatientCancellation) : void throws AccessDeniedException, ValidationException`
+- **`IClinicalOrderService` (C4 patch #301):** `+cancelPendingNeedsOfPatient(requester : String, patientId : String) : List<SchedulingNeed> throws AccessDeniedException, ValidationException`
+
+### 3. Server
+- `PatientService` «control» gets `dischargePatient` and now also uses `IAppointmentService` and `IClinicalOrderService` (injected like its other dependencies; wired in `Main`).
+- `AppointmentService` (C5) and `ClinicalOrderService` (C4) implement the patch operations; no new repository.
+
+### 4. Presentation
+- `IU_ManagePatients` «boundary» gets `+onDischarge(patientId : String) : void`; the rest of the screen does not change.
 
 ---
 
