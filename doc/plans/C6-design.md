@@ -305,6 +305,7 @@ Tick each step with the hash of its commit (green `mvn -B verify`).
 - Extend `doc/plans/C6-context.md` and this plan with the contracts, screen states, dependency handoffs and step evidence.
 - [x] UC03 design and verification (#274). PlantUML client and server previews rendered and inspected. `mvn -B verify` and `git diff --check` passed. Commit `8b09aa7`.
 - [x] UC05 design and verification (#277). PlantUML client and server previews rendered and inspected. `mvn -B verify` and `git diff --check` passed. Commit `f2c54da`.
+- [x] PR #317 review corrections. The updated server preview was rendered and inspected. `mvn -B verify` and `git diff --check` passed. Commit `3d0a481`.
 
 ### UC03 · Procedure history (C6 1.2.0)
 
@@ -350,7 +351,7 @@ Tick each step with the hash of its commit (green `mvn -B verify`).
 
 ### Iteration 8 status
 
-- **In progress:** PR #317 review corrections to patient authorization, audited guideline delivery and the handoff.
+- **In progress:** nothing.
 - **Next step:** Review the proposed dependency contracts in the UC03 and UC05 sections of [PR #317](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/317) with the C2, C4 and C7 owners. Sync #186 §6 after the signatures are approved.
 - **External dependencies:** D-036 patch issues and owner approvals for C7 patient reads and C4 follow-up reads, plus C2 owner approval for #300 and a tracking decision for the UC03 imaging contract.
 - **Last update:** 30/11/2026, Marcos Loro.
