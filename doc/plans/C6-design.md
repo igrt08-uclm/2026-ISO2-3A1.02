@@ -281,3 +281,55 @@ Tick each step with the hash of its commit (green `mvn -B verify`).
 - **Next step:** Review and merge PR #224 (`Refs #186`); once merged, tick the *Design* RADIT box on `#187`–`#192` (rule 22) and coordinate the D-036 PATCH PRs for C1, C2, C4, and C5 before UC01/UC04 implementation.
 - **Open questions:** none (all Step 2 defaults approved by Marcos on 25/11/2026).
 - **Last update:** 25/11/2026, Marcos Loro
+
+## Iteration 8 · Milestone 5
+
+| | |
+|---|---|
+| **Design branch** | `feature/c6-design-it8` from `develop` |
+| **Scope** | UC03 (C6 1.2.0, #274–#276) and UC05 (C6 1.3.0, #277–#279) |
+| **Sources** | #186 §6, #274, #277, [AN-C6 D68–D75](../analysis/AN-C6-DECISIONS.md), [UC03 analysis](../analysis/UC03-procedure-history-sequence.puml), [UC05 analysis](../analysis/UC05-follow-up-guidelines-sequence.puml) |
+| **Plan approved by** | Marcos Loro, 30/11/2026 |
+
+### Questions and answers
+
+- **D69 · Which audit events?** Use `PROCEDURE_HISTORY_ACCESSED`, `PROCEDURE_ACCESSED`, `FOLLOW_UPS_ACCESSED`, and `GUIDELINES_ACCESSED` for the four consultations, and `ACCESS_DENIED` for permission denials. Use requester and target identifier in the audit record. Exclude report, guideline and image content.
+- **D70 · Which components provide the data?** C7 owns performed executions, validated reports and addenda. C6 enriches the C7 history rows through the existing C2 `getTestType`, using the execution's test-type ID. C7 verifies ownership and validated status before calling a dedicated C2 server-side imaging contract. The existing `getStudy` keeps its `WRITE_REPORTS` check. C4 owns follow-up orders and open needs. C2 owns the guideline text under #300.
+- **D73 · Which needs appear?** Include needs dated today or later with state `PENDING` or `BOOKED`, and overdue needs still `PENDING`. Show the recurrence interval, need due date and whether it is booked. The appointment is consulted through UC01.
+- **D74 · How are guidelines stored and accessed?** One optional guideline text per test type, separate from preparation instructions. `USE_PATIENT_PORTAL` is sufficient to read that general text. The UC05 screen opens it from the selected follow-up's test type.
+- **D75 · Which screens and services?** Two read-only portal screens and one C6 service per screen. Show separate empty and unavailable states. Use “Procedure unavailable” for a missing, foreign, or unperformed procedure.
+
+### Files and steps
+
+- Extend `doc/design/common/C6-common.puml` with C6 query contracts and view types. Extend `doc/design/C6-client-design.puml` and `doc/design/C6-server-design.puml` with the screens, services and dependencies. Render both matching PNGs.
+- Extend `doc/plans/C6-context.md` and this plan with the contracts, screen states, dependency handoffs and step evidence.
+- [ ] UC03 design and verification (#274).
+- [ ] UC05 design and verification (#277).
+
+### UC03 · Procedure history (C6 1.2.0)
+
+**Client.** The **My Procedure History** screen loads the patient's history and shows **Date**, **Test type**, **Physician**, and **Report** with the state **Available** or **Not yet available**. Selecting a row opens **Findings**, **Impression**, **Addenda**, and **Image references** returned by RIS/PACS, following the reference-based display of UC09. Back returns to the portal menu. Clear the detail on selection changes and read failures. Reuse the portal access-denied handling.
+
+| Result | Display |
+|---|---|
+| Empty history | No completed procedures. |
+| Own performed execution with a missing or draft report | The report is not available yet. |
+| Blank, missing, foreign, or unperformed execution ID | Procedure unavailable. |
+| Validated report with RIS/PACS unavailable | Images are currently unavailable. Keep the report and addenda visible. |
+
+**C6 service.** Both operations check `USE_PATIENT_PORTAL`, resolve the linked patient from `requester` via C1, and follow existing C6 validation for a missing linked patient. The history call maps C7 summaries to C6 views using C2 `getTestType`, sorts by execution date/time descending, and records `PROCEDURE_HISTORY_ACCESSED` for the linked patient, including an empty list. The open call obtains the authorized C7 result and records `PROCEDURE_ACCESSED` for the execution, including the pending-report path. It returns an empty `Optional` for a pending report and makes no imaging request. With a validated report, it requests the study and maps the report, addenda and study references to the C6 view. An unavailable study produces empty image references and `imagesUnavailable = true`. Authorization and validation failures propagate separately from imaging availability.
+
+**Proposed dependency contracts for D-036 owner review.** The C6 server diagram references these contracts.
+
+| Owner | Contract and behavior |
+|---|---|
+| C7 · `IPatientProcedureReadService` | `listPerformedProcedures(requester) : List<PerformedProcedureSummary>` returns execution ID, execution date/time, test-type ID, recording physician and validated-report availability. `readValidatedReport(requester, executionId) : Optional<ValidatedProcedureReport>` returns a validated report and its addenda, or empty for an own performed execution with no validated report. `readProcedureStudy(requester, executionId) : Optional<ImagingStudy>` repeats the ownership, performed and validated checks and returns empty for RIS/PACS unavailability. C7 uses the requester's linked patient on each operation, checks `USE_PATIENT_PORTAL`, and maps missing, foreign and unperformed executions to the same validation error. |
+| C2 · `IValidatedReportImagingReader` | `readStudyForValidatedReport(requester, studyId) : Optional<ImagingStudy>` is an internal server dependency wired only into the C7 patient read service. C7 derives the key from the verified execution using the existing C7 RIS/PACS lookup convention. The portal client supplies only the execution ID. C2 checks RIS/PACS availability and audits the study read. An unavailable integration or failed upstream retrieval yields empty; other failures propagate. The existing `IIntegrationManagementService.getStudy` retains `WRITE_REPORTS`. |
+
+**Verification coverage.** Trace D69–D72 and #274 against the two contracts and the list/detail states, including permission denial, empty history, report pending, foreign or unperformed selection, and RIS/PACS failure. Unit and integration test design remains with Testing.
+
+### Iteration 8 status
+
+- **In progress:** UC03, C6 procedure-history contracts, diagrams and preview rendering.
+- **Next step:** Verify and commit UC03, then design UC05.
+- **External dependencies:** D-036 patch issues and owner approvals for C7 and C4, and owner approval for C2 #300. Confirm where to track the C2 imaging interface required by UC03.

@@ -7,8 +7,8 @@
 | | |
 |---|---|
 | **Component** | C6 Patient portal · module `c6-portal` · UC01 → 1.0.0, UC04 → 1.1.0, UC03 → 1.2.0 and UC05 → 1.3.0 in It8 ([agents/components.md](../../agents/components.md)) |
-| **Iteration** | It6 · Milestone 4 · component issue #186 |
-| **Last update** | 30/11/2026, status of the sub-issues after #257, #264, #270 and #271; v0.6.0 released |
+| **Iteration** | It6 · Milestone 4 (UC01 and UC04); It8 · Milestone 5 (UC03 and UC05, AN-C6 D68) · component issue #186 |
+| **Last update** | 30/11/2026, Iteration 8 UC03 design ([C6-design.md](C6-design.md), #274) |
 
 ## Decisions that apply
 - D-011, AN-C6 D45 – It6 covers UC01 and UC04 only; UC03 and UC05 are deferred to It8 (#186).
@@ -32,7 +32,8 @@
 | `getMyAppointments(requester)` | UC04: all own appointments (past, upcoming, cancelled) as `PatientAppointmentView`; `USE_PATIENT_PORTAL`; audited. |
 | `submitIncidentReport(requester, appointmentId, description)` | UC04: validates & stores immutable `IncidentReport` for any own appointment; `USE_PATIENT_PORTAL`; audited. |
 | `submitSatisfactionSurvey(requester, appointmentId, ratings, comments)` | UC04: validates & stores immutable `SatisfactionSurvey` (past non-cancelled own appointment, 1 per appointment, 4 `SurveyAspect` ratings 1..5); `USE_PATIENT_PORTAL`; audited. |
-| `getCompletedProcedureHistory`, `getClinicalGuidelines` | UC03 and UC05, deferred to It8 (D-011, D45). |
+| `getCompletedProcedureHistory(requester)`, `openProcedure(requester, executionId)` | UC03: own performed procedures newest first; validated report and addenda; image references when RIS/PACS is available. See D69–D72 and [C6 design](C6-design.md). |
+| `getClinicalGuidelines` | UC05, Iteration 8 (D68, D74; #277). |
 | Uses `IRoleManagementService`, `IAuditRecorder`, `ISystemParameterService`, `IAppointmentService` | Provided by C1, C2 and C5 (D-023; D-036 patches tracked in [C6-design.md](C6-design.md)). |
 
 ## Approved design (`doc/design/`)
@@ -43,6 +44,8 @@
 | client | `IU_PatientAppointments`, `IU_PatientFeedback` | `C6-client-design.puml` |
 
 ## Sub-issues
+
+Iteration 8 design (pending review): `IPatientProcedureHistoryService` and its views in `common/C6-common.puml`, `PatientProcedureHistoryService` in `C6-server-design.puml`, and `IU_PatientProcedureHistory` in `C6-client-design.puml`. The C7 patient-read and C2 server-side imaging contracts await D-036 owner review. See [C6 design](C6-design.md), #274 and AN-C6 D70–D72.
 Status: *open* · *PR #n open* · *merged in #n* · *deferred (Itn)*.
 | Issue | Branch | Status |
 |---|---|---|
@@ -50,7 +53,9 @@ Status: *open* · *PR #n open* · *merged in #n* · *deferred (Itn)*.
 | #188 UC01 – Client (C6 v1.0.0) | `feature/UC01-client` | merged in #264 |
 | #192 UC04 – Server (C6 v1.1.0) | `feature/UC04-server` | merged in #270 |
 | #191 UC04 – Client (C6 v1.1.0) | `feature/UC04-client` | merged in #271 |
-| UC03, UC05 (C6 v1.2.0, v1.3.0) | — | deferred (It8, Milestone 5) |
+| #275 UC03 – Client (C6 v1.2.0) | — | open in It8; design under #274 |
+| #276 UC03 – Server (C6 v1.2.0) | — | open in It8; design under #274 |
+| UC05 (C6 v1.3.0) | — | open in It8 (#277) |
 
 v0.6.0 was tagged on 30/11/2026 from `b7ef516` ([PR #303](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/303));
 it publishes C6 1.1.0. C7 is in progress in the same branch (UC10 and the UC09 server).
