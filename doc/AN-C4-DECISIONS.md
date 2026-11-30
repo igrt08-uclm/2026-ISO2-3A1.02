@@ -80,7 +80,7 @@ The messages of each communication diagram are traced to these steps (AN-IT1 D06
 - **Rationale:** It is an alternative scenario of the server sub-issues of C4.
 
 ### D31 – `ClinicalOrder` is the abstract parent of the two kinds of order, and records who asked for it
-- **Status:** To confirm
+- **Status:** Agreed ([Meeting 9](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/wiki/Meeting-9), #178)
 - **Decision:** `ClinicalOrder` (`orderId`, `indication`, `justification`, `creationDate`) is abstract, with `DiagnosticOrder` (associated with one `Priority`) and `FollowUpOrder` (`recurrenceInterval`). Every order is for one `Patient` and one `TestType`, generates one or more `SchedulingNeed`, and records the physician who asked for it (association `ClinicalOrder` `*` — `1` `UserAccount`), which UC06 (msg 13) and UC07 (msg 12) save when the order is created. Each use case keeps its own boundary and control, following D07.
 - **Alternatives:** Two independent entities that repeat the common attributes; a single `Order` entity with an optional recurrence. For the physician: leaving it only in the audit log (UC19).
 - **Rationale:** Both orders share most of their data and feed C5 in the same way. The physician who asked for the order is only known when it is created; UC08 (Iteration 9) shows each physician their **own** orders, and the worklists "per physician" of UC14 may need it (AN-C5 D44). It is not new functionality (D-039): it is the minimum data that FR08 needs, and the server already receives the `requester` of every operation (#138).
