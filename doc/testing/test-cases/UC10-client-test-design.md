@@ -7,8 +7,7 @@ belong to the common classes. The T.04 suite covers `IU_RecordExecution` in `cli
 [UC10 #194](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/194) and
 [client #195](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/195) define the requirements.
 
-**Source key.** **P** is the [UC10 client plan](../../plans/UC10-client.md), including David's Q4–Q9 pending Design
-confirmation. **V188–193** means the corresponding [C7 UI design lines](../../plans/C7-design.md#L188-L193).
+**Source key.** **P** is the [UC10 client plan](../../plans/UC10-client.md), including David's Q4–Q10 confirmed by Design in PR #256. **V188–193** means the corresponding [C7 UI design lines](../../plans/C7-design.md#L188-L193).
 **C7 rules U2/U3/U5** are the [worklist, appointment and record rules](../../plans/C7-design.md#L153-L172).
 **C7 domain** is [the execution DTO contract](../../plans/C7-design.md#L107-L108).
 **U** is the [client UML](../../design/C7-client-design.puml#L34-L44) and
@@ -16,6 +15,7 @@ confirmation. **V188–193** means the corresponding [C7 UI design lines](../../
 **R** is [David's Date-field fix](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/commit/633f577c00e4d60acfeac478bb27988f7c25ad36)
 also recorded in P. **W** is [David's Welcome change](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/commit/557a052).
 **D57, D61** refer to [AN-C7](../../analysis/AN-C7-DECISIONS.md).
+**Marcos PR #256** refers to [Marcos's Design comment in PR #256](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/256) (29/11/2026), confirming T-Q1, T-Q3, T-Q4, T-Q5 and T-Q6 as implemented.
 
 **Fixtures.** Create and operate the panel on the Swing event dispatch thread without displaying a window.
 A hand-written fake of `IProcedureExecutionService` scripts returns and exceptions and records arguments and calls.
@@ -28,12 +28,12 @@ records prompts. An empty response means an empty list. All test data are synthe
 
 | Action | Input/state | Equivalence classes | Testing values |
 |---|---|---|---|
-| Opening / Load | Date and previous data | Today, valid date, invalid format/calendar, change day | Today, 30/11/2026, 01/12/2026, 2026-11-30 (Conjeture), 31/11/2026 (Limit Val.) |
+| Opening / Load | Date and previous data | Today, valid date (including surrounding spaces), invalid format/calendar (with/without loaded data), change day | Today, 30/11/2026, `"  30/11/2026  "`, 01/12/2026, 2026-11-30, 30-11-2026 (Conjeture), 31/11/2026 (Limit Val.) |
 | Load | Worklist reply | Nonempty, empty, validation, denied, unexpected | Two rows in supplied order; zero rows (Limit Val.); previous rows and draft; Offline (Conjeture) |
 | Select | Row, test type and result | Selected; consent and contrast independently on/off; validation, denied, unexpected | A1 or A2, four requirement combinations, cancelled appointment (Conjeture) |
 | Edit | Performed and Incident | Checked and unchecked | Off/on for Incident; turn Performed off with required fields (Conjeture) |
 | Save | Form and answer | Absent/open; accept/decline | Empty form (Limit Val.), valid draft, decline |
-| Save | Clinical input and service reply | Performed, unperformed with reason, incident/no incident, validation, denied, unexpected | Contrast A / 10 mL, incident text, one or two errors, disabled controls with values (Conjeture) |
+| Save | Clinical input and service reply | Performed (including surrounding spaces), unperformed with reason, incident/no incident, validation, denied, unexpected | Contrast A / 10 mL, `"  Contrast A  "` / `"  10 mL  "` / `"  Mild nausea  "`, incident text, one or two errors, disabled controls with values (Conjeture) |
 | Refresh | Read after recorded execution | Rows, zero rows, validation, denied, unexpected | Same date with A2 or none; failures after a successful write (Conjeture) |
 | Back / Welcome | Access and navigation callback | Denial with Back available; allowed/denied with callback or missing callback | Back once; permission/callback combinations; previous constructor |
 
@@ -46,7 +46,11 @@ records prompts. An empty response means an empty list. All test data are synthe
 - Each-use save cases isolate no form, declined confirmation, performed with/without incident, unperformed with a
   reason, and disabled fields with values. A single and multiple server validation errors exercise draft preservation.
 - Welcome holds the callback or permission fixed while varying the other, and checks the pre-existing overload.
-- The finite set here is **37 automated cases** (33 C7 screen cases and 4 C1 Welcome cases). The date and
+- TC10C-42–TC10C-47 exercise the behaviours confirmed by Design (Marcos PR #256, T-Q1 and T-Q3–T-Q6): denial message
+  replacing success on denied refresh, trimming surrounding spaces in date and clinical inputs, preserving the success
+  message on an empty refresh, preserving the draft on an unexpected save failure, and clearing loaded data on a badly
+  written date.
+- The finite set here is **44 automated cases** (40 C7 screen cases and 4 C1 Welcome cases). The date and
   clinical text domains remain unbounded.
 
 ## 3. Coverage (white box)
@@ -55,18 +59,18 @@ The numbers refer to the last two digits of TC10C IDs.
 
 | Decision | Outcomes / cases |
 |---|---|
-| Date parses / fails | 05 / 08–09 |
-| Initial load returns populated / empty worklist | 05, 06 / 07 |
+| Date parses / fails | 05, 43 / 08–09, 47 |
+| Initial load returns populated / empty worklist | 05, 06, 43 / 07 |
 | Worklist read or form open throws validation, denial or unexpected exception | Read 10–12; open 17–19 |
-| Selection results in a form read / clearing the list does not open a form | 13 / 06. Listener coverage is partial. |
+| Selection results in a form read / clearing the list does not open a form | 13 / 06, 47. Listener coverage is partial. |
 | Consent needed and contrast needed | On/on 13, off/off 14, on/off 15, off/on 16 |
 | Incident description enabled / disabled | 20; no incident during save 24, 27 |
-| Save available when a form is open | Disabled 22; enabled and actionable 23–31. The direct no-form handler guard is outside the UI contract. |
-| Save declined / accepted | 23 / 24–34 |
-| Consent, contrast and description payload fields enabled / disabled | 25 / 27; performed false in 26 |
-| Save success with / without incident | 25–26 / 24 |
-| Save validation, denial or unexpected exception | 28–31, 40 |
-| Refresh succeeds / validation, denial or unexpected failure | 24–26 / 32–34 |
+| Save available when a form is open | Disabled 22; enabled and actionable 23–31, 44–46. The direct no-form handler guard is outside the UI contract. |
+| Save declined / accepted | 23 / 24–34, 41–42, 44–46 |
+| Consent, contrast and description payload fields enabled / disabled | 25, 44 / 27; performed false in 26 |
+| Save success with / without incident | 25–26, 44 / 24, 41, 45 |
+| Save validation, denial or unexpected exception | 28–31, 40, 46 |
+| Refresh succeeds (populated / empty) / validation, denial or unexpected failure | 24, 26, 41, 44 / 25, 45 / 32–34, 42 |
 | Welcome callback and permission allow button | 36 / 37–39 |
 
 **Condition/decision and MC/DC.** For Welcome, compare 36/37 with the callback fixed to isolate permission,
@@ -122,27 +126,14 @@ and filtering have their own server tests. Screen assertions check the payload, 
 | TC10C-39 | Welcome | RECORD_EXECUTIONS granted; use prior constructor | Record execution absent. The existing Log out action remains usable. | P Welcome and Main, W | `keepsPreviousWelcomeConstructorWorking` |
 | TC10C-40 | Save | Performed A1 with safety confirmed and valid contrast, consent left unchecked although required | Forwards consent false. Shows The patient's consent must be confirmed and preserves draft without refresh. | P Q9 and Save behaviour, C7 rule U5, #195 | `keepsDraftOnConsentValidation` |
 | TC10C-41 | Save / Refresh | Edit Date to 01/12/2026 after loading 30/11/2026, save a valid performed execution (service success, refresh returns A2 only) | Date shows 30/11/2026 after the reload. | P Q10 | `reloadRestoresDateOfLoadedList` |
+| TC10C-42 | Refresh | Record succeeds, then same-day reload is denied | Write and reload each called once. Shows `"Access denied: you do not have permission to record procedure executions."` (replacing the success message), clears list and form, disables all inputs except Back. | Marcos PR #256 (T-Q1), P Behaviour, V193 | `showsAccessDeniedMessageWhenRefreshIsDeniedAfterSave` |
+| TC10C-43 | Load | Type `"  30/11/2026  "` with surrounding spaces and click Load worklist | Trims the date and calls `getMyWorklist(p1, 2026-11-30)`. Displays the two rows for 30/11/2026. | Marcos PR #256 (T-Q3), P Q5 | `trimsSurroundingSpacesInDateField` |
+| TC10C-44 | Save | Enter `"  Contrast A  "`, `"  10 mL  "` and incident `"  Mild nausea  "` with surrounding spaces; accept save | Submits trimmed values (`"Contrast A"`, `"10 mL"`, `"Mild nausea"`) in the payload. | Marcos PR #256 (T-Q3), P Save behaviour | `trimsSurroundingSpacesInClinicalFields` |
+| TC10C-45 | Refresh | Non-empty worklist; save a valid performed execution without incident; same-day refresh returns empty list | Table is empty, form is empty, and status keeps `"Execution EXE-0001 recorded for appointment A1."` without showing `"You have no pending procedures for this day."`. | Marcos PR #256 (T-Q4), V192 | `keepsSuccessMessageWhenRefreshAfterSaveIsEmpty` |
+| TC10C-46 | Save | Fill a performed draft with incident; accept save; service throws unexpected `IllegalStateException("Offline")` | Shows `"The execution could not be recorded: Offline"`, no refresh, preserves all typed draft values and keeps Save enabled. | Marcos PR #256 (T-Q5), P Q6 | `keepsDraftOnUnexpectedSaveFailure` |
+| TC10C-47 | Load | Start with a loaded worklist and an open edited form; type `"30-11-2026"` in Date and click Load worklist | No additional service call. Shows `"The date must be written as dd/MM/yyyy"`, clears the worklist table and clears and disables the form. | Marcos PR #256 (T-Q6), P Q5 | `clearsWorklistAndFormOnInvalidDate` |
 
 ## 5. Not covered / Not defined
 
-- **Q1 (David/Design).** Which message takes precedence when access is denied during the refresh after a successful
-  save? P and V193 give a generic refresh message and permission-denial wording. TC10C-34 checks the denied controls
-  and the completed write without choosing the combined message.
-  Current behaviour (David, 29/11), not asserted until Design confirms it: if the reload is denied, the message "Access denied: you do not have permission to record procedure executions." replaces the success message, the list and the form are emptied and everything is disabled except Back; the execution is already saved.
-- **Q2.** Decided in doc/plans/UC10-client.md Q10; covered by TC10C-41.
-- **Q3 (David/Design).** Should the client trim contrast or incident text and date input, or forward/parse it as typed?
-  P specifies the form data and date format without defining surrounding whitespace.
-  Current behaviour (David, 29/11), not asserted until Design confirms it: surrounding spaces are trimmed in the date, the contrast substance, the dose and the incident description. Note: the server does not trim (answer Q6 of UC10-server-test-design.md); the difference is left to Design. Pending decision of Design (Denis), 29/11.
-- **Q4 (David/Design).** If a nonempty worklist refreshes to empty after a save, should a separate empty-worklist
-  indicator accompany the success status? The success status in V192 is asserted.
-  Current behaviour (David, 29/11), not asserted until Design confirms it: there is no separate indicator; the table stays empty and the success message is kept.
-- **Q5 (David/Design).** After an unexpected save failure, should the application preserve the draft as it does after
-  validation errors? The current plan only guarantees preservation for validation.
-  Current behaviour (David, 29/11), not asserted until Design confirms it: after an unexpected failure when saving, the form keeps what was typed.
-- **Q6 (David/Design).** Should invalid date input clear a previously loaded list and draft? P Q5 sets the error text.
-  Current behaviour (David, 29/11), not asserted until Design confirms it: a badly written date empties the list and the form.
-- **Graphical integration, planned.** Log in as `mgarcia`, open Record execution from Welcome, verify the
-  window title, load the first working day of the seeded appointments, save an execution with an incident through
-  the real confirmation dialog, and verify same-day refresh and Back returning to Welcome. This is the
-  [manual verification in P](../../plans/UC10-client.md#verification) (Q4/Q7, V191–193). The automated tests exercise
-  the panel, its confirmation callback and the Welcome action without constructing Main's frame.
+None — all previously open questions (Q1–Q6) were confirmed by Design (Marcos PR #256, 29/11/2026) and are covered by
+TC10C-41 to TC10C-47. (Graphical integration through `Main`'s frame is covered by manual verification in PR #256.)

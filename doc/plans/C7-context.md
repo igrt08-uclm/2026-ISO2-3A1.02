@@ -8,7 +8,7 @@
 |---|---|
 | **Component** | C7 Execution and reports · module `c7-reports` · UC10 → 1.0.0, UC09 → 1.1.0 ([agents/components.md](../../agents/components.md)) |
 | **Iteration** | It7 · Milestone 4 · component issue #193 |
-| **Last update** | 29/11/2026, status of the design (#225) and of the dependency on UC14 |
+| **Last update** | 29/11/2026, status of the sub-issues after #255, #256, #266 and #268 |
 
 ## Decisions that apply
 - D-011 – Only UC10 and UC09 are modelled in It7 (AN-C7 D56).
@@ -43,10 +43,11 @@
 ## Sub-issues
 | Issue | Branch | Status |
 |---|---|---|
-| #195 UC10 – Client (C7 v1.0.0) | `feature/UC10-client` | code, tests (TC10C-04 to 40) and automated verification done on 29/11; manual check and merge pending |
-| #196 UC10 – Server (C7 v1.0.0) | `feature/UC10-server` | code, tests (TC10S-01 to 49, TC10C-01 to 03) and verification done on 29/11; pull request pending |
+| #195 UC10 – Client (C7 v1.0.0) | `feature/UC10-client` | merged in #256, manual check passed (comment in #256); tests TC10C-04 to 47 (the last ones in #268) |
+| #196 UC10 – Server (C7 v1.0.0) | `feature/UC10-server` | merged in #255; tests TC10S-01 to 55 (the last ones in #268) and TC10C-01 to 03 |
 | #198 UC09 – Client (C7 v1.1.0) | `feature/UC09-client` | open |
-| #199 UC09 – Server (C7 v1.1.0) | `feature/UC09-server` | code, tests (TC09S-01 to 62, TC09C-01 to 08) and verification done on 29/11; pull request pending |
+| #199 UC09 – Server (C7 v1.1.0) | `feature/UC09-server` | merged in #266; tests TC09S-01 to 83 and TC09C-01 to 08 and 80 to 84 (the last ones in #268) |
+| #265 Patch of C7 client (C7 v1.0.1) | `feature/C7-patch-1.0.1` | open: validation before the confirmation and errors joined with `; ` |
 | #193 C7 design (UC10, UC09) | `feature/c7-design` | merged in #225 |
 
 ## Links

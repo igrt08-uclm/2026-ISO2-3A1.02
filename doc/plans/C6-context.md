@@ -48,8 +48,8 @@ Status: *open* · *PR #n open* · *merged in #n* · *deferred (Itn)*.
 |---|---|---|
 | #189 UC01 – Server (C6 v1.0.0) | `feature/UC01-server` | open (implemented on the branch, plan `doc/plans/UC01-server.md`) |
 | #188 UC01 – Client (C6 v1.0.0) | `feature/UC01-client` | open (screen and navigation implemented on the branch, plan `doc/plans/UC01-client.md`) |
-| #192 UC04 – Server (C6 v1.1.0) | `feature/UC04-server` | open |
-| #191 UC04 – Client (C6 v1.1.0) | `feature/UC04-client` | open |
+| #192 UC04 – Server (C6 v1.1.0) | `feature/UC04-server` | open (implemented on the branch, plan `doc/plans/UC04-server.md`) |
+| #191 UC04 – Client (C6 v1.1.0) | `feature/UC04-client` | open (screen and navigation implemented on the branch, plan `doc/plans/UC04-client.md`) |
 | UC03, UC05 (C6 v1.2.0, v1.3.0) | — | deferred (It8, Milestone 5) |
 
 ## Links

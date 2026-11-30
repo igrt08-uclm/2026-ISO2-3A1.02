@@ -13,6 +13,7 @@ import es.uclm.esi.iso2.client.orders.presentation.IU_OrderFollowUp;
 import es.uclm.esi.iso2.client.orders.presentation.IU_OrderProcedure;
 import es.uclm.esi.iso2.client.patients.presentation.IU_ManagePatients;
 import es.uclm.esi.iso2.client.portal.presentation.IU_PatientAppointments;
+import es.uclm.esi.iso2.client.portal.presentation.IU_PatientFeedback;
 import es.uclm.esi.iso2.client.reports.presentation.IU_DiagnosticReports;
 import es.uclm.esi.iso2.client.reports.presentation.IU_RecordExecution;
 import es.uclm.esi.iso2.common.access.contracts.IAuthenticationService;
@@ -37,6 +38,7 @@ import es.uclm.esi.iso2.server.configuration.service.SystemParameterService;
 import es.uclm.esi.iso2.server.orders.service.ClinicalOrderService;
 import es.uclm.esi.iso2.server.patients.service.PatientService;
 import es.uclm.esi.iso2.server.portal.service.PatientAppointmentService;
+import es.uclm.esi.iso2.server.portal.service.PatientFeedbackService;
 import es.uclm.esi.iso2.server.reports.persistence.InMemoryProcedureExecutionRepository;
 import es.uclm.esi.iso2.server.reports.service.DiagnosticReportService;
 import es.uclm.esi.iso2.server.reports.service.ProcedureExecutionService;
@@ -79,6 +81,8 @@ public final class Main {
     private final DailyScheduleService dailyScheduleService = new DailyScheduleService(appointmentRepository,
             patientService, systemParameterService, roleManagementService, auditService);
     private final PatientAppointmentService patientAppointmentService = new PatientAppointmentService(
+            appointmentService, systemParameterService, roleManagementService, auditService);
+    private final PatientFeedbackService patientFeedbackService = new PatientFeedbackService(
             appointmentService, systemParameterService, roleManagementService, auditService);
     /** Shared by UC10, which records the executions, and UC09, which writes their reports. */
     private final InMemoryProcedureExecutionRepository executionRepository = new InMemoryProcedureExecutionRepository();
@@ -132,7 +136,8 @@ public final class Main {
                 () -> showConfigureSystem(user), () -> showManageIntegrations(user), () -> showManagePatients(user),
                 () -> showOrderProcedure(user), () -> showOrderFollowUp(user), () -> showManageAppointments(user),
                 () -> showManageWaitlist(user), () -> showDailySchedule(user), () -> showRecordExecution(user),
-                () -> showPatientAppointments(user), () -> showDiagnosticReports(user)));
+                () -> showPatientAppointments(user), () -> showPatientFeedback(user),
+                () -> showDiagnosticReports(user)));
     }
 
     private void showManageRoles(UserAccount user) {
@@ -201,6 +206,12 @@ public final class Main {
     private void showPatientAppointments(UserAccount user) {
         window.setTitle(APPLICATION_TITLE + " - My appointments");
         show(new IU_PatientAppointments(patientAppointmentService, user.getUsername(), this::confirm,
+                () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
+    }
+
+    private void showPatientFeedback(UserAccount user) {
+        window.setTitle(APPLICATION_TITLE + " - Incident Reports & Satisfaction Surveys");
+        show(new IU_PatientFeedback(patientFeedbackService, user.getUsername(),
                 () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
     }
 

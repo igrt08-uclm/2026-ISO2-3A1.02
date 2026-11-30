@@ -4,10 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import es.uclm.esi.iso2.common.configuration.domain.ImagingStudy;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -48,5 +50,26 @@ class ReportWorkspaceViewTest {
                 () -> assertNull(view.getStudy()),
                 () -> assertNull(view.getReport()),
                 () -> assertNull(view.getAddenda()));
+    }
+
+    @Test
+    @DisplayName("TC09C-84 copies addenda defensively and allows unvalidated values in workspace view")
+    void copiesAddendaDefensivelyAndAllowsUnvalidatedValuesInWorkspaceView() {
+        LocalDateTime now = LocalDateTime.of(2026, 11, 29, 10, 15, 30);
+        Addendum first = new Addendum("ADD-0001", "REP-0001", "p1", now, "First");
+        Addendum second = new Addendum("ADD-0002", "REP-0001", "p1", now, "Second");
+        List<Addendum> mutableAddenda = new ArrayList<>(List.of(first));
+
+        ReportWorkspaceView copied = new ReportWorkspaceView(null, null, null, mutableAddenda);
+        mutableAddenda.add(second);
+        ReportWorkspaceView allNull = new ReportWorkspaceView(null, null, null, null);
+
+        assertAll(
+                () -> assertEquals(List.of(first), copied.getAddenda()),
+                () -> assertThrows(UnsupportedOperationException.class, () -> copied.getAddenda().add(second)),
+                () -> assertNull(allNull.getExecution()),
+                () -> assertNull(allNull.getStudy()),
+                () -> assertNull(allNull.getReport()),
+                () -> assertNull(allNull.getAddenda()));
     }
 }

@@ -94,7 +94,7 @@ class IU_WelcomeDiagnosticReportsTest {
 
     private static IU_Welcome welcome(List<Permission> permissions, Runnable openReports) {
         return new IU_Welcome(PHYSICIAN, () -> { }, null, permissions, null, null, null, null, null, null, null, null,
-                null, () -> { }, () -> { }, openReports);
+                null, () -> { }, () -> { }, null, openReports);
     }
 
     private static List<JButton> buttons(IU_Welcome welcome) {
