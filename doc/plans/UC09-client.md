@@ -13,7 +13,7 @@
 Answered by David Calzado Olmo, 29/11/2026. The answers to Q3 to Q10 cover what the design does not define; Design is
 asked to confirm them in the pull request.
 
-- **Q1 – Versions and `pom.xml` files?** **A:** `client-c7-reports` from `1.0.0` to `1.1.0-SNAPSHOT`; `client-c1-access` from `1.2.11` to `1.2.12-SNAPSHOT`. `pom.xml`, `client/c1-access/pom.xml` and `client/c7-reports/pom.xml` may be changed.
+- **Q1 – Versions and `pom.xml` files?** **A:** `client-c7-reports` from `1.0.0` to `1.1.0-SNAPSHOT`; `client-c1-access` from `1.2.11` to `1.2.12-SNAPSHOT`. `pom.xml`, `client/c1-access/pom.xml` and `client/c7-reports/pom.xml` may be changed. After the merge of #271 it is `1.2.14-SNAPSHOT` (to be confirmed by the Coordinator).
 - **Q2 – Tests and coverage (D-033)?** **A:** The tests wait for the table of cases of Testing (rule 17); `TC09C-01` to `08` are already used in `common`, so the client continues from `TC09C-09`. Until then each step is checked with `mvn -B -ntp verify -Djacoco.skip=true`, and the pull request waits for the tests.
 - **Q3 – How is the screen reached?** **A:** A button <em>Diagnostic reports</em> (Alt+G) in `IU_Welcome`, shown only with `WRITE_REPORTS`. Window title `Radiodiagnostics System - Diagnostic reports`.
 - **Q4 – Formats?** **A:** Dates `dd/MM/yyyy HH:mm`; each addendum `ADD-0001 - mgarcia - dd/MM/yyyy HH:mm: text`.
@@ -76,12 +76,12 @@ Tick each step with the hash of its commit. Steps 1 to 3 are checked with `mvn -
 - [x] The screen has the operations and texts of the design and the button of the welcome screen; the interfaces match the contracts.
 - [x] If a mandatory field is missing, the screen shows the error and nothing is saved (#198): TC09C-26, 27 and 39, with the rules of the server.
 - [ ] Manual check: `mgarcia` writes and saves a report; a second physician (role given to another account in <em>Manage roles</em>) validates it; `mgarcia` adds an addendum.
-- [x] `mvn -B -ntp clean verify` is green (29/11, at d2aa8d9). Lines / branches: `client-c7-reports` 99.6 % / 94.0 %, `client-c1-access` 81.8 % / 87.7 %. Also green merged with `develop` (13fdc75).
+- [x] `mvn -B -ntp clean verify` is green (29/11, at d2aa8d9). Lines / branches: `client-c7-reports` 99.6 % / 94.0 %, `client-c1-access` 81.8 % / 87.7 %. Also green merged with `develop` (13fdc75). Green after merging `b7ef516` (30/11): 1996 tests, `client-c1-access` 81.3 % / 88.1 %.
 - [ ] Outside the agent: links in the wiki, human review of the code and review of the tests.
 
 ## Status
 
 - **In progress:** step 5
-- **Next step:** bring `develop` (`b7ef516`, after #271) into the branch. It conflicts in `client-c1-access/pom.xml`, `Main` and `IU_Welcome`; the resolution takes `client-c1-access` `1.2.14-SNAPSHOT` and adds a 16th callback after the one of UC04, so Testing has to add one `null` in TC09C-43 to 45 first (rule 17). Then the line of #198 in `C7-context.md`, the manual check of David and close the plan
+- **Next step:** manual check of David; review by Testing of the line changed in `IU_WelcomeDiagnosticReportsTest` (one `null` for `onPatientFeedback`, in the merge of `develop`); then close the plan
 - **Open questions:** Design is asked to confirm Q3 to Q9 and to answer Q1 and Q3 to Q6 of section 5 of the [test design](../testing/test-cases/UC09-client-test-design.md)
 - **Last update:** 30/11/2026, David Calzado Olmo
