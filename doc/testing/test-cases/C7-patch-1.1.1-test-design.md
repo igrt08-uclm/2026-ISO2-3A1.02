@@ -1,4 +1,4 @@
-# Test design · C7 client 1.0.1 · Pre-confirmation validation and error separator (#265)
+# Test design · C7 client 1.1.1 · Pre-confirmation validation and error separator (#265)
 
 **Designed by Testing (Adam Gouram) following lesson T.04.** Sources: [#265](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/265) (Design confirmation by Denis Ionescu, 29/11/2026, 20:51), [C7 design error texts](../../plans/C7-design.md#L166-L171), [UC10 client test design](UC10-client-test-design.md), and `IU_RecordExecution` (`client/c7-reports`).
 
@@ -60,7 +60,7 @@ All new methods belong to `IU_RecordExecutionTest` in `client/c7-reports`. Each 
 
 Source for every change below: [#265](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/265) (Denis Ionescu, Design, 29/11/2026, 20:51).
 
-| Existing test | Method | Previous expectation (v1.0.0) → Approved expectation (v1.0.1, #265) |
+| Existing test | Method | Previous expectation (v1.0.0) → Approved expectation (v1.1.1, #265) |
 |---|---|---|
 | TC10C-28 | `IU_RecordExecutionTest.keepsDraftOnSafetyValidation` | Asked confirmation and called `recordExecution` with unchecked safety, receiving server `ValidationException` → Client validates safety before confirmation: no confirm prompt, no `recordExecution` call, status `"⚠ The safety checks must be confirmed"`, draft preserved and *Save execution* enabled. |
 | TC10C-29 | `IU_RecordExecutionTest.showsAllValidationErrorsAndPreservesDraft` | Asked confirmation, called `recordExecution`, and displayed both errors joined with `" "` → Client validates missing contrast substance and missing incident description before confirmation: no confirm prompt, no `recordExecution` call, status starts with `"⚠ "` and joins `"The contrast substance is required"` and `"The incident description is required"` with `"; "`, draft preserved and *Save execution* enabled. |
