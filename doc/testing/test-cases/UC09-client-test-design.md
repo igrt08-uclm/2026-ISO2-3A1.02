@@ -113,7 +113,7 @@ prompts and visible Swing state.
 | TC09C-24 | Save draft | Open `E1`, check `A1-IMG-1` and `A1-IMG-3`, type `"  Normal chest  "` and `"  No acute findings  "`, click `Save draft` | No confirmation prompt. Calls `saveDraft(p1, "E1", "Normal chest", "No acute findings", ["A1-IMG-1", "A1-IMG-3"])`, reloads both lists, re-opens `E1` and shows `Report REP-0001 saved as draft.`. | V199, U, Plan Q7/Q9/Behaviour, #198 | `savesDraftWithSelectedImagesTrimmingSpacesAndReloads` |
 | TC09C-25 | Save draft | Open `E2` with `study == null` and linked `["A2-IMG-1"]`, uncheck `A2-IMG-1`, click `Save draft` | Calls `saveDraft` with empty `imageReferences` (`[]`), reloads both lists, re-opens `E2` and shows draft saved confirmation. | V199, Plan Q7/Q8 | `savesDraftWithoutImagesWhenRisPacsUnavailable` |
 | TC09C-26 | Save draft | Edit draft on `E1`; `saveDraft` throws `ValidationException("The findings are required")` | Shows `The findings are required`, no reload, keeps typed text and enabled `Save draft`. | Plan Q7/Behaviour, C7 rule R5, #198 | `keepsTypedDraftOnSingleValidationError` |
-| TC09C-27 | Save draft | Edit draft on `E1`; `saveDraft` throws `ValidationException(["The findings are required", "The impression is required"])` | Shows `The findings are required; The impression is required`, no reload, keeps typed text. | Plan Q7/Q10, #265, C7 rule R5, #198 | `joinsMultipleValidationErrorsWithSemicolonAndPreservesDraft` |
+| TC09C-27 | Save draft | Edit draft on `E1`; `saveDraft` throws `ValidationException(["The findings are required", "The impression is required"])` | Shows `The findings are required; The impression is required`, no reload, keeps typed text. | Plan Q7, Plan Q10, confirmed by Design in #265, C7 rule R5, #198 | `joinsMultipleValidationErrorsWithSemicolonAndPreservesDraft` |
 | TC09C-28 | Save draft | `saveDraft` throws `AccessDeniedException` | Clears and disables lists and workspace, `Back` enabled, shows denial message; no reload. | V200, U, Plan Behaviour | `showsAccessDeniedOnSaveDraft` |
 | TC09C-29 | Save draft | `saveDraft` throws `IllegalStateException("Offline")` | Shows `The report could not be saved: Offline`; no reload. | Plan Q5, Behaviour | `showsUnexpectedErrorOnSaveDraft` |
 | TC09C-30 | Reload | `saveDraft` succeeds; post-save `openReport` throws `ValidationException` | `saveDraft` and reload called; workspace empty and disabled; shows `Action completed, but the lists could not be refreshed.`. | V200, Plan Behaviour | `reportsReloadFailureAfterSaveDraft` |
@@ -143,12 +143,12 @@ prompts and visible Swing state.
   Current behaviour (David, 29/11), not asserted until Design confirms it: if the reload is denied, the denial message
   replaces the confirmation message, both lists and the workspace are emptied and everything is disabled except `Back`,
   while the write remains completed.
-- **Q2 (Design).** Plan answers **Q3–Q10** (Welcome button label/mnemonic/window title, date and addendum formats,
+- **Q2 (Design).** Plan answers **Q3–Q9** (Welcome button label/mnemonic/window title, date and addendum formats,
   unexpected error prefixes, loading both lists on open and author/review mode rule, post-action state, RIS/PACS
-  unavailable linked-images handling, trimming of findings/impression/addendum, and `"; "` multi-error separator in
-  #265) were filled in by Implementation (David, 29/11) and are pending Design confirmation in the pull request. Note
-  in particular that Plan Q9 trims findings, impression and addendum on the client, whereas `DiagnosticReportService`
-  does not trim (see `UC09-server-test-design.md` §5).
+  unavailable linked-images handling, and trimming of findings/impression/addendum) were filled in by Implementation
+  (David, 29/11) and are pending Design confirmation in the pull request. Note in particular that Plan Q9 trims
+  findings, impression and addendum on the client; `DiagnosticReportService` does not trim; confirmed by Design (P4,
+  Q11 of `doc/plans/UC09-server.md`, #266).
 - **Q3 (Design).** When `saveDraft` or `addAddendum` succeeds while RIS/PACS is unavailable (`study == null`), should
   the RIS/PACS warning be shown alongside the confirmation message or be replaced by it? Neither V199–200 nor Plan
   Q7–Q8 specifies the combination.
