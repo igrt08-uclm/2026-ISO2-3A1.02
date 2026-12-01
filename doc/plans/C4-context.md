@@ -8,7 +8,7 @@
 |---|---|
 | **Component** | C4 Clinical orders · module `c4-orders` · UC06 → 1.0.0, UC07 → 1.1.0, UC08 → 1.2.0 ([agents/components.md](../../agents/components.md)) |
 | **Iteration** | It4 · Milestone 3 · component issue #65 |
-| **Last update** | 24/11/2026, David, pull request #213 (this proposal) |
+| **Last update** | 01/12/2026, C4 1.1.2 patch #320 (follow-up read for UC05); implementation done, tests pending |
 
 ## Decisions that apply
 - D-013 – Order by dependencies: UC08 goes to It9, after C5.
@@ -27,17 +27,18 @@
 | `orderDiagnosticProcedure`, `getOrder`, `getOrdersOfPatient` | Active patient (UC12), active test type and configured priority (UC17); `ORDER_PROCEDURES`; audited (UC19). |
 | `orderFollowUp` | Indication, justification, interval in months; only eligible test types; needs of 12 months (D-040). |
 | `getPendingSchedulingNeeds`, `markSchedulingNeedBooked`, `markSchedulingNeedPending` | For C5, also with `MANAGE_APPOINTMENTS`; `Appointment` stores `needId` (D-023). |
+| `getOpenFollowUpSchedules` | C4 1.1.2, for UC05: own follow-up orders with their open needs; `PATIENT` and `USE_PATIENT_PORTAL`; no appointment is read (D70, D73). |
 | `getOrderStatus`, `getExecutionSchedule` | UC08, deferred to It9 (D-013, D-023). |
 | Uses `IPatientService.getPatient`, `ISystemParameterService.getTestType`, `getPriorities` | Provided by C3 and C2 (D-023). |
 
 ## Approved design (`doc/design/`, last change 2161422)
 | Side | Classes | File |
 |---|---|---|
-| common | `ClinicalOrder` (abstract), `DiagnosticOrder`, `FollowUpOrder`, `SchedulingNeed`, `SchedulingNeedStatus`, `IClinicalOrderService` | `common/C4-common.puml` |
-| server | `ClinicalOrderService`, `IClinicalOrderRepository`, `ISchedulingNeedRepository`, `InMemoryClinicalOrderRepository`, `InMemorySchedulingNeedRepository` | `C4-server-design.puml` |
+| common | `ClinicalOrder` (abstract), `DiagnosticOrder`, `FollowUpOrder`, `SchedulingNeed`, `SchedulingNeedStatus`, `OpenFollowUpSchedule`, `IClinicalOrderService`, `IPatientFollowUpReadService` | `common/C4-common.puml` |
+| server | `ClinicalOrderService`, `PatientFollowUpReadService`, `IClinicalOrderRepository`, `ISchedulingNeedRepository`, `InMemoryClinicalOrderRepository`, `InMemorySchedulingNeedRepository` | `C4-server-design.puml` |
 | client | `IU_OrderProcedure`, `IU_OrderFollowUp` | `C4-client-design.puml` |
 
-## Sub-issues
+## Sub-issues and patches
 | Issue | Branch | Status |
 |---|---|---|
 | #68 UC06 – Server (C4 v1.0.0) | `feature/UC06-server` | merged in #202 (tests: #222) |
@@ -46,8 +47,10 @@
 | #70 UC07 – Client (C4 v1.1.0) | `feature/UC07-client` | merged in #207 |
 | #74, #73 UC08 – Server, Client (C4 v1.2.0) | — | deferred (It9, Milestone 6) |
 | #178 Record the physician who asked for an order (AN-C4 D31) | — | open |
+| #320 Patch C4 1.1.2 – follow-up read for UC05 | `feature/C4-patch-1.1.2` | implementation done; tests by Adam pending; PR not opened |
 
 ## Links
+- Patch: #320 · plan [C4-patch-1.1.2.md](C4-patch-1.1.2.md) · UC05: #277
 - Use case issues: #66 (UC06), #69 (UC07), #72 (UC08) · analysis: [doc/AN-C4-DECISIONS.md](../AN-C4-DECISIONS.md),
   `doc/analysis/UC06-order-procedure-sequence.puml`, `UC07-order-followup-sequence.puml` · use cases: `doc/use-cases/C4-use-cases.puml`
 
@@ -56,3 +59,4 @@
   agents/components.md say C4 1.0.0, 1.1.0 and 1.2.0 (D-032). DECISIONS.md wins: #65 needs updating (its owner decides).
 - AN-C4 D29 is still *To confirm* in `doc/AN-C4-DECISIONS.md`, but its patch of C1 is merged (#173, #180).
 - #67, #68, #70 and #71 are closed, but *Implementation* and *Testing* are not ticked in their RADIT checklist.
+- The C4 common design already contains `CANCELLED` from #301, but the Java enum does not yet. The #320 filter includes only `PENDING` and `BOOKED`, so it will exclude `CANCELLED` without another change when #301 adds it.

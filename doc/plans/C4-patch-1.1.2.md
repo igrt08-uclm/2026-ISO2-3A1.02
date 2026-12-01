@@ -117,10 +117,10 @@ Tick each step with the hash of its commit (green `mvn -B verify`).
   Build green. Commit. — `40e7152`
 - [x] **3. C4 repository and service.** Add `findByOrderId`; implement the permission/role check, linked-patient
   resolution, D73 filter and mapping to `OpenFollowUpSchedule`. Build green. Commit. — `8b8af19`
-- [ ] **4. Versions.** `common` `1.18.0-SNAPSHOT`; `server-c4-orders` `1.1.2-SNAPSHOT`; update the managed versions
-  in the parent pom. Build green. Commit.
+- [x] **4. Versions.** `common` `1.18.0-SNAPSHOT`; `server-c4-orders` `1.1.2-SNAPSHOT`; update the managed versions
+  in the parent pom. Build green. Commit. — `f19f876`
 - [ ] **5. Context, plan status and handoff to Adam.** Update `C4-context.md`, tick the steps and write the handoff.
-  Build green. Commit.
+  Build green. Commit. — in progress
 
 ## Verification
 
@@ -132,7 +132,7 @@ Tick each step with the hash of its commit (green `mvn -B verify`).
 
 ## Status
 
-- **In progress:** nothing.
-- **Next step:** wait for the member's explicit “yes” to this plan; then start step 1.
+- **In progress:** step 5 (context and handoff); the production code is complete.
+- **Next step:** commit step 5, hand the branch to Adam for the test design and tests, and push/open the pull request only when the member asks (rule 8).
 - **Open questions:** none. The C4 owner approves the contract in the pull request (D-036).
 - **Last update:** 01/12/2026, Ignacio.
