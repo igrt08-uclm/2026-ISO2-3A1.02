@@ -111,8 +111,8 @@ flowchart LR
 
 Tick each step with the hash of its commit (green `mvn -B verify`).
 
-- [ ] **1. C4 design sources and previews.** Add the contract, view, service and `findByOrderId` to the C4 PlantUML
-  sources; regenerate the C4 server PNG. Build green. Commit.
+- [x] **1. C4 design sources and previews.** Add the contract, view, service and `findByOrderId` to the C4 PlantUML
+  sources; regenerate the C4 server PNG. Build green. Commit. — `7c82c77`
 - [ ] **2. Common contract and view.** Create `OpenFollowUpSchedule` and `IPatientFollowUpReadService` with Javadoc.
   Build green. Commit.
 - [ ] **3. C4 repository and service.** Add `findByOrderId`; implement the permission/role check, linked-patient
