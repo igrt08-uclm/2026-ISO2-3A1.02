@@ -69,7 +69,7 @@ Difficulty and lessons learned:
 | Item | Type |
 |---|---|
 | #300, #301, #302 and #320 | Perfective |
-| The duplicated block of C6, after UC03 and UC05 (#325 is closed: it needs to be reopened or a new issue) | Preventive |
+| The duplicated block of C6, after UC03 and UC05 (#325) | Preventive |
 | Long and complex methods and repeated methods of section 9 (no issue yet) | Preventive |
 | User manual | Documentation |
 
