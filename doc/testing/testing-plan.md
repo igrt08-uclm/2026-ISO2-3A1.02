@@ -50,7 +50,7 @@ This plan defines the test strategy, coverage criteria, environment, deliverable
 |---|---|
 | [DECISIONS.md](../../DECISIONS.md) | **D-001** (branch protection & PR review), **D-014 / D-032 / D-036** (SemVer, component submodules & patches), **D-016 / D-027 / D-030 / D-031** (architecture, Swing, in-memory data, simulators & assumptions), **D-025** (Spec-Driven Development), **D-028** (It11 delivery & schedule), **D-029** (ISO/IEC 25010 critical attributes), **D-033** (80 % line / 70 % branch coverage gate), **D-034** (S.04.01 tests, Javadoc, reference repo), **D-038** (coordinator PR approval), **D-043** (token usage), **D-044** (requirements traceability matrix), **D-048** (PR links, shared docs & Implementation↔Testing handoff). |
 | [AGENTS.md](../../AGENTS.md) | **Rule 17** (tests as in S.04.01; never alter expected values to pass), **Rule 19** (token counting), **Rule 20** (traceability matrix), *Decision ownership*, and *Cross-agent handoff*. |
-| Repository docs | [agents/components.md](../../agents/components.md), [agents/architecture.md](../../agents/architecture.md), [agents/token-efficiency.md](../../agents/token-efficiency.md), [doc/maintenance-plan.md](../maintenance-plan.md), [doc/testing/defects-C1-C3.md](defects-C1-C3.md), [doc/testing/test-cases/README.md](test-cases/README.md). |
+| Repository docs | [doc/guidelines.md](../guidelines.md) (section *T4. Testing*), [agents/components.md](../../agents/components.md), [agents/architecture.md](../../agents/architecture.md), [agents/token-efficiency.md](../../agents/token-efficiency.md), [doc/maintenance-plan.md](../maintenance-plan.md), [doc/testing/defects-C1-C3.md](defects-C1-C3.md), [doc/testing/test-cases/README.md](test-cases/README.md). |
 | Course lessons | **T.04** (*Testing Management*: equivalence classes, boundary values, error guessing, each-use/pairwise combinations, decision, condition/decision, MC/DC), **S.04.01** (*JUnit test design & implementation*), **S.04.02** (*Maven Surefire & JaCoCo test reports*). |
 | Project wiki | *Test-Reports*, *Testing-Part* (T2), *Planification*, *Traceability-and-releases*, *Requirements-traceability-matrix*, *Iterations*, *Errors-and-lessons-learned*, *Working-with-AI*, *Team-and-roles*, *Meeting-6*, *Meeting-10*. |
 
@@ -58,26 +58,26 @@ This plan defines the test strategy, coverage criteria, environment, deliverable
 
 ## 3. Test items
 
-Every Maven module in the multi-module project is a test item. Versions below reflect `pom.xml` on `develop` after PR [#306](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/306) (30/11/2026; [AGENTS.md](../../AGENTS.md) rule 11: Git / `pom.xml` is the truth), alongside [agents/components.md](../../agents/components.md).
+Every Maven module in the multi-module project is a test item. Versions below reflect `pom.xml` as of release `v0.7.0` (PR [#311](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/311), 30/11/2026; [AGENTS.md](../../AGENTS.md) rule 11: Git / `pom.xml` is the truth), alongside [agents/components.md](../../agents/components.md).
 
 | Component | Maven module path | `artifactId` | Current version (`pom.xml`) | Scope / Status |
 |---|---|---|---|---|
-| Parent | `.` | `radiodiagnostics` | `0.5.0` *(release `v0.6.0` on `main`)* | Parent POM, dependency & plugin management |
-| Shared | `common` | `common` | `1.17.0-SNAPSHOT` | Shared contracts, DTOs, exceptions, domain classes |
-| **C1** Access & security | `server/c1-access` | `server-c1-access` | `1.2.5-SNAPSHOT` | UC22, UC19, UC18 + patches 1.2.1–1.2.5 |
-| | `client/c1-access` | `client-c1-access` | `1.2.14-SNAPSHOT` | `Main`, `IU_Login`, `IU_Welcome`, `IU_Audit`, `IU_ManageRoles` |
-| **C2** Configuration & integrations | `server/c2-configuration` | `server-c2-configuration` | `1.1.3-SNAPSHOT` | UC17, UC20 + patches 1.1.1–1.1.3 |
+| Parent | `.` | `radiodiagnostics` | `0.7.0` *(release `v0.7.0` on `main`)* | Parent POM, dependency & plugin management |
+| Shared | `common` | `common` | `1.17.0` | Shared contracts, DTOs, exceptions, domain classes |
+| **C1** Access & security | `server/c1-access` | `server-c1-access` | `1.2.5` | UC22, UC19, UC18 + patches 1.2.1–1.2.5 |
+| | `client/c1-access` | `client-c1-access` | `1.2.14` | `Main`, `IU_Login`, `IU_Welcome`, `IU_Audit`, `IU_ManageRoles` |
+| **C2** Configuration & integrations | `server/c2-configuration` | `server-c2-configuration` | `1.1.3` | UC17, UC20 + patches 1.1.1–1.1.3 |
 | | `client/c2-configuration` | `client-c2-configuration` | `1.1.2` | `IU_ConfigureParameters`, `IU_ManageIntegrations` |
-| **C3** Patients | `server/c3-patients` | `server-c3-patients` | `1.0.2-SNAPSHOT` | UC12 (register, modify) + patches 1.0.1–1.0.2 *(discharge in It8)* |
+| **C3** Patients | `server/c3-patients` | `server-c3-patients` | `1.0.2` | UC12 (register, modify) + patches 1.0.1–1.0.2 *(discharge in It8)* |
 | | `client/c3-patients` | `client-c3-patients` | `1.0.0` | `IU_ManagePatients` |
-| **C4** Clinical orders | `server/c4-orders` | `server-c4-orders` | `1.1.1-SNAPSHOT` | UC06, UC07 + patch 1.1.1 *(UC08 in It9)* |
+| **C4** Clinical orders | `server/c4-orders` | `server-c4-orders` | `1.1.1` | UC06, UC07 + patch 1.1.1 *(UC08 in It9)* |
 | | `client/c4-orders` | `client-c4-orders` | `1.1.0` | `IU_OrderProcedure`, `IU_OrderFollowUp` |
-| **C5** Appointment planning | `server/c5-appointments` | `server-c5-appointments` | `1.2.1-SNAPSHOT` | UC13, UC15, UC14 + patch 1.2.1 |
+| **C5** Appointment planning | `server/c5-appointments` | `server-c5-appointments` | `1.2.1` | UC13, UC15, UC14 + patch 1.2.1 |
 | | `client/c5-appointments` | `client-c5-appointments` | `1.2.0` | `IU_ManageAppointments`, `IU_ManageWaitlist`, `IU_DailySchedule` |
-| **C6** Patient portal | `server/c6-portal` | `server-c6-portal` | `1.1.0-SNAPSHOT` | UC01, UC04 *(UC03, UC05 in It8)* |
-| | `client/c6-portal` | `client-c6-portal` | `1.1.0-SNAPSHOT` | `IU_PatientAppointments`, `IU_PatientFeedback` |
-| **C7** Execution & reports | `server/c7-reports` | `server-c7-reports` | `1.1.0-SNAPSHOT` | UC10, UC09 |
-| | `client/c7-reports` | `client-c7-reports` | `1.1.1-SNAPSHOT` | `IU_RecordExecution`, `IU_DiagnosticReports` + patch #265 |
+| **C6** Patient portal | `server/c6-portal` | `server-c6-portal` | `1.1.0` | UC01, UC04 *(UC03, UC05 in It8)* |
+| | `client/c6-portal` | `client-c6-portal` | `1.1.0` | `IU_PatientAppointments`, `IU_PatientFeedback` |
+| **C7** Execution & reports | `server/c7-reports` | `server-c7-reports` | `1.1.0` | UC10, UC09 |
+| | `client/c7-reports` | `client-c7-reports` | `1.1.1` | `IU_RecordExecution`, `IU_DiagnosticReports` + patch #265 |
 | **C8** Notifications | `server/c8-notifications`, `client/c8-notifications` | `server-c8-notifications`, `client-c8-notifications` | *Planned (`1.0.0`, It9)* | UC02 |
 | **C9** Statistics | `server/c9-statistics`, `client/c9-statistics` | `server-c9-statistics`, `client-c9-statistics` | *Planned (`1.0.0`–`1.2.0`, It10)* | UC11, UC16, UC21 |
 
@@ -85,22 +85,29 @@ Every Maven module in the multi-module project is a test item. Versions below re
 
 ## 4. Approach
 
-### Test levels
+### Test levels ([doc/guidelines.md](../guidelines.md), *T4. Testing*)
 
-1. **Server & `common` unit tests:** JUnit 6 (`org.junit.jupiter`) tests for every service, repository, simulator, and domain class. Cross-component dependencies (`IRoleManagementService`, `IAuditRecorder`, `ISystemParameterService`, `IPatientService`, `IAppointmentService`, etc.) are isolated with hand-written fakes and injectable `Clock` instances — no external mocking library is added ([AGENTS.md](../../AGENTS.md) rule 6).
-2. **Service integration tests (C1):** In-memory wiring tests in `server/c1-access` (`AuthenticationServiceIntegrationTest`, `AuditServiceIntegrationTest`, `RoleManagementServiceIntegrationTest`, `RoleManagementServiceHasPermissionIntegrationTest`) verifying real repositories and simulators together.
-3. **Client headless Swing tests:** JUnit 6 tests exercising Swing panels (`IU_*`) and `IU_Welcome` navigation callbacks headless on the Event Dispatch Thread (EDT), using fake service implementations and injectable confirmation callbacks.
-4. **Manual GUI tests:** Executed by Testing in the running desktop application (`Main`) for every client screen before merging its PR (E-27). Manual tests verify native `JOptionPane` dialogs, window titles, layout clipping (e.g., F-09 in [defects-C1-C3.md](defects-C1-C3.md)), keyboard mnemonics, and end-to-end wiring against real server services. Results are recorded as a PR comment.
-5. **Automated regression in CI:** GitHub Actions (`.github/workflows/maven.yml`) runs `mvn -B verify` across the entire multi-module reactor on every push and pull request targeting `main` or `develop`.
+Following [doc/guidelines.md](../guidelines.md) (*T4. Testing*), testing looks for failures (passing tests do not prove that there are none) and is organised into four levels mapped to our project as follows:
 
-### Test design techniques (T.04, S.04.01, D-034)
+| T4 level | Equivalent in our project | Scope and implementation |
+|---|---|---|
+| **Unit** | **Server & `common` unit tests** and **client headless Swing tests** | JUnit 6 (`org.junit.jupiter`) tests for every service, repository, simulator, and domain class, isolating cross-component dependencies (`IRoleManagementService`, `IAuditRecorder`, `ISystemParameterService`, `IPatientService`, `IAppointmentService`, etc.) with hand-written fakes and injectable `Clock` instances — no external mocking library is added ([AGENTS.md](../../AGENTS.md) rule 6). On the client side, JUnit 6 tests exercise Swing panels (`IU_*`) and `IU_Welcome` navigation callbacks headless on the Event Dispatch Thread (EDT) using fake service implementations and injectable confirmation callbacks. |
+| **Integration** | **Service integration tests (C1)** | In-memory wiring tests in `server/c1-access` (`AuthenticationServiceIntegrationTest`, `AuditServiceIntegrationTest`, `RoleManagementServiceIntegrationTest`, `RoleManagementServiceHasPermissionIntegrationTest`) verifying real repositories and simulators together. Other server components currently have no separate automated integration suite; their cross-component wiring is verified in `Main` during manual GUI testing. |
+| **System** | **Manual GUI tests** | Executed by Testing in the running desktop application (`Main`) for every client screen before merging its PR (E-27). Manual tests verify native `JOptionPane` dialogs, window titles, layout clipping (e.g., F-09 in [defects-C1-C3.md](defects-C1-C3.md)), keyboard mnemonics, and end-to-end client–server wiring against real in-memory server services. Results are recorded as a PR comment. |
+| **Acceptance** | **No dedicated automated or customer acceptance suite** | No separate acceptance test suite or formal SESCAM customer acceptance session is performed in this academic project ([DECISIONS.md](../../DECISIONS.md) D-031). Issue acceptance criteria are checked manually during PR review and manual GUI verification (cf. [doc/maintenance-plan.md](../maintenance-plan.md#4-process) §4, where manual acceptance checks are *Proposed*). |
 
-Every use case and patch has a written test design in `doc/testing/test-cases/` following lesson **T.04** (*Testing Management*):
+### Regression and maintenance testing
 
-- **Black-box design:** Identification of input parameters, valid and invalid **equivalence classes**, **boundary values**, and **error guessing** (*conjeture*).
+Regression testing follows [doc/maintenance-plan.md](../maintenance-plan.md#regression) (section 4, *Regression*) and [doc/guidelines.md](../guidelines.md) (*T4. Testing*): after every change, the entire multi-module suite runs locally (`mvn -B -ntp clean verify`) and in CI (`mvn -B verify` via [.github/workflows/maven.yml](../../.github/workflows/maven.yml)) so that no red build is merged, fixed defects keep a reproducing test, and `common` changes are verified across all dependent components. Maintenance fixes follow the **tests-first** rule ([DECISIONS.md](../../DECISIONS.md) D-034, D-048; [doc/maintenance-plan.md](../maintenance-plan.md#4-process) §4): Testing adds or updates the failing tests from the specification before Implementation modifies production code.
+
+### Test design techniques (T.04, S.04.01, D-034, [doc/guidelines.md](../guidelines.md))
+
+Every use case and patch has a written test design in `doc/testing/test-cases/` following lesson **T.04** (*Testing Management*) and [doc/guidelines.md](../guidelines.md) (*T4. Testing*):
+
+- **Black-box design:** Identification of input parameters, valid and invalid **equivalence classes**, **boundary values**, and **error guessing** (*conjeture*); exceptions are outputs too.
 - **Combinatorial reduction:** Combination of parameter values using **each use** or **pairwise** testing, recording the theoretical maximum number of test cases.
 - **White-box / structural coverage:** Analysis of **decision**, **condition/decision**, and **MC/DC** (Modified Condition/Decision Coverage) on critical guards and validation rules, reinforced by the automated JaCoCo line/branch gate (D-033).
-- **Traceable test cases:** Each case has an ID (`TCxxS-nn` / `TCxxC-nn`), inputs, preconditions, expected result sourced from requirements/Design, and the exact JUnit method that checks it.
+- **Traceable test cases:** Following [doc/guidelines.md](../guidelines.md) (*T4. Testing*), every test case defines **inputs**, **preconditions**, **expected result**, and **postconditions**. The expected result always comes from the **specification** (approved requirements, contracts, and Design), never from the code ([AGENTS.md](../../AGENTS.md) rule 17). Each case in `doc/testing/test-cases/` carries an ID (`TCxxS-nn` / `TCxxC-nn`) and the exact JUnit method that checks it.
 
 ### Test-first workflow for patches and defect fixes (D-048)
 
@@ -191,6 +198,7 @@ Testing resumes when:
 | **Test framework** | JUnit Jupiter `6.1.3` (`org.junit.jupiter`, never JUnit 4) | [pom.xml](../../pom.xml), D-034 |
 | **Code coverage** | `jacoco-maven-plugin` `0.8.14` (`prepare-agent`, `report`, `check`: 80 % lines, 70 % branches) | [pom.xml](../../pom.xml), D-033 |
 | **Test reports** | `maven-surefire-report-plugin` `3.2.5` (`report-only`), `maven-site-plugin` `3.12.1`, `maven-project-info-reports-plugin` `3.5.0` | [pom.xml](../../pom.xml) |
+| **Maintenance report (`maintenance` profile)** | `maven-pmd-plugin` `3.28.0` (`pmd`, `cpd` → `target/pmd.xml`, `target/cpd.xml`), `spotbugs-maven-plugin` `4.9.8.2` (`spotbugs` with `spotbugs-exclude.xml` → `target/spotbugsXml.xml`); report only, never fails the build | [pom.xml](../../pom.xml), [AGENTS.md](../../AGENTS.md) rule 24, [doc/maintenance-plan.md](../maintenance-plan.md#10-automatic-report-and-clean-code-corrections) (§10) |
 | **CI** | GitHub Actions (`ubuntu-latest`, `actions/checkout@v7`, `actions/setup-java@v6` with Maven cache) | [.github/workflows/maven.yml](../../.github/workflows/maven.yml) |
 | **Headless Linux GUI requirement** | JDK 21 plus `fontconfig` and system fonts for Swing tests | [AGENTS.md](../../AGENTS.md) (*Cross-agent handoff* #5) |
 
@@ -199,6 +207,7 @@ Testing resumes when:
 - **Local verification (mandatory after switching branches, E-24):** `mvn -B -ntp clean verify`
 - **CI build and test gate:** `mvn -B verify`
 - **Generate Surefire and JaCoCo HTML reports (S.04.02):** `mvn -B -ntp clean verify site`
+- **Maintenance report (PMD, CPD, SpotBugs with `spotbugs-exclude.xml`; report only, never fails the build — [pom.xml](../../pom.xml), [AGENTS.md](../../AGENTS.md) rule 24, [doc/maintenance-plan.md](../maintenance-plan.md#10-automatic-report-and-clean-code-corrections) §10):** `mvn -B -ntp -Pmaintenance clean verify`
 - **Forbidden flag:** Never use `mvn -q`, as it hides which coverage rule failed and the count of tests executed (D-045, E-14).
 
 ---
@@ -233,7 +242,7 @@ Dates follow the revised calendar approved in [Meeting 6](https://github.com/igr
 | **It4** | Milestone 3 | C4 Clinical orders | UC06, UC07 (+ C1/C2/C3 patches) | 22/11/2026 | Done (**25/11/2026**, E-21) | `v0.4.0` |
 | **It5** | Milestone 3 | C5 Appointment planning | UC13, UC15, UC14 | 22/11/2026 | Done (**26/11/2026**, E-21) | `v0.5.0` |
 | **It6** | Milestone 4 | C6 Patient portal (part 1) | UC01, UC04 (+ C1/C2/C4/C5 patches) | 29/11/2026 | Done (**30/11/2026**, E-28) | `v0.6.0` |
-| **It7** | Milestone 4 | C7 Execution & reports | UC10, UC09 (+ C7 1.1.1 #306) | 29/11/2026 | Tests merged; `v0.7.0` release pending | `v0.7.0` *(pending)* |
+| **It7** | Milestone 4 | C7 Execution & reports | UC10, UC09 (+ C7 1.1.1 #306) | 29/11/2026 | Done (**30/11/2026**, tag `v0.7.0`) | `v0.7.0` |
 | **It8** | Milestone 5 | C6 (part 2) & C3 discharge | UC03, UC05, UC12 (discharge) | 06/12/2026 | Planned | `v0.8.0` |
 | **It9** | Milestone 6 | C8 Notifications & C4 tracking | UC02, UC08 | 06/12/2026 | Planned | `v0.9.0` |
 | **It10** | Milestone 7 | C9 Statistics | UC11, UC16, UC21 | 09/12/2026 | Planned | `v0.10.0` |
@@ -308,9 +317,9 @@ After PR [#306](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/306) (`feat
 | **C5 patch 1.2.1** | [C5-patch-1.2.1](test-cases/C5-patch-1.2.1-test-design.md) | `AppointmentServiceTest`, `AppointmentModelTest` | Included in C5 `server` & `common` | N/A (server) | Released (`v0.6.0`) |
 | **UC01** (C6) | [UC01-server](test-cases/UC01-server-test-design.md), [UC01-client](test-cases/UC01-client-test-design.md) | `PatientAppointmentServiceTest`, `PatientAppointmentDomainTest` (3), `IU_PatientAppointmentsTest` (34) | Included in C6 (`server`: 91, `client`: 62) | PR [#264](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/264) | Released (`v0.6.0`) |
 | **UC04** (C6) | [UC04-server](test-cases/UC04-server-test-design.md), [UC04-client](test-cases/UC04-client-test-design.md) | `PatientFeedbackServiceTest`, `InMemoryIncidentReportRepositoryTest`, `InMemorySatisfactionSurveyRepositoryTest`, `PatientFeedbackDomainTest` (4), `IU_PatientFeedbackTest` (28), `IU_WelcomePatientFeedbackTest` (4) | Included in C6 | PR [#271](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/271) | Released (`v0.6.0`) |
-| **UC10** (C7) | [UC10-server](test-cases/UC10-server-test-design.md), [UC10-client](test-cases/UC10-client-test-design.md) | `ProcedureExecutionServiceTest` (55), `ExecutionFormViewTest` (1), `ProcedureExecutionTest` (2), `IU_RecordExecutionTest` (54 after #306), `IU_WelcomeRecordExecutionTest` (4) | 116 | PR [#256](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/256) (passed 29/11, E-27) | Merged (`v0.7.0` pending) |
-| **UC09** (C7) | [UC09-server](test-cases/UC09-server-test-design.md), [UC09-client](test-cases/UC09-client-test-design.md) | `DiagnosticReportServiceTest` (83), `DiagnosticReportTest` (5), `AddendumTest` (2), `ReportWorkspaceViewTest` (3), `ReportableExecutionViewTest` (2), `ReportStatusTest` (1), `IU_DiagnosticReportsTest` (34), `IU_WelcomeDiagnosticReportsTest` (4) | 134 | PR [#273](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/273) | Merged (`v0.7.0` pending) |
-| **C7 patch 1.1.1** (#265) | [C7-patch-1.1.1](test-cases/C7-patch-1.1.1-test-design.md) | `IU_RecordExecutionTest` (+14 cases, 40 → 54) | +14 (in UC10 client) | PR [#306](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/306) | Merged (`v0.7.0` pending) |
+| **UC10** (C7) | [UC10-server](test-cases/UC10-server-test-design.md), [UC10-client](test-cases/UC10-client-test-design.md) | `ProcedureExecutionServiceTest` (55), `ExecutionFormViewTest` (1), `ProcedureExecutionTest` (2), `IU_RecordExecutionTest` (54 after #306), `IU_WelcomeRecordExecutionTest` (4) | 116 | PR [#256](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/256) (passed 29/11, E-27) | Released (`v0.7.0`) |
+| **UC09** (C7) | [UC09-server](test-cases/UC09-server-test-design.md), [UC09-client](test-cases/UC09-client-test-design.md) | `DiagnosticReportServiceTest` (83), `DiagnosticReportTest` (5), `AddendumTest` (2), `ReportWorkspaceViewTest` (3), `ReportableExecutionViewTest` (2), `ReportStatusTest` (1), `IU_DiagnosticReportsTest` (34), `IU_WelcomeDiagnosticReportsTest` (4) | 134 | PR [#273](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/273) | Released (`v0.7.0`) |
+| **C7 patch 1.1.1** (#265) | [C7-patch-1.1.1](test-cases/C7-patch-1.1.1-test-design.md) | `IU_RecordExecutionTest` (+14 cases, 40 → 54) | +14 (in UC10 client) | PR [#306](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/306) | Released (`v0.7.0`) |
 | **UC03, UC05, UC12 discharge** | *Planned (It8)* | — | 0 | — | Planned (`v0.8.0`) |
 | **UC02, UC08** | *Planned (It9)* | — | 0 | — | Planned (`v0.9.0`) |
 | **UC11, UC16, UC21** | *Planned (It10)* | — | 0 | — | Planned (`v0.10.0`) |
