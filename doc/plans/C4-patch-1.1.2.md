@@ -115,8 +115,8 @@ Tick each step with the hash of its commit (green `mvn -B verify`).
   sources; regenerate the C4 server PNG. Build green. Commit. — `7c82c77`
 - [x] **2. Common contract and view.** Create `OpenFollowUpSchedule` and `IPatientFollowUpReadService` with Javadoc.
   Build green. Commit. — `40e7152`
-- [ ] **3. C4 repository and service.** Add `findByOrderId`; implement the permission/role check, linked-patient
-  resolution, D73 filter and mapping to `OpenFollowUpSchedule`. Build green. Commit.
+- [x] **3. C4 repository and service.** Add `findByOrderId`; implement the permission/role check, linked-patient
+  resolution, D73 filter and mapping to `OpenFollowUpSchedule`. Build green. Commit. — `8b8af19`
 - [ ] **4. Versions.** `common` `1.18.0-SNAPSHOT`; `server-c4-orders` `1.1.2-SNAPSHOT`; update the managed versions
   in the parent pom. Build green. Commit.
 - [ ] **5. Context, plan status and handoff to Adam.** Update `C4-context.md`, tick the steps and write the handoff.
