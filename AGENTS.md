@@ -126,6 +126,10 @@ A question that does not change any file does not need a plan.
     case branch changes only its own plan and test design and, if its component has a context file (D-047), the lines
     of its own sub-issue in `doc/plans/Cn-context.md`. The versions in `agents/` are updated afterwards, in one `docs/`
     pull request.
+24. **Course guidelines and maintenance report.** Before writing code, read [doc/guidelines.md](doc/guidelines.md).
+    Before opening a pull request with code, run `mvn -B -Pmaintenance clean verify` and do not add new duplicated code
+    (`target/cpd.xml`), PMD violations (`target/pmd.xml`) or SpotBugs findings (`target/spotbugsXml.xml`) in the modules
+    you change. Explain any exception in the pull request; a new entry in `spotbugs-exclude.xml` needs the member's "yes".
 
 If two sources disagree, DECISIONS.md wins, then the wiki, then the issues, then the files in `agents/`. Do not
 choose on your own: tell the member.
@@ -195,6 +199,7 @@ To avoid several rounds between agents and the chat (D-048):
 | Code structure, build and tests | [agents/architecture.md](agents/architecture.md) |
 | Components, iterations, versions and dependencies | [agents/components.md](agents/components.md) |
 | Summary of each component (read first in step 1) | `doc/plans/Cn-context.md`, from [doc/plans/CONTEXT-TEMPLATE.md](doc/plans/CONTEXT-TEMPLATE.md) |
+| What the course lessons ask for | [doc/guidelines.md](doc/guidelines.md) |
 | Plan and progress of each sub-issue | [doc/plans/](doc/plans/) |
 | Approved UML models (PlantUML) | [doc/use-cases/](doc/use-cases/), [doc/analysis/](doc/analysis/) and [doc/design/](doc/design/) (official `.puml` sources; `doc/ISO-Project.vpp` retired by D-046) |
 | Requirements (FR table, actors) | Wiki: *Requirements and Use Cases* |
