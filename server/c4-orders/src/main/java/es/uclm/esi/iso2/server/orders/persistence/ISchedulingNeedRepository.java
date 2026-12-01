@@ -21,6 +21,14 @@ public interface ISchedulingNeedRepository {
     List<SchedulingNeed> findPending();
 
     /**
+     * Finds every scheduling need of an order, whatever its status.
+     *
+     * @param orderId the id of the order that generated them
+     * @return the needs of that order, in the order in which they were first saved; empty if there are none
+     */
+    List<SchedulingNeed> findByOrderId(String orderId);
+
+    /**
      * Saves a scheduling need: it is added, or it replaces the one with the same {@code needId}.
      *
      * @param need the scheduling need to save

@@ -113,8 +113,8 @@ Tick each step with the hash of its commit (green `mvn -B verify`).
 
 - [x] **1. C4 design sources and previews.** Add the contract, view, service and `findByOrderId` to the C4 PlantUML
   sources; regenerate the C4 server PNG. Build green. Commit. — `7c82c77`
-- [ ] **2. Common contract and view.** Create `OpenFollowUpSchedule` and `IPatientFollowUpReadService` with Javadoc.
-  Build green. Commit.
+- [x] **2. Common contract and view.** Create `OpenFollowUpSchedule` and `IPatientFollowUpReadService` with Javadoc.
+  Build green. Commit. — `40e7152`
 - [ ] **3. C4 repository and service.** Add `findByOrderId`; implement the permission/role check, linked-patient
   resolution, D73 filter and mapping to `OpenFollowUpSchedule`. Build green. Commit.
 - [ ] **4. Versions.** `common` `1.18.0-SNAPSHOT`; `server-c4-orders` `1.1.2-SNAPSHOT`; update the managed versions
