@@ -5,7 +5,6 @@ import es.uclm.esi.iso2.common.shared.ValidationException;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -19,10 +18,8 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
-import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
@@ -119,21 +116,10 @@ class ParameterGroupPanel<T> extends JPanel {
         this.onAccessDenied = onAccessDenied;
         setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
-        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.setDefaultRenderer(Object.class, new InactiveGreyRenderer());
-        table.getSelectionModel().addListSelectionListener(event -> {
-            if (!event.getValueIsAdjusting()) {
-                showSelected();
-            }
-        });
-        btnNew.setMnemonic('N');
-        btnSave.setMnemonic('S');
-        btnDeactivate.setMnemonic('D');
-        btnNew.addActionListener(event -> startNew());
-        btnSave.addActionListener(event -> save());
-        btnDeactivate.addActionListener(event -> deactivate());
+        ParameterTabSupport.wireControls(table, btnNew, btnSave, btnDeactivate, this::showSelected, this::startNew,
+                this::save, this::deactivate);
 
-        add(buildList(), BorderLayout.CENTER);
+        add(ParameterTabSupport.buildList(table, btnNew), BorderLayout.CENTER);
         add(buildForm(), BorderLayout.EAST);
         load(null);
     }
@@ -262,17 +248,6 @@ class ParameterGroupPanel<T> extends JPanel {
 
     private static String capitalized(String text) {
         return Character.toUpperCase(text.charAt(0)) + text.substring(1);
-    }
-
-    private JPanel buildList() {
-        JPanel panel = new JPanel(new BorderLayout(0, 12));
-        JScrollPane scroll = new JScrollPane(table);
-        scroll.setPreferredSize(new Dimension(380, 220));
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEADING, 0, 0));
-        buttons.add(btnNew);
-        panel.add(scroll, BorderLayout.CENTER);
-        panel.add(buttons, BorderLayout.SOUTH);
-        return panel;
     }
 
     /** Each label right above its field, and the buttons at the bottom right. */
