@@ -40,6 +40,12 @@ Build the project and run all the tests (the same command that CI runs):
 mvn -B verify
 ```
 
+Maintenance report with PMD (including duplicated code) and SpotBugs. It writes `pmd.xml`, `cpd.xml` and `spotbugsXml.xml` in the `target` folder of each module and never fails the build:
+
+```bash
+mvn -Pmaintenance clean verify
+```
+
 Run the application (a Swing desktop window):
 
 ```bash
