@@ -41,7 +41,7 @@ import javax.swing.table.DefaultTableModel;
  * ({@link IClinicalOrderService}, {@link IPatientService} and {@link ISystemParameterService}), never to the server
  * classes. The screen is a {@link JPanel} so that the tests can create it without a display.
  */
-public class IU_OrderFollowUp extends JPanel {
+public final class IU_OrderFollowUp extends JPanel {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final Color OK_COLOR = new Color(0, 128, 0);
     private static final Color ERROR_COLOR = new Color(180, 0, 0);

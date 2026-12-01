@@ -43,7 +43,7 @@ import javax.swing.table.DefaultTableModel;
  * only talks to the contracts of {@code common}, never to the server classes. When the waitlist or the openings are
  * empty it says so instead of showing an empty table.
  */
-public class IU_ManageWaitlist extends JPanel {
+public final class IU_ManageWaitlist extends JPanel {
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter MOMENT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final Color OK_COLOR = new Color(0, 128, 0);
@@ -73,7 +73,7 @@ public class IU_ManageWaitlist extends JPanel {
         }
     };
     private final JTable needTable = new JTable(needModel);
-    private final List<PendingNeedView> needs = new ArrayList<>();
+    private final transient List<PendingNeedView> needs = new ArrayList<>();
 
     private final DefaultTableModel entryModel = new DefaultTableModel(
             new Object[] { "Entry", "Patient", "Tier", "Added" }, 0) {
@@ -85,7 +85,7 @@ public class IU_ManageWaitlist extends JPanel {
         }
     };
     private final JTable entryTable = new JTable(entryModel);
-    private final List<WaitlistEntry> entries = new ArrayList<>();
+    private final transient List<WaitlistEntry> entries = new ArrayList<>();
 
     private final JTextField txtDay = new JTextField(10);
     private final DefaultTableModel openingModel = new DefaultTableModel(
@@ -98,7 +98,7 @@ public class IU_ManageWaitlist extends JPanel {
         }
     };
     private final JTable openingTable = new JTable(openingModel);
-    private final List<TimeSlot> openings = new ArrayList<>();
+    private final transient List<TimeSlot> openings = new ArrayList<>();
 
     /** True while the combos are being filled, so that their events do not ask for the waitlist. */
     private boolean fillingCombos;

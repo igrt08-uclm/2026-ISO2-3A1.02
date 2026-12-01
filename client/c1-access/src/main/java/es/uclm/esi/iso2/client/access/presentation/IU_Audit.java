@@ -32,7 +32,7 @@ import javax.swing.text.DocumentFilter;
 /**
  * Presents the audit log screen for consulting system activity (UC19).
  */
-public class IU_Audit extends JPanel {
+public final class IU_Audit extends JPanel {
     private static final String ALL_ACTIONS = "All actions";
     private static final String[] ACTIONS =
             {ALL_ACTIONS, "LOGIN_OK", "LOGIN_FAILED", "AUDIT_CONSULTED", "AUDIT_ACCESS_DENIED"};

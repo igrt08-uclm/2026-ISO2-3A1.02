@@ -47,7 +47,7 @@ import javax.swing.table.DefaultTableModel;
  * one that is selected in the form below the table. Every operation goes to the server with the username of the
  * requester, and the server checks the permission {@code CONFIGURE_INTEGRATIONS}.
  */
-public class IU_ManageIntegrations extends JPanel {
+public final class IU_ManageIntegrations extends JPanel {
     private static final Color ERROR_COLOR = new Color(0xB00020);
     private static final String ERROR_ICON = "⚠ ";
     private static final Color SUCCESS_COLOR = new Color(0x1B5E20);
