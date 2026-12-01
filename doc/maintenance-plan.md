@@ -1,0 +1,138 @@
+# Maintenance plan (draft)
+
+Draft for issue #308. Nothing here is approved: the points marked *Proposed* need a decision of the team.
+Source of the concepts: lesson T.05 *Maintenance Management*.
+
+## 1. Scope
+The server, client and `common` modules and their documents, after each component is finished and after v1.0.0.
+
+## 2. Types and possible actions
+| Type | Possible actions in this project |
+|---|---|
+| Corrective | Fix the defects found by tests or reviews (for example, those logged in `doc/testing/defects-C1-C3.md`) |
+| Adaptive | *Proposed:* update the Java, Maven and plugin versions; replace the data in memory by a database if the environment requires it (D-030) |
+| Perfective | Patches that add behaviour needed by later use cases: #300, #301, #302 and #320 |
+| Preventive | Remove the duplicated code (#325) and simplify the methods of section 9 |
+
+## 3. Roles (*Proposed*)
+| Role (T.05, slide 29) | Who |
+|---|---|
+| Customer | SESCAM |
+| Requester | Any member, through an issue |
+| Claim manager (accepts or rejects, sets the type) | Coordinator, with Requirements |
+| Planner | Coordinator |
+| Maintenance team | Implementation and Testing, with the owner of the component |
+| Maintenance manager (method and rules) | Coordinator |
+
+## 4. Process
+| Activity | How we do it |
+|---|---|
+| Request | Issue |
+| Impact and cost/benefit analysis | *Proposed:* written in the issue: affected components, contracts, requirements and estimated hours |
+| Understanding and design | Plan in `doc/plans/`; design agreed before the code |
+| Approval of a finished component | Owner of the component (D-036) |
+| Coding and unit tests | Own branch; **tests first**, from the table of cases (D-034): the new or changed tests are written before the fix |
+| Inspection | `mvn -Pmaintenance clean verify` without new findings (rule 24 of `AGENTS.md`) and pull request reviewed by another member (D-001) |
+| Integration and regression | `mvn -B verify` in CI, with the coverage minimum (D-033) |
+| Acceptance | *Proposed:* manual check of the acceptance criteria of the issue |
+| Documentation | Javadoc, context file, traceability matrix (D-044) and user manual (not written yet) |
+| Release | Version by D-014; tag on `main` for product releases |
+
+The order is: issue → branch → tests first → change (PATCH for a fix) → review → release.
+
+### Regression
+- After every change, all the tests of every module are run with `mvn -B clean verify`; CI runs it on each pull
+  request, and a red build is not merged.
+- A fixed defect keeps a test that reproduces it, so that it is detected if it comes back.
+- A change in `common` is checked in all the components that use it.
+
+## 5. Change record (*Proposed*)
+A comment in the issue or pull request when the change is merged:
+
+```
+Type: corrective | adaptive | perfective | preventive
+Location: modules and classes; affected inputs and outputs
+Size: lines added / removed; classes changed
+Effort: estimated h / real h
+Problem and root cause:
+Difficulty and lessons learned:
+```
+
+## 6. Versioning and configuration
+- Versions follow D-014 and D-032: each module and component submodule has its own SemVer version. A change in a
+  finished component is a PATCH in its own branch and pull request, approved by its owner (D-036).
+- Git Flow: non-urgent defects are fixed in a branch from `develop`; a serious defect of a release is fixed in a
+  `hotfix` branch merged into `main` and `develop`.
+- Configuration items: code, `pom.xml` files, documents and diagrams in the repository, and the wiki.
+
+## 7. Backlog
+| Item | Type |
+|---|---|
+| #300, #301, #302 and #320 | Perfective |
+| The duplicated block of C6, after UC03 and UC05 (#325) | Preventive |
+| Long and complex methods and repeated methods of section 9 (no issue yet) | Preventive |
+| User manual | Documentation |
+
+## 8. Maintainability
+| ISO/IEC 25010 | What helps us today |
+|---|---|
+| Modularity | One Maven submodule per component (D-032) |
+| Reusability | Shared contracts in `common` |
+| Analysability | Javadoc, design diagrams, traceability matrix |
+| Modifiability | Components only share contracts through `common` |
+| Testability | JUnit tests and coverage minimum (D-033) |
+
+## 9. Indicators
+Measured on the main code with a simple text script, so the numbers are approximate. Before: `develop` `b0b0e01`.
+After: `develop` `6d547a4`, with the preventive changes merged (1 December 2026).
+
+| Indicator | Before | After |
+|---|---:|---:|
+| Classes (files) / lines | 148 / about 17,600 | 152 / about 17,600 |
+| Groups of identical methods of 8 lines or more | 12 | 3 |
+| Methods with cyclomatic complexity over 10 | 11 | 10 |
+| Methods over 50 lines | 4 | 3 |
+| Largest file, in lines | 678 | 637 |
+
+Cyclic dependencies between modules: none (Maven rejects them); between packages and classes they are not measured.
+Javadoc is published by CI; missing comments are not counted.
+
+Still to improve (preventive maintenance, no issue yet):
+
+| Finding | Where | Principle |
+|---|---|---|
+| `showAccessDenied` repeated | `IU_PatientAppointments`, `IU_PatientFeedback` (client C6) | DRY |
+| `readOnlyModel` repeated in two components | `OrderScreenSupport` (client C4), `IU_DiagnosticReports` (client C7); sharing it needs `common` | DRY |
+| `hasHost` in client and server (both sides validate, D-029; Design decides if it moves to `common`) | `IU_ManageIntegrations`, `IntegrationManagementService` (C2) | DRY |
+| Long method `buildBody` (75, 67 and 51 lines) | `IU_ManageWaitlist`, `IU_ManageAppointments`, `IU_DailySchedule` (client C5) | Unit size |
+| Complexity about 18, 17 and 15 | `IU_ManagePatients.isDirty` (C3), `IntegrationManagementService.validate` and `IU_ManageIntegrations.onSaveConfiguration` (C2) | KISS |
+
+## 10. Automatic report and Clean Code corrections
+The report is generated with Maven by the profile `maintenance`:
+
+```bash
+mvn -Pmaintenance clean verify
+```
+
+| Tool | What it reports | Report of each module | Before (`b0b0e01`) | After (`6d547a4`) |
+|---|---|---|---:|---:|
+| PMD | Rule violations (default rules) | `target/pmd.xml` | 4 | 2 |
+| CPD (part of PMD) | Duplicated blocks | `target/cpd.xml` | 11 | 1 |
+| SpotBugs (successor of FindBugs) | Possible bugs in the compiled code | `target/spotbugsXml.xml` | 50 | 0 |
+
+The report never fails the build, and CI does not run it. The numbers of section 9 come from a different script.
+
+| Finding | Action | Status on 1 December 2026 |
+|---|---|---|
+| 8 `SE_BAD_FIELD` and 13 `CT_CONSTRUCTOR_THROW` (SpotBugs) | Fields `transient` and classes `final` | Merged (#326) |
+| 29 `EI_EXPOSE_REP`/`REP2` (SpotBugs) | Accepted and justified in `spotbugs-exclude.xml` | Merged (#323) |
+| 10 duplicated blocks of C4, C2, C5 and C7 (CPD) | Shared package classes `OrderScreenSupport`, `ParameterTabSupport`, `AppointmentScreenSupport` and `ReportScreenSupport` | Merged (#327, #328, #329, #330) |
+| 1 duplicated block of C6 (`IU_PatientAppointments`, `IU_PatientFeedback`) | After UC03 and UC05 are merged | Not started |
+| Unused field and unused import (PMD) | Removed | Merged (#324) |
+| 2 empty `catch` in `PatientAppointmentService` and `PatientFeedbackService` (PMD) | Kept: a comment explains that the appointment is listed with empty data | Accepted |
+
+The versions of the changed modules have not been raised yet; the Coordinator confirms them (D-014, D-036).
+
+## 11. Known limitations
+- The data is kept in memory (D-030).
+- There is no user manual yet.
