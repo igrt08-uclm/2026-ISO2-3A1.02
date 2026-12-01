@@ -31,12 +31,20 @@ The server, client and `common` modules and their documents, after each componen
 | Impact and cost/benefit analysis | *Proposed:* written in the issue: affected components, contracts, requirements and estimated hours |
 | Understanding and design | Plan in `doc/plans/`; design agreed before the code |
 | Approval of a finished component | Owner of the component (D-036) |
-| Coding and unit tests | Own branch; tests from the table of cases (D-034) |
+| Coding and unit tests | Own branch; **tests first**, from the table of cases (D-034): the new or changed tests are written before the fix |
 | Inspection | Pull request reviewed by another member (D-001) |
 | Integration and regression | `mvn -B verify` in CI, with the coverage minimum (D-033) |
 | Acceptance | *Proposed:* manual check of the acceptance criteria of the issue |
 | Documentation | Javadoc, context file, traceability matrix (D-044) and user manual (not written yet) |
 | Release | Version by D-014; tag on `main` for product releases |
+
+The order is: issue → branch → tests first → change (PATCH for a fix) → review → release.
+
+### Regression
+- After every change, all the tests of every module are run with `mvn -B clean verify`; CI runs it on each pull
+  request, and a red build is not merged.
+- A fixed defect keeps a test that reproduces it, so that it is detected if it comes back.
+- A change in `common` is checked in all the components that use it.
 
 ## 5. Change record (*Proposed*)
 A comment in the issue or pull request when the change is merged:
@@ -99,6 +107,31 @@ Examples to improve (preventive maintenance):
 
 No change is made to these classes until the team decides when, and each one needs its own issue.
 
-## 10. Known limitations
+## 10. Automatic report and Clean Code corrections
+The report is generated with Maven by the profile `maintenance` (pull request of the branch `ci/maintenance-report`):
+
+```bash
+mvn -Pmaintenance clean verify
+```
+
+| Tool | What it reports | Report of each module | Findings (`b0b0e01`) |
+|---|---|---|---|
+| PMD | Rule violations (default rules) | `target/pmd.xml` | 4 |
+| CPD (part of PMD) | Duplicated code | `target/cpd.xml` | 11 duplicated blocks |
+| SpotBugs (successor of FindBugs) | Possible bugs in the compiled code | `target/spotbugsXml.xml` | 50 |
+
+The report never fails the build, and CI does not run it yet. The numbers of section 9 come from an earlier text
+script, so they differ from these.
+
+| Finding | Action |
+|---|---|
+| Unused field in `IU_DailySchedule` and unused import in `AppointmentSeedData` (PMD) | Fixed in the branch `bugfix/clean-code-findings` |
+| Empty `catch` in `PatientAppointmentService` and `PatientFeedbackService` (PMD) | Kept: a comment explains that the appointment is listed with empty data |
+| 11 duplicated blocks, the largest of 101 lines between `IU_OrderFollowUp` and `IU_OrderProcedure` (CPD) | *Proposed:* one issue each; Design agrees the shared classes first |
+| 29 `EI_EXPOSE_REP`/`REP2`: an internal mutable object is returned or stored (SpotBugs) | *Proposed:* review one by one |
+| 13 `CT_CONSTRUCTOR_THROW`: a constructor may throw (SpotBugs) | *Proposed:* review one by one |
+| 8 `SE_BAD_FIELD`: a non-serializable field in a serializable class (SpotBugs) | *Proposed:* review one by one |
+
+## 11. Known limitations
 - The data is kept in memory (D-030).
 - There is no user manual yet.
