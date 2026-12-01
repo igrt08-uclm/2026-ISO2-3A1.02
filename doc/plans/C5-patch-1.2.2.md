@@ -376,7 +376,7 @@ Tick each step with the hash of its commit. One commit per step, with exactly th
   - Check: A with `-pl server/c5-appointments` (builds `common` too), then B (outside the tests only
     `AppointmentService` implements the interface; `Main` still uses the 7-argument constructor).
   - Commit: `feat(C5): cancel the appointments and waitlist entries of a discharged patient (#302)`
-- [ ] **3. Share the waitlist repository in `Main` (rule 9, approved by Javier).**
+- [x] **3. Share the waitlist repository in `Main` (rule 9, approved by Javier).** (`199eb4b`)
   - `client/c1-access/src/main/java/es/uclm/esi/iso2/client/Main.java`:
     - Import after line 32: `import es.uclm.esi.iso2.server.appointments.persistence.InMemoryWaitlistRepository;`
     - After line 75 (`private final InMemoryAppointmentRepository appointmentRepository = ...;`) add:
@@ -471,7 +471,7 @@ Results below come from the design (C3-design.md Q2-Q5, 166-172) and the answers
 ## Status
 
 - **In progress:** nothing.
-- **Next step:** step 3 (share the waitlist repository in `Main`).
+- **Next step:** step 4 (Javadoc of the rules).
 - **Open questions:** the Coordinator confirms `common` `1.20.0-SNAPSHOT` and the merge order with the C4 patch #301
   (`1.19.0-SNAPSHOT`); Design (Denis) says whether the C4 permissions used inside the discharge (`MANAGE_APPOINTMENTS`)
   are fine (Q2); Design adds `AppointmentService ..> IWaitlistRepository : <<use>>` to `C5-server-design.puml` (Q3);
