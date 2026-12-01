@@ -38,11 +38,14 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Books, moves, confirms, executes and cancels the appointments of the patients (UC13, Control_ManageAppointments).
  * Admissions staff use {@code MANAGE_APPOINTMENTS}; patients with {@code USE_PATIENT_PORTAL} can read, confirm and
  * cancel only the appointments of their linked patient (D48, D51, D53); staff with {@code RECORD_EXECUTIONS} can read
- * an appointment and mark it as {@code EXECUTED} (D62). Denied attempts are registered as
- * {@code APPOINTMENT_ACCESS_DENIED}, and state changes as {@code APPOINTMENT_BOOKED}, {@code APPOINTMENT_RESCHEDULED},
- * {@code APPOINTMENT_CONFIRMED}, {@code APPOINTMENT_CANCELLED} and {@code APPOINTMENT_EXECUTED}. The free slots come
- * from the schedule of the room of the test type and from the appointments that are not cancelled (so {@code EXECUTED}
- * keeps its slot). Appointments are never deleted (D-022).
+ * an appointment and mark it as {@code EXECUTED} (D62). The discharge of a patient (UC12) accepts only
+ * {@code MANAGE_PATIENTS}: it cancels the {@code BOOKED} and {@code RESCHEDULED} appointments and removes the
+ * {@code WAITING} entries of the shared waitlist, all or nothing, and can be undone; its success is registered by C3,
+ * not here (D77, D78). Denied attempts are registered as {@code APPOINTMENT_ACCESS_DENIED}, and state changes as
+ * {@code APPOINTMENT_BOOKED}, {@code APPOINTMENT_RESCHEDULED}, {@code APPOINTMENT_CONFIRMED},
+ * {@code APPOINTMENT_CANCELLED} and {@code APPOINTMENT_EXECUTED}. The free slots come from the schedule of the room of
+ * the test type and from the appointments that are not cancelled (so {@code EXECUTED} keeps its slot). Appointments are
+ * never deleted (D-022).
  */
 public class AppointmentService implements IAppointmentService {
     private static final String MANAGE_APPOINTMENTS = "MANAGE_APPOINTMENTS";

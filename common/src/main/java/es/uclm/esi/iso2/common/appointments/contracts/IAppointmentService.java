@@ -13,8 +13,10 @@ import java.util.List;
  * Books, moves, confirms, executes and cancels the appointments of the patients (UC13, C5). Admissions staff use
  * {@code MANAGE_APPOINTMENTS} (D37); patients with {@code USE_PATIENT_PORTAL} can read, confirm and cancel their own
  * appointments (D48, D51, D53); staff with {@code RECORD_EXECUTIONS} can read one appointment and mark it as
- * {@code EXECUTED} (D62). Every denied attempt and every state change is registered in the audit log (UC19). An
- * appointment is never deleted: it is cancelled and its slot is free again (D-022).
+ * {@code EXECUTED} (D62). Cancelling and restoring the appointments and waitlist entries of a discharged patient accept
+ * only {@code MANAGE_PATIENTS} (UC12, D77, D78). Every denied attempt and every state change is registered in the audit
+ * log (UC19), except the cancellations of a discharge, which C3 registers (D77). An appointment is never deleted: it is
+ * cancelled and its slot is free again (D-022).
  */
 public interface IAppointmentService {
     /**
