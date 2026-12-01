@@ -34,7 +34,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * needs {@code ORDER_PROCEDURES}; the operations that C5 uses (the pending needs, one order, and marking a need as
  * booked or pending again) accept {@code ORDER_PROCEDURES} or {@code MANAGE_APPOINTMENTS} (D-037, D-041), and they are
  * not audited; only marking a need as pending again also accepts {@code USE_PATIENT_PORTAL}, so that a patient can
- * cancel an appointment (D53). Each created order gets one pending
+ * cancel an appointment (D53). Cancelling the pending needs of a discharged patient accepts only
+ * {@code MANAGE_PATIENTS} (UC12, D77); the needs become {@code CANCELLED}, are never deleted, and the success is
+ * registered by C3, not here (D78, D79). Each created order gets one pending
  * scheduling need, due on the day the order is created. A denied attempt is registered as
  * {@code ORDER_ACCESS_DENIED} (D30) and a created order as {@code ORDER_CREATED}. The server gives the ids
  * ({@code ORD-0001}, {@code NEED-0001}...). Orders are never edited, cancelled or deleted (D-039, D-022).

@@ -12,8 +12,10 @@ import java.util.List;
  * Orders diagnostic procedures and keeps their scheduling needs for C5 (UC06). Ordering needs the permission
  * {@code ORDER_PROCEDURES} of the requester; the operations that C5 uses also accept {@code MANAGE_APPOINTMENTS},
  * and {@link #markSchedulingNeedPending(String, String)} also accepts {@code USE_PATIENT_PORTAL} (D53).
- * Every denied attempt and every created order is registered in the audit log. An order is never edited, cancelled
- * or deleted (D-039).
+ * {@link #cancelPendingNeedsOfPatient(String, String)} accepts only {@code MANAGE_PATIENTS} (UC12, D77). A cancelled
+ * scheduling need is never booked or pending again (D79). Every denied attempt and every created order is registered
+ * in the audit log; the cancelled needs are registered by C3 (D77). An order is never edited, cancelled or deleted
+ * (D-039).
  */
 public interface IClinicalOrderService {
     /**
@@ -76,7 +78,7 @@ public interface IClinicalOrderService {
      * @param needId the id of the scheduling need
      * @throws AccessDeniedException if the requester has neither {@code ORDER_PROCEDURES} nor
      *         {@code MANAGE_APPOINTMENTS}
-     * @throws ValidationException if there is no such need or it is already booked
+     * @throws ValidationException if there is no such need, it is cancelled or it is already booked
      */
     void markSchedulingNeedBooked(String requester, String needId)
             throws AccessDeniedException, ValidationException;
@@ -100,7 +102,7 @@ public interface IClinicalOrderService {
      * @param needId the id of the scheduling need
      * @throws AccessDeniedException if the requester has none of {@code ORDER_PROCEDURES},
      *         {@code MANAGE_APPOINTMENTS} or {@code USE_PATIENT_PORTAL}
-     * @throws ValidationException if there is no such need or it is already pending
+     * @throws ValidationException if there is no such need, it is cancelled or it is already pending
      */
     void markSchedulingNeedPending(String requester, String needId)
             throws AccessDeniedException, ValidationException;
