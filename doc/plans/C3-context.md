@@ -42,4 +42,4 @@
 - #280, #301, #302 · analysis: [AN-C2-C3-DECISIONS.md](../AN-C2-C3-DECISIONS.md), `doc/analysis/UC12-manage-patients-sequence.puml` · plan: [C3-design.md](C3-design.md)
 
 ## Discrepancies between sources
-- D79: what happens to a portal reschedule request whose appointment the discharge cancels is still open for Requirements; the design leaves it unchanged (C3-design Q6).
+- D79: a portal reschedule request whose appointment the discharge cancels does not change (Requirements, 01/12/2026; C3-design Q6).

@@ -221,13 +221,13 @@ The messages of each communication diagram are traced to these steps (AN-IT1 D06
 - **Rationale:** #280: "the appointments cannot be cancelled: the patient is not discharged". D-024 cancels the appointments to free slots for the waitlist (UC15).
 
 ### D79 – New statuses, and what the discharge does not change
-- **Status:** To confirm (patches #301 and #302, D-036)
+- **Status:** Agreed for the reschedule requests (Requirements, 01/12/2026) · To confirm for the statuses (patches #301 and #302, D-036)
 - **Decision:**
   - `SchedulingNeed` gets the status CANCELLED (today only PENDING or BOOKED, AN-C4 D33): it is the patch of C4 (#301). `Appointment` and `WaitlistEntry` already have CANCELLED and REMOVED, so C5 only needs the operations by patient (#302).
   - `Patient.active` becomes false (D25). There is no reactivation in this iteration (#280, answer 1), so UC12 has no message for it.
   - The `UserAccount` linked to the patient (AN-C6 D48) is not deactivated: the discharged patient can still consult their history in the portal (#280, answer 3).
   - The orders of C4 do not change: they cannot be cancelled (D-039, AN-C4 D32); only their pending needs are.
-- **Open question for Requirements:** a reschedule request of the portal (AN-C6 D52) of an appointment that the discharge cancels stays as it is, without an answer. #280 does not say anything about it.
+- **Reschedule requests:** a reschedule request of the portal (AN-C6 D52) of an appointment that the discharge cancels does not change; the portal shows the appointment as cancelled. No patch of C6 is needed. Requirements chose this on 01/12/2026 over marking the request HANDLED, because it needs no further change in this iteration.
 - **Rationale:** The smallest change that meets #280; each component changes only its own data (D-023).
 
 ### D80 – C3 uses the entities of C4 and C5 directly in the analysis
