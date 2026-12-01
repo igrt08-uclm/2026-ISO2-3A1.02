@@ -30,6 +30,7 @@ import es.uclm.esi.iso2.server.access.service.AuditService;
 import es.uclm.esi.iso2.server.access.service.AuthenticationService;
 import es.uclm.esi.iso2.server.access.service.RoleManagementService;
 import es.uclm.esi.iso2.server.appointments.persistence.InMemoryAppointmentRepository;
+import es.uclm.esi.iso2.server.appointments.persistence.InMemoryWaitlistRepository;
 import es.uclm.esi.iso2.server.appointments.service.AppointmentService;
 import es.uclm.esi.iso2.server.appointments.service.DailyScheduleService;
 import es.uclm.esi.iso2.server.appointments.service.WaitlistService;
@@ -73,11 +74,14 @@ public final class Main {
     private final ClinicalOrderService clinicalOrderService =
             new ClinicalOrderService(roleManagementService, auditService, systemParameterService, patientService);
     private final InMemoryAppointmentRepository appointmentRepository = new InMemoryAppointmentRepository();
+    /** Shared by UC13, which cancels the entries of a discharged patient (UC12), and UC15, which manages them. */
+    private final InMemoryWaitlistRepository waitlistRepository = new InMemoryWaitlistRepository();
     private final AppointmentService appointmentService = new AppointmentService(appointmentRepository,
+            waitlistRepository, clinicalOrderService, patientService, systemParameterService, roleManagementService,
+            auditService, Clock.systemDefaultZone());
+    private final WaitlistService waitlistService = new WaitlistService(waitlistRepository, appointmentService,
             clinicalOrderService, patientService, systemParameterService, roleManagementService, auditService,
             Clock.systemDefaultZone());
-    private final WaitlistService waitlistService = new WaitlistService(appointmentService, clinicalOrderService,
-            patientService, systemParameterService, roleManagementService, auditService);
     private final DailyScheduleService dailyScheduleService = new DailyScheduleService(appointmentRepository,
             patientService, systemParameterService, roleManagementService, auditService);
     private final PatientAppointmentService patientAppointmentService = new PatientAppointmentService(
