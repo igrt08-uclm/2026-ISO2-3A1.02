@@ -32,7 +32,7 @@ The server, client and `common` modules and their documents, after each componen
 | Understanding and design | Plan in `doc/plans/`; design agreed before the code |
 | Approval of a finished component | Owner of the component (D-036) |
 | Coding and unit tests | Own branch; **tests first**, from the table of cases (D-034): the new or changed tests are written before the fix |
-| Inspection | Pull request reviewed by another member (D-001) |
+| Inspection | `mvn -Pmaintenance clean verify` without new findings (rule 24 of `AGENTS.md`) and pull request reviewed by another member (D-001) |
 | Integration and regression | `mvn -B verify` in CI, with the coverage minimum (D-033) |
 | Acceptance | *Proposed:* manual check of the acceptance criteria of the issue |
 | Documentation | Javadoc, context file, traceability matrix (D-044) and user manual (not written yet) |
@@ -69,9 +69,8 @@ Difficulty and lessons learned:
 | Item | Type |
 |---|---|
 | #300, #301, #302 and #320 | Perfective |
-| Duplicated code (#325): #327, #328, #329 and #330 open; the C6 block after UC03 and UC05 | Preventive |
-| Unused code found by PMD (#324, open) | Preventive |
-| Long and complex methods of section 9 (no issue yet) | Preventive |
+| The duplicated block of C6, after UC03 and UC05 (#325 is closed: it needs to be reopened or a new issue) | Preventive |
+| Long and complex methods and repeated methods of section 9 (no issue yet) | Preventive |
 | User manual | Documentation |
 
 ## 8. Maintainability
@@ -83,61 +82,54 @@ Difficulty and lessons learned:
 | Modifiability | Components only share contracts through `common` |
 | Testability | JUnit tests and coverage minimum (D-033) |
 
-## 9. Indicators and first findings
-Measured on `develop` (`b0b0e01`, 1 December 2026) on the main code with a simple text script, so the numbers are
-approximate: 148 files, about 17,600 lines, 939 methods found.
+## 9. Indicators
+Measured on the main code with a simple text script, so the numbers are approximate. Before: `develop` `b0b0e01`.
+After: `develop` `6d547a4`, with the preventive changes merged (1 December 2026).
 
-| Indicator | Result |
-|---|---|
-| Repeated code | 12 groups of identical methods of 8 lines or more |
-| Cyclomatic complexity | 11 methods over 10 |
-| Unit size | 4 methods over 50 lines; the largest file has 678 lines |
-| Cyclic dependencies | Between modules none (Maven rejects them); between packages and classes not measured |
-| Javadoc | Published by CI; missing comments not counted |
-| Non-compliance with rules | Not measured |
+| Indicator | Before | After |
+|---|---:|---:|
+| Classes (files) / lines | 148 / about 17,600 | 152 / about 17,600 |
+| Groups of identical methods of 8 lines or more | 12 | 3 |
+| Methods with cyclomatic complexity over 10 | 11 | 10 |
+| Methods over 50 lines | 4 | 3 |
+| Largest file, in lines | 678 | 637 |
 
-Examples found in that first measurement (preventive maintenance); section 10 says what is already done:
+Cyclic dependencies between modules: none (Maven rejects them); between packages and classes they are not measured.
+Javadoc is published by CI; missing comments are not counted.
+
+Still to improve (preventive maintenance, no issue yet):
 
 | Finding | Where | Principle |
 |---|---|---|
-| `onSearch`, `selectedRowChanged`, `buildFooter`, `displayPatients` and `readTestTypes` repeated | `IU_OrderProcedure` and `IU_OrderFollowUp` (client C4) | DRY |
-| `buildFooter` repeated three times | `IU_DailySchedule`, `IU_ManageAppointments`, `IU_ManageWaitlist` (client C5) | DRY |
-| `hasHost` in client and server (candidate: both sides validate, D-029; Design decides if it moves to `common`) | `IU_ManageIntegrations`, `IntegrationManagementService` (C2) | DRY |
-| `buildList` repeated | `ParameterGroupPanel`, `SchedulePanel` (client C2) | DRY |
-| Long method `buildBody` (75 lines) | `IU_ManageWaitlist` (client C5) | Unit size |
-| `validate` with complexity about 17 | `IntegrationManagementService` (server C2) | KISS |
-
-The long and complex methods have no issue yet; check them again after the pull requests of #325 are merged.
+| `showAccessDenied` repeated | `IU_PatientAppointments`, `IU_PatientFeedback` (client C6) | DRY |
+| `readOnlyModel` repeated in two components | `OrderScreenSupport` (client C4), `IU_DiagnosticReports` (client C7); sharing it needs `common` | DRY |
+| `hasHost` in client and server (both sides validate, D-029; Design decides if it moves to `common`) | `IU_ManageIntegrations`, `IntegrationManagementService` (C2) | DRY |
+| Long method `buildBody` (75, 67 and 51 lines) | `IU_ManageWaitlist`, `IU_ManageAppointments`, `IU_DailySchedule` (client C5) | Unit size |
+| Complexity about 18, 17 and 15 | `IU_ManagePatients.isDirty` (C3), `IntegrationManagementService.validate` and `IU_ManageIntegrations.onSaveConfiguration` (C2) | KISS |
 
 ## 10. Automatic report and Clean Code corrections
-The report is generated with Maven by the profile `maintenance` (#323, merged):
+The report is generated with Maven by the profile `maintenance`:
 
 ```bash
 mvn -Pmaintenance clean verify
 ```
 
-| Tool | What it reports | Report of each module | Findings (`b0b0e01`) |
-|---|---|---|---|
-| PMD | Rule violations (default rules) | `target/pmd.xml` | 4 |
-| CPD (part of PMD) | Duplicated code | `target/cpd.xml` | 11 duplicated blocks |
-| SpotBugs (successor of FindBugs) | Possible bugs in the compiled code | `target/spotbugsXml.xml` | 50 |
+| Tool | What it reports | Report of each module | Before (`b0b0e01`) | After (`6d547a4`) |
+|---|---|---|---:|---:|
+| PMD | Rule violations (default rules) | `target/pmd.xml` | 4 | 2 |
+| CPD (part of PMD) | Duplicated blocks | `target/cpd.xml` | 11 | 1 |
+| SpotBugs (successor of FindBugs) | Possible bugs in the compiled code | `target/spotbugsXml.xml` | 50 | 0 |
 
-The report never fails the build, and CI does not run it yet. The numbers of section 9 come from an earlier text
-script, so they differ from these.
+The report never fails the build, and CI does not run it. The numbers of section 9 come from a different script.
 
-Status on 1 December 2026:
-
-| Finding | Action | Status |
+| Finding | Action | Status on 1 December 2026 |
 |---|---|---|
 | 8 `SE_BAD_FIELD` and 13 `CT_CONSTRUCTOR_THROW` (SpotBugs) | Fields `transient` and classes `final` | Merged (#326) |
 | 29 `EI_EXPOSE_REP`/`REP2` (SpotBugs) | Accepted and justified in `spotbugs-exclude.xml` | Merged (#323) |
-| 6 duplicated blocks between the two order screens of C4 (CPD) | Shared class `OrderScreenSupport` | Open (#327) |
-| 2 duplicated blocks in C2 | Shared class `ParameterTabSupport` | Open (#328) |
-| 1 duplicated block in C5 | Shared class `AppointmentScreenSupport` | Open (#329) |
-| 1 duplicated block in C7 | Shared class `ReportScreenSupport` | Open (#330) |
-| 1 duplicated block in C6 (`IU_PatientAppointments`, `IU_PatientFeedback`) | After UC03 and UC05 are merged (#325) | Not started |
-| Unused field in `IU_DailySchedule` and unused import in `AppointmentSeedData` (PMD) | Removed | Open (#324) |
-| Empty `catch` in `PatientAppointmentService` and `PatientFeedbackService` (PMD) | Kept: a comment explains that the appointment is listed with empty data | Accepted |
+| 10 duplicated blocks of C4, C2, C5 and C7 (CPD) | Shared package classes `OrderScreenSupport`, `ParameterTabSupport`, `AppointmentScreenSupport` and `ReportScreenSupport` | Merged (#327, #328, #329, #330) |
+| 1 duplicated block of C6 (`IU_PatientAppointments`, `IU_PatientFeedback`) | After UC03 and UC05 are merged | Not started |
+| Unused field and unused import (PMD) | Removed | Merged (#324) |
+| 2 empty `catch` in `PatientAppointmentService` and `PatientFeedbackService` (PMD) | Kept: a comment explains that the appointment is listed with empty data | Accepted |
 
 The versions of the changed modules have not been raised yet; the Coordinator confirms them (D-014, D-036).
 
