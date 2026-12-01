@@ -100,7 +100,7 @@ flowchart TD
 
 Tick each step with the hash of its commit. One commit per step, with exactly the message given.
 
-- [ ] **1. Versions and plan (rule 9).**
+- [x] **1. Versions and plan (rule 9).** (`93ab9e7`)
   - `common/pom.xml` line 14: `<version>1.18.0-SNAPSHOT</version>` → `<version>1.19.0-SNAPSHOT</version>`.
   - `pom.xml` line 29 (managed `common`, inside the `<dependency>` of lines 26-30): `1.18.0-SNAPSHOT` → `1.19.0-SNAPSHOT`.
   - `pom.xml` line 49 (managed `server-c4-orders`, lines 46-50): `1.1.2-SNAPSHOT` → `1.1.3-SNAPSHOT`.
@@ -279,7 +279,7 @@ Results below come from the design (C3-design.md:67, 146-149, Q4, Q5) and the an
 ## Status
 
 - **In progress:** nothing.
-- **Next step:** after the plan is approved, step 1 (poms and this plan).
+- **Next step:** step 2 (add `CANCELLED` to `SchedulingNeedStatus` and reject it in `ClinicalOrderService.changeStatus`).
 - **Open questions:** the Coordinator confirms `common` `1.19.0-SNAPSHOT` and the merge order with the C5 patch #302;
   the C4 owner approves the contract in the pull request (D-036); `agents/components.md` is updated in a separate
   `docs/` pull request with the versions of #320 (`common` 1.18.0, C4 1.1.2) and #301 (`common` 1.19.0, C4 1.1.3)
