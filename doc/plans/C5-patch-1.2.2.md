@@ -179,7 +179,7 @@ Tick each step with the hash of its commit. One commit per step, with exactly th
   - Add this plan file to the same commit.
   - Check: B (every module reads the managed `common`).
   - Commit: `build(C5): raise server-c5-appointments to 1.2.2-SNAPSHOT and common to 1.20.0-SNAPSHOT (#302)`
-- [ ] **2. Contract, constructor and implementation of the two operations.**
+- [x] **2. Contract, constructor and implementation of the two operations.** (`63008c8`)
   - `IAppointmentService.java`:
     - Import, in alphabetical order after `Appointment`: `import es.uclm.esi.iso2.common.appointments.domain.PatientCancellation;`
     - Add at the end of the interface, after `markAppointmentExecuted` (before the closing `}` of line 148):
@@ -471,7 +471,7 @@ Results below come from the design (C3-design.md Q2-Q5, 166-172) and the answers
 ## Status
 
 - **In progress:** nothing.
-- **Next step:** step 2 (contract, constructor and implementation of the two operations).
+- **Next step:** step 3 (share the waitlist repository in `Main`).
 - **Open questions:** the Coordinator confirms `common` `1.20.0-SNAPSHOT` and the merge order with the C4 patch #301
   (`1.19.0-SNAPSHOT`); Design (Denis) says whether the C4 permissions used inside the discharge (`MANAGE_APPOINTMENTS`)
   are fine (Q2); Design adds `AppointmentService ..> IWaitlistRepository : <<use>>` to `C5-server-design.puml` (Q3);
