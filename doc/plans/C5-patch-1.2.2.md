@@ -124,7 +124,7 @@ flowchart TD
 
 Tick each step with the hash of its commit. One commit per step, with exactly the message given.
 
-- [ ] **1. Versions, plan and `PatientCancellation` (rule 9).**
+- [x] **1. Versions, plan and `PatientCancellation` (rule 9).** (`20a611f`)
   - `common/pom.xml` line 14: `<version>1.18.0-SNAPSHOT</version>` → `<version>1.20.0-SNAPSHOT</version>`.
   - `pom.xml` line 29 (managed `common`, inside its `<dependency>`): `1.18.0-SNAPSHOT` → `1.20.0-SNAPSHOT`.
   - `pom.xml` line 54 (managed `server-c5-appointments`): `1.2.1` → `1.2.2-SNAPSHOT`.
@@ -470,8 +470,8 @@ Results below come from the design (C3-design.md Q2-Q5, 166-172) and the answers
 
 ## Status
 
-- **In progress:** nothing; waiting for the approval of the plan.
-- **Next step:** step 1 (versions, plan and `PatientCancellation`).
+- **In progress:** nothing.
+- **Next step:** step 2 (contract, constructor and implementation of the two operations).
 - **Open questions:** the Coordinator confirms `common` `1.20.0-SNAPSHOT` and the merge order with the C4 patch #301
   (`1.19.0-SNAPSHOT`); Design (Denis) says whether the C4 permissions used inside the discharge (`MANAGE_APPOINTMENTS`)
   are fine (Q2); Design adds `AppointmentService ..> IWaitlistRepository : <<use>>` to `C5-server-design.puml` (Q3);
