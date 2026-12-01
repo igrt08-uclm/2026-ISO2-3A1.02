@@ -397,7 +397,7 @@ Tick each step with the hash of its commit. One commit per step, with exactly th
       `waitlistService.loadSeedData()` (line 111) now fills the shared repository.
   - Check: A with `-pl client/c1-access`.
   - Commit: `feat(C5): share the waitlist repository between the appointment and waitlist services (#302)`
-- [ ] **4. Javadoc of the rules.**
+- [x] **4. Javadoc of the rules.** (`150c2a4`)
   - `IAppointmentService.java`, class Javadoc (lines 11-17): after `...mark it as {@code EXECUTED} (D62).` add
     `Cancelling and restoring the appointments and waitlist entries of a discharged patient accept only
     {@code MANAGE_PATIENTS} (UC12, D77, D78).`; replace `Every denied attempt and every state change is registered in
@@ -471,7 +471,7 @@ Results below come from the design (C3-design.md Q2-Q5, 166-172) and the answers
 ## Status
 
 - **In progress:** nothing.
-- **Next step:** step 4 (Javadoc of the rules).
+- **Next step:** step 5 (Plan status and handoff to Adam).
 - **Open questions:** the Coordinator confirms `common` `1.20.0-SNAPSHOT` and the merge order with the C4 patch #301
   (`1.19.0-SNAPSHOT`); Design (Denis) says whether the C4 permissions used inside the discharge (`MANAGE_APPOINTMENTS`)
   are fine (Q2); Design adds `AppointmentService ..> IWaitlistRepository : <<use>>` to `C5-server-design.puml` (Q3);
