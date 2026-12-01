@@ -409,7 +409,7 @@ Tick each step with the hash of its commit. One commit per step, with exactly th
     and can be undone; its success is registered by C3, not here (D77, D78).`
   - Only comments change. Check: A with `-pl server/c5-appointments`.
   - Commit: `docs(C5): document the cancellation of the appointments of a discharged patient (#302)`
-- [ ] **5. Plan status and handoff to Adam.**
+- [x] **5. Plan status and handoff to Adam.** (`2c30d6e`)
   - This plan: tick steps 1-4 with their hashes, fill *Status*. Do not touch `agents/`. No `C5-context.md` (Q12).
   - Check: B, then `git diff --check`. No push.
   - Commit: `docs(C5): hand over #302 to Adam`
