@@ -48,6 +48,7 @@
 | #198 UC09 – Client (C7 v1.1.0) | `feature/UC09-client` | merged in #273; tests TC09C-09 to 46, manual check passed |
 | #199 UC09 – Server (C7 v1.1.0) | `feature/UC09-server` | merged in #266; tests TC09S-01 to 83 and TC09C-01 to 08 and 80 to 84 (the last ones in #268) |
 | #265 Patch of C7 client (C7 v1.1.1) | `feature/C7-patch-1.1.1` | merged in #306, manual check passed (comment in #306); tests in 7390fd8, code in d574650 ([plan](C7-patch-1.1.1.md)); validation before the confirmation and errors joined with `; ` |
+| #325 Duplicated code of the client, shared `ReportScreenSupport` ([plan](C7-duplicated-code.md)) | `bugfix/C7-duplicated-code` | pull request pending |
 | #193 C7 design (UC10, UC09) | `feature/c7-design` | merged in #225 |
 
 v0.6.0 publishes C7 server 1.1.0 and client 1.0.0 (UC10 and the UC09 server; C7 in progress).

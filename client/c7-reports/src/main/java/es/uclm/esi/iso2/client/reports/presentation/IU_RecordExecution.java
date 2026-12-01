@@ -10,12 +10,9 @@ import es.uclm.esi.iso2.common.reports.domain.ProcedureExecution;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -158,59 +155,29 @@ public class IU_RecordExecution extends JPanel {
         chkIncident.setMnemonic('I');
         chkIncident.addItemListener(event -> txtIncident.setEnabled(chkIncident.isSelected()));
 
-        addField(form, 0, "Patient", txtPatient, txtPatient);
-        addField(form, 1, "Test type", txtTestType, txtTestType);
-        addField(form, 2, "Safety information", new JScrollPane(txtSafetyInfo), txtSafetyInfo);
+        ReportScreenSupport.addField(form, 0, "Patient", txtPatient, txtPatient);
+        ReportScreenSupport.addField(form, 1, "Test type", txtTestType, txtTestType);
+        ReportScreenSupport.addField(form, 2, "Safety information", new JScrollPane(txtSafetyInfo), txtSafetyInfo);
         addCheckBox(form, 3, chkPerformed);
         addCheckBox(form, 4, chkSafety);
         addCheckBox(form, 5, chkConsent);
-        addField(form, 6, "Contrast substance", txtSubstance, txtSubstance).setDisplayedMnemonic('U');
-        addField(form, 7, "Contrast dose", txtDose, txtDose).setDisplayedMnemonic('O');
+        ReportScreenSupport.addField(form, 6, "Contrast substance", txtSubstance, txtSubstance)
+                .setDisplayedMnemonic('U');
+        ReportScreenSupport.addField(form, 7, "Contrast dose", txtDose, txtDose).setDisplayedMnemonic('O');
         addCheckBox(form, 8, chkIncident);
-        addField(form, 9, "Incident description", new JScrollPane(txtIncident), txtIncident)
+        ReportScreenSupport.addField(form, 9, "Incident description", new JScrollPane(txtIncident), txtIncident)
                 .setDisplayedMnemonic('E');
         return form;
     }
 
-    private static JLabel addField(JPanel form, int row, String text, Component component, Component target) {
-        JLabel label = new JLabel(text);
-        label.setLabelFor(target);
-        form.add(label, constraints(0, row));
-        form.add(component, constraints(1, row));
-        return label;
-    }
-
     private static void addCheckBox(JPanel form, int row, JCheckBox checkBox) {
-        form.add(checkBox, constraints(1, row));
-    }
-
-    private static GridBagConstraints constraints(int column, int row) {
-        GridBagConstraints constraints = new GridBagConstraints();
-        constraints.gridx = column;
-        constraints.gridy = row;
-        constraints.anchor = GridBagConstraints.LINE_START;
-        constraints.fill = GridBagConstraints.HORIZONTAL;
-        constraints.insets = new Insets(2, 4, 2, 4);
-        return constraints;
+        form.add(checkBox, ReportScreenSupport.constraints(1, row));
     }
 
     private JPanel buildFooter() {
-        JPanel footer = new JPanel(new BorderLayout(4, 4));
-        txtStatus.setEditable(false);
-        txtStatus.setOpaque(false);
-        txtStatus.setLineWrap(true);
-        txtStatus.setWrapStyleWord(true);
-        footer.add(txtStatus, BorderLayout.CENTER);
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 2));
         btnSave.setMnemonic('A');
         btnSave.addActionListener(event -> onSaveExecution());
-        buttons.add(btnSave);
-        JButton btnBack = new JButton("Back");
-        btnBack.setMnemonic('K');
-        btnBack.addActionListener(event -> onBack.run());
-        buttons.add(btnBack);
-        footer.add(buttons, BorderLayout.SOUTH);
-        return footer;
+        return ReportScreenSupport.buildFooter(txtStatus, onBack, btnSave);
     }
 
     private void onLoadPressed() {
