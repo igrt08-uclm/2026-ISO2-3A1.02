@@ -380,13 +380,16 @@ public class ClinicalOrderService implements IClinicalOrderService {
     }
 
     /**
-     * Saves the need with the new status, replacing the old one (the need has no setters). The need must exist
-     * and not have that status already.
+     * Saves the need with the new status, replacing the old one (the need has no setters). The need must exist, must
+     * not be cancelled (D79) and must not have that status already.
      */
     private void changeStatus(String needId, SchedulingNeedStatus status) throws ValidationException {
         SchedulingNeed need = needs.findById(needId);
         if (need == null) {
             throw new ValidationException(List.of("There is no scheduling need with the id " + needId));
+        }
+        if (need.getStatus() == SchedulingNeedStatus.CANCELLED) {
+            throw new ValidationException(List.of("The scheduling need " + needId + " is cancelled"));
         }
         if (need.getStatus() == status) {
             throw new ValidationException(List.of("The scheduling need " + needId + " is already "
