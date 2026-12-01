@@ -118,7 +118,7 @@ Tick each step with the hash of its commit (green `mvn -B verify`).
 - [x] **3. C4 repository and service.** Add `findByOrderId`; implement the permission/role check, linked-patient
   resolution, D73 filter and mapping to `OpenFollowUpSchedule`. Build green. Commit. — `8b8af19`
 - [x] **4. Versions.** `common` `1.18.0-SNAPSHOT`; `server-c4-orders` `1.1.2-SNAPSHOT`; update the managed versions
-  in the parent pom. Build green. Commit. — `f19f876`
+  in the parent pom. Build green. Commit. — `f19f876`; the `-SNAPSHOT` suffix was added in `2769ddb`
 - [x] **5. Context, plan status and handoff to Adam.** Update `C4-context.md`, tick the steps and write the handoff.
   Build green. Commit. — `e167f5b`
 
