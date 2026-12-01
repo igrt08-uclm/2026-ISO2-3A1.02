@@ -12,7 +12,7 @@ The server, client and `common` modules and their documents, after each componen
 | Corrective | Fix the defects found by tests or reviews (for example, those logged in `doc/testing/defects-C1-C3.md`) |
 | Adaptive | *Proposed:* update the Java, Maven and plugin versions; replace the data in memory by a database if the environment requires it (D-030) |
 | Perfective | Patches that add behaviour needed by later use cases: #300, #301, #302 and #320 |
-| Preventive | Remove the duplicated code and simplify the methods of section 9 |
+| Preventive | Remove the duplicated code (#325) and simplify the methods of section 9 |
 
 ## 3. Roles (*Proposed*)
 | Role (T.05, slide 29) | Who |
@@ -69,7 +69,9 @@ Difficulty and lessons learned:
 | Item | Type |
 |---|---|
 | #300, #301, #302 and #320 | Perfective |
-| Duplicated and long code of section 9 (one issue each, not created yet) | Preventive |
+| Duplicated code (#325): #327, #328, #329 and #330 open; the C6 block after UC03 and UC05 | Preventive |
+| Unused code found by PMD (#324, open) | Preventive |
+| Long and complex methods of section 9 (no issue yet) | Preventive |
 | User manual | Documentation |
 
 ## 8. Maintainability
@@ -94,7 +96,7 @@ approximate: 148 files, about 17,600 lines, 939 methods found.
 | Javadoc | Published by CI; missing comments not counted |
 | Non-compliance with rules | Not measured |
 
-Examples to improve (preventive maintenance):
+Examples found in that first measurement (preventive maintenance); section 10 says what is already done:
 
 | Finding | Where | Principle |
 |---|---|---|
@@ -105,10 +107,10 @@ Examples to improve (preventive maintenance):
 | Long method `buildBody` (75 lines) | `IU_ManageWaitlist` (client C5) | Unit size |
 | `validate` with complexity about 17 | `IntegrationManagementService` (server C2) | KISS |
 
-No change is made to these classes until the team decides when, and each one needs its own issue.
+The long and complex methods have no issue yet; check them again after the pull requests of #325 are merged.
 
 ## 10. Automatic report and Clean Code corrections
-The report is generated with Maven by the profile `maintenance` (pull request of the branch `ci/maintenance-report`):
+The report is generated with Maven by the profile `maintenance` (#323, merged):
 
 ```bash
 mvn -Pmaintenance clean verify
@@ -123,14 +125,21 @@ mvn -Pmaintenance clean verify
 The report never fails the build, and CI does not run it yet. The numbers of section 9 come from an earlier text
 script, so they differ from these.
 
-| Finding | Action |
-|---|---|
-| Unused field in `IU_DailySchedule` and unused import in `AppointmentSeedData` (PMD) | Fixed in the branch `bugfix/clean-code-findings` |
-| Empty `catch` in `PatientAppointmentService` and `PatientFeedbackService` (PMD) | Kept: a comment explains that the appointment is listed with empty data |
-| 11 duplicated blocks, the largest of 101 lines between `IU_OrderFollowUp` and `IU_OrderProcedure` (CPD) | *Proposed:* one issue each; Design agrees the shared classes first |
-| 29 `EI_EXPOSE_REP`/`REP2`: an internal mutable object is returned or stored (SpotBugs) | *Proposed:* review one by one |
-| 13 `CT_CONSTRUCTOR_THROW`: a constructor may throw (SpotBugs) | *Proposed:* review one by one |
-| 8 `SE_BAD_FIELD`: a non-serializable field in a serializable class (SpotBugs) | *Proposed:* review one by one |
+Status on 1 December 2026:
+
+| Finding | Action | Status |
+|---|---|---|
+| 8 `SE_BAD_FIELD` and 13 `CT_CONSTRUCTOR_THROW` (SpotBugs) | Fields `transient` and classes `final` | Merged (#326) |
+| 29 `EI_EXPOSE_REP`/`REP2` (SpotBugs) | Accepted and justified in `spotbugs-exclude.xml` | Merged (#323) |
+| 6 duplicated blocks between the two order screens of C4 (CPD) | Shared class `OrderScreenSupport` | Open (#327) |
+| 2 duplicated blocks in C2 | Shared class `ParameterTabSupport` | Open (#328) |
+| 1 duplicated block in C5 | Shared class `AppointmentScreenSupport` | Open (#329) |
+| 1 duplicated block in C7 | Shared class `ReportScreenSupport` | Open (#330) |
+| 1 duplicated block in C6 (`IU_PatientAppointments`, `IU_PatientFeedback`) | After UC03 and UC05 are merged (#325) | Not started |
+| Unused field in `IU_DailySchedule` and unused import in `AppointmentSeedData` (PMD) | Removed | Open (#324) |
+| Empty `catch` in `PatientAppointmentService` and `PatientFeedbackService` (PMD) | Kept: a comment explains that the appointment is listed with empty data | Accepted |
+
+The versions of the changed modules have not been raised yet; the Coordinator confirms them (D-014, D-036).
 
 ## 11. Known limitations
 - The data is kept in memory (D-030).
