@@ -35,7 +35,7 @@ import javax.swing.table.DefaultTableModel;
  * appointments. It only talks to the contract {@link IAppointmentService} of {@code common}, never to the server
  * classes.
  */
-public class IU_ManageAppointments extends JPanel {
+public final class IU_ManageAppointments extends JPanel {
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter MOMENT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final Color OK_COLOR = new Color(0, 128, 0);
@@ -58,7 +58,7 @@ public class IU_ManageAppointments extends JPanel {
         }
     };
     private final JTable needTable = new JTable(needModel);
-    private final List<PendingNeedView> needs = new ArrayList<>();
+    private final transient List<PendingNeedView> needs = new ArrayList<>();
 
     private final JTextField txtDate = new JTextField(10);
     private final DefaultTableModel slotModel = new DefaultTableModel(
@@ -71,7 +71,7 @@ public class IU_ManageAppointments extends JPanel {
         }
     };
     private final JTable slotTable = new JTable(slotModel);
-    private final List<TimeSlot> slots = new ArrayList<>();
+    private final transient List<TimeSlot> slots = new ArrayList<>();
 
     private final DefaultTableModel appointmentModel = new DefaultTableModel(
             new Object[] { "Appointment", "Patient", "Test type", "Start", "Status" }, 0) {
@@ -83,7 +83,7 @@ public class IU_ManageAppointments extends JPanel {
         }
     };
     private final JTable appointmentTable = new JTable(appointmentModel);
-    private final List<Appointment> appointments = new ArrayList<>();
+    private final transient List<Appointment> appointments = new ArrayList<>();
 
     private final JButton btnShowSlots = new JButton("Find slots");
     private final JButton btnBook = new JButton("Book");

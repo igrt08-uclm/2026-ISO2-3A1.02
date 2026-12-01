@@ -41,7 +41,7 @@ import javax.swing.table.DefaultTableModel;
  * validate the drafts of other physicians. The domain rules are checked by the server: the screen only shows its
  * errors. It only talks to the contract {@link IDiagnosticReportService} of {@code common}.
  */
-public class IU_DiagnosticReports extends JPanel {
+public final class IU_DiagnosticReports extends JPanel {
     private static final long serialVersionUID = 1L;
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final Color ERROR_COLOR = new Color(180, 0, 0);
