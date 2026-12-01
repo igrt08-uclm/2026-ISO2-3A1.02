@@ -109,7 +109,7 @@ Tick each step with the hash of its commit. One commit per step, with exactly th
   - Add this plan file to the same commit.
   - Check: B (the whole reactor, because every module reads the managed `common`).
   - Commit: `build(C4): raise server-c4-orders to 1.1.3-SNAPSHOT and common to 1.19.0-SNAPSHOT (#301)`
-- [ ] **2. Status `CANCELLED` and its rejection.**
+- [x] **2. Status `CANCELLED` and its rejection.** (`2b2629a`)
   - `SchedulingNeedStatus.java`: change the enum Javadoc to
     `/** The state of a scheduling need (UC06, D33, D79): waiting to be booked in C5, already booked, or cancelled because its patient was discharged. */`
     and add after `BOOKED` (put a comma after `BOOKED`):
@@ -279,7 +279,7 @@ Results below come from the design (C3-design.md:67, 146-149, Q4, Q5) and the an
 ## Status
 
 - **In progress:** nothing.
-- **Next step:** step 2 (add `CANCELLED` to `SchedulingNeedStatus` and reject it in `ClinicalOrderService.changeStatus`).
+- **Next step:** step 3 (contract and implementation of `cancelPendingNeedsOfPatient`).
 - **Open questions:** the Coordinator confirms `common` `1.19.0-SNAPSHOT` and the merge order with the C5 patch #302;
   the C4 owner approves the contract in the pull request (D-036); `agents/components.md` is updated in a separate
   `docs/` pull request with the versions of #320 (`common` 1.18.0, C4 1.1.2) and #301 (`common` 1.19.0, C4 1.1.3)
