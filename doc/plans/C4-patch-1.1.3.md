@@ -132,7 +132,7 @@ Tick each step with the hash of its commit. One commit per step, with exactly th
     so both reject a cancelled need. The permission checks still run first; nothing else changes in those methods.
   - Check: A with `-pl server/c4-orders` (builds `common` too).
   - Commit: `feat(C4): add the CANCELLED scheduling need status and reject booking a cancelled need (#301)`
-- [ ] **3. Contract and implementation of `cancelPendingNeedsOfPatient`.**
+- [x] **3. Contract and implementation of `cancelPendingNeedsOfPatient`.** (`4ce3d8b`)
   - `IClinicalOrderService.java`: add at the end of the interface, after `markSchedulingNeedPending`:
     ```java
     /**
@@ -279,7 +279,7 @@ Results below come from the design (C3-design.md:67, 146-149, Q4, Q5) and the an
 ## Status
 
 - **In progress:** nothing.
-- **Next step:** step 3 (contract and implementation of `cancelPendingNeedsOfPatient`).
+- **Next step:** step 4 (Javadoc of the rules).
 - **Open questions:** the Coordinator confirms `common` `1.19.0-SNAPSHOT` and the merge order with the C5 patch #302;
   the C4 owner approves the contract in the pull request (D-036); `agents/components.md` is updated in a separate
   `docs/` pull request with the versions of #320 (`common` 1.18.0, C4 1.1.2) and #301 (`common` 1.19.0, C4 1.1.3)
