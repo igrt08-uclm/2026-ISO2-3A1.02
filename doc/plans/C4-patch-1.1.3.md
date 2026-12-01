@@ -201,7 +201,7 @@ Tick each step with the hash of its commit. One commit per step, with exactly th
       already imported).
   - Check: A with `-pl server/c4-orders`, then B (nothing outside the tests implements the interface).
   - Commit: `feat(C4): cancel the pending scheduling needs of a discharged patient (#301)`
-- [ ] **4. Javadoc of the rules.**
+- [x] **4. Javadoc of the rules.** (`3299258`)
   - `IClinicalOrderService.java`, class Javadoc (lines 11-17): after the sentence about `USE_PATIENT_PORTAL`, add
     `{@link #cancelPendingNeedsOfPatient(String, String)} accepts only {@code MANAGE_PATIENTS} (UC12, D77). A cancelled
     scheduling need is never booked or pending again (D79).`; replace `Every denied attempt and every created order is
@@ -279,7 +279,7 @@ Results below come from the design (C3-design.md:67, 146-149, Q4, Q5) and the an
 ## Status
 
 - **In progress:** nothing.
-- **Next step:** step 4 (Javadoc of the rules).
+- **Next step:** step 5 (Context, plan status and handoff to Adam).
 - **Open questions:** the Coordinator confirms `common` `1.19.0-SNAPSHOT` and the merge order with the C5 patch #302;
   the C4 owner approves the contract in the pull request (D-036); `agents/components.md` is updated in a separate
   `docs/` pull request with the versions of #320 (`common` 1.18.0, C4 1.1.2) and #301 (`common` 1.19.0, C4 1.1.3)
