@@ -32,15 +32,15 @@ Not changed: tests, user texts, `common`, `pom.xml`, versions, `.puml`, `spotbug
 (reports) and `A` (execution) do not change.
 
 ## Steps
-- [ ] 1. Common class and the two screens, with the README row and the context line.
+- [x] 1. Common class and the two screens, with the README row and the context line. — `200d8d3`
 
 ## Verification
-- [ ] `mvn -B clean verify` is green without changing any test; coverage stays above 80 % lines and 70 % branches.
-- [ ] `-Pmaintenance`: C7 client goes from 1 duplicated block to 0, with 0 PMD and 0 SpotBugs findings.
-- [ ] Quoted texts and mnemonics compared before and after; existing Javadoc kept.
+- [x] `mvn -B clean verify` is green without changing any test; C7 client coverage: 99.6 % lines, 95.2 % branches (01/12/2026).
+- [x] `-Pmaintenance`: C7 client goes from 1 duplicated block to 0, with 0 PMD and 0 SpotBugs findings.
+- [x] Quoted texts and mnemonics compared before and after; existing Javadoc kept.
 
 ## Status
-- **In progress:** step 1.
-- **Next step:** `ReportScreenSupport` and the two screens.
+- **In progress:** nothing.
+- **Next step:** push the branch, open the pull request (`Refs #325`) and ask the owner of C7 to approve it (D-036).
 - **Open questions:** version (Coordinator).
 - **Last update:** 01/12/2026, David.
