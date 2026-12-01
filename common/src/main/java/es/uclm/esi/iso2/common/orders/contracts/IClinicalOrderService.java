@@ -104,4 +104,20 @@ public interface IClinicalOrderService {
      */
     void markSchedulingNeedPending(String requester, String needId)
             throws AccessDeniedException, ValidationException;
+
+    /**
+     * Cancels every pending scheduling need of a patient who is being discharged (UC12, D78, D79). Each need of the
+     * patient's orders in {@code PENDING} is saved again as {@code CANCELLED}; nothing is deleted, booked needs and
+     * the orders do not change. Every need is found before any is saved (all or nothing). The cancellations are not
+     * registered here: C3 registers them after the whole discharge (D77).
+     *
+     * @param requester the username of the admissions staff member who discharges the patient
+     * @param patientId the internal id of the patient
+     * @return the cancelled needs, with status {@code CANCELLED}, in the order of the orders and then of the needs;
+     *         empty if the patient has no pending need or is unknown
+     * @throws AccessDeniedException if the requester does not have {@code MANAGE_PATIENTS}
+     * @throws ValidationException if the patient id is not given
+     */
+    List<SchedulingNeed> cancelPendingNeedsOfPatient(String requester, String patientId)
+            throws AccessDeniedException, ValidationException;
 }

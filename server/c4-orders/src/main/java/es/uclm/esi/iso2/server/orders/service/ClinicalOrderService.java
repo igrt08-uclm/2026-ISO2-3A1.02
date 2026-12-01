@@ -43,11 +43,13 @@ public class ClinicalOrderService implements IClinicalOrderService {
     private static final String ORDER_PROCEDURES = "ORDER_PROCEDURES";
     private static final String MANAGE_APPOINTMENTS = "MANAGE_APPOINTMENTS";
     private static final String USE_PATIENT_PORTAL = "USE_PATIENT_PORTAL";
+    private static final String MANAGE_PATIENTS = "MANAGE_PATIENTS";
     private static final String CREATED = "ORDER_CREATED";
     private static final String FOLLOW_UP_CREATED = "FOLLOW_UP_ORDER_CREATED";
     private static final String ACCESS_DENIED = "ORDER_ACCESS_DENIED";
     private static final String ORDERS = "orders";
     private static final String ORDER = "ORDER:";
+    private static final String PATIENT = "PATIENT:";
     private static final String SCHEDULING_NEED = "SCHEDULING_NEED:";
     private static final int MAX_RECURRENCE_INTERVAL_MONTHS = 12;
 
@@ -199,6 +201,31 @@ public class ClinicalOrderService implements IClinicalOrderService {
         changeStatus(needId, SchedulingNeedStatus.PENDING);
     }
 
+    @Override
+    public List<SchedulingNeed> cancelPendingNeedsOfPatient(String requester, String patientId)
+            throws AccessDeniedException, ValidationException {
+        checkDischargePermission(requester, PATIENT + patientId);
+        if (blank(patientId)) {
+            throw new ValidationException(List.of("The patient is required"));
+        }
+        List<SchedulingNeed> pending = new ArrayList<>();
+        for (ClinicalOrder order : orders.findByPatient(patientId)) {
+            for (SchedulingNeed need : needs.findByOrderId(order.getOrderId())) {
+                if (need.getStatus() == SchedulingNeedStatus.PENDING) {
+                    pending.add(need);
+                }
+            }
+        }
+        List<SchedulingNeed> cancelled = new ArrayList<>();
+        for (SchedulingNeed need : pending) {
+            SchedulingNeed changed = new SchedulingNeed(need.getNeedId(), need.getOrderId(), need.getDueDate(),
+                    SchedulingNeedStatus.CANCELLED);
+            needs.save(changed);
+            cancelled.add(changed);
+        }
+        return List.copyOf(cancelled);
+    }
+
     /** The requester must be an active user with ORDER_PROCEDURES; if not, it is registered and denied. */
     private void checkPermission(String requester, String resource) throws AccessDeniedException {
         if (!roleManagementService.hasPermission(requester, ORDER_PROCEDURES)) {
@@ -226,6 +253,17 @@ public class ClinicalOrderService implements IClinicalOrderService {
         if (!roleManagementService.hasPermission(requester, ORDER_PROCEDURES)
                 && !roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS)
                 && !roleManagementService.hasPermission(requester, USE_PATIENT_PORTAL)) {
+            deny(requester, resource);
+        }
+    }
+
+    /**
+     * Checks the discharge of a patient (UC12): the requester must be an active user with MANAGE_PATIENTS, the
+     * admissions staff (D77). ORDER_PROCEDURES and MANAGE_APPOINTMENTS are not enough. If not, it is registered
+     * and denied.
+     */
+    private void checkDischargePermission(String requester, String resource) throws AccessDeniedException {
+        if (!roleManagementService.hasPermission(requester, MANAGE_PATIENTS)) {
             deny(requester, resource);
         }
     }
