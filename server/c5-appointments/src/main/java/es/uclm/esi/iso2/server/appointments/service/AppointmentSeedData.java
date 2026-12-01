@@ -2,7 +2,6 @@ package es.uclm.esi.iso2.server.appointments.service;
 
 import es.uclm.esi.iso2.common.appointments.domain.Appointment;
 import es.uclm.esi.iso2.common.appointments.domain.AppointmentStatus;
-import es.uclm.esi.iso2.common.appointments.domain.TimeSlot;
 import es.uclm.esi.iso2.common.appointments.domain.WaitlistEntry;
 import es.uclm.esi.iso2.common.appointments.domain.WaitlistStatus;
 import java.time.LocalDate;
