@@ -53,8 +53,7 @@ Pending points of the analysis, answered by Denis (Design of C3) on 30/11/2026:
   `MANAGE_PATIENTS` (the requester is the admissions staff member who discharges, #302).
 - **Q6 – Reschedule request of a cancelled appointment (D79)?**
   **A:** Not changed by the discharge in Iteration 8: the request stays as it is and the portal shows the appointment
-  as cancelled. This remains an **open question for Requirements** (D79); if Requirements decides otherwise, it is a
-  patch of C6.
+  as cancelled. Confirmed by Requirements on 01/12/2026 (D79): no patch of C6.
 - **Q7 – Screen?**
   **A:** A *Discharge* button in the existing `IU_ManagePatients` (new `onDischarge(patientId)`), with the
   confirmation of the review checklist (U).
@@ -189,5 +188,5 @@ Source: [`C3-client-design.puml`](../design/C3-client-design.puml)
 ## Status
 - **In progress:** Step 1
 - **Next step:** review by Denis, then pull request
-- **Open questions:** D79 (reschedule request of a cancelled appointment) for Requirements
+- **Open questions:** none for Requirements (D79 answered on 01/12/2026).
 - **Last update:** 30/11/2026, Denis Ionescu
