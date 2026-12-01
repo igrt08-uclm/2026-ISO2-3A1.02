@@ -78,3 +78,62 @@ interface IPatientFeedbackService {
   +submitSatisfactionSurvey(requester : String, appointmentId : String, ratings : Map<SurveyAspect, Integer>, comments : String) : SatisfactionSurvey throws AccessDeniedException, ValidationException
 }
 !endsub
+
+!startsub PatientProcedureSummary
+class PatientProcedureSummary <<view>> {
+  -executionId : String
+  -executedAt : LocalDateTime
+  -testTypeName : String
+  -physician : String
+  -reportAvailable : boolean
+}
+!endsub
+
+!startsub PatientProcedureDetail
+class PatientProcedureDetail <<view>> {
+  -findings : String
+  -impression : String
+  -addenda : List<PatientReportAddendum>
+  -imageReferences : List<String>
+  -imagesUnavailable : boolean
+}
+!endsub
+
+!startsub PatientReportAddendum
+class PatientReportAddendum <<view>> {
+  -createdAt : LocalDateTime
+  -author : String
+  -text : String
+}
+!endsub
+
+!startsub IPatientProcedureHistoryService
+interface IPatientProcedureHistoryService {
+  +getCompletedProcedureHistory(requester : String) : List<PatientProcedureSummary> throws AccessDeniedException, ValidationException
+  +openProcedure(requester : String, executionId : String) : Optional<PatientProcedureDetail> throws AccessDeniedException, ValidationException
+}
+!endsub
+
+!startsub PatientFollowUpView
+class PatientFollowUpView <<view>> {
+  -orderId : String
+  -testTypeId : String
+  -testTypeName : String
+  -recurrenceIntervalMonths : int
+  -openNeeds : List<PatientFollowUpNeedView>
+}
+!endsub
+
+!startsub PatientFollowUpNeedView
+class PatientFollowUpNeedView <<view>> {
+  -dueDate : LocalDate
+  -booked : boolean
+}
+!endsub
+
+!startsub IPatientFollowUpService
+interface IPatientFollowUpService {
+  +getMyFollowUps(requester : String) : List<PatientFollowUpView> throws AccessDeniedException, ValidationException
+  +getClinicalGuidelines(requester : String, testTypeId : String) : Optional<String> throws AccessDeniedException, ValidationException
+}
+!endsub

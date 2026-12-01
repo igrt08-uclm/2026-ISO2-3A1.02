@@ -10,8 +10,8 @@ A Java client–server application for the radiodiagnostics service of SESCAM. P
 
 | | |
 |---|---|
-| **Latest tagged version** | [v0.6.0](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/releases/tag/v0.6.0) (30 November 2026): C6 Patient portal (UC01 and UC04). The tag also carries the C7 work merged in parallel: UC10 (server and client) and the UC09 server. C5 Appointment planning was tagged as [v0.5.0](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/tree/v0.5.0) (UC13, UC15 and UC14). |
-| **In progress** | Milestone 4 (due 29 November, late): C7 Execution and reports. On `develop` on 30 November: UC10 and UC09 (server and client) are merged with the patches C1 1.2.5, C2 1.1.3, C3 1.0.2, C4 1.1.1 and C5 1.2.1. Pending: the patch C7 1.1.1 ([#265](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/265)) and v0.7.0. |
+| **Latest tagged version** | [v0.7.0](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/releases/tag/v0.7.0) (30 November 2026): C7 Execution and reports (UC10 and UC09, with the C7 client patch 1.1.1). C6 Patient portal was tagged as [v0.6.0](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/releases/tag/v0.6.0) (UC01 and UC04). |
+| **In progress** | Milestone 5 (due 6 December): C6 Patient portal (UC03 and UC05) and C3 Patients (UC12 discharge), for v0.8.0. |
 | **Delivery** | Version 1.0.0 on 15 December 2026 |
 
 The full calendar, with the component, use cases, versions and date of every iteration, is on the wiki page [Traceability and releases](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/wiki/Traceability-and-releases).
@@ -38,6 +38,12 @@ Build the project and run all the tests (the same command that CI runs):
 
 ```bash
 mvn -B verify
+```
+
+Maintenance report with PMD (including duplicated code) and SpotBugs. It writes `pmd.xml`, `cpd.xml` and `spotbugsXml.xml` in the `target` folder of each module and never fails the build:
+
+```bash
+mvn -Pmaintenance clean verify
 ```
 
 Run the application (a Swing desktop window):
@@ -91,4 +97,5 @@ Inside each module, every component has its own package, for example `es.uclm.es
 | [Requirements and Use Cases](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/wiki/Requirements-and-Use-Cases) | The 22 functional requirements, actors and use case diagrams |
 | [Minutes of meetings](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/wiki/Minutes-of-meetings) | One page per meeting, with its decisions and action items |
 | [DECISIONS.md](DECISIONS.md) | Decision log |
+| [Course guidelines](doc/guidelines.md) | Checklist of what the course lessons ask for |
 | [doc/](doc/) | Models, designs and implementation plans |

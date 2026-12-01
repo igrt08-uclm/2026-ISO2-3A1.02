@@ -47,6 +47,8 @@ package "server" {
       +getAppointmentsOfPatient(requester : String, patientId : String) : List<Appointment> throws AccessDeniedException, ValidationException
       +getAppointment(requester : String, appointmentId : String) : Appointment throws AccessDeniedException, ValidationException
       +markAppointmentExecuted(requester : String, appointmentId : String) : Appointment throws AccessDeniedException, ValidationException
+      +cancelAppointmentsOfPatient(requester : String, patientId : String) : PatientCancellation throws AccessDeniedException, ValidationException
+      +restorePatientCancellation(requester : String, cancellation : PatientCancellation) : void throws AccessDeniedException, ValidationException
       +loadSeedData() : void
     }
 

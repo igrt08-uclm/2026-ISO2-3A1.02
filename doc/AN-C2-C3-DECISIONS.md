@@ -5,13 +5,16 @@ Milestone 2 (Iterations 2 and 3) – Analysis discipline
 - C2 Configuration and integrations ([#33](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/33)): UC17 ([#38](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/38)) and UC20 ([#41](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/41))
 - C3 Patients ([#47](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/47)): UC12 register and modify ([#44](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/44))
 
+Iteration 8 (Milestone 5) – Analysis discipline
+- C3 Patients ([#47](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/47)): UC12 discharge ([#280](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/280)), sections D and E (D76–D80)
+
 Each entry records the context, the decision and the rationale. The numbering continues from [AN-IT1-DECISIONS.md](AN-IT1-DECISIONS.md), whose rules still apply (BCE pattern D07, naming D08, `AuditLog` written by every use case D10).
 Status: **Agreed** = decided by the team · **To confirm** = proposed, pending team approval.
 
 Artefacts of this iteration (PlantUML, the official version since D-046):
 - [`analysis/UC17-configure-parameters-sequence.puml`](analysis/UC17-configure-parameters-sequence.puml)
 - [`analysis/UC20-manage-integrations-sequence.puml`](analysis/UC20-manage-integrations-sequence.puml)
-- [`analysis/UC12-manage-patients-sequence.puml`](analysis/UC12-manage-patients-sequence.puml)
+- [`analysis/UC12-manage-patients-sequence.puml`](analysis/UC12-manage-patients-sequence.puml) (the discharge, msgs 15–30, in Iteration 8)
 - [`analysis/analysis-class-diagram.puml`](analysis/analysis-class-diagram.puml) (shared by every iteration)
 
 ---
@@ -170,3 +173,64 @@ The messages of each communication diagram are traced to these steps (AN-IT1 D06
 - **Context:** The C3 contract (#47) says that every access to patient data is registered in the audit log (UC19), not only the changes.
 - **Decision:** UC12 registers the access when it shows the patients found (msg 5, `PATIENT_ACCESSED`), as well as every registration and modification (msg 13). When later components read patients through `getPatient(patientId)`, C3 registers that access too, so they do not need to repeat it (D-023).
 - **Rationale:** Each component owns its data (D-023), so the component that gives access to it is the one that registers the access.
+
+---
+
+## D. Iteration 8: the discharge of UC12
+
+### D76 – Iteration 8 covers the discharge of UC12
+- **Status:** Agreed ([#47](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/47), [#280](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/280))
+- **Context:** D24 left the discharge of UC12 out of Milestone 2, because it needs C5 (D-013, D-024). Its requirements were agreed on 30/11/2026 in #280. The changes it needs in C4 and C5 are the patches #301 and #302 (D-036).
+- **Decision:** Sections D and E analyse the discharge. It is one more part of the diagram of UC12 (msgs 15–30), not a new diagram (D22). The rules of section C still apply (D15, D16, D17, D25, D26).
+- **Rationale:** D-011: each iteration only models its own use cases; one diagram per use case (D22).
+
+### UC12 – Manage patient demographic data (discharge)
+**Main flow**
+1. The admissions staff member selects an active patient and chooses to discharge them. → msg 15
+2. The system asks for confirmation and the staff member confirms. → msgs 15a–16
+3. The system checks the permission (UC18) and that the patient exists and is active. → msgs 17–18
+4. The system cancels the scheduled appointments of the patient, removes their waitlist entries and cancels their pending scheduling needs (D78). → msgs 19–24
+5. The system deactivates the patient, registers the cancellations and the discharge in the audit log (UC19) and shows a confirmation with the cancelled appointments. → msgs 25–30
+
+**Alternative flows**
+- 2a. The staff member does not confirm: nothing is sent and nothing changes. → msg 15b
+- 3a. No permission: the attempt is registered and access is denied. → msgs 17a–17b
+- 3b. The patient is already inactive: rejected with the reason. → msg 18a
+- 3c. The patient does not exist: rejected with the reason. → msg 18b
+- 4a. An appointment, a waitlist entry or a scheduling need cannot be cancelled: the patient is not discharged and nothing changes (D78). → msg 25a
+
+---
+
+## E. Analysis model of Iteration 8
+
+### D77 – Permission and audit of the discharge
+- **Status:** Agreed for the permission (D16, #47 §6) · To confirm for the names of the events
+- **Decision:** The discharge uses `MANAGE_PATIENTS`, like the rest of UC12 (D16); no patch of C1 is needed. The denied attempt is registered (`ACCESS_DENIED`, msg 17a), as in C4 and C5 (AN-C4 D30, AN-C5 D38). After a discharge the control registers what was cancelled, with the event names of UC13 and UC15 (`APPOINTMENT_CANCELLED`, msg 26; `WAITLIST_REMOVED`, msg 27), the new `SCHEDULING_NEED_CANCELLED` (msg 28) and the discharge itself, `PATIENT_DISCHARGED` (msg 29). The records are written only after every change is done, so a failed discharge (msg 25a) leaves no record of cancellations that did not happen.
+- **Alternatives:** One record `PATIENT_DISCHARGED` that lists the cancelled identifiers.
+- **Rationale:** #280 asks to register the action (UC19), and #301 and #302 ask to register the cancellations; one event per kind of record keeps the audit of UC19 searchable as in UC13 and UC15.
+
+### D78 – What the discharge cancels, in which order, and all or nothing
+- **Status:** Agreed for the rule (#280, D-022, D-024) · To confirm for the order, which depends on AN-C5 D41
+- **Decision:**
+  - **Appointments** (C5): the ones with status BOOKED or RESCHEDULED become CANCELLED (AN-C5 D40), as UC13 does (msgs 19–20). The EXECUTED and CANCELLED ones do not change (#302, AN-C7 D62).
+  - **Waitlist entries** (C5): the ones WAITING become REMOVED (AN-C5 D42), as UC15 does (msgs 22–23).
+  - **Scheduling needs** (C4): the ones PENDING become CANCELLED (msg 24). They are cancelled **last**, so that the needs that go back to PENDING when their appointment is cancelled (msg 21, AN-C5 D41, AN-C6 D53) are cancelled too, as #301 asks.
+  - **All or nothing:** if any of these changes fails, the patient is not discharged and nothing is cancelled (msg 25a, #280). How the changes already made are undone is a question for Design.
+  - Nothing is deleted (D-022), and the patient is deactivated only after the cancellations (msg 25).
+- **Alternatives:** If AN-C5 D41 is not approved, msg 21 is removed and msg 24 also cancels the BOOKED needs of the cancelled appointments.
+- **Rationale:** #280: "the appointments cannot be cancelled: the patient is not discharged". D-024 cancels the appointments to free slots for the waitlist (UC15).
+
+### D79 – New statuses, and what the discharge does not change
+- **Status:** Agreed for the reschedule requests (Requirements, 01/12/2026) · To confirm for the statuses (patches #301 and #302, D-036)
+- **Decision:**
+  - `SchedulingNeed` gets the status CANCELLED (today only PENDING or BOOKED, AN-C4 D33): it is the patch of C4 (#301). `Appointment` and `WaitlistEntry` already have CANCELLED and REMOVED, so C5 only needs the operations by patient (#302).
+  - `Patient.active` becomes false (D25). There is no reactivation in this iteration (#280, answer 1), so UC12 has no message for it.
+  - The `UserAccount` linked to the patient (AN-C6 D48) is not deactivated: the discharged patient can still consult their history in the portal (#280, answer 3).
+  - The orders of C4 do not change: they cannot be cancelled (D-039, AN-C4 D32); only their pending needs are.
+- **Reschedule requests:** a reschedule request of the portal (AN-C6 D52) of an appointment that the discharge cancels does not change; the portal shows the appointment as cancelled. No patch of C6 is needed. Requirements chose this on 01/12/2026 over marking the request HANDLED, because it needs no further change in this iteration.
+- **Rationale:** The smallest change that meets #280; each component changes only its own data (D-023).
+
+### D80 – C3 uses the entities of C4 and C5 directly in the analysis
+- **Status:** Agreed for the rule (D-023, AN-C4 D34, AN-C5 D39) · To confirm for the operations of the patches
+- **Decision:** In the analysis, `Control_ManagePatients` talks directly to `Appointment` and `WaitlistEntry` (C5) and `SchedulingNeed` (C4); the class diagram gets these three associations and no new class (the discharge uses `IU_ManagePatients` and `Control_ManagePatients`). In design they become the interfaces of each component: `cancelAppointments(patientId)` of C5 (#47 §6), which covers msgs 19–23 (#302), and the operation of C4 that cancels the pending needs of a patient (#301).
+- **Rationale:** The analysis model shows responsibilities, not modules. Each component owns its data (D-023).
