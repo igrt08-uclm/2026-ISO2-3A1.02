@@ -224,6 +224,7 @@
             <configuration>
               <xmlOutput>true</xmlOutput>
               <htmlOutput>true</htmlOutput>
+              <excludeFilterFile>${maven.multiModuleProjectDirectory}/spotbugs-exclude.xml</excludeFilterFile>
             </configuration>
             <executions>
               <execution>
