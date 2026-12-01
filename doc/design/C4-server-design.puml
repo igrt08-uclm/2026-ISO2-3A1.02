@@ -10,12 +10,14 @@ package "common" {
     !includesub common/C4-common.puml!FollowUpOrder
     !includesub common/C4-common.puml!SchedulingNeed
     !includesub common/C4-common.puml!SchedulingNeedStatus
+    !includesub common/C4-common.puml!OpenFollowUpSchedule
   }
 
   package "Contracts (interfaces)" {
     !includesub common/shared-contracts.puml!AccessDeniedException
     !includesub common/shared-contracts.puml!IAuditRecorder
     !includesub common/C4-common.puml!IClinicalOrderService
+    !includesub common/C4-common.puml!IPatientFollowUpReadService
     !includesub common/C3-common.puml!IPatientService
     !includesub common/C1-common.puml!IRoleManagementService
     !includesub common/C2-common.puml!ISystemParameterService
@@ -41,6 +43,14 @@ package "server" {
       -createSchedulingNeeds(order : ClinicalOrder) : List<SchedulingNeed>
     }
 
+    class PatientFollowUpReadService <<control>> {
+      +getOpenFollowUpSchedules(requester : String) : List<OpenFollowUpSchedule> throws AccessDeniedException, ValidationException
+      -checkPortalAccess(requester : String) : void
+      -linkedPatientId(requester : String) : String
+      -openNeeds(orderId : String, today : LocalDate) : List<SchedulingNeed>
+      -isOpen(need : SchedulingNeed, today : LocalDate) : boolean
+    }
+
   }
 
   package "Persistence" {
@@ -53,6 +63,7 @@ package "server" {
     interface ISchedulingNeedRepository {
       +findById(needId : String) : SchedulingNeed
       +findPending() : List<SchedulingNeed>
+      +findByOrderId(orderId : String) : List<SchedulingNeed>
       +save(need : SchedulingNeed) : void
     }
 
@@ -67,6 +78,7 @@ package "server" {
       -needs : Map<String, SchedulingNeed>
       +findById(needId : String) : SchedulingNeed
       +findPending() : List<SchedulingNeed>
+      +findByOrderId(orderId : String) : List<SchedulingNeed>
       +save(need : SchedulingNeed) : void
     }
 
@@ -80,6 +92,7 @@ FollowUpOrder --|> ClinicalOrder
 ClinicalOrder "1" --> "1..*" SchedulingNeed : generates
 SchedulingNeed --> SchedulingNeedStatus : status
 ClinicalOrderService ..|> IClinicalOrderService
+PatientFollowUpReadService ..|> IPatientFollowUpReadService
 InMemorySchedulingNeedRepository ..|> ISchedulingNeedRepository
 InMemoryClinicalOrderRepository ..|> IClinicalOrderRepository
 ClinicalOrderService ..> ISchedulingNeedRepository : <<use>>
@@ -90,6 +103,14 @@ ClinicalOrderService ..> IAuditRecorder : <<use>>
 ClinicalOrderService ..> IRoleManagementService : <<use>>
 ClinicalOrderService ..> ISystemParameterService : <<use>>
 ClinicalOrderService ..> IPatientService : <<use>>
+PatientFollowUpReadService ..> IClinicalOrderRepository : <<use>>
+PatientFollowUpReadService ..> ISchedulingNeedRepository : <<use>>
+PatientFollowUpReadService ..> IRoleManagementService : <<use>>
+PatientFollowUpReadService ..> IAuditRecorder : <<use>>
+PatientFollowUpReadService ..> AccessDeniedException : <<throw>>
+PatientFollowUpReadService ..> ValidationException : <<throw>>
+PatientFollowUpReadService ..> OpenFollowUpSchedule : returns
+OpenFollowUpSchedule "1" *-- "0..*" SchedulingNeed : open needs
 
 ' ==================== Notes ====================
 note as N1
@@ -118,5 +139,14 @@ note as N4
   orders are never edited or cancelled (D-039)
 end note
 N4 .. InMemoryClinicalOrderRepository
+
+note as N5
+  C4 patch #320 for UC05 (D70, D73).
+  Requires PATIENT and USE_PATIENT_PORTAL; resolves
+  the linked patient; a denial is ORDER_ACCESS_DENIED.
+  Returns PENDING needs at every date and BOOKED needs
+  due today or later; no appointment is read.
+end note
+N5 .. PatientFollowUpReadService
 
 @enduml

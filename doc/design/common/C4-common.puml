@@ -42,6 +42,13 @@ enum SchedulingNeedStatus {
 }
 !endsub
 
+!startsub OpenFollowUpSchedule
+class OpenFollowUpSchedule <<view>> {
+  -order : FollowUpOrder
+  -openNeeds : List<SchedulingNeed>
+}
+!endsub
+
 !startsub IClinicalOrderService
 interface IClinicalOrderService {
   +orderDiagnosticProcedure(requester : String, order : DiagnosticOrder) : DiagnosticOrder throws AccessDeniedException, ValidationException
@@ -52,5 +59,11 @@ interface IClinicalOrderService {
   +getOrder(requester : String, orderId : String) : ClinicalOrder throws AccessDeniedException, ValidationException
   +markSchedulingNeedPending(requester : String, needId : String) : void throws AccessDeniedException, ValidationException
   +cancelPendingNeedsOfPatient(requester : String, patientId : String) : List<SchedulingNeed> throws AccessDeniedException, ValidationException
+}
+!endsub
+
+!startsub IPatientFollowUpReadService
+interface IPatientFollowUpReadService {
+  +getOpenFollowUpSchedules(requester : String) : List<OpenFollowUpSchedule> throws AccessDeniedException, ValidationException
 }
 !endsub
