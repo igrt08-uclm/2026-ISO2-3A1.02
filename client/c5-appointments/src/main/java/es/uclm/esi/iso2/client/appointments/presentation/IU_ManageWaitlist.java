@@ -12,7 +12,6 @@ import es.uclm.esi.iso2.common.configuration.domain.Priority;
 import es.uclm.esi.iso2.common.configuration.domain.TestType;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -43,11 +42,9 @@ import javax.swing.table.DefaultTableModel;
  * only talks to the contracts of {@code common}, never to the server classes. When the waitlist or the openings are
  * empty it says so instead of showing an empty table.
  */
-public class IU_ManageWaitlist extends JPanel {
+public final class IU_ManageWaitlist extends JPanel {
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter MOMENT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-    private static final Color OK_COLOR = new Color(0, 128, 0);
-    private static final Color ERROR_COLOR = new Color(180, 0, 0);
     private static final String DENIED_MESSAGE = "You do not have permission to manage the waitlist.";
 
     private final transient IWaitlistService waitlistService;
@@ -55,7 +52,6 @@ public class IU_ManageWaitlist extends JPanel {
     private final transient ISystemParameterService parameterService;
     private final String requester;
     private final transient Predicate<String> confirm;
-    private final transient Runnable onBack;
     private final transient Clock clock;
 
     private final JComboBox<String> cboTestType = new JComboBox<>();
@@ -73,7 +69,7 @@ public class IU_ManageWaitlist extends JPanel {
         }
     };
     private final JTable needTable = new JTable(needModel);
-    private final List<PendingNeedView> needs = new ArrayList<>();
+    private final transient List<PendingNeedView> needs = new ArrayList<>();
 
     private final DefaultTableModel entryModel = new DefaultTableModel(
             new Object[] { "Entry", "Patient", "Tier", "Added" }, 0) {
@@ -85,7 +81,7 @@ public class IU_ManageWaitlist extends JPanel {
         }
     };
     private final JTable entryTable = new JTable(entryModel);
-    private final List<WaitlistEntry> entries = new ArrayList<>();
+    private final transient List<WaitlistEntry> entries = new ArrayList<>();
 
     private final JTextField txtDay = new JTextField(10);
     private final DefaultTableModel openingModel = new DefaultTableModel(
@@ -98,7 +94,7 @@ public class IU_ManageWaitlist extends JPanel {
         }
     };
     private final JTable openingTable = new JTable(openingModel);
-    private final List<TimeSlot> openings = new ArrayList<>();
+    private final transient List<TimeSlot> openings = new ArrayList<>();
 
     /** True while the combos are being filled, so that their events do not ask for the waitlist. */
     private boolean fillingCombos;
@@ -109,8 +105,7 @@ public class IU_ManageWaitlist extends JPanel {
     private final JButton btnRemove = new JButton("Remove");
     private final JButton btnPropose = new JButton("Propose patient");
     private final JButton btnFill = new JButton("Fill opening");
-    private final JLabel lblStatus = new JLabel(" ");
-    private final Color textColor = lblStatus.getForeground();
+    private final transient AppointmentScreenSupport support = new AppointmentScreenSupport(DENIED_MESSAGE);
 
     /**
      * Creates the screen using the system clock for the default day.
@@ -148,14 +143,13 @@ public class IU_ManageWaitlist extends JPanel {
         this.parameterService = parameterService;
         this.requester = requester;
         this.confirm = confirm;
-        this.onBack = onBack;
         this.clock = clock;
         setLayout(new BorderLayout(8, 8));
         JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         header.add(new JLabel("Manage waitlist"));
         add(header, BorderLayout.NORTH);
         add(buildBody(), BorderLayout.CENTER);
-        add(buildFooter(), BorderLayout.SOUTH);
+        add(support.buildFooter(onBack), BorderLayout.SOUTH);
         loadData();
     }
 
@@ -235,18 +229,6 @@ public class IU_ManageWaitlist extends JPanel {
         return split;
     }
 
-    private JPanel buildFooter() {
-        JPanel footer = new JPanel(new BorderLayout(4, 4));
-        footer.add(lblStatus, BorderLayout.CENTER);
-        JPanel back = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 2));
-        JButton btnBack = new JButton("Back");
-        btnBack.setMnemonic('K');
-        btnBack.addActionListener(event -> onBack.run());
-        back.add(btnBack);
-        footer.add(back, BorderLayout.EAST);
-        return footer;
-    }
-
     /**
      * Loads the test types, the priority tiers and the pending needs, and shows the waitlist of the selected test
      * type. Returns {@code true} when the data was read and displayed, and {@code false} when it could not be read
@@ -288,7 +270,7 @@ public class IU_ManageWaitlist extends JPanel {
         for (PendingNeedView need : needs) {
             needModel.addRow(new Object[] { need.getNeedId(), need.getPatientName(), need.getTestTypeName() });
         }
-        showInformation(" ");
+        support.showInformation(" ");
         return refreshWaitlist();
     }
 
@@ -315,7 +297,7 @@ public class IU_ManageWaitlist extends JPanel {
             cboTestType.setSelectedItem(testTypeId);
         }
         clearOpenings();
-        showInformation(" ");
+        support.showInformation(" ");
         refreshWaitlist();
     }
 
@@ -341,7 +323,7 @@ public class IU_ManageWaitlist extends JPanel {
         entries.addAll(read);
         displayEntries();
         if (entries.isEmpty()) {
-            showInformation("The waitlist of that test type is empty.");
+            support.showInformation("The waitlist of that test type is empty.");
         }
         return true;
     }
@@ -385,9 +367,9 @@ public class IU_ManageWaitlist extends JPanel {
             openings.addAll(waitlistService.getCalendarOpenings(requester, testTypeId, day, day));
             displayOpenings();
             if (openings.isEmpty()) {
-                showInformation("There are no openings on that day for that test type.");
+                support.showInformation("There are no openings on that day for that test type.");
             } else {
-                showInformation(openings.size() == 1 ? "1 opening." : openings.size() + " openings.");
+                support.showInformation(openings.size() == 1 ? "1 opening." : openings.size() + " openings.");
             }
         } catch (AccessDeniedException deniedException) {
             clearOpenings();
@@ -525,14 +507,14 @@ public class IU_ManageWaitlist extends JPanel {
             WaitlistEntry proposed = waitlistService.proposePatientForOpening(requester, testTypeId, opening);
             if (proposed == null) {
                 entryTable.clearSelection();
-                showInformation("There is no patient who can fill this opening.");
+                support.showInformation("There is no patient who can fill this opening.");
                 return;
             }
             int row = indexOfEntry(proposed.getEntryId());
             if (row >= 0) {
                 entryTable.setRowSelectionInterval(row, row);
             }
-            showInformation("The patient " + proposed.getPatientId() + " (entry " + proposed.getEntryId()
+            support.showInformation("The patient " + proposed.getPatientId() + " (entry " + proposed.getEntryId()
                     + ") is proposed for " + MOMENT.format(opening.getStart()) + ".");
         } catch (AccessDeniedException deniedException) {
             showAccessDenied();
@@ -595,40 +577,18 @@ public class IU_ManageWaitlist extends JPanel {
     }
 
     /**
-     * Shows a message of information in the default colour of the screen.
-     *
-     * @param message the message
-     */
-    private void showInformation(String message) {
-        lblStatus.setForeground(textColor);
-        lblStatus.setText(message);
-    }
-
-    /**
      * Shows every error, together and in red.
      *
      * @param errors the messages to show
      */
     public void showErrors(List<String> errors) {
-        lblStatus.setForeground(ERROR_COLOR);
-        lblStatus.setText(errors.size() == 1 ? "⚠ " + errors.get(0) : "⚠ " + String.join(" ", errors));
+        support.showErrors(errors);
     }
 
     /** Explains that the user does not have the permission and disables the actions. */
     public void showAccessDenied() {
-        btnFindOpenings.setEnabled(false);
-        btnAdd.setEnabled(false);
-        btnChangeTier.setEnabled(false);
-        btnRemove.setEnabled(false);
-        btnPropose.setEnabled(false);
-        btnFill.setEnabled(false);
-        needTable.setEnabled(false);
-        entryTable.setEnabled(false);
-        openingTable.setEnabled(false);
-        cboTestType.setEnabled(false);
-        cboPriority.setEnabled(false);
-        lblStatus.setForeground(ERROR_COLOR);
-        lblStatus.setText("⚠ " + DENIED_MESSAGE);
+        support.showAccessDenied(btnFindOpenings, btnAdd, btnChangeTier, btnRemove, btnPropose, btnFill, needTable,
+                entryTable, openingTable, cboTestType, cboPriority);
     }
 
     /**
@@ -637,8 +597,7 @@ public class IU_ManageWaitlist extends JPanel {
      * @param message the message
      */
     public void showConfirmation(String message) {
-        lblStatus.setForeground(OK_COLOR);
-        lblStatus.setText(message);
+        support.showConfirmation(message);
     }
 
     private PendingNeedView selectedNeed() {
@@ -673,6 +632,6 @@ public class IU_ManageWaitlist extends JPanel {
 
     /** The text of the message area (for the tests). */
     public String getStatusMessage() {
-        return lblStatus.getText();
+        return support.getStatusMessage();
     }
 }

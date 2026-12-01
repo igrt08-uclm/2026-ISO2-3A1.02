@@ -47,7 +47,8 @@
 | #70 UC07 – Client (C4 v1.1.0) | `feature/UC07-client` | merged in #207 |
 | #74, #73 UC08 – Server, Client (C4 v1.2.0) | — | deferred (It9, Milestone 6) |
 | #178 Record the physician who asked for an order (AN-C4 D31) | — | open |
-| #320 Patch C4 1.1.2 – follow-up read for UC05 | `feature/C4-patch-1.1.2` | implementation done; tests by Adam pending; PR not opened |
+| #320 Patch C4 1.1.2 – follow-up read for UC05 | `feature/C4-patch-1.1.2` | implementation and tests done; PR open |
+| #325 Duplicated code of the client, shared `OrderScreenSupport` ([plan](C4-duplicated-code.md)) | `bugfix/C4-duplicated-code` | pull request pending |
 
 ## Links
 - Patch: #320 · plan [C4-patch-1.1.2.md](C4-patch-1.1.2.md) · UC05: #277

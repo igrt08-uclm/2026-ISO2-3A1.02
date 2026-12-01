@@ -33,7 +33,7 @@ import javax.swing.table.DefaultTableModel;
  * report or a satisfaction survey about one of them. It only talks to the contract
  * {@link IPatientFeedbackService} of {@code common}, never to the server classes.
  */
-public class IU_PatientFeedback extends JPanel {
+public final class IU_PatientFeedback extends JPanel {
     private static final DateTimeFormatter MOMENT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final Color OK_COLOR = new Color(0, 128, 0);
     private static final Color ERROR_COLOR = new Color(180, 0, 0);
@@ -57,7 +57,7 @@ public class IU_PatientFeedback extends JPanel {
         }
     };
     private final JTable table = new JTable(model);
-    private final List<PatientAppointmentView> views = new ArrayList<>();
+    private final transient List<PatientAppointmentView> views = new ArrayList<>();
 
     private final JTextArea txtDescription = new JTextArea(5, 40);
     private final JTextArea txtComments = new JTextArea(4, 40);

@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
  * patient also accepts {@code RECORD_EXECUTIONS} (UC10) and {@code WRITE_REPORTS} (UC09). The server gives each
  * patient its id ({@code P-0001}, {@code P-0002}...).
  */
-public class PatientService implements IPatientService {
+public final class PatientService implements IPatientService {
     private static final String MANAGE_PATIENTS = "MANAGE_PATIENTS";
     private static final String ORDER_PROCEDURES = "ORDER_PROCEDURES";
     private static final String MANAGE_APPOINTMENTS = "MANAGE_APPOINTMENTS";
