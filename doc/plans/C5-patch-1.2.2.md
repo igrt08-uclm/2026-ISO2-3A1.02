@@ -457,11 +457,11 @@ Results below come from the design (C3-design.md Q2-Q5, 166-172) and the answers
 
 ## Verification
 
-- [ ] Every acceptance criterion of #302 is covered by the implementation or by the handoff to Adam (criterion 7:
+- [x] Every acceptance criterion of #302 is covered by the implementation or by the handoff to Adam (criterion 7:
   `agents/components.md` goes in a separate `docs/` pull request, rule 23).
-- [ ] Check A green after steps 2-4; check B green after steps 1, 2 and 5.
-- [ ] No file under `src/test` and no file in `agents/` is edited by Implementation.
-- [ ] No `Co-Authored-By` line or tool signature in any commit; `git diff --check` is clean.
+- [x] Check A green after steps 2-4; check B green after steps 1, 2 and 5.
+- [x] No file under `src/test` and no file in `agents/` is edited by Implementation.
+- [x] No `Co-Authored-By` line or tool signature in any commit; `git diff --check` is clean.
 - [ ] After Adam's commit: `mvn -B -ntp verify` (with tests) is green.
 - [ ] Before the pull request (rule 24): `mvn -B -Pmaintenance clean verify` from the root, and no new duplicated code
   (`target/cpd.xml`), PMD violation (`target/pmd.xml`) or SpotBugs finding (`target/spotbugsXml.xml`) in `common`,
@@ -471,7 +471,9 @@ Results below come from the design (C3-design.md Q2-Q5, 166-172) and the answers
 ## Status
 
 - **In progress:** nothing.
-- **Next step:** step 5 (Plan status and handoff to Adam).
+- **Next step:** handoff to Adam: update `FakeAppointmentService.java`, add the tests for `cancelAppointmentsOfPatient`,
+  `restorePatientCancellation` and `PatientCancellation` (8-argument `AppointmentService` constructor and C4 fake
+  failure), then run `mvn -B -ntp verify` and `mvn -B -Pmaintenance clean verify` before the pull request.
 - **Open questions:** the Coordinator confirms `common` `1.20.0-SNAPSHOT` and the merge order with the C4 patch #301
   (`1.19.0-SNAPSHOT`); Design (Denis) says whether the C4 permissions used inside the discharge (`MANAGE_APPOINTMENTS`)
   are fine (Q2); Design adds `AppointmentService ..> IWaitlistRepository : <<use>>` to `C5-server-design.puml` (Q3);
