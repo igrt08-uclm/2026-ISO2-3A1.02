@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.common.appointments.contracts;
 
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.appointments.domain.Appointment;
+import es.uclm.esi.iso2.common.appointments.domain.PatientCancellation;
 import es.uclm.esi.iso2.common.appointments.domain.PendingNeedView;
 import es.uclm.esi.iso2.common.appointments.domain.TimeSlot;
 import es.uclm.esi.iso2.common.shared.ValidationException;
@@ -144,5 +145,38 @@ public interface IAppointmentService {
      *         executed
      */
     Appointment markAppointmentExecuted(String requester, String appointmentId)
+            throws AccessDeniedException, ValidationException;
+
+    /**
+     * Cancels the scheduled appointments and removes the waitlist entries of a patient who is being discharged
+     * (UC12, D78). Each {@code BOOKED} or {@code RESCHEDULED} appointment becomes {@code CANCELLED}, frees its slot
+     * and sends its scheduling need back to {@code PENDING} in C4; each {@code WAITING} entry becomes
+     * {@code REMOVED}. Executed and cancelled appointments do not change and nothing is deleted (D-022). If C4
+     * rejects a need, the appointments already cancelled are put back and nothing changes (all or nothing). The
+     * changes are not registered here: C3 registers them after the whole discharge (D77).
+     *
+     * @param requester the username of the admissions staff member who discharges the patient
+     * @param patientId the internal id of the patient
+     * @return the appointments and entries as they were before the change; empty lists if the patient has nothing
+     *         to cancel or is unknown
+     * @throws AccessDeniedException if the requester does not have {@code MANAGE_PATIENTS}, or C4 denies the
+     *         change of a need
+     * @throws ValidationException if the patient id is not given, or C4 rejects the change of a need
+     */
+    PatientCancellation cancelAppointmentsOfPatient(String requester, String patientId)
+            throws AccessDeniedException, ValidationException;
+
+    /**
+     * Undoes {@link #cancelAppointmentsOfPatient(String, String)} when a later step of the discharge fails (UC12,
+     * D78): each appointment is saved again as it was, its scheduling need is marked {@code BOOKED} in C4, and each
+     * entry is saved again as it was ({@code WAITING}). Only the discharge calls it; nothing is registered.
+     *
+     * @param requester the username of the admissions staff member who discharges the patient
+     * @param cancellation the result of the cancellation to undo
+     * @throws AccessDeniedException if the requester does not have {@code MANAGE_PATIENTS}, or C4 denies the
+     *         change of a need
+     * @throws ValidationException if the cancellation is not given, or C4 rejects the change of a need
+     */
+    void restorePatientCancellation(String requester, PatientCancellation cancellation)
             throws AccessDeniedException, ValidationException;
 }
