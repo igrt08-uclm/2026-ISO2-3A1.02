@@ -6,7 +6,7 @@
 | **Use case** | none: it is a PATCH of C4 *Clinical orders* (D-014, D-032) that provides the read needed by UC05 (#277) |
 | **Rule** | D-036: a finished component is changed in its own branch and pull request, approved by the owner of C4. `server-c4-orders` `1.1.2`; `common` `1.18.0` |
 | **Specification** | #320; UC05 #277; [C6 design](../plans/C6-design.md) (UC05, proposed C4 dependency); AN-C6 D69, D70 and D73; [PR #317](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/317) |
-| **Plan approved by** | Pending: Ignacio Romero Torres (Coordinator), 01/12/2026 |
+| **Plan approved by** | Ignacio Romero Torres (Coordinator), 01/12/2026 |
 
 ## Decisions already taken
 
@@ -119,20 +119,21 @@ Tick each step with the hash of its commit (green `mvn -B verify`).
   resolution, D73 filter and mapping to `OpenFollowUpSchedule`. Build green. Commit. — `8b8af19`
 - [x] **4. Versions.** `common` `1.18.0-SNAPSHOT`; `server-c4-orders` `1.1.2-SNAPSHOT`; update the managed versions
   in the parent pom. Build green. Commit. — `f19f876`
-- [ ] **5. Context, plan status and handoff to Adam.** Update `C4-context.md`, tick the steps and write the handoff.
-  Build green. Commit. — in progress
+- [x] **5. Context, plan status and handoff to Adam.** Update `C4-context.md`, tick the steps and write the handoff.
+  Build green. Commit. — `e167f5b`
 
 ## Verification
 
-- [ ] Every acceptance criterion of #320 is covered by the implementation or by the handoff to Adam.
-- [ ] `mvn -B verify` is green after every step (JDK 21, Maven 3.9.9).
-- [ ] No test is edited by Implementation.
-- [ ] No `Co-Authored-By` line or tool signature in any commit.
-- [ ] `git diff --check` is clean.
+- [x] Every acceptance criterion of #320 is covered by the implementation or by the handoff to Adam.
+- [x] `mvn -B verify` is green after every code step (JDK 21, Maven 3.9.9); step 5 only changes documentation.
+- [x] No test is edited by Implementation.
+- [x] No `Co-Authored-By` line or tool signature in any commit.
+- [x] `git diff --check` is clean.
 
 ## Status
 
-- **In progress:** step 5 (context and handoff); the production code is complete.
-- **Next step:** commit step 5, hand the branch to Adam for the test design and tests, and push/open the pull request only when the member asks (rule 8).
+- **Status:** implemented and documented; tests pending (Adam); local branch, not pushed.
+- **In progress:** nothing.
+- **Next step:** Adam designs and adds the tests; then push the branch and open the pull request to `develop` only when the member asks (rule 8).
 - **Open questions:** none. The C4 owner approves the contract in the pull request (D-036).
 - **Last update:** 01/12/2026, Ignacio.
