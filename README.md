@@ -91,4 +91,5 @@ Inside each module, every component has its own package, for example `es.uclm.es
 | [Requirements and Use Cases](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/wiki/Requirements-and-Use-Cases) | The 22 functional requirements, actors and use case diagrams |
 | [Minutes of meetings](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/wiki/Minutes-of-meetings) | One page per meeting, with its decisions and action items |
 | [DECISIONS.md](DECISIONS.md) | Decision log |
+| [Course guidelines](doc/guidelines.md) | Checklist of what the course lessons ask for |
 | [doc/](doc/) | Models, designs and implementation plans |
