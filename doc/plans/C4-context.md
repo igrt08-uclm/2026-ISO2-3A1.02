@@ -46,6 +46,7 @@
 | #70 UC07 – Client (C4 v1.1.0) | `feature/UC07-client` | merged in #207 |
 | #74, #73 UC08 – Server, Client (C4 v1.2.0) | — | deferred (It9, Milestone 6) |
 | #178 Record the physician who asked for an order (AN-C4 D31) | — | open |
+| #325 Duplicated code of the client, shared `OrderScreenSupport` ([plan](C4-duplicated-code.md)) | `bugfix/C4-duplicated-code` | pull request pending |
 
 ## Links
 - Use case issues: #66 (UC06), #69 (UC07), #72 (UC08) · analysis: [doc/AN-C4-DECISIONS.md](../AN-C4-DECISIONS.md),
