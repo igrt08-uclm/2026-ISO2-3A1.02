@@ -215,7 +215,7 @@ Tick each step with the hash of its commit. One commit per step, with exactly th
     needs become {@code CANCELLED}, are never deleted, and the success is registered by C3, not here (D78, D79).`
   - Only comments change. Check: A with `-pl server/c4-orders`.
   - Commit: `docs(C4): document the cancellation of the needs of a discharged patient (#301)`
-- [ ] **5. Context, plan status and handoff to Adam.**
+- [x] **5. Context, plan status and handoff to Adam.** (`5c12096`)
   - `doc/plans/C4-context.md`:
     - line 11 (*Last update*): `01/12/2026, C4 1.1.3 patch #301 (cancel the pending needs of a discharged patient); implementation done, tests pending`.
     - Contracts table, new row after the `getOpenFollowUpSchedules` row (line 30):
@@ -266,10 +266,10 @@ Results below come from the design (C3-design.md:67, 146-149, Q4, Q5) and the an
 
 ## Verification
 
-- [ ] Every acceptance criterion of #301 is covered by the implementation or by the handoff to Adam.
-- [ ] Check A green after steps 2-4; check B green after steps 1, 3 and 5.
-- [ ] No file under `src/test` and no file in `agents/` is edited by Implementation.
-- [ ] No `Co-Authored-By` line or tool signature in any commit; `git diff --check` is clean.
+- [x] Every acceptance criterion of #301 is covered by the implementation or by the handoff to Adam.
+- [x] Check A green after steps 2-4; check B green after steps 1, 3 and 5.
+- [x] No file under `src/test` and no file in `agents/` is edited by Implementation.
+- [x] No `Co-Authored-By` line or tool signature in any commit; `git diff --check` is clean.
 - [ ] After Adam's commit: `mvn -B -ntp verify` (with tests) is green.
 - [ ] Before the pull request (rule 24): `mvn -B -Pmaintenance clean verify` from the root, and no new duplicated code
   (`target/cpd.xml`), PMD violation (`target/pmd.xml`) or SpotBugs finding (`target/spotbugsXml.xml`) in `common` or
@@ -279,7 +279,7 @@ Results below come from the design (C3-design.md:67, 146-149, Q4, Q5) and the an
 ## Status
 
 - **In progress:** nothing.
-- **Next step:** step 5 (Context, plan status and handoff to Adam).
+- **Next step:** handoff to Adam for tests (see *State for Adam* and *Cases to cover*), then full `mvn -B -ntp verify` and maintenance check before the pull request.
 - **Open questions:** the Coordinator confirms `common` `1.19.0-SNAPSHOT` and the merge order with the C5 patch #302;
   the C4 owner approves the contract in the pull request (D-036); `agents/components.md` is updated in a separate
   `docs/` pull request with the versions of #320 (`common` 1.18.0, C4 1.1.2) and #301 (`common` 1.19.0, C4 1.1.3)
