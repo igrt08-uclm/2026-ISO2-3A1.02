@@ -159,7 +159,7 @@ One step = one commit. Tick each step with its commit hash after running the che
   - Checks: Check A (`common,server/c3-patients`), then Check B (all production modules compile, including `client/c1-access`).
   - Commit: `feat(UC12): wire C4 and C5 into PatientService in Main (#282)`
 
-- [ ] **5. Update `C3-context.md` and hand over to Adam (no push).**
+- [x] **5. Update `C3-context.md` and hand over to Adam (no push).** (`7eb6486`)
   - `doc/plans/C3-context.md`: update only line 11 (`Last update`), line 38 (`#282 UC12 – Server (C3 v1.1.0)` → `` `feature/UC12-discharge-server` `` | `implementation done; tests pending (Adam)`), and line 42 (`Links` append ` · plan [UC12-discharge-server.md](UC12-discharge-server.md)`). Do not change the `#281` row or any `agents/*.md` file (rule 23).
   - Update `doc/plans/UC12-discharge-server.md`: tick steps 1–4 with their commit hashes, fill *State for Adam* and *Status*.
   - Checks: Check A, Check B, and `git diff --check` (no trailing whitespace).
@@ -169,7 +169,16 @@ One step = one commit. Tick each step with its commit hash after running the che
 
 ## State for Adam
 
-- **Branch & status:** `feature/UC12-discharge-server` (local, not pushed). Production code for `DischargeResult`, `IPatientService.dischargePatient`, `PatientService`, and `Main` wiring is planned in steps 1–4; no files under `src/test` are touched by Implementation (rule 17).
+- **Branch & status:** `feature/UC12-discharge-server` (local, not pushed). Production implementation for `DischargeResult`, `IPatientService.dischargePatient`, `PatientService`, and `Main` wiring is complete, and `doc/plans/C3-context.md` is updated; no files under `src/test` were touched by Implementation (rule 17).
+- **Implementation commits:**
+  - `9245882` — `build(UC12): raise server-c3-patients to 1.1.0-SNAPSHOT and common to 1.21.0-SNAPSHOT (#282)`
+  - `37b6a5d` — `feat(UC12): add DischargeResult domain entity (#282)`
+  - `bfd6126` — `feat(UC12): implement PatientService.dischargePatient and IPatientService contract (#282)`
+  - `83ceb3b` — `feat(UC12): wire PatientService discharge dependencies in Main (#282)`
+  - `7eb6486` — `docs(UC12): update C3-context for #282 (#282)`
+- **Build results (current branch):**
+  - Whole reactor production compile (`mvn -B -ntp verify -Dmaven.test.skip=true -Djacoco.skip=true`): **BUILD SUCCESS** across all modules (including `client/c1-access`).
+  - Targeted tests (`mvn -B -ntp verify -Djacoco.skip=true -pl common,server/c3-patients`): **BUILD SUCCESS** — `common`: 92 tests run, 0 failures, 0 errors, 0 skipped; `server/c3-patients`: 165 tests run, 0 failures, 0 errors, 0 skipped.
 - **Compilation blockers until Adam's commit:** Adding `dischargePatient` to `IPatientService` causes five existing test doubles in other modules to fail compilation until they add a stub for `DischargeResult dischargePatient(String requester, String patientId)`:
   1. `client/c3-patients/src/test/java/es/uclm/esi/iso2/client/patients/presentation/FakePatientService.java` (line 21)
   2. `client/c4-orders/src/test/java/es/uclm/esi/iso2/client/orders/presentation/FakePatientService.java` (line 18)
@@ -238,6 +247,6 @@ Expected outcomes below come only from `#280`, `#282`, `C3-design.md:22-56,99,12
 ## Status
 
 - **In progress:** nothing.
-- **Next step:** Step 5 (update `doc/plans/C3-context.md` and hand over #282 to Adam, no push).
+- **Next step:** Ready for Adam — add `dischargePatient` stubs to the 5 `IPatientService` test doubles under `src/test`, write unit tests for `DischargeResult` and `PatientService.dischargePatient`, then run full `mvn -B -ntp verify` and `mvn -B -ntp -Pmaintenance clean verify`.
 - **Open questions:** (1) Design (Denis and Marcos): confirm `PATIENT_ACCESS_DENIED` + `resourceOf(patientId)` vs `C3-design.md:124` (`ACCESS_DENIED` + `MANAGE_PATIENTS`), and target resource when `patientId` is blank; (2) Coordinator (Ignacio): confirm `common` `1.21.0-SNAPSHOT` and `server-c3-patients` `1.1.0-SNAPSHOT` and merge order with other Iteration 8 branches; (3) already-open Design note from #302: C4 `markSchedulingNeedPending` permission mismatch (`MANAGE_APPOINTMENTS` vs `MANAGE_PATIENTS`, `C5-patch-1.2.2.md:478-479`).
 - **Last update:** 02/12/2026, Javier.
