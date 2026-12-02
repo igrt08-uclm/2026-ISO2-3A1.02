@@ -103,7 +103,7 @@ flowchart TD
 
 One step = one commit. Tick each step with its commit hash after running the check(s) and `git diff --check`. Do not commit or push until explicitly approved.
 
-- [ ] **1. Versions and plan (rule 9, approved by Javier).**
+- [x] **1. Versions and plan (rule 9, approved by Javier).** (`9245882`)
   - `pom.xml`: line 29 (`common` managed dependency) `1.20.0-SNAPSHOT` → `1.21.0-SNAPSHOT`; line 44 (`server-c3-patients` managed dependency) `1.0.2` → `1.1.0-SNAPSHOT`.
   - `common/pom.xml` line 14: `<version>1.20.0-SNAPSHOT</version>` → `<version>1.21.0-SNAPSHOT</version>`.
   - `server/c3-patients/pom.xml` line 15: `<version>1.0.2</version>` → `<version>1.1.0-SNAPSHOT</version>`.
@@ -238,6 +238,6 @@ Expected outcomes below come only from `#280`, `#282`, `C3-design.md:22-56,99,12
 ## Status
 
 - **In progress:** nothing.
-- **Next step:** awaiting plan approval (`Plan approved by: pending`), then Step 1 (versions in `pom.xml`, `common/pom.xml`, `server/c3-patients/pom.xml`, rule 9).
+- **Next step:** Step 2 (`common`: create `DischargeResult` domain entity in `common/src/main/java/es/uclm/esi/iso2/common/patients/domain/DischargeResult.java`).
 - **Open questions:** (1) Design (Denis and Marcos): confirm `PATIENT_ACCESS_DENIED` + `resourceOf(patientId)` vs `C3-design.md:124` (`ACCESS_DENIED` + `MANAGE_PATIENTS`), and target resource when `patientId` is blank; (2) Coordinator (Ignacio): confirm `common` `1.21.0-SNAPSHOT` and `server-c3-patients` `1.1.0-SNAPSHOT` and merge order with other Iteration 8 branches; (3) already-open Design note from #302: C4 `markSchedulingNeedPending` permission mismatch (`MANAGE_APPOINTMENTS` vs `MANAGE_PATIENTS`, `C5-patch-1.2.2.md:478-479`).
 - **Last update:** 02/12/2026, Javier.
