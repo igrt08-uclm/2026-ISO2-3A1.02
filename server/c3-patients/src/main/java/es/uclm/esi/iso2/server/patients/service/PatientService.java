@@ -217,18 +217,20 @@ public final class PatientService implements IPatientService {
         Patient discharged = new Patient(current.getPatientId(), current.getIdentifier(), current.getNationalId(),
                 current.getFullName(), current.getDateOfBirth(), current.getSex(), current.getAddress(),
                 current.getPhone(), current.getEmail(), false);
-        patients.save(discharged);
         List<String> cancelledAppointmentIds = cancellation.getCancelledAppointments().stream()
                 .map(Appointment::getAppointmentId).toList();
         List<String> removedWaitlistEntryIds = cancellation.getRemovedEntries().stream()
                 .map(WaitlistEntry::getEntryId).toList();
         List<String> cancelledNeedIds = cancelledNeeds.stream()
                 .map(SchedulingNeed::getNeedId).toList();
+        DischargeResult result = new DischargeResult(discharged, cancelledAppointmentIds, removedWaitlistEntryIds,
+                cancelledNeedIds);
+        patients.save(discharged);
         registerIfNotEmpty(requester, APPOINTMENT_CANCELLED, APPOINTMENTS_RESOURCE, cancelledAppointmentIds);
         registerIfNotEmpty(requester, WAITLIST_REMOVED, WAITLIST_RESOURCE, removedWaitlistEntryIds);
         registerIfNotEmpty(requester, SCHEDULING_NEED_CANCELLED, NEEDS_RESOURCE, cancelledNeedIds);
         auditRecorder.register(requester, PATIENT_DISCHARGED, resourceOf(discharged.getPatientId()));
-        return new DischargeResult(discharged, cancelledAppointmentIds, removedWaitlistEntryIds, cancelledNeedIds);
+        return result;
     }
 
     /** Cancels the patient's scheduled appointments and waitlist entries in C5, wrapping failures (UC12). */
