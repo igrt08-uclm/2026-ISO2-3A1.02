@@ -129,6 +129,7 @@ WaitlistService ..> IAppointmentService : <<use>>
 AppointmentService ..> AppointmentSeedData : <<use>>
 WaitlistService ..> AppointmentSeedData : <<use>>
 AppointmentService ..> IAppointmentRepository : <<use>>
+AppointmentService ..> IWaitlistRepository : <<use>>
 WaitlistService ..> IWaitlistRepository : <<use>>
 DailyScheduleService ..> IAppointmentRepository : <<use>>
 AppointmentService ..> IClinicalOrderService : <<use>>
