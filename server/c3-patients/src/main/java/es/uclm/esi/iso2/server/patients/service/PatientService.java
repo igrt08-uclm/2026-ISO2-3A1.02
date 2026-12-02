@@ -3,8 +3,15 @@ package es.uclm.esi.iso2.server.patients.service;
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.access.contracts.IAuditRecorder;
 import es.uclm.esi.iso2.common.access.contracts.IRoleManagementService;
+import es.uclm.esi.iso2.common.appointments.contracts.IAppointmentService;
+import es.uclm.esi.iso2.common.appointments.domain.Appointment;
+import es.uclm.esi.iso2.common.appointments.domain.PatientCancellation;
+import es.uclm.esi.iso2.common.appointments.domain.WaitlistEntry;
+import es.uclm.esi.iso2.common.orders.contracts.IClinicalOrderService;
+import es.uclm.esi.iso2.common.orders.domain.SchedulingNeed;
 import es.uclm.esi.iso2.common.patients.contracts.DuplicatePatientException;
 import es.uclm.esi.iso2.common.patients.contracts.IPatientService;
+import es.uclm.esi.iso2.common.patients.domain.DischargeResult;
 import es.uclm.esi.iso2.common.patients.domain.Patient;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import es.uclm.esi.iso2.server.patients.persistence.IPatientRepository;
@@ -16,12 +23,14 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * Manages the demographic data of the patients (UC12). Every operation checks that the requester is an active user
- * with the permission {@code MANAGE_PATIENTS}, validates the data, never deletes, and registers every access and
- * change in the audit log (D26). The search and the read of a patient also accept an active user with
- * {@code ORDER_PROCEDURES} (UC06 and UC07) or {@code MANAGE_APPOINTMENTS} (UC13, UC15 and UC14); the read of a
- * patient also accepts {@code RECORD_EXECUTIONS} (UC10) and {@code WRITE_REPORTS} (UC09). The server gives each
- * patient its id ({@code P-0001}, {@code P-0002}...).
+ * Manages the demographic data of the patients (UC12), including patient discharge. Every operation checks that the
+ * requester is an active user with the permission {@code MANAGE_PATIENTS}, validates the data, never deletes, and
+ * registers every access, change, cancellation and discharge in the audit log (D26). Discharging a patient cancels
+ * their scheduled appointments, waitlist entries and pending scheduling needs through C5 and C4 (all or nothing)
+ * before deactivating the patient record ({@code active = false}). The search and the read of a patient also accept
+ * an active user with {@code ORDER_PROCEDURES} (UC06 and UC07) or {@code MANAGE_APPOINTMENTS} (UC13, UC15 and UC14);
+ * the read of a patient also accepts {@code RECORD_EXECUTIONS} (UC10) and {@code WRITE_REPORTS} (UC09). The server
+ * gives each patient its id ({@code P-0001}, {@code P-0002}...).
  */
 public final class PatientService implements IPatientService {
     private static final String MANAGE_PATIENTS = "MANAGE_PATIENTS";
@@ -33,8 +42,15 @@ public final class PatientService implements IPatientService {
     private static final String REGISTERED = "PATIENT_REGISTERED";
     private static final String MODIFIED = "PATIENT_MODIFIED";
     private static final String ACCESS_DENIED = "PATIENT_ACCESS_DENIED";
+    private static final String APPOINTMENT_CANCELLED = "APPOINTMENT_CANCELLED";
+    private static final String WAITLIST_REMOVED = "WAITLIST_REMOVED";
+    private static final String SCHEDULING_NEED_CANCELLED = "SCHEDULING_NEED_CANCELLED";
+    private static final String PATIENT_DISCHARGED = "PATIENT_DISCHARGED";
     private static final String PATIENTS = "patients";
     private static final String PATIENT = "PATIENT:";
+    private static final String APPOINTMENTS_RESOURCE = "APPOINTMENTS:";
+    private static final String WAITLIST_RESOURCE = "WAITLIST:";
+    private static final String NEEDS_RESOURCE = "NEEDS:";
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s.]+(\\.[^@\\s.]+)+$");
     private static final LocalDate EARLIEST_BIRTH = LocalDate.of(1900, 1, 1);
     private static final Pattern PHONE_DIGITS = Pattern.compile("\\d{9,15}");
@@ -42,6 +58,8 @@ public final class PatientService implements IPatientService {
     private final IPatientRepository patients;
     private final IRoleManagementService roleManagementService;
     private final IAuditRecorder auditRecorder;
+    private final IAppointmentService appointmentService;
+    private final IClinicalOrderService clinicalOrderService;
     private int lastNumber;
 
     /**
@@ -53,9 +71,27 @@ public final class PatientService implements IPatientService {
      */
     public PatientService(IPatientRepository patients, IRoleManagementService roleManagementService,
             IAuditRecorder auditRecorder) {
+        this(patients, roleManagementService, auditRecorder, null, null);
+    }
+
+    /**
+     * Creates the service with the given repository and the C5 and C4 services needed for patient discharge (UC12).
+     *
+     * @param patients where the patients are kept
+     * @param roleManagementService used to know the permissions of the requester (contract of C1)
+     * @param auditRecorder where every access and change is registered (contract of C1)
+     * @param appointmentService used to cancel or restore the patient's appointments and waitlist entries (contract of
+     *        C5)
+     * @param clinicalOrderService used to cancel the patient's pending scheduling needs (contract of C4)
+     */
+    public PatientService(IPatientRepository patients, IRoleManagementService roleManagementService,
+            IAuditRecorder auditRecorder, IAppointmentService appointmentService,
+            IClinicalOrderService clinicalOrderService) {
         this.patients = patients;
         this.roleManagementService = roleManagementService;
         this.auditRecorder = auditRecorder;
+        this.appointmentService = appointmentService;
+        this.clinicalOrderService = clinicalOrderService;
         this.lastNumber = highestNumber(patients);
     }
 
@@ -80,6 +116,22 @@ public final class PatientService implements IPatientService {
      */
     public PatientService(IRoleManagementService roleManagementService, IAuditRecorder auditRecorder) {
         this(new InMemoryPatientRepository(), roleManagementService, auditRecorder);
+    }
+
+    /**
+     * Creates the service with an empty in-memory repository (D-030) and the C5 and C4 services needed for patient
+     * discharge (UC12).
+     *
+     * @param roleManagementService used to know the permissions of the requester (contract of C1)
+     * @param auditRecorder where every access and change is registered (contract of C1)
+     * @param appointmentService used to cancel or restore the patient's appointments and waitlist entries (contract of
+     *        C5)
+     * @param clinicalOrderService used to cancel the patient's pending scheduling needs (contract of C4)
+     */
+    public PatientService(IRoleManagementService roleManagementService, IAuditRecorder auditRecorder,
+            IAppointmentService appointmentService, IClinicalOrderService clinicalOrderService) {
+        this(new InMemoryPatientRepository(), roleManagementService, auditRecorder, appointmentService,
+                clinicalOrderService);
     }
 
     /**
@@ -144,6 +196,83 @@ public final class PatientService implements IPatientService {
         patients.save(saved);
         auditRecorder.register(requester, MODIFIED, resourceOf(saved.getPatientId()));
         return saved;
+    }
+
+    @Override
+    public DischargeResult dischargePatient(String requester, String patientId)
+            throws AccessDeniedException, ValidationException {
+        checkPermission(requester, resourceOf(patientId));
+        if (patientId == null || patientId.isBlank()) {
+            throw new ValidationException(List.of("The patient is required"));
+        }
+        Patient current = existing(patientId);
+        if (!current.isActive()) {
+            throw new ValidationException(List.of("The patient " + patientId + " is already discharged"));
+        }
+        if (appointmentService == null || clinicalOrderService == null) {
+            throw new IllegalStateException("Appointment and clinical order services are required");
+        }
+        PatientCancellation cancellation = cancelAppointments(requester, patientId);
+        List<SchedulingNeed> cancelledNeeds = cancelPendingNeeds(requester, patientId, cancellation);
+        Patient discharged = new Patient(current.getPatientId(), current.getIdentifier(), current.getNationalId(),
+                current.getFullName(), current.getDateOfBirth(), current.getSex(), current.getAddress(),
+                current.getPhone(), current.getEmail(), false);
+        patients.save(discharged);
+        List<String> cancelledAppointmentIds = cancellation.getCancelledAppointments().stream()
+                .map(Appointment::getAppointmentId).toList();
+        List<String> removedWaitlistEntryIds = cancellation.getRemovedEntries().stream()
+                .map(WaitlistEntry::getEntryId).toList();
+        List<String> cancelledNeedIds = cancelledNeeds.stream()
+                .map(SchedulingNeed::getNeedId).toList();
+        registerIfNotEmpty(requester, APPOINTMENT_CANCELLED, APPOINTMENTS_RESOURCE, cancelledAppointmentIds);
+        registerIfNotEmpty(requester, WAITLIST_REMOVED, WAITLIST_RESOURCE, removedWaitlistEntryIds);
+        registerIfNotEmpty(requester, SCHEDULING_NEED_CANCELLED, NEEDS_RESOURCE, cancelledNeedIds);
+        auditRecorder.register(requester, PATIENT_DISCHARGED, resourceOf(discharged.getPatientId()));
+        return new DischargeResult(discharged, cancelledAppointmentIds, removedWaitlistEntryIds, cancelledNeedIds);
+    }
+
+    /** Cancels the patient's scheduled appointments and waitlist entries in C5, wrapping failures (UC12). */
+    private PatientCancellation cancelAppointments(String requester, String patientId) throws ValidationException {
+        try {
+            return appointmentService.cancelAppointmentsOfPatient(requester, patientId);
+        } catch (AccessDeniedException | ValidationException e) {
+            throw dischargeFailed(patientId, e);
+        }
+    }
+
+    /** Cancels the patient's pending scheduling needs in C4, rolling back C5 on failure (UC12). */
+    private List<SchedulingNeed> cancelPendingNeeds(String requester, String patientId,
+            PatientCancellation cancellation) throws ValidationException {
+        try {
+            return clinicalOrderService.cancelPendingNeedsOfPatient(requester, patientId);
+        } catch (AccessDeniedException | ValidationException e) {
+            ValidationException thrown = dischargeFailed(patientId, e);
+            restoreSilently(requester, cancellation, thrown);
+            throw thrown;
+        }
+    }
+
+    /** Undoes the C5 cancellation and attaches any rollback failure as suppressed on the discharge error (UC12). */
+    private void restoreSilently(String requester, PatientCancellation cancellation, ValidationException thrown) {
+        try {
+            appointmentService.restorePatientCancellation(requester, cancellation);
+        } catch (AccessDeniedException | ValidationException restoreEx) {
+            thrown.addSuppressed(restoreEx);
+        }
+    }
+
+    /** Builds the discharge failure exception with the design message from the C5/C4 cause (UC12). */
+    private static ValidationException dischargeFailed(String patientId, Exception cause) {
+        String reason = cause.getMessage() == null ? "" : cause.getMessage();
+        return new ValidationException(List.of("The patient " + patientId
+                + " could not be discharged because their appointments could not be cancelled: " + reason));
+    }
+
+    /** Registers a discharge cancellation event in the audit log only when the id list is non-empty (UC12). */
+    private void registerIfNotEmpty(String requester, String action, String prefix, List<String> ids) {
+        if (!ids.isEmpty()) {
+            auditRecorder.register(requester, action, prefix + String.join(",", ids));
+        }
     }
 
     /** Gives the patient the next id, cleans its text and saves it. It is the way to add a patient, also for the seed. */
