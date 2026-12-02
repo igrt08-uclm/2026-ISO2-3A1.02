@@ -4,6 +4,7 @@ import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.appointments.contracts.IAppointmentService;
 import es.uclm.esi.iso2.common.appointments.domain.Appointment;
 import es.uclm.esi.iso2.common.appointments.domain.AppointmentStatus;
+import es.uclm.esi.iso2.common.appointments.domain.PatientCancellation;
 import es.uclm.esi.iso2.common.appointments.domain.PendingNeedView;
 import es.uclm.esi.iso2.common.appointments.domain.TimeSlot;
 import es.uclm.esi.iso2.common.shared.ValidationException;
@@ -234,6 +235,18 @@ class FakeAppointmentService implements IAppointmentService {
     /** {@inheritDoc} */
     @Override
     public Appointment markAppointmentExecuted(String requester, String appointmentId) {
+        throw new UnsupportedOperationException("Not used by UC13");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public PatientCancellation cancelAppointmentsOfPatient(String requester, String patientId) {
+        throw new UnsupportedOperationException("Not used by UC13");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void restorePatientCancellation(String requester, PatientCancellation cancellation) {
         throw new UnsupportedOperationException("Not used by UC13");
     }
 }
