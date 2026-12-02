@@ -113,7 +113,7 @@ One step = one commit. Tick each step with its commit hash after running the che
   - Checks: Check A (`mvn -B -ntp verify -Djacoco.skip=true -pl common,server/c3-patients`), then Check B (`mvn -B -ntp verify -Dmaven.test.skip=true -Djacoco.skip=true`).
   - Commit: `build(UC12): raise server-c3-patients to 1.1.0-SNAPSHOT and common to 1.21.0-SNAPSHOT (#282)`
 
-- [ ] **2. `common`: create `DischargeResult` domain entity.**
+- [x] **2. `common`: create `DischargeResult` domain entity.** (`37b6a5d`)
   - Create `common/src/main/java/es/uclm/esi/iso2/common/patients/domain/DischargeResult.java`:
     - `public class DischargeResult` with `private final` fields: `Patient patient`, `List<String> cancelledAppointmentIds`, `List<String> removedWaitlistEntryIds`, `List<String> cancelledNeedIds`.
     - Public 4-argument constructor guarding null lists (`list == null ? List.of() : List.copyOf(list)`).
@@ -238,6 +238,6 @@ Expected outcomes below come only from `#280`, `#282`, `C3-design.md:22-56,99,12
 ## Status
 
 - **In progress:** nothing.
-- **Next step:** Step 2 (`common`: create `DischargeResult` domain entity in `common/src/main/java/es/uclm/esi/iso2/common/patients/domain/DischargeResult.java`).
+- **Next step:** Step 3 (`common` & `server/c3-patients`: `IPatientService.dischargePatient` and `PatientService` implementation in `common/src/main/java/es/uclm/esi/iso2/common/patients/contracts/IPatientService.java` and `server/c3-patients/src/main/java/es/uclm/esi/iso2/server/patients/service/PatientService.java`).
 - **Open questions:** (1) Design (Denis and Marcos): confirm `PATIENT_ACCESS_DENIED` + `resourceOf(patientId)` vs `C3-design.md:124` (`ACCESS_DENIED` + `MANAGE_PATIENTS`), and target resource when `patientId` is blank; (2) Coordinator (Ignacio): confirm `common` `1.21.0-SNAPSHOT` and `server-c3-patients` `1.1.0-SNAPSHOT` and merge order with other Iteration 8 branches; (3) already-open Design note from #302: C4 `markSchedulingNeedPending` permission mismatch (`MANAGE_APPOINTMENTS` vs `MANAGE_PATIENTS`, `C5-patch-1.2.2.md:478-479`).
 - **Last update:** 02/12/2026, Javier.
