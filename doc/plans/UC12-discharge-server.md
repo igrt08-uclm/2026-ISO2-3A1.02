@@ -123,7 +123,7 @@ One step = one commit. Tick each step with its commit hash after running the che
   - Checks: Check A, then Check B.
   - Commit: `feat(UC12): add DischargeResult domain entity (#282)`
 
-- [ ] **3. `common` & `server/c3-patients`: `IPatientService.dischargePatient` and `PatientService` implementation.**
+- [x] **3. `common` & `server/c3-patients`: `IPatientService.dischargePatient` and `PatientService` implementation.** (`bfd6126`)
   - `common/src/main/java/es/uclm/esi/iso2/common/patients/contracts/IPatientService.java`:
     - Update class Javadoc (lines 9–11) to include discharging a patient (`MANAGE_PATIENTS`), cancelling scheduled appointments, waitlist entries and pending scheduling needs via C5 and C4, auditing the cancellations and the discharge, and never deleting records.
     - Import `es.uclm.esi.iso2.common.patients.domain.DischargeResult;` in alphabetical order (before line 4).
@@ -238,6 +238,6 @@ Expected outcomes below come only from `#280`, `#282`, `C3-design.md:22-56,99,12
 ## Status
 
 - **In progress:** nothing.
-- **Next step:** Step 3 (`common` & `server/c3-patients`: `IPatientService.dischargePatient` and `PatientService` implementation in `common/src/main/java/es/uclm/esi/iso2/common/patients/contracts/IPatientService.java` and `server/c3-patients/src/main/java/es/uclm/esi/iso2/server/patients/service/PatientService.java`).
+- **Next step:** Step 4 (`client/c1-access`: wire `Main.java` breaking the circular initialization in `client/c1-access/src/main/java/es/uclm/esi/iso2/client/Main.java`).
 - **Open questions:** (1) Design (Denis and Marcos): confirm `PATIENT_ACCESS_DENIED` + `resourceOf(patientId)` vs `C3-design.md:124` (`ACCESS_DENIED` + `MANAGE_PATIENTS`), and target resource when `patientId` is blank; (2) Coordinator (Ignacio): confirm `common` `1.21.0-SNAPSHOT` and `server-c3-patients` `1.1.0-SNAPSHOT` and merge order with other Iteration 8 branches; (3) already-open Design note from #302: C4 `markSchedulingNeedPending` permission mismatch (`MANAGE_APPOINTMENTS` vs `MANAGE_PATIENTS`, `C5-patch-1.2.2.md:478-479`).
 - **Last update:** 02/12/2026, Javier.
