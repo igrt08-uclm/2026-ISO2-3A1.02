@@ -148,7 +148,7 @@ One step = one commit. Tick each step with its commit hash after running the che
   - Checks: Check A (existing `PatientServiceTest` and `PatientSeedDataTest` pass), then Check B (all production modules compile).
   - Commit: `feat(UC12): implement patient discharge in IPatientService and PatientService (#282)`
 
-- [ ] **4. `client/c1-access`: wire `Main.java` breaking the circular initialization (rule 9, approved by Javier).**
+- [x] **4. `client/c1-access`: wire `Main.java` breaking the circular initialization (rule 9, approved by Javier).** (`83ceb3b`)
   - `client/c1-access/src/main/java/es/uclm/esi/iso2/client/Main.java`:
     - Add imports for `AccessDeniedException`, `DuplicatePatientException`, `IPatientService`, `DischargeResult`, `Patient`, `ValidationException`, `List`, and `AtomicReference`.
     - Replace `patientService` at line 73 with `private final AtomicReference<IPatientService> patientServiceRef = new AtomicReference<>();` and a private `IPatientService` delegator (`patientServiceDelegate`) forwarding the 5 contract methods to `patientServiceRef.get()`.
@@ -238,6 +238,6 @@ Expected outcomes below come only from `#280`, `#282`, `C3-design.md:22-56,99,12
 ## Status
 
 - **In progress:** nothing.
-- **Next step:** Step 4 (`client/c1-access`: wire `Main.java` breaking the circular initialization in `client/c1-access/src/main/java/es/uclm/esi/iso2/client/Main.java`).
+- **Next step:** Step 5 (update `doc/plans/C3-context.md` and hand over #282 to Adam, no push).
 - **Open questions:** (1) Design (Denis and Marcos): confirm `PATIENT_ACCESS_DENIED` + `resourceOf(patientId)` vs `C3-design.md:124` (`ACCESS_DENIED` + `MANAGE_PATIENTS`), and target resource when `patientId` is blank; (2) Coordinator (Ignacio): confirm `common` `1.21.0-SNAPSHOT` and `server-c3-patients` `1.1.0-SNAPSHOT` and merge order with other Iteration 8 branches; (3) already-open Design note from #302: C4 `markSchedulingNeedPending` permission mismatch (`MANAGE_APPOINTMENTS` vs `MANAGE_PATIENTS`, `C5-patch-1.2.2.md:478-479`).
 - **Last update:** 02/12/2026, Javier.
