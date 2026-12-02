@@ -93,4 +93,25 @@ class InMemorySchedulingNeedRepositoryTest {
                         SchedulingNeedStatus.PENDING),
                         found.stream().map(SchedulingNeed::getStatus).toList()));
     }
+
+    @Test
+    @DisplayName("TC4Q-21 findPending excludes CANCELLED needs while findByOrderId and findById include them")
+    void findPendingExcludesCancelledAndFindByOrderIdIncludesCancelled() {
+        // Arrange
+        repository.save(new SchedulingNeed("NEED-0001", "ORD-0001", TODAY, SchedulingNeedStatus.PENDING));
+        repository.save(new SchedulingNeed("NEED-0002", "ORD-0001", TODAY.plusDays(1), SchedulingNeedStatus.BOOKED));
+        repository.save(new SchedulingNeed("NEED-0003", "ORD-0001", TODAY.plusDays(2), SchedulingNeedStatus.CANCELLED));
+
+        // Act
+        List<SchedulingNeed> pending = repository.findPending();
+        List<SchedulingNeed> byOrder = repository.findByOrderId("ORD-0001");
+        SchedulingNeed cancelled = repository.findById("NEED-0003");
+
+        // Assert
+        assertAll(
+                () -> assertEquals(List.of("NEED-0001"), pending.stream().map(SchedulingNeed::getNeedId).toList()),
+                () -> assertEquals(List.of("NEED-0001", "NEED-0002", "NEED-0003"),
+                        byOrder.stream().map(SchedulingNeed::getNeedId).toList()),
+                () -> assertEquals(SchedulingNeedStatus.CANCELLED, cancelled.getStatus()));
+    }
 }

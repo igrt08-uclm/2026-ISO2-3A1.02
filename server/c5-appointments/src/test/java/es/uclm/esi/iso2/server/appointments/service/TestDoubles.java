@@ -500,5 +500,11 @@ final class TestDoubles {
                 throws AccessDeniedException, ValidationException {
             throw new UnsupportedOperationException("Not used by C5");
         }
+
+        @Override
+        public List<SchedulingNeed> cancelPendingNeedsOfPatient(String requester, String patientId)
+                throws AccessDeniedException, ValidationException {
+            throw new UnsupportedOperationException("Not used by C5");
+        }
     }
 }

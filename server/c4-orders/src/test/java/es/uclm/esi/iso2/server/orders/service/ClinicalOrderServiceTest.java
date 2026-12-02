@@ -13,6 +13,7 @@ import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.orders.contracts.IClinicalOrderService;
 import es.uclm.esi.iso2.common.orders.domain.ClinicalOrder;
 import es.uclm.esi.iso2.common.orders.domain.DiagnosticOrder;
+import es.uclm.esi.iso2.common.orders.domain.FollowUpOrder;
 import es.uclm.esi.iso2.common.orders.domain.SchedulingNeed;
 import es.uclm.esi.iso2.common.orders.domain.SchedulingNeedStatus;
 import es.uclm.esi.iso2.common.shared.ValidationException;
@@ -839,15 +840,17 @@ class ClinicalOrderServiceTest {
         }
 
         @Test
-        @DisplayName("TC06S-53 the contract has no operation to update, edit, modify, cancel, delete or remove")
+        @DisplayName("TC06S-53 the contract has no operation to update, edit, modify, cancel, delete or remove an order")
         void contractHasNoOperationToChangeAnOrder() {
             List<String> forbidden = List.of("update", "edit", "modify", "cancel", "delete", "remove");
             List<String> names = Arrays.stream(IClinicalOrderService.class.getMethods()).map(Method::getName).toList();
             assertAll(
-                    () -> assertEquals(7, names.size(),
-                            "UC07 added orderFollowUp: C4 has seven operations and none of them changes an order"),
-                    () -> assertFalse(names.stream().anyMatch(name -> forbidden.stream()
-                            .anyMatch(prefix -> name.toLowerCase(Locale.ROOT).startsWith(prefix)))));
+                    () -> assertEquals(8, names.size(),
+                            "C4 1.1.3 added cancelPendingNeedsOfPatient: C4 has eight operations and none changes an order"),
+                    () -> assertFalse(names.stream()
+                            .filter(name -> !"cancelPendingNeedsOfPatient".equals(name))
+                            .anyMatch(name -> forbidden.stream()
+                                    .anyMatch(prefix -> name.toLowerCase(Locale.ROOT).startsWith(prefix)))));
         }
 
         @Test
@@ -947,6 +950,330 @@ class ClinicalOrderServiceTest {
                 }
             }
             assertNull(orders.findById("ORD-0001"));
+        }
+    }
+
+    /** Tests of C4 1.1.3 (#301, {@code doc/testing/test-cases/C4-patch-1.1.3-test-design.md}, TC4Q-01..TC4Q-18). */
+    @Nested
+    @DisplayName("9. C4 1.1.3 cancel pending needs of a discharged patient")
+    class DischargeCancellation {
+        private static final String ADMISSIONS_ACTIVE = "admissionsActive";
+        private static final String ADMISSIONS_INACTIVE = "admissionsInactive";
+        private static final String PORTAL_ACTIVE = "portalActive";
+        private static final String PATIENT_2 = "P-0002";
+        private static final String PATIENT_RESOURCE = "PATIENT:" + PATIENT;
+
+        private FollowUpOrder followUp(String patientId, int intervalMonths) {
+            return new FollowUpOrder(null, patientId, "TT-02", PHYSICIAN,
+                    "Control of nodule", "Periodic check", null, intervalMonths);
+        }
+
+        private void createSinglePendingNeed() throws AccessDeniedException, ValidationException {
+            service.orderDiagnosticProcedure(PHYSICIAN, validOrder());
+            audit.clear();
+        }
+
+        @Test
+        @DisplayName("TC4Q-01 denies active user with only ORDER_PROCEDURES permission")
+        void deniesUserWithOnlyOrderProceduresPermission() throws AccessDeniedException, ValidationException {
+            // Arrange
+            createSinglePendingNeed();
+
+            // Act & Assert
+            assertDenied(PHYSICIAN, () -> service.cancelPendingNeedsOfPatient(PHYSICIAN, PATIENT), PATIENT_RESOURCE);
+            assertEquals(SchedulingNeedStatus.PENDING, needs.findById("NEED-0001").getStatus());
+        }
+
+        @Test
+        @DisplayName("TC4Q-02 denies active user with only MANAGE_APPOINTMENTS permission")
+        void deniesUserWithOnlyManageAppointmentsPermission() throws AccessDeniedException, ValidationException {
+            // Arrange
+            createSinglePendingNeed();
+
+            // Act & Assert
+            assertDenied(ADMISSIONS, () -> service.cancelPendingNeedsOfPatient(ADMISSIONS, PATIENT), PATIENT_RESOURCE);
+            assertEquals(SchedulingNeedStatus.PENDING, needs.findById("NEED-0001").getStatus());
+        }
+
+        @Test
+        @DisplayName("TC4Q-03 denies active user with only USE_PATIENT_PORTAL permission")
+        void deniesUserWithOnlyUsePatientPortalPermission() throws AccessDeniedException, ValidationException {
+            // Arrange
+            createSinglePendingNeed();
+
+            // Act & Assert
+            assertDenied(PORTAL_ACTIVE, () -> service.cancelPendingNeedsOfPatient(PORTAL_ACTIVE, PATIENT),
+                    PATIENT_RESOURCE);
+            assertEquals(SchedulingNeedStatus.PENDING, needs.findById("NEED-0001").getStatus());
+        }
+
+        @Test
+        @DisplayName("TC4Q-04 denies inactive user with MANAGE_PATIENTS permission")
+        void deniesInactiveUserWithManagePatientsPermission() throws AccessDeniedException, ValidationException {
+            // Arrange
+            createSinglePendingNeed();
+
+            // Act & Assert
+            assertDenied(ADMISSIONS_INACTIVE,
+                    () -> service.cancelPendingNeedsOfPatient(ADMISSIONS_INACTIVE, PATIENT), PATIENT_RESOURCE);
+            assertEquals(SchedulingNeedStatus.PENDING, needs.findById("NEED-0001").getStatus());
+        }
+
+        @Test
+        @DisplayName("TC4Q-05 denies unknown user")
+        void deniesUnknownUser() throws AccessDeniedException, ValidationException {
+            // Arrange
+            createSinglePendingNeed();
+
+            // Act & Assert
+            assertDenied(UNKNOWN, () -> service.cancelPendingNeedsOfPatient(UNKNOWN, PATIENT), PATIENT_RESOURCE);
+            assertEquals(SchedulingNeedStatus.PENDING, needs.findById("NEED-0001").getStatus());
+        }
+
+        @Test
+        @DisplayName("TC4Q-06 rejects null patient id")
+        void rejectsNullPatientId() throws AccessDeniedException, ValidationException {
+            // Arrange
+            createSinglePendingNeed();
+
+            // Act
+            List<String> errors = errorsOf(() -> service.cancelPendingNeedsOfPatient(ADMISSIONS_ACTIVE, null));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of(PATIENT_REQUIRED), errors),
+                    () -> assertTrue(audit.entries().isEmpty()),
+                    () -> assertEquals(SchedulingNeedStatus.PENDING, needs.findById("NEED-0001").getStatus()));
+        }
+
+        @Test
+        @DisplayName("TC4Q-07 rejects empty and blank patient id")
+        void rejectsEmptyAndBlankPatientId() throws AccessDeniedException, ValidationException {
+            // Arrange
+            createSinglePendingNeed();
+
+            // Act
+            List<String> emptyErrors = errorsOf(() -> service.cancelPendingNeedsOfPatient(ADMISSIONS_ACTIVE, ""));
+            List<String> blankErrors = errorsOf(() -> service.cancelPendingNeedsOfPatient(ADMISSIONS_ACTIVE, "  "));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of(PATIENT_REQUIRED), emptyErrors),
+                    () -> assertEquals(List.of(PATIENT_REQUIRED), blankErrors),
+                    () -> assertTrue(audit.entries().isEmpty()),
+                    () -> assertEquals(SchedulingNeedStatus.PENDING, needs.findById("NEED-0001").getStatus()));
+        }
+
+        @Test
+        @DisplayName("TC4Q-08 checks permission before blank patient id")
+        void checksPermissionBeforeBlankPatientId() {
+            // Arrange & Act & Assert
+            assertDenied(PHYSICIAN, () -> service.cancelPendingNeedsOfPatient(PHYSICIAN, ""), "PATIENT:");
+        }
+
+        @Test
+        @DisplayName("TC4Q-09 returns empty list for unknown patient without calling patient service")
+        void returnsEmptyListForUnknownPatientWithoutCallingPatientService()
+                throws AccessDeniedException, ValidationException {
+            // Arrange
+            createSinglePendingNeed();
+            int callsBefore = patients.getPatientCalls();
+
+            // Act
+            List<SchedulingNeed> cancelled = service.cancelPendingNeedsOfPatient(ADMISSIONS_ACTIVE, "P-9999");
+
+            // Assert
+            assertAll(
+                    () -> assertTrue(cancelled.isEmpty()),
+                    () -> assertEquals(callsBefore, patients.getPatientCalls()),
+                    () -> assertEquals(SchedulingNeedStatus.PENDING, needs.findById("NEED-0001").getStatus()),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        @Test
+        @DisplayName("TC4Q-10 returns empty list when patient has no orders")
+        void returnsEmptyListWhenPatientHasNoOrders() throws AccessDeniedException, ValidationException {
+            // Arrange
+            createSinglePendingNeed();
+
+            // Act
+            List<SchedulingNeed> cancelled = service.cancelPendingNeedsOfPatient(ADMISSIONS_ACTIVE, PATIENT_2);
+
+            // Assert
+            assertAll(
+                    () -> assertTrue(cancelled.isEmpty()),
+                    () -> assertEquals(SchedulingNeedStatus.PENDING, needs.findById("NEED-0001").getStatus()),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        @Test
+        @DisplayName("TC4Q-11 cancels only PENDING needs across diagnostic and follow-up orders in order")
+        void cancelsOnlyPendingNeedsAcrossDiagnosticAndFollowUpOrdersInOrder()
+                throws AccessDeniedException, ValidationException {
+            // Arrange
+            service.orderDiagnosticProcedure(PHYSICIAN, validOrder());
+            service.orderFollowUp(PHYSICIAN, followUp(PATIENT, 4));
+            service.markSchedulingNeedBooked(ADMISSIONS, "NEED-0002");
+            audit.clear();
+
+            // Act
+            List<SchedulingNeed> cancelled = service.cancelPendingNeedsOfPatient(ADMISSIONS_ACTIVE, PATIENT);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of("NEED-0001", "NEED-0003", "NEED-0004"),
+                            cancelled.stream().map(SchedulingNeed::getNeedId).toList()),
+                    () -> assertEquals(List.of("ORD-0001", "ORD-0002", "ORD-0002"),
+                            cancelled.stream().map(SchedulingNeed::getOrderId).toList()),
+                    () -> assertEquals(List.of(TODAY, TODAY.plusMonths(8), TODAY.plusMonths(12)),
+                            cancelled.stream().map(SchedulingNeed::getDueDate).toList()),
+                    () -> assertTrue(cancelled.stream()
+                            .allMatch(need -> need.getStatus() == SchedulingNeedStatus.CANCELLED)),
+                    () -> assertEquals(SchedulingNeedStatus.BOOKED, needs.findById("NEED-0002").getStatus()),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        @Test
+        @DisplayName("TC4Q-12 leaves BOOKED, already CANCELLED and other patients' needs unchanged")
+        void leavesBookedAlreadyCancelledAndOtherPatientsNeedsUnchanged()
+                throws AccessDeniedException, ValidationException {
+            // Arrange
+            orders.save(new DiagnosticOrder("ORD-0001", PATIENT, "TT-01", PHYSICIAN, "Chest pain", "Rule out",
+                    TODAY, "URGENT"));
+            orders.save(new DiagnosticOrder("ORD-0002", PATIENT_2, "TT-01", PHYSICIAN, "Cough", "Rule out",
+                    TODAY, "ROUTINE"));
+            needs.save(new SchedulingNeed("NEED-0001", "ORD-0001", TODAY, SchedulingNeedStatus.BOOKED));
+            needs.save(new SchedulingNeed("NEED-0002", "ORD-0001", TODAY.plusDays(1), SchedulingNeedStatus.CANCELLED));
+            needs.save(new SchedulingNeed("NEED-0003", "ORD-0001", TODAY.plusDays(2), SchedulingNeedStatus.PENDING));
+            needs.save(new SchedulingNeed("NEED-0004", "ORD-0002", TODAY, SchedulingNeedStatus.PENDING));
+
+            // Act
+            List<SchedulingNeed> cancelled = service.cancelPendingNeedsOfPatient(ADMISSIONS_ACTIVE, PATIENT);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of("NEED-0003"),
+                            cancelled.stream().map(SchedulingNeed::getNeedId).toList()),
+                    () -> assertEquals(SchedulingNeedStatus.CANCELLED, cancelled.get(0).getStatus()),
+                    () -> assertEquals(SchedulingNeedStatus.BOOKED, needs.findById("NEED-0001").getStatus()),
+                    () -> assertEquals(SchedulingNeedStatus.CANCELLED, needs.findById("NEED-0002").getStatus()),
+                    () -> assertEquals(SchedulingNeedStatus.CANCELLED, needs.findById("NEED-0003").getStatus()),
+                    () -> assertEquals(SchedulingNeedStatus.PENDING, needs.findById("NEED-0004").getStatus()),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        @Test
+        @DisplayName("TC4Q-13 preserves orders and does not delete cancelled needs")
+        void preservesOrdersAndDoesNotDeleteCancelledNeeds() throws AccessDeniedException, ValidationException {
+            // Arrange
+            DiagnosticOrder diagnostic = service.orderDiagnosticProcedure(PHYSICIAN, validOrder());
+            FollowUpOrder followUp = service.orderFollowUp(PHYSICIAN, followUp(PATIENT, 6));
+            audit.clear();
+
+            // Act
+            List<SchedulingNeed> cancelled = service.cancelPendingNeedsOfPatient(ADMISSIONS_ACTIVE, PATIENT);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(3, cancelled.size()),
+                    () -> assertSame(diagnostic, orders.findById(diagnostic.getOrderId())),
+                    () -> assertSame(followUp, orders.findById(followUp.getOrderId())),
+                    () -> assertEquals(2, orders.findByPatient(PATIENT).size()),
+                    () -> assertEquals(SchedulingNeedStatus.CANCELLED, needs.findById("NEED-0001").getStatus()),
+                    () -> assertEquals(SchedulingNeedStatus.CANCELLED, needs.findById("NEED-0002").getStatus()),
+                    () -> assertEquals(SchedulingNeedStatus.CANCELLED, needs.findById("NEED-0003").getStatus()),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        @Test
+        @DisplayName("TC4Q-14 second call returns empty list and keeps needs cancelled")
+        void secondCallReturnsEmptyListAndKeepsNeedsCancelled() throws AccessDeniedException, ValidationException {
+            // Arrange
+            createSinglePendingNeed();
+            List<SchedulingNeed> first = service.cancelPendingNeedsOfPatient(ADMISSIONS_ACTIVE, PATIENT);
+
+            // Act
+            List<SchedulingNeed> second = service.cancelPendingNeedsOfPatient(ADMISSIONS_ACTIVE, PATIENT);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(1, first.size()),
+                    () -> assertTrue(second.isEmpty()),
+                    () -> assertEquals(SchedulingNeedStatus.CANCELLED, needs.findById("NEED-0001").getStatus()),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        @Test
+        @DisplayName("TC4Q-15 getPendingSchedulingNeeds excludes cancelled needs after discharge")
+        void getPendingSchedulingNeedsExcludesCancelledNeedsAfterDischarge()
+                throws AccessDeniedException, ValidationException {
+            // Arrange
+            service.orderDiagnosticProcedure(PHYSICIAN, validOrder());
+            service.orderDiagnosticProcedure(PHYSICIAN, order(PATIENT_2, "TT-02", "ROUTINE"));
+            service.cancelPendingNeedsOfPatient(ADMISSIONS_ACTIVE, PATIENT);
+
+            // Act
+            List<SchedulingNeed> pending = service.getPendingSchedulingNeeds(ADMISSIONS);
+
+            // Assert
+            assertEquals(List.of("NEED-0002"), pending.stream().map(SchedulingNeed::getNeedId).toList());
+        }
+
+        @Test
+        @DisplayName("TC4Q-16 markSchedulingNeedBooked rejects a CANCELLED need")
+        void markSchedulingNeedBookedRejectsCancelledNeed() throws AccessDeniedException, ValidationException {
+            // Arrange
+            createSinglePendingNeed();
+            service.cancelPendingNeedsOfPatient(ADMISSIONS_ACTIVE, PATIENT);
+
+            // Act
+            List<String> errors = errorsOf(() -> service.markSchedulingNeedBooked(ADMISSIONS, "NEED-0001"));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of("The scheduling need NEED-0001 is cancelled"), errors),
+                    () -> assertEquals(SchedulingNeedStatus.CANCELLED, needs.findById("NEED-0001").getStatus()),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        @Test
+        @DisplayName("TC4Q-17 markSchedulingNeedPending rejects a CANCELLED need")
+        void markSchedulingNeedPendingRejectsCancelledNeed() throws AccessDeniedException, ValidationException {
+            // Arrange
+            createSinglePendingNeed();
+            service.cancelPendingNeedsOfPatient(ADMISSIONS_ACTIVE, PATIENT);
+
+            // Act
+            List<String> errors = errorsOf(() -> service.markSchedulingNeedPending(ADMISSIONS, "NEED-0001"));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of("The scheduling need NEED-0001 is cancelled"), errors),
+                    () -> assertEquals(SchedulingNeedStatus.CANCELLED, needs.findById("NEED-0001").getStatus()),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        @Test
+        @DisplayName("TC4Q-18 changeStatus preserves unknown and already booked or pending messages")
+        void changeStatusPreservesUnknownAndAlreadyBookedOrPendingMessages()
+                throws AccessDeniedException, ValidationException {
+            // Arrange
+            service.orderDiagnosticProcedure(PHYSICIAN, validOrder());
+            service.orderDiagnosticProcedure(PHYSICIAN, order(PATIENT_2, "TT-02", "ROUTINE"));
+            service.markSchedulingNeedBooked(ADMISSIONS, "NEED-0001");
+
+            // Act
+            List<String> unknownBook = errorsOf(() -> service.markSchedulingNeedBooked(ADMISSIONS, "NEED-9999"));
+            List<String> unknownPending = errorsOf(() -> service.markSchedulingNeedPending(ADMISSIONS, "NEED-9999"));
+            List<String> alreadyBooked = errorsOf(() -> service.markSchedulingNeedBooked(ADMISSIONS, "NEED-0001"));
+            List<String> alreadyPending = errorsOf(() -> service.markSchedulingNeedPending(ADMISSIONS, "NEED-0002"));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of("There is no scheduling need with the id NEED-9999"), unknownBook),
+                    () -> assertEquals(List.of("There is no scheduling need with the id NEED-9999"), unknownPending),
+                    () -> assertEquals(List.of("The scheduling need NEED-0001 is already booked"), alreadyBooked),
+                    () -> assertEquals(List.of("The scheduling need NEED-0002 is already pending"), alreadyPending));
         }
     }
 }

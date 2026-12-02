@@ -174,4 +174,9 @@ class FollowUpOrderServiceFake implements IClinicalOrderService {
     public void markSchedulingNeedPending(String requester, String needId) {
         throw new UnsupportedOperationException("Not used by the screens of C4");
     }
+
+    @Override
+    public List<SchedulingNeed> cancelPendingNeedsOfPatient(String requester, String patientId) {
+        throw new UnsupportedOperationException("Not used by the screens of C4");
+    }
 }

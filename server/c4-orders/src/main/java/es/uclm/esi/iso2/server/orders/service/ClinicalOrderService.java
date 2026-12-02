@@ -34,7 +34,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * needs {@code ORDER_PROCEDURES}; the operations that C5 uses (the pending needs, one order, and marking a need as
  * booked or pending again) accept {@code ORDER_PROCEDURES} or {@code MANAGE_APPOINTMENTS} (D-037, D-041), and they are
  * not audited; only marking a need as pending again also accepts {@code USE_PATIENT_PORTAL}, so that a patient can
- * cancel an appointment (D53). Each created order gets one pending
+ * cancel an appointment (D53). Cancelling the pending needs of a discharged patient accepts only
+ * {@code MANAGE_PATIENTS} (UC12, D77); the needs become {@code CANCELLED}, are never deleted, and the success is
+ * registered by C3, not here (D78, D79). Each created order gets one pending
  * scheduling need, due on the day the order is created. A denied attempt is registered as
  * {@code ORDER_ACCESS_DENIED} (D30) and a created order as {@code ORDER_CREATED}. The server gives the ids
  * ({@code ORD-0001}, {@code NEED-0001}...). Orders are never edited, cancelled or deleted (D-039, D-022).
@@ -43,11 +45,13 @@ public class ClinicalOrderService implements IClinicalOrderService {
     private static final String ORDER_PROCEDURES = "ORDER_PROCEDURES";
     private static final String MANAGE_APPOINTMENTS = "MANAGE_APPOINTMENTS";
     private static final String USE_PATIENT_PORTAL = "USE_PATIENT_PORTAL";
+    private static final String MANAGE_PATIENTS = "MANAGE_PATIENTS";
     private static final String CREATED = "ORDER_CREATED";
     private static final String FOLLOW_UP_CREATED = "FOLLOW_UP_ORDER_CREATED";
     private static final String ACCESS_DENIED = "ORDER_ACCESS_DENIED";
     private static final String ORDERS = "orders";
     private static final String ORDER = "ORDER:";
+    private static final String PATIENT = "PATIENT:";
     private static final String SCHEDULING_NEED = "SCHEDULING_NEED:";
     private static final int MAX_RECURRENCE_INTERVAL_MONTHS = 12;
 
@@ -199,6 +203,31 @@ public class ClinicalOrderService implements IClinicalOrderService {
         changeStatus(needId, SchedulingNeedStatus.PENDING);
     }
 
+    @Override
+    public List<SchedulingNeed> cancelPendingNeedsOfPatient(String requester, String patientId)
+            throws AccessDeniedException, ValidationException {
+        checkDischargePermission(requester, PATIENT + patientId);
+        if (blank(patientId)) {
+            throw new ValidationException(List.of("The patient is required"));
+        }
+        List<SchedulingNeed> pending = new ArrayList<>();
+        for (ClinicalOrder order : orders.findByPatient(patientId)) {
+            for (SchedulingNeed need : needs.findByOrderId(order.getOrderId())) {
+                if (need.getStatus() == SchedulingNeedStatus.PENDING) {
+                    pending.add(need);
+                }
+            }
+        }
+        List<SchedulingNeed> cancelled = new ArrayList<>();
+        for (SchedulingNeed need : pending) {
+            SchedulingNeed changed = new SchedulingNeed(need.getNeedId(), need.getOrderId(), need.getDueDate(),
+                    SchedulingNeedStatus.CANCELLED);
+            needs.save(changed);
+            cancelled.add(changed);
+        }
+        return List.copyOf(cancelled);
+    }
+
     /** The requester must be an active user with ORDER_PROCEDURES; if not, it is registered and denied. */
     private void checkPermission(String requester, String resource) throws AccessDeniedException {
         if (!roleManagementService.hasPermission(requester, ORDER_PROCEDURES)) {
@@ -226,6 +255,17 @@ public class ClinicalOrderService implements IClinicalOrderService {
         if (!roleManagementService.hasPermission(requester, ORDER_PROCEDURES)
                 && !roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS)
                 && !roleManagementService.hasPermission(requester, USE_PATIENT_PORTAL)) {
+            deny(requester, resource);
+        }
+    }
+
+    /**
+     * Checks the discharge of a patient (UC12): the requester must be an active user with MANAGE_PATIENTS, the
+     * admissions staff (D77). ORDER_PROCEDURES and MANAGE_APPOINTMENTS are not enough. If not, it is registered
+     * and denied.
+     */
+    private void checkDischargePermission(String requester, String resource) throws AccessDeniedException {
+        if (!roleManagementService.hasPermission(requester, MANAGE_PATIENTS)) {
             deny(requester, resource);
         }
     }
@@ -380,13 +420,16 @@ public class ClinicalOrderService implements IClinicalOrderService {
     }
 
     /**
-     * Saves the need with the new status, replacing the old one (the need has no setters). The need must exist
-     * and not have that status already.
+     * Saves the need with the new status, replacing the old one (the need has no setters). The need must exist, must
+     * not be cancelled (D79) and must not have that status already.
      */
     private void changeStatus(String needId, SchedulingNeedStatus status) throws ValidationException {
         SchedulingNeed need = needs.findById(needId);
         if (need == null) {
             throw new ValidationException(List.of("There is no scheduling need with the id " + needId));
+        }
+        if (need.getStatus() == SchedulingNeedStatus.CANCELLED) {
+            throw new ValidationException(List.of("The scheduling need " + needId + " is cancelled"));
         }
         if (need.getStatus() == status) {
             throw new ValidationException(List.of("The scheduling need " + needId + " is already "
