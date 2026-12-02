@@ -12,13 +12,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.appointments.domain.Appointment;
 import es.uclm.esi.iso2.common.appointments.domain.AppointmentStatus;
+import es.uclm.esi.iso2.common.appointments.domain.PatientCancellation;
 import es.uclm.esi.iso2.common.appointments.domain.PendingNeedView;
 import es.uclm.esi.iso2.common.appointments.domain.TimeSlot;
+import es.uclm.esi.iso2.common.appointments.domain.WaitlistEntry;
+import es.uclm.esi.iso2.common.appointments.domain.WaitlistStatus;
 import es.uclm.esi.iso2.common.configuration.domain.TestType;
 import es.uclm.esi.iso2.common.orders.domain.DiagnosticOrder;
 import es.uclm.esi.iso2.common.orders.domain.SchedulingNeed;
 import es.uclm.esi.iso2.common.orders.domain.SchedulingNeedStatus;
 import es.uclm.esi.iso2.common.shared.ValidationException;
+import es.uclm.esi.iso2.server.appointments.persistence.InMemoryWaitlistRepository;
 import es.uclm.esi.iso2.server.appointments.service.TestDoubles.AppointmentFields;
 import es.uclm.esi.iso2.server.appointments.service.TestDoubles.AppointmentRepositoryFake;
 import es.uclm.esi.iso2.server.appointments.service.TestDoubles.FakeClinicalOrderService;
@@ -1698,6 +1702,537 @@ class AppointmentServiceTest {
             assertEquals(List.of(WRONG_DURATION),
                     errorsOf(() -> service.rescheduleAppointment(STAFF, "APT-0001", from(10, 0, 30))));
             assertEquals(AppointmentStatus.BOOKED, appointments.findById("APT-0001").getStatus());
+        }
+    }
+
+    /** Tests the C5 1.2.2 patient discharge cancellation and restore cases of patch #302. */
+    @Nested
+    @DisplayName("11. Patient discharge cancellation and restore (#302)")
+    class PatientDischargeCancellation {
+        private static final String ADMISSIONS = ADMIN;
+        private static final String MANAGE_PATIENTS = "MANAGE_PATIENTS";
+        private static final String PORTAL = "USE_PATIENT_PORTAL";
+        private static final String RECORDER = "RECORD_EXECUTIONS";
+        private static final String PATIENT_RESOURCE = "PATIENT:" + PATIENT;
+        private static final LocalDateTime ADDED_AT = LocalDateTime.of(2026, 11, 23, 10, 0);
+
+        private InMemoryWaitlistRepository waitlist;
+        private AppointmentService dischargeService;
+
+        @BeforeEach
+        void setUpDischarge() {
+            waitlist = new InMemoryWaitlistRepository();
+            dischargeService = new AppointmentService(appointments, waitlist, orders, patients, parameters, roles,
+                    audit, CLOCK);
+            roles.grantOnly(ADMISSIONS, MANAGE_PATIENTS);
+            roles.grantOnly(PHYSICIAN, RECORDER);
+        }
+
+        private Appointment saveAppointment(String id, String needId, String patientId, TimeSlot timeSlot,
+                AppointmentStatus status, boolean confirmed, SchedulingNeedStatus needStatus) {
+            if (orders.need(needId) == null) {
+                String orderId = "ORD-" + needId;
+                orders.addOrder(new DiagnosticOrder(orderId, patientId, TEST_TYPE, PHYSICIAN, "Clinical note",
+                        "Reason", LocalDate.of(2026, 11, 23), "URGENT"));
+                orders.addNeed(new SchedulingNeed(needId, orderId, LocalDate.of(2026, 11, 23), needStatus));
+            } else {
+                orders.forceStatus(needId, needStatus);
+            }
+            Appointment appointment = new Appointment(id, needId, patientId, TEST_TYPE, timeSlot.getRoom(), PHYSICIAN,
+                    timeSlot.getStart(), timeSlot.getEnd(), status, confirmed);
+            appointments.save(appointment);
+            return appointment;
+        }
+
+        private WaitlistEntry saveWaitlistEntry(String id, String needId, String patientId, WaitlistStatus status) {
+            WaitlistEntry entry = new WaitlistEntry(id, needId, patientId, TEST_TYPE, "URGENT", ADDED_AT, status);
+            waitlist.save(entry);
+            return entry;
+        }
+
+        private List<AppointmentFields> appointmentSnapshot() {
+            return appointments.findAll().stream()
+                    .sorted(Comparator.comparing(Appointment::getAppointmentId))
+                    .map(AppointmentFields::of)
+                    .toList();
+        }
+
+        private List<String> waitlistSnapshot() {
+            return waitlist.findAll().stream()
+                    .sorted(Comparator.comparing(WaitlistEntry::getEntryId))
+                    .map(e -> e.getEntryId() + ":" + e.getStatus())
+                    .toList();
+        }
+
+        private void assertCancelDenied(String requester) {
+            // Arrange
+            saveAppointment("APT-0001", NEEDED, PATIENT, slot(9, 0), AppointmentStatus.BOOKED, true,
+                    SchedulingNeedStatus.BOOKED);
+            saveWaitlistEntry("WL-0001", "NEED-WL-1", PATIENT, WaitlistStatus.WAITING);
+            List<AppointmentFields> beforeAppointments = appointmentSnapshot();
+            List<String> beforeWaitlist = waitlistSnapshot();
+
+            // Act
+            AccessDeniedException denied = assertThrows(AccessDeniedException.class,
+                    () -> dischargeService.cancelAppointmentsOfPatient(requester, PATIENT));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(requester, denied.getRequester()),
+                    () -> assertEquals(List.of(new AuditEntry(requester, DENIED, PATIENT_RESOURCE)), audit.entries()),
+                    () -> assertEquals(beforeAppointments, appointmentSnapshot()),
+                    () -> assertEquals(beforeWaitlist, waitlistSnapshot()),
+                    () -> assertEquals(SchedulingNeedStatus.BOOKED, orders.need(NEEDED).getStatus()));
+        }
+
+        private void assertRestoreDenied(String requester) throws AccessDeniedException, ValidationException {
+            // Arrange
+            saveAppointment("APT-0001", NEEDED, PATIENT, slot(9, 0), AppointmentStatus.BOOKED, true,
+                    SchedulingNeedStatus.BOOKED);
+            saveWaitlistEntry("WL-0001", "NEED-WL-1", PATIENT, WaitlistStatus.WAITING);
+            PatientCancellation cancellation = dischargeService.cancelAppointmentsOfPatient(ADMISSIONS, PATIENT);
+            List<AppointmentFields> beforeAppointments = appointmentSnapshot();
+            List<String> beforeWaitlist = waitlistSnapshot();
+
+            // Act
+            AccessDeniedException denied = assertThrows(AccessDeniedException.class,
+                    () -> dischargeService.restorePatientCancellation(requester, cancellation));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(requester, denied.getRequester()),
+                    () -> assertEquals(List.of(new AuditEntry(requester, DENIED, PATIENT_RESOURCE)), audit.entries()),
+                    () -> assertEquals(beforeAppointments, appointmentSnapshot()),
+                    () -> assertEquals(beforeWaitlist, waitlistSnapshot()),
+                    () -> assertEquals(SchedulingNeedStatus.PENDING, orders.need(NEEDED).getStatus()));
+        }
+
+        /** Checks that cancelAppointmentsOfPatient denies a user with only MANAGE_APPOINTMENTS. */
+        @Test
+        @DisplayName("TC5P-01 cancelAppointmentsOfPatient denies a user with only MANAGE_APPOINTMENTS")
+        void cancelDeniesOnlyManageAppointments() {
+            assertCancelDenied(STAFF);
+        }
+
+        /** Checks that cancelAppointmentsOfPatient denies a user with only USE_PATIENT_PORTAL. */
+        @Test
+        @DisplayName("TC5P-02 cancelAppointmentsOfPatient denies a user with only USE_PATIENT_PORTAL")
+        void cancelDeniesOnlyPatientPortal() {
+            roles.grantOnly(PHYSICIAN, PORTAL);
+            assertCancelDenied(PHYSICIAN);
+        }
+
+        /** Checks that cancelAppointmentsOfPatient denies a user with only RECORD_EXECUTIONS. */
+        @Test
+        @DisplayName("TC5P-03 cancelAppointmentsOfPatient denies a user with only RECORD_EXECUTIONS")
+        void cancelDeniesOnlyRecordExecutions() {
+            assertCancelDenied(PHYSICIAN);
+        }
+
+        /** Checks that cancelAppointmentsOfPatient denies an unknown user. */
+        @Test
+        @DisplayName("TC5P-04 cancelAppointmentsOfPatient denies an unknown user")
+        void cancelDeniesUnknownUser() {
+            assertCancelDenied(UNKNOWN);
+        }
+
+        /** Checks that restorePatientCancellation denies a user with only MANAGE_APPOINTMENTS. */
+        @Test
+        @DisplayName("TC5P-05 restorePatientCancellation denies a user with only MANAGE_APPOINTMENTS")
+        void restoreDeniesOnlyManageAppointments() throws AccessDeniedException, ValidationException {
+            assertRestoreDenied(STAFF);
+        }
+
+        /** Checks that restorePatientCancellation denies a user with only USE_PATIENT_PORTAL. */
+        @Test
+        @DisplayName("TC5P-06 restorePatientCancellation denies a user with only USE_PATIENT_PORTAL")
+        void restoreDeniesOnlyPatientPortal() throws AccessDeniedException, ValidationException {
+            roles.grantOnly(PHYSICIAN, PORTAL);
+            assertRestoreDenied(PHYSICIAN);
+        }
+
+        /** Checks that restorePatientCancellation denies a user with only RECORD_EXECUTIONS. */
+        @Test
+        @DisplayName("TC5P-07 restorePatientCancellation denies a user with only RECORD_EXECUTIONS")
+        void restoreDeniesOnlyRecordExecutions() throws AccessDeniedException, ValidationException {
+            assertRestoreDenied(PHYSICIAN);
+        }
+
+        /** Checks that restorePatientCancellation denies an unknown user. */
+        @Test
+        @DisplayName("TC5P-08 restorePatientCancellation denies an unknown user")
+        void restoreDeniesUnknownUser() throws AccessDeniedException, ValidationException {
+            assertRestoreDenied(UNKNOWN);
+        }
+
+        /** Checks that restorePatientCancellation checks permission before null and logs resource appointments. */
+        @Test
+        @DisplayName("TC5P-09 restorePatientCancellation with null denies before validation on resource appointments")
+        void restoreWithNullCancellationDeniesBeforeValidation() {
+            // Arrange & Act
+            AccessDeniedException denied = assertThrows(AccessDeniedException.class,
+                    () -> dischargeService.restorePatientCancellation(UNKNOWN, null));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(UNKNOWN, denied.getRequester()),
+                    () -> assertEquals(List.of(new AuditEntry(UNKNOWN, DENIED, APPOINTMENTS)), audit.entries()));
+        }
+
+        /** Checks that cancelAppointmentsOfPatient rejects a null patient id after permission check. */
+        @Test
+        @DisplayName("TC5P-10 cancelAppointmentsOfPatient rejects a null patient id")
+        void cancelRejectsNullPatientId() {
+            // Arrange & Act
+            List<String> errors = errorsOf(() -> dischargeService.cancelAppointmentsOfPatient(ADMISSIONS, null));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of("The patient is required"), errors),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        /** Checks that cancelAppointmentsOfPatient rejects an empty patient id after permission check. */
+        @Test
+        @DisplayName("TC5P-11 cancelAppointmentsOfPatient rejects an empty patient id")
+        void cancelRejectsEmptyPatientId() {
+            // Arrange & Act
+            List<String> errors = errorsOf(() -> dischargeService.cancelAppointmentsOfPatient(ADMISSIONS, ""));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of("The patient is required"), errors),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        /** Checks that cancelAppointmentsOfPatient rejects a whitespace patient id after permission check. */
+        @Test
+        @DisplayName("TC5P-12 cancelAppointmentsOfPatient rejects a blank patient id")
+        void cancelRejectsBlankPatientId() {
+            // Arrange & Act
+            List<String> errors = errorsOf(() -> dischargeService.cancelAppointmentsOfPatient(ADMISSIONS, "   "));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of("The patient is required"), errors),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        /** Checks that an unknown patient returns empty lists without calling IPatientService. */
+        @Test
+        @DisplayName("TC5P-13 unknown patient returns empty lists without calling C3")
+        void cancelUnknownPatientReturnsEmptyWithoutCallingC3() throws AccessDeniedException, ValidationException {
+            // Arrange
+            saveAppointment("APT-0001", NEEDED, PATIENT, slot(9, 0), AppointmentStatus.BOOKED, false,
+                    SchedulingNeedStatus.BOOKED);
+            List<AppointmentFields> before = appointmentSnapshot();
+
+            // Act
+            PatientCancellation result = dischargeService.cancelAppointmentsOfPatient(ADMISSIONS, "P-9999");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("P-9999", result.getPatientId()),
+                    () -> assertTrue(result.getCancelledAppointments().isEmpty()),
+                    () -> assertTrue(result.getRemovedEntries().isEmpty()),
+                    () -> assertEquals(0, patients.getPatientCalls()),
+                    () -> assertEquals(before, appointmentSnapshot()),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        /** Checks that a patient with no appointments and no waitlist entries returns empty lists. */
+        @Test
+        @DisplayName("TC5P-14 patient with no appointments or entries returns empty lists")
+        void cancelPatientWithNoAppointmentsOrEntriesReturnsEmpty()
+                throws AccessDeniedException, ValidationException {
+            // Arrange
+            saveAppointment("APT-0001", NEEDED, PATIENT, slot(9, 0), AppointmentStatus.BOOKED, false,
+                    SchedulingNeedStatus.BOOKED);
+            List<AppointmentFields> before = appointmentSnapshot();
+
+            // Act
+            PatientCancellation result = dischargeService.cancelAppointmentsOfPatient(ADMISSIONS, "P-0002");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("P-0002", result.getPatientId()),
+                    () -> assertTrue(result.getCancelledAppointments().isEmpty()),
+                    () -> assertTrue(result.getRemovedEntries().isEmpty()),
+                    () -> assertEquals(before, appointmentSnapshot()),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        /** Checks selective cancellation of BOOKED and RESCHEDULED appointments, slots, needs and originals. */
+        @Test
+        @DisplayName("TC5P-15 only BOOKED and RESCHEDULED appointments are cancelled; slots freed and needs released")
+        void cancelCancelsOnlyBookedAndRescheduledAppointments() throws AccessDeniedException, ValidationException {
+            // Arrange
+            Appointment booked = saveAppointment("APT-0001", NEEDED, PATIENT, slot(9, 0), AppointmentStatus.BOOKED,
+                    true, SchedulingNeedStatus.BOOKED);
+            Appointment rescheduled = saveAppointment("APT-0002", "NEED-0002", PATIENT, slot(9, 15),
+                    AppointmentStatus.RESCHEDULED, false, SchedulingNeedStatus.BOOKED);
+            Appointment executed = saveAppointment("APT-0003", "NEED-0003", PATIENT, slot(9, 30),
+                    AppointmentStatus.EXECUTED, true, SchedulingNeedStatus.BOOKED);
+            Appointment alreadyCancelled = saveAppointment("APT-0004", "NEED-0004", PATIENT, slot(9, 45),
+                    AppointmentStatus.CANCELLED, false, SchedulingNeedStatus.PENDING);
+
+            // Act
+            PatientCancellation result = dischargeService.cancelAppointmentsOfPatient(ADMISSIONS, PATIENT);
+            List<AuditEntry> auditAfterCancel = List.copyOf(audit.entries());
+            List<LocalDateTime> freeStarts = startsOf(
+                    dischargeService.getFreeSlots(STAFF, TEST_TYPE, TUESDAY, TUESDAY));
+
+            // Assert
+            List<AppointmentFields> returned = result.getCancelledAppointments().stream()
+                    .sorted(Comparator.comparing(Appointment::getAppointmentId))
+                    .map(AppointmentFields::of)
+                    .toList();
+            assertAll(
+                    () -> assertEquals(PATIENT, result.getPatientId()),
+                    () -> assertEquals(List.of(AppointmentFields.of(booked), AppointmentFields.of(rescheduled)),
+                            returned),
+                    () -> assertTrue(result.getRemovedEntries().isEmpty()),
+                    () -> assertTrue(auditAfterCancel.isEmpty()),
+                    () -> assertEquals(4, appointments.findAll().size()),
+                    () -> assertEquals(AppointmentStatus.CANCELLED, appointments.findById("APT-0001").getStatus()),
+                    () -> assertFalse(appointments.findById("APT-0001").isConfirmedByPatient()),
+                    () -> assertEquals(AppointmentStatus.CANCELLED, appointments.findById("APT-0002").getStatus()),
+                    () -> assertEquals(AppointmentFields.of(executed),
+                            AppointmentFields.of(appointments.findById("APT-0003"))),
+                    () -> assertEquals(AppointmentFields.of(alreadyCancelled),
+                            AppointmentFields.of(appointments.findById("APT-0004"))),
+                    () -> assertTrue(freeStarts.contains(at(TUESDAY, 9, 0))),
+                    () -> assertTrue(freeStarts.contains(at(TUESDAY, 9, 15))),
+                    () -> assertFalse(freeStarts.contains(at(TUESDAY, 9, 30))),
+                    () -> assertEquals(SchedulingNeedStatus.PENDING, orders.need(NEEDED).getStatus()),
+                    () -> assertEquals(SchedulingNeedStatus.PENDING, orders.need("NEED-0002").getStatus()),
+                    () -> assertEquals(SchedulingNeedStatus.BOOKED, orders.need("NEED-0003").getStatus()));
+        }
+
+        /** Checks that only WAITING waitlist entries of the patient are removed and other patients are untouched. */
+        @Test
+        @DisplayName("TC5P-16 only WAITING waitlist entries of the patient become REMOVED; other patients untouched")
+        void cancelRemovesOnlyWaitingEntriesAndLeavesOtherPatientsUntouched()
+                throws AccessDeniedException, ValidationException {
+            // Arrange
+            saveWaitlistEntry("WL-0001", "NEED-WL-1", PATIENT, WaitlistStatus.WAITING);
+            saveWaitlistEntry("WL-0002", "NEED-WL-2", PATIENT, WaitlistStatus.BOOKED);
+            saveWaitlistEntry("WL-0003", "NEED-WL-3", PATIENT, WaitlistStatus.REMOVED);
+            saveWaitlistEntry("WL-0004", "NEED-WL-4", "P-0002", WaitlistStatus.WAITING);
+            Appointment otherAppointment = saveAppointment("APT-0002", "NEED-0002", "P-0002", slot(9, 0),
+                    AppointmentStatus.BOOKED, true, SchedulingNeedStatus.BOOKED);
+
+            // Act
+            PatientCancellation result = dischargeService.cancelAppointmentsOfPatient(ADMISSIONS, PATIENT);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(PATIENT, result.getPatientId()),
+                    () -> assertTrue(result.getCancelledAppointments().isEmpty()),
+                    () -> assertEquals(1, result.getRemovedEntries().size()),
+                    () -> assertEquals("WL-0001", result.getRemovedEntries().get(0).getEntryId()),
+                    () -> assertEquals(WaitlistStatus.WAITING, result.getRemovedEntries().get(0).getStatus()),
+                    () -> assertEquals(4, waitlist.findAll().size()),
+                    () -> assertEquals(WaitlistStatus.REMOVED, waitlist.findById("WL-0001").getStatus()),
+                    () -> assertEquals(WaitlistStatus.BOOKED, waitlist.findById("WL-0002").getStatus()),
+                    () -> assertEquals(WaitlistStatus.REMOVED, waitlist.findById("WL-0003").getStatus()),
+                    () -> assertEquals(WaitlistStatus.WAITING, waitlist.findById("WL-0004").getStatus()),
+                    () -> assertEquals(AppointmentFields.of(otherAppointment),
+                            AppointmentFields.of(appointments.findById("APT-0002"))),
+                    () -> assertEquals(SchedulingNeedStatus.BOOKED, orders.need("NEED-0002").getStatus()),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        /** Checks that markSchedulingNeedPending is skipped when the need is already PENDING in C4. */
+        @Test
+        @DisplayName("TC5P-17 a need already pending in C4 is skipped without calling markSchedulingNeedPending")
+        void cancelSkipsMarkSchedulingNeedPendingWhenAlreadyPending()
+                throws AccessDeniedException, ValidationException {
+            // Arrange
+            saveAppointment("APT-0001", NEEDED, PATIENT, slot(9, 0), AppointmentStatus.BOOKED, false,
+                    SchedulingNeedStatus.PENDING);
+
+            // Act
+            PatientCancellation result = dischargeService.cancelAppointmentsOfPatient(ADMISSIONS, PATIENT);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(1, result.getCancelledAppointments().size()),
+                    () -> assertEquals(AppointmentStatus.BOOKED,
+                            result.getCancelledAppointments().get(0).getStatus()),
+                    () -> assertEquals(AppointmentStatus.CANCELLED, appointments.findById("APT-0001").getStatus()),
+                    () -> assertTrue(orders.pendingReleases().isEmpty()),
+                    () -> assertEquals(SchedulingNeedStatus.PENDING, orders.need(NEEDED).getStatus()));
+        }
+
+        /** Checks rollback when C4 throws AccessDeniedException on the second appointment. */
+        @Test
+        @DisplayName("TC5P-18 C4 AccessDeniedException on second appointment rolls back first and keeps waitlist")
+        void cancelRollsBackWhenC4DeniesSecondAppointment() {
+            // Arrange
+            Appointment first = saveAppointment("APT-0001", NEEDED, PATIENT, slot(9, 0), AppointmentStatus.BOOKED,
+                    true, SchedulingNeedStatus.BOOKED);
+            Appointment second = saveAppointment("APT-0002", "NEED-0002", PATIENT, slot(9, 15),
+                    AppointmentStatus.BOOKED, false, SchedulingNeedStatus.BOOKED);
+            saveWaitlistEntry("WL-0001", "NEED-WL-1", PATIENT, WaitlistStatus.WAITING);
+            AccessDeniedException failure = new AccessDeniedException(ADMISSIONS);
+            orders.denyPendingFromCall(2, failure);
+
+            // Act
+            AccessDeniedException thrown = assertThrows(AccessDeniedException.class,
+                    () -> dischargeService.cancelAppointmentsOfPatient(ADMISSIONS, PATIENT));
+
+            // Assert
+            assertAll(
+                    () -> assertSame(failure, thrown),
+                    () -> assertEquals(AppointmentFields.of(first),
+                            AppointmentFields.of(appointments.findById("APT-0001"))),
+                    () -> assertEquals(AppointmentFields.of(second),
+                            AppointmentFields.of(appointments.findById("APT-0002"))),
+                    () -> assertEquals(SchedulingNeedStatus.BOOKED, orders.need(NEEDED).getStatus()),
+                    () -> assertEquals(SchedulingNeedStatus.BOOKED, orders.need("NEED-0002").getStatus()),
+                    () -> assertEquals(WaitlistStatus.WAITING, waitlist.findById("WL-0001").getStatus()));
+        }
+
+        /** Checks rollback when C4 throws ValidationException on the second appointment. */
+        @Test
+        @DisplayName("TC5P-19 C4 ValidationException on second appointment rolls back first and keeps waitlist")
+        void cancelRollsBackWhenC4RejectsSecondAppointment() {
+            // Arrange
+            Appointment first = saveAppointment("APT-0001", NEEDED, PATIENT, slot(9, 0), AppointmentStatus.BOOKED,
+                    true, SchedulingNeedStatus.BOOKED);
+            Appointment second = saveAppointment("APT-0002", "NEED-0002", PATIENT, slot(9, 15),
+                    AppointmentStatus.BOOKED, false, SchedulingNeedStatus.BOOKED);
+            saveWaitlistEntry("WL-0001", "NEED-WL-1", PATIENT, WaitlistStatus.WAITING);
+            ValidationException failure = new ValidationException(List.of("Need cannot be released"));
+            orders.rejectPendingFromCall(2, failure);
+
+            // Act
+            ValidationException thrown = assertThrows(ValidationException.class,
+                    () -> dischargeService.cancelAppointmentsOfPatient(ADMISSIONS, PATIENT));
+
+            // Assert
+            assertAll(
+                    () -> assertSame(failure, thrown),
+                    () -> assertEquals(AppointmentFields.of(first),
+                            AppointmentFields.of(appointments.findById("APT-0001"))),
+                    () -> assertEquals(AppointmentFields.of(second),
+                            AppointmentFields.of(appointments.findById("APT-0002"))),
+                    () -> assertEquals(SchedulingNeedStatus.BOOKED, orders.need(NEEDED).getStatus()),
+                    () -> assertEquals(SchedulingNeedStatus.BOOKED, orders.need("NEED-0002").getStatus()),
+                    () -> assertEquals(WaitlistStatus.WAITING, waitlist.findById("WL-0001").getStatus()));
+        }
+
+        /** Checks that a successful call audits nothing and calling twice returns empty lists the second time. */
+        @Test
+        @DisplayName("TC5P-20 successful cancellation registers no audit and second call returns empty lists")
+        void cancelAuditsNothingAndSecondCallReturnsEmpty() throws AccessDeniedException, ValidationException {
+            // Arrange
+            saveAppointment("APT-0001", NEEDED, PATIENT, slot(9, 0), AppointmentStatus.BOOKED, false,
+                    SchedulingNeedStatus.BOOKED);
+            saveWaitlistEntry("WL-0001", "NEED-WL-1", PATIENT, WaitlistStatus.WAITING);
+
+            // Act
+            PatientCancellation first = dischargeService.cancelAppointmentsOfPatient(ADMISSIONS, PATIENT);
+            PatientCancellation second = dischargeService.cancelAppointmentsOfPatient(ADMISSIONS, PATIENT);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(1, first.getCancelledAppointments().size()),
+                    () -> assertEquals(1, first.getRemovedEntries().size()),
+                    () -> assertEquals(PATIENT, second.getPatientId()),
+                    () -> assertTrue(second.getCancelledAppointments().isEmpty()),
+                    () -> assertTrue(second.getRemovedEntries().isEmpty()),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        /** Checks that restorePatientCancellation rejects a null cancellation after permission check. */
+        @Test
+        @DisplayName("TC5P-21 restorePatientCancellation rejects a null cancellation")
+        void restoreRejectsNullCancellation() {
+            // Arrange & Act
+            List<String> errors = errorsOf(() -> dischargeService.restorePatientCancellation(ADMISSIONS, null));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of("The cancellation is required"), errors),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        /** Checks that restorePatientCancellation puts back appointments, needs and waitlist entries without audit. */
+        @Test
+        @DisplayName("TC5P-22 restorePatientCancellation restores appointments, C4 needs and waitlist entries")
+        void restorePutsBackAppointmentsNeedsAndWaitlistEntriesWithoutAudit()
+                throws AccessDeniedException, ValidationException {
+            // Arrange
+            Appointment booked = saveAppointment("APT-0001", NEEDED, PATIENT, slot(9, 0), AppointmentStatus.BOOKED,
+                    true, SchedulingNeedStatus.BOOKED);
+            Appointment rescheduled = saveAppointment("APT-0002", "NEED-0002", PATIENT, slot(9, 15),
+                    AppointmentStatus.RESCHEDULED, false, SchedulingNeedStatus.BOOKED);
+            saveWaitlistEntry("WL-0001", "NEED-WL-1", PATIENT, WaitlistStatus.WAITING);
+            PatientCancellation cancelled = dischargeService.cancelAppointmentsOfPatient(ADMISSIONS, PATIENT);
+
+            // Act
+            dischargeService.restorePatientCancellation(ADMISSIONS, cancelled);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(AppointmentFields.of(booked),
+                            AppointmentFields.of(appointments.findById("APT-0001"))),
+                    () -> assertEquals(AppointmentFields.of(rescheduled),
+                            AppointmentFields.of(appointments.findById("APT-0002"))),
+                    () -> assertEquals(SchedulingNeedStatus.BOOKED, orders.need(NEEDED).getStatus()),
+                    () -> assertEquals(SchedulingNeedStatus.BOOKED, orders.need("NEED-0002").getStatus()),
+                    () -> assertEquals(WaitlistStatus.WAITING, waitlist.findById("WL-0001").getStatus()),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        /** Checks that restoring an empty PatientCancellation changes nothing and registers nothing. */
+        @Test
+        @DisplayName("TC5P-23 restoring an empty cancellation changes nothing")
+        void restoreEmptyCancellationChangesNothing() throws AccessDeniedException, ValidationException {
+            // Arrange
+            saveAppointment("APT-0001", NEEDED, PATIENT, slot(9, 0), AppointmentStatus.BOOKED, false,
+                    SchedulingNeedStatus.BOOKED);
+            saveWaitlistEntry("WL-0001", "NEED-WL-1", PATIENT, WaitlistStatus.WAITING);
+            List<AppointmentFields> beforeAppointments = appointmentSnapshot();
+            List<String> beforeWaitlist = waitlistSnapshot();
+            PatientCancellation empty = new PatientCancellation(PATIENT, List.of(), List.of());
+
+            // Act
+            dischargeService.restorePatientCancellation(ADMISSIONS, empty);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(beforeAppointments, appointmentSnapshot()),
+                    () -> assertEquals(beforeWaitlist, waitlistSnapshot()),
+                    () -> assertEquals(SchedulingNeedStatus.BOOKED, orders.need(NEEDED).getStatus()),
+                    () -> assertTrue(orders.pendingReleases().isEmpty()),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        /** Checks that an entry added through WaitlistService is removed via the shared waitlist repository. */
+        @Test
+        @DisplayName("TC5P-26 entry added via WaitlistService is removed by discharge through shared repository")
+        void cancelRemovesWaitlistEntryAddedThroughSharedWaitlistService()
+                throws AccessDeniedException, ValidationException {
+            // Arrange
+            WaitlistService waitlistService = new WaitlistService(waitlist, dischargeService, orders, patients,
+                    parameters, roles, audit, CLOCK);
+            WaitlistEntry added = waitlistService.addToWaitlist(STAFF, NEEDED, "URGENT");
+            audit.clear();
+
+            // Act
+            PatientCancellation result = dischargeService.cancelAppointmentsOfPatient(ADMISSIONS, PATIENT);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(1, result.getRemovedEntries().size()),
+                    () -> assertEquals(added.getEntryId(), result.getRemovedEntries().get(0).getEntryId()),
+                    () -> assertEquals(WaitlistStatus.WAITING, result.getRemovedEntries().get(0).getStatus()),
+                    () -> assertEquals(WaitlistStatus.REMOVED, waitlist.findById(added.getEntryId()).getStatus()),
+                    () -> assertTrue(audit.entries().isEmpty()),
+                    () -> assertTrue(waitlistService.getWaitlist(STAFF, TEST_TYPE).isEmpty()));
         }
     }
 }
