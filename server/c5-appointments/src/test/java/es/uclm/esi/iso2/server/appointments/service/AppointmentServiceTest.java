@@ -2234,5 +2234,47 @@ class AppointmentServiceTest {
                     () -> assertTrue(audit.entries().isEmpty()),
                     () -> assertTrue(waitlistService.getWaitlist(STAFF, TEST_TYPE).isEmpty()));
         }
+
+        private void assertCancelDeniedForPatientId(String patientId, String expectedResource) {
+            // Arrange
+            saveAppointment("APT-0001", NEEDED, PATIENT, slot(9, 0), AppointmentStatus.BOOKED, true,
+                    SchedulingNeedStatus.BOOKED);
+            saveWaitlistEntry("WL-0001", "NEED-WL-1", PATIENT, WaitlistStatus.WAITING);
+            List<AppointmentFields> beforeAppointments = appointmentSnapshot();
+            List<String> beforeWaitlist = waitlistSnapshot();
+
+            // Act
+            AccessDeniedException denied = assertThrows(AccessDeniedException.class,
+                    () -> dischargeService.cancelAppointmentsOfPatient(UNKNOWN, patientId));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(UNKNOWN, denied.getRequester()),
+                    () -> assertEquals(List.of(new AuditEntry(UNKNOWN, DENIED, expectedResource)), audit.entries()),
+                    () -> assertEquals(beforeAppointments, appointmentSnapshot()),
+                    () -> assertEquals(beforeWaitlist, waitlistSnapshot()),
+                    () -> assertEquals(SchedulingNeedStatus.BOOKED, orders.need(NEEDED).getStatus()));
+        }
+
+        /** Checks that cancelAppointmentsOfPatient denied with null patientId audits resource PATIENT:null. */
+        @Test
+        @DisplayName("TC5P-27 cancelAppointmentsOfPatient denied with null patientId audits PATIENT:null")
+        void cancelWithNullPatientIdDeniesAndAuditsPatientNull() {
+            assertCancelDeniedForPatientId(null, "PATIENT:null");
+        }
+
+        /** Checks that cancelAppointmentsOfPatient denied with empty patientId audits resource PATIENT:. */
+        @Test
+        @DisplayName("TC5P-28 cancelAppointmentsOfPatient denied with empty patientId audits PATIENT:")
+        void cancelWithEmptyPatientIdDeniesAndAuditsPatientEmpty() {
+            assertCancelDeniedForPatientId("", "PATIENT:");
+        }
+
+        /** Checks that cancelAppointmentsOfPatient denied with blank patientId audits resource PATIENT:  . */
+        @Test
+        @DisplayName("TC5P-29 cancelAppointmentsOfPatient denied with blank patientId audits PATIENT:  ")
+        void cancelWithBlankPatientIdDeniesAndAuditsPatientBlank() {
+            assertCancelDeniedForPatientId("  ", "PATIENT:  ");
+        }
     }
 }
