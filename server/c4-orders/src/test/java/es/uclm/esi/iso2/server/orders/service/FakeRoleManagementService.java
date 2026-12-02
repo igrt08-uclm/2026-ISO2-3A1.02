@@ -25,6 +25,8 @@ class FakeRoleManagementService implements IRoleManagementService {
             new Permission("ORDER_PROCEDURES", "Order diagnostic and periodic follow-up procedures");
     private static final Permission MANAGE_APPOINTMENTS =
             new Permission("MANAGE_APPOINTMENTS", "Manage appointments, waitlists and daily schedules");
+    private static final Permission MANAGE_PATIENTS =
+            new Permission("MANAGE_PATIENTS", "Manage patients and discharges");
     private static final Permission USE_PATIENT_PORTAL =
             new Permission("USE_PATIENT_PORTAL", "Use the patient portal");
 
@@ -35,7 +37,11 @@ class FakeRoleManagementService implements IRoleManagementService {
             new UserAccount("jfernandez", "Juan Fernández Gómez", "juan.fernandez@sescam.test", true, List.of()),
             new UserAccount("pnavarro", "Pedro Navarro Díaz", "pedro.navarro@sescam.test", false, List.of()),
             new UserAccount("portalActive", "Active Portal User", "portal.active@sescam.test", true, List.of()),
-            new UserAccount("portalInactive", "Inactive Portal User", "portal.inactive@sescam.test", false, List.of()));
+            new UserAccount("portalInactive", "Inactive Portal User", "portal.inactive@sescam.test", false, List.of()),
+            new UserAccount("admissionsActive", "Active Admissions User", "admissions.active@sescam.test", true,
+                    List.of()),
+            new UserAccount("admissionsInactive", "Inactive Admissions User", "admissions.inactive@sescam.test", false,
+                    List.of()));
 
     private static final Map<String, List<Permission>> PERMISSIONS = Map.of(
             "admin", List.of(MANAGE_ROLES, CONFIGURE_SYSTEM, CONFIGURE_INTEGRATIONS),
@@ -44,7 +50,9 @@ class FakeRoleManagementService implements IRoleManagementService {
             "jfernandez", List.of(),
             "pnavarro", List.of(ORDER_PROCEDURES),
             "portalActive", List.of(USE_PATIENT_PORTAL),
-            "portalInactive", List.of(USE_PATIENT_PORTAL));
+            "portalInactive", List.of(USE_PATIENT_PORTAL),
+            "admissionsActive", List.of(MANAGE_PATIENTS),
+            "admissionsInactive", List.of(MANAGE_PATIENTS));
 
     @Override
     public List<UserAccount> getUsers() {

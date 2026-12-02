@@ -25,6 +25,7 @@ Each file ends with what is not covered yet and the findings found while designi
 | | UC07 Order periodic follow-up procedures | `UC07-server-test-design.md`, `UC07-client-test-design.md` |
 | | Patch 1.1.1 (#248), portal permission for patient cancellation | `C4-patch-1.1.1-test-design.md` |
 | | Patch 1.1.2 (#320), patient follow-up reads for UC05 | `C4-patch-1.1.2-test-design.md` |
+| | Patch 1.1.3 (#301), cancel pending scheduling needs of a discharged patient | `C4-patch-1.1.3-test-design.md` |
 | C5 Appointment planning | UC13 Manage the appointment schedule | `UC13-server-test-design.md`, `UC13-client-test-design.md` |
 | | UC15 Manage waitlists | `UC15-server-test-design.md`, `UC15-client-test-design.md` |
 | | UC14 Prepare the daily schedule and worklists | `UC14-server-test-design.md`, `UC14-client-test-design.md` |

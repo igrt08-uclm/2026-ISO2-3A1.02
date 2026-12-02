@@ -56,9 +56,13 @@ class OrdersDomainTest {
     }
 
     @Test
-    @DisplayName("TC06S-42 the status has the two values pending and booked")
+    @DisplayName("TC4Q-20 (updates TC06S-42) the status has the three values pending, booked and cancelled")
     void statusValues() {
-        assertEquals(List.of(SchedulingNeedStatus.PENDING, SchedulingNeedStatus.BOOKED),
-                List.of(SchedulingNeedStatus.values()));
+        // Arrange & Act
+        List<SchedulingNeedStatus> values = List.of(SchedulingNeedStatus.values());
+
+        // Assert
+        assertEquals(List.of(SchedulingNeedStatus.PENDING, SchedulingNeedStatus.BOOKED,
+                SchedulingNeedStatus.CANCELLED), values);
     }
 }

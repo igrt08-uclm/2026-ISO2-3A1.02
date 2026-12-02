@@ -153,4 +153,9 @@ class FakeClinicalOrderService implements IClinicalOrderService {
     public void markSchedulingNeedPending(String requester, String needId) {
         throw new UnsupportedOperationException("Not used by UC06");
     }
+
+    @Override
+    public List<SchedulingNeed> cancelPendingNeedsOfPatient(String requester, String patientId) {
+        throw new UnsupportedOperationException("Not used by UC06");
+    }
 }

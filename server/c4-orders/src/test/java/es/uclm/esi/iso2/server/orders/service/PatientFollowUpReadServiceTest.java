@@ -375,6 +375,26 @@ class PatientFollowUpReadServiceTest {
                 () -> assertTrue(audit.entries().isEmpty()));
     }
 
+    @Test
+    @DisplayName("TC4Q-19 excludes CANCELLED needs at past, today and future dates")
+    void excludesCancelledNeedsAtPastTodayAndFutureDates() throws Exception {
+        // Arrange
+        orders.save(followUpOrder("ORD-0001", PATIENT_ID_1));
+        needs.save(need("NEED-PAST", "ORD-0001", TODAY.minusDays(1), SchedulingNeedStatus.CANCELLED));
+        needs.save(need("NEED-TODAY", "ORD-0001", TODAY, SchedulingNeedStatus.CANCELLED));
+        needs.save(need("NEED-FUTURE", "ORD-0001", TODAY.plusDays(1), SchedulingNeedStatus.CANCELLED));
+
+        // Act
+        List<OpenFollowUpSchedule> result = service.getOpenFollowUpSchedules(PATIENT_1);
+
+        // Assert
+        assertAll(
+                () -> assertEquals(1, result.size()),
+                () -> assertEquals("ORD-0001", result.get(0).getOrder().getOrderId()),
+                () -> assertTrue(result.get(0).getOpenNeeds().isEmpty()),
+                () -> assertTrue(audit.entries().isEmpty()));
+    }
+
     /** In-memory order repository that counts reads by patient id. */
     private static final class TrackingOrderRepository extends InMemoryClinicalOrderRepository {
         private int findByPatientCalls;
