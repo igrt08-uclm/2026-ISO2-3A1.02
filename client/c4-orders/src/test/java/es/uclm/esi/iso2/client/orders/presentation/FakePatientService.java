@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.client.orders.presentation;
 
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.patients.contracts.IPatientService;
+import es.uclm.esi.iso2.common.patients.domain.DischargeResult;
 import es.uclm.esi.iso2.common.patients.domain.Patient;
 import es.uclm.esi.iso2.common.patients.domain.Sex;
 import java.time.LocalDate;
@@ -78,6 +79,11 @@ class FakePatientService implements IPatientService {
 
     @Override
     public Patient modifyPatient(String requester, String patientId, Patient patient) {
+        throw new UnsupportedOperationException("Not used by UC06");
+    }
+
+    @Override
+    public DischargeResult dischargePatient(String requester, String patientId) {
         throw new UnsupportedOperationException("Not used by UC06");
     }
 }
