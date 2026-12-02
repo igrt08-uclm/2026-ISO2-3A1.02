@@ -249,4 +249,4 @@ Expected outcomes below come only from `#280`, `#282`, `C3-design.md:22-56,99,12
 - **In progress:** nothing.
 - **Next step:** Ready for Adam — add `dischargePatient` stubs to the 5 `IPatientService` test doubles under `src/test`, write unit tests for `DischargeResult` and `PatientService.dischargePatient`, then run full `mvn -B -ntp verify` and `mvn -B -ntp -Pmaintenance clean verify`.
 - **Open questions:** (1) Design (Denis and Marcos): confirm `PATIENT_ACCESS_DENIED` + `resourceOf(patientId)` vs `C3-design.md:124` (`ACCESS_DENIED` + `MANAGE_PATIENTS`), and target resource when `patientId` is blank; (2) Coordinator (Ignacio): confirm `common` `1.21.0-SNAPSHOT` and `server-c3-patients` `1.1.0-SNAPSHOT` and merge order with other Iteration 8 branches; (3) already-open Design note from #302: C4 `markSchedulingNeedPending` permission mismatch (`MANAGE_APPOINTMENTS` vs `MANAGE_PATIENTS`, `C5-patch-1.2.2.md:478-479`).
-- **Last update:** 02/12/2026, Javier.
+- **Last update:** 02/12/2026, Javier (review fix `cd483e3`: build `DischargeResult` before `patients.save(discharged)`).
