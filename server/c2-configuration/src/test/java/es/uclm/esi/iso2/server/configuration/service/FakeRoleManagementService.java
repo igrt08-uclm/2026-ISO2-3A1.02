@@ -28,6 +28,7 @@ class FakeRoleManagementService implements IRoleManagementService {
     private static final Permission USE_PATIENT_PORTAL = new Permission("USE_PATIENT_PORTAL", "Use the patient portal");
     private static final Permission RECORD_EXECUTIONS = new Permission("RECORD_EXECUTIONS", "Record executions");
     private static final Permission WRITE_REPORTS = new Permission("WRITE_REPORTS", "Write reports");
+    private static final Role PATIENT_ROLE = new Role("PATIENT", "Patient", "Patient role");
 
     private static final List<UserAccount> USERS = List.of(
             new UserAccount("admin", "Laura Sánchez Ruiz", "laura.sanchez@sescam.test", true, List.of()),
@@ -40,6 +41,10 @@ class FakeRoleManagementService implements IRoleManagementService {
             new UserAccount("cvega", "Carmen Vega Ramos", "carmen.vega@sescam.test", false, List.of()),
             new UserAccount("portal", "Portal User", "portal@sescam.test", true, List.of()),
             new UserAccount("portalOff", "Inactive Portal User", "portal.off@sescam.test", false, List.of()),
+            new UserAccount("patient", "Patient User", "patient@sescam.test", true, List.of()),
+            new UserAccount("patientNoPortal", "Patient Without Portal", "patient.noportal@sescam.test", true,
+                    List.of()),
+            new UserAccount("patientOff", "Inactive Patient User", "patient.off@sescam.test", false, List.of()),
             new UserAccount("executor", "Execution User", "executor@sescam.test", true, List.of()),
             new UserAccount("executorOff", "Inactive Execution User", "executor.off@sescam.test", false, List.of()),
             new UserAccount("writer", "Report Writer", "writer@sescam.test", true, List.of()),
@@ -56,10 +61,18 @@ class FakeRoleManagementService implements IRoleManagementService {
             Map.entry("cvega", List.of(MANAGE_APPOINTMENTS)),
             Map.entry("portal", List.of(USE_PATIENT_PORTAL)),
             Map.entry("portalOff", List.of(USE_PATIENT_PORTAL)),
+            Map.entry("patient", List.of(USE_PATIENT_PORTAL)),
+            Map.entry("patientNoPortal", List.of()),
+            Map.entry("patientOff", List.of(USE_PATIENT_PORTAL)),
             Map.entry("executor", List.of(RECORD_EXECUTIONS)),
             Map.entry("executorOff", List.of(RECORD_EXECUTIONS)),
             Map.entry("writer", List.of(WRITE_REPORTS)),
             Map.entry("writerOff", List.of(WRITE_REPORTS)));
+
+    private static final Map<String, List<Role>> ROLES = Map.ofEntries(
+            Map.entry("patient", List.of(PATIENT_ROLE)),
+            Map.entry("patientNoPortal", List.of(PATIENT_ROLE)),
+            Map.entry("patientOff", List.of(PATIENT_ROLE)));
 
     @Override
     public List<UserAccount> getUsers() {
@@ -73,7 +86,7 @@ class FakeRoleManagementService implements IRoleManagementService {
 
     @Override
     public List<Role> getRoles(String username) {
-        throw new UnsupportedOperationException("Not used by C2");
+        return username == null ? List.of() : ROLES.getOrDefault(username, List.of());
     }
 
     @Override

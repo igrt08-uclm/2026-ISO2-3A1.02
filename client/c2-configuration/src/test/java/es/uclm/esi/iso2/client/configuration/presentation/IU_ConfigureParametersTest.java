@@ -264,6 +264,65 @@ class IU_ConfigureParametersTest {
         }
     }
 
+    @Test
+    @DisplayName("TC17C-41 Four-argument constructor without guideline service leaves Clinical guidelines disabled")
+    void fourArgConstructorWithoutGuidelineServiceDisablesField() {
+        // Arrange
+        IU_ConfigureParameters screen = open(() -> { });
+        Container testTypes = Screen.tab(screen, "Test types");
+        JTable table = Screen.table(testTypes);
+
+        // Act
+        table.setRowSelectionInterval(0, 0);
+        Screen.button(testTypes, "Save").doClick();
+
+        // Assert
+        assertAll(
+                () -> assertEquals("", Screen.area(testTypes, "Clinical guidelines").getText()),
+                () -> assertFalse(Screen.area(testTypes, "Clinical guidelines").isEnabled()),
+                () -> assertEquals("✔ Test type CT-HEAD saved.", Screen.status(screen)));
+    }
+
+    @Test
+    @DisplayName("TC17C-42 Four-argument constructor detects IClinicalGuidelineAdminService via instanceof")
+    void fourArgConstructorDetectsGuidelineServiceViaInstanceof() {
+        // Arrange
+        FakeClinicalGuidelineService combined = new FakeClinicalGuidelineService();
+        combined.add(new Priority("HIGH", "High", "Urgent tests", true));
+        combined.add(new TestType("CT-HEAD", "Head CT", "CT", "Room CT-1", 20, "None", false, false, "None", "HIGH",
+                false, true));
+        combined.putGuideline("CT-HEAD", "Via instanceof");
+        IU_ConfigureParameters screen = new IU_ConfigureParameters(combined, REQUESTER, question -> true, () -> { });
+        Container testTypes = Screen.tab(screen, "Test types");
+
+        // Act
+        Screen.table(testTypes).setRowSelectionInterval(0, 0);
+
+        // Assert
+        assertAll(
+                () -> assertEquals("Via instanceof", Screen.area(testTypes, "Clinical guidelines").getText()),
+                () -> assertTrue(Screen.area(testTypes, "Clinical guidelines").isEnabled()));
+    }
+
+    @Test
+    @DisplayName("TC17C-43 Five-argument constructor wires explicit IClinicalGuidelineAdminService")
+    void fiveArgConstructorUsesExplicitGuidelineService() {
+        // Arrange
+        FakeClinicalGuidelineService guidelines = new FakeClinicalGuidelineService();
+        guidelines.putGuideline("CT-HEAD", "Explicit");
+        IU_ConfigureParameters screen = new IU_ConfigureParameters(service, guidelines, REQUESTER, question -> true,
+                () -> { });
+        Container testTypes = Screen.tab(screen, "Test types");
+
+        // Act
+        Screen.table(testTypes).setRowSelectionInterval(0, 0);
+
+        // Assert
+        assertAll(
+                () -> assertEquals("Explicit", Screen.area(testTypes, "Clinical guidelines").getText()),
+                () -> assertTrue(Screen.area(testTypes, "Clinical guidelines").isEnabled()));
+    }
+
     private static Component render(JTable table, int row, int column, boolean selected) {
         return table.getCellRenderer(row, column).getTableCellRendererComponent(table, table.getValueAt(row, column),
                 selected, false, row, column);

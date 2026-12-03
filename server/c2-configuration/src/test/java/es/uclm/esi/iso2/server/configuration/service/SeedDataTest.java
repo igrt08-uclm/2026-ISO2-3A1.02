@@ -95,4 +95,43 @@ class SeedDataTest {
                     () -> assertTrue(priorities.contains(testType.getPriority())));
         }
     }
+
+    @Test
+    @DisplayName("TC17S-74: loadSeedData loads clinical guidelines for four test types and leaves two empty")
+    void seedDataLoadsFourClinicalGuidelinesAndLeavesTwoEmpty() throws Exception {
+        // Act
+        service.loadSeedData();
+
+        // Assert
+        assertAll(
+                () -> assertTrue(service.getClinicalGuidelineForAdmin(ADMIN, "XRAY-CHEST").isPresent()),
+                () -> assertFalse(service.getClinicalGuidelineForAdmin(ADMIN, "XRAY-CHEST").orElseThrow().isBlank()),
+                () -> assertTrue(service.getClinicalGuidelineForAdmin(ADMIN, "MRI-KNEE").isPresent()),
+                () -> assertFalse(service.getClinicalGuidelineForAdmin(ADMIN, "MRI-KNEE").orElseThrow().isBlank()),
+                () -> assertTrue(service.getClinicalGuidelineForAdmin(ADMIN, "US-ABDOMEN").isPresent()),
+                () -> assertFalse(service.getClinicalGuidelineForAdmin(ADMIN, "US-ABDOMEN").orElseThrow().isBlank()),
+                () -> assertTrue(service.getClinicalGuidelineForAdmin(ADMIN, "MAMMO-BILATERAL").isPresent()),
+                () -> assertFalse(service.getClinicalGuidelineForAdmin(ADMIN, "MAMMO-BILATERAL").orElseThrow()
+                        .isBlank()),
+                () -> assertTrue(service.getClinicalGuidelineForAdmin(ADMIN, "DEXA-SPINE").isEmpty()),
+                () -> assertTrue(service.getClinicalGuidelineForAdmin(ADMIN, "CT-HEAD").isEmpty()),
+                () -> assertTrue(audit.entries().isEmpty()));
+    }
+
+    @Test
+    @DisplayName("TC17S-75: loadSeedData does not load clinical guidelines when data already exists")
+    void seedDataDoesNotLoadClinicalGuidelinesWhenDataExists() throws Exception {
+        // Arrange
+        service.savePriority(ADMIN, new Priority("URGENT", "Urgent", "Own priority", true));
+        service.createTestType(ADMIN, new TestType("XRAY-CHEST", "Own Chest X-ray", "X-ray", "Room 1", 10, "",
+                false, false, "", "URGENT", true, true));
+
+        // Act
+        service.loadSeedData();
+
+        // Assert
+        assertAll(
+                () -> assertTrue(service.getClinicalGuidelineForAdmin(ADMIN, "XRAY-CHEST").isEmpty()),
+                () -> assertEquals(1, service.getTestTypes(ADMIN).size()));
+    }
 }

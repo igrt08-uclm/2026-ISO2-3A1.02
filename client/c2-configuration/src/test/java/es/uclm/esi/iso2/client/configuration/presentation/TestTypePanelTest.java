@@ -8,7 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import es.uclm.esi.iso2.common.configuration.domain.Priority;
 import es.uclm.esi.iso2.common.configuration.domain.TestType;
+import java.awt.Color;
 import java.awt.Container;
+import java.awt.KeyboardFocusManager;
+import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JComboBox;
@@ -16,8 +19,10 @@ import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
+import javax.swing.JTextArea;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -421,5 +426,244 @@ class TestTypePanelTest {
                 () -> assertEquals(4, panelTable.getRowCount()),
                 () -> assertEquals("MR-KNEE", panelTable.getValueAt(panelTable.getSelectedRow(), 0)),
                 () -> assertEquals("MR-KNEE", Screen.field(panel, "Id").getText()));
+    }
+
+    @Nested
+    @DisplayName("Clinical guidelines (C2 1.1.4)")
+    class ClinicalGuidelineTests {
+        private FakeClinicalGuidelineService guidelineService;
+
+        @BeforeEach
+        void setUpGuidelines() {
+            guidelineService = new FakeClinicalGuidelineService();
+            guidelineService.add(new Priority("HIGH", "High", "Urgent tests", true));
+            guidelineService.add(new TestType("CT-HEAD", "Head CT", "CT", "Room CT-1", 20, "Fasting 4 h", true, false,
+                    "Pregnancy", "HIGH", false, true));
+            guidelineService.add(new TestType("MR-KNEE", "Knee MRI", "MR", "Room MR-1", 30, "None", false, true,
+                    "Metal", "HIGH", true, true));
+            guidelineService.add(new TestType("XR-HAND", "Hand X-ray", "XR", "Room XR-1", 10, "None", false, false,
+                    "None", "HIGH", false, false));
+            guidelineService.putGuideline("CT-HEAD", "Follow-up in 6 months.");
+            guidelineService.putGuideline("XR-HAND", "Archived text");
+            service = guidelineService;
+            open();
+        }
+
+        private JTextArea guidelinesArea() {
+            return Screen.area(tab, "Clinical guidelines");
+        }
+
+        @Test
+        @DisplayName("TC17C-28 Selecting an active test type shows its clinical guideline and enables the area")
+        void selectingActiveTestTypeShowsItsClinicalGuideline() {
+            // Act
+            select("CT-HEAD");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("Follow-up in 6 months.", guidelinesArea().getText()),
+                    () -> assertTrue(guidelinesArea().isEnabled()));
+        }
+
+        @Test
+        @DisplayName("TC17C-29 Selecting an active test type without guideline shows an empty enabled area")
+        void selectingActiveTestTypeWithoutGuidelineShowsEmptyArea() {
+            // Act
+            select("MR-KNEE");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("", guidelinesArea().getText()),
+                    () -> assertTrue(guidelinesArea().isEnabled()));
+        }
+
+        @Test
+        @DisplayName("TC17C-30 Clicking New clears and enables Clinical guidelines")
+        void clickingNewClearsAndEnablesClinicalGuidelines() {
+            // Arrange
+            select("CT-HEAD");
+
+            // Act
+            Screen.button(tab, "New").doClick();
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("", guidelinesArea().getText()),
+                    () -> assertTrue(guidelinesArea().isEnabled()));
+        }
+
+        @Test
+        @DisplayName("TC17C-31 Selecting a deactivated test type shows its guideline and disables the area")
+        void selectingDeactivatedTestTypeDisablesClinicalGuidelines() {
+            // Act
+            select("XR-HAND");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("Archived text", guidelinesArea().getText()),
+                    () -> assertFalse(guidelinesArea().isEnabled()));
+        }
+
+        @Test
+        @DisplayName("TC17C-32 Creating a test type with a clinical guideline saves both stripped")
+        void creatingTestTypeWithClinicalGuidelineSavesBoth() {
+            // Arrange
+            fillNew("CT-CHEST", "15");
+            guidelinesArea().setText("  Repeat in 3 months.  ");
+
+            // Act
+            Screen.button(tab, "Save").doClick();
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("createTestType", guidelineService.lastCall()),
+                    () -> assertEquals(1, guidelineService.guidelineSaves()),
+                    () -> assertEquals("CT-CHEST", guidelineService.lastSavedGuidelineId()),
+                    () -> assertEquals("Repeat in 3 months.", guidelineService.lastSavedGuideline()),
+                    () -> assertEquals("✔ Test type CT-CHEST saved.", Screen.status(screen)),
+                    () -> assertEquals("Repeat in 3 months.", guidelinesArea().getText()));
+        }
+
+        @Test
+        @DisplayName("TC17C-33 Updating a test type with a modified clinical guideline saves the guideline")
+        void updatingTestTypeWithChangedGuidelineSavesGuideline() {
+            // Arrange
+            select("CT-HEAD");
+            guidelinesArea().setText("  New text  ");
+
+            // Act
+            Screen.button(tab, "Save").doClick();
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("updateTestType", guidelineService.lastCall()),
+                    () -> assertEquals(1, guidelineService.guidelineSaves()),
+                    () -> assertEquals("CT-HEAD", guidelineService.lastSavedGuidelineId()),
+                    () -> assertEquals("New text", guidelineService.lastSavedGuideline()),
+                    () -> assertEquals("✔ Test type CT-HEAD saved.", Screen.status(screen)));
+        }
+
+        @Test
+        @DisplayName("TC17C-34 Updating a test type without changing the guideline skips saveClinicalGuideline")
+        void updatingTestTypeWithUnchangedGuidelineSkipsGuidelineSave() {
+            // Arrange
+            select("CT-HEAD");
+            Screen.field(tab, "Name").setText("Head CT Updated");
+            guidelinesArea().setText("  Follow-up in 6 months.  ");
+
+            // Act
+            Screen.button(tab, "Save").doClick();
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("updateTestType", guidelineService.lastCall()),
+                    () -> assertEquals(0, guidelineService.guidelineSaves()),
+                    () -> assertEquals("✔ Test type CT-HEAD saved.", Screen.status(screen)));
+        }
+
+        @Test
+        @DisplayName("TC17C-35 Clearing a stored clinical guideline saves empty text")
+        void clearingClinicalGuidelineSavesEmptyText() {
+            // Arrange
+            select("CT-HEAD");
+            guidelinesArea().setText("   ");
+
+            // Act
+            Screen.button(tab, "Save").doClick();
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(1, guidelineService.guidelineSaves()),
+                    () -> assertEquals("", guidelineService.lastSavedGuideline()),
+                    () -> assertEquals("✔ Test type CT-HEAD saved.", Screen.status(screen)),
+                    () -> assertEquals("", guidelinesArea().getText()));
+        }
+
+        @Test
+        @DisplayName("TC17C-36 ValidationException on guideline save shows error and keeps test type saved")
+        void validationErrorOnGuidelineSaveShowsErrorAndKeepsTestTypeSaved() {
+            // Arrange
+            select("CT-HEAD");
+            Screen.field(tab, "Name").setText("Head CT Renamed");
+            guidelinesArea().setText("Updated guideline");
+            guidelineService.rejectNextGuidelineSave("The test type is required");
+
+            // Act
+            Screen.button(tab, "Save").doClick();
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("⚠ The test type is required.", Screen.status(screen)),
+                    () -> assertEquals(new Color(0xB00020), Screen.statusLabel(screen).getForeground()),
+                    () -> assertEquals("Head CT Renamed", Screen.field(tab, "Name").getText()),
+                    () -> assertEquals(0, guidelineService.guidelineSaves()));
+        }
+
+        @Test
+        @DisplayName("TC17C-37 ValidationException on guideline load shows error and leaves area empty")
+        void validationErrorOnGuidelineLoadShowsErrorAndClearsArea() {
+            // Arrange
+            guidelineService.rejectNextGuidelineRead("There is no test type with the id CT-HEAD");
+
+            // Act
+            select("CT-HEAD");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("⚠ There is no test type with the id CT-HEAD.", Screen.status(screen)),
+                    () -> assertEquals("", guidelinesArea().getText()));
+        }
+
+        @Test
+        @DisplayName("TC17C-38 AccessDeniedException on guideline load disables the screen except Back")
+        void accessDeniedOnGuidelineLoadDisablesScreen() {
+            // Arrange
+            guidelineService.denyGuidelineRead();
+
+            // Act
+            select("CT-HEAD");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("⚠ You do not have permission to configure the system.", Screen.status(screen)),
+                    () -> assertFalse(guidelinesArea().isEnabled()),
+                    () -> assertFalse(Screen.enabled(tab, "Save")),
+                    () -> assertFalse(Screen.enabled(tab, "New")),
+                    () -> assertTrue(Screen.enabled(screen, "Back")));
+        }
+
+        @Test
+        @DisplayName("TC17C-39 AccessDeniedException on guideline save disables the screen except Back")
+        void accessDeniedOnGuidelineSaveDisablesScreen() {
+            // Arrange
+            select("CT-HEAD");
+            guidelinesArea().setText("Modified");
+            guidelineService.denyGuidelineSave();
+
+            // Act
+            Screen.button(tab, "Save").doClick();
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("⚠ You do not have permission to configure the system.", Screen.status(screen)),
+                    () -> assertFalse(guidelinesArea().isEnabled()),
+                    () -> assertFalse(Screen.enabled(tab, "Save")),
+                    () -> assertTrue(Screen.enabled(screen, "Back")));
+        }
+
+        @Test
+        @DisplayName("TC17C-40 Clinical guidelines has Alt+G mnemonic and delegates Tab focus traversal")
+        void clinicalGuidelinesMnemonicAndTabTraversalAreConfigured() {
+            // Act
+            JLabel label = Screen.label(tab, "Clinical guidelines").orElseThrow();
+            JTextArea area = guidelinesArea();
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(KeyEvent.VK_G, label.getDisplayedMnemonic()),
+                    () -> assertEquals(area, label.getLabelFor()),
+                    () -> assertFalse(area.areFocusTraversalKeysSet(KeyboardFocusManager.FORWARD_TRAVERSAL_KEYS)),
+                    () -> assertFalse(area.areFocusTraversalKeysSet(KeyboardFocusManager.BACKWARD_TRAVERSAL_KEYS)));
+        }
     }
 }

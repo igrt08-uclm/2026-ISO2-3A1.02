@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.client.configuration.presentation;
 
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
+import es.uclm.esi.iso2.common.configuration.contracts.IClinicalGuidelineAdminService;
 import es.uclm.esi.iso2.common.configuration.contracts.ISystemParameterService;
 import es.uclm.esi.iso2.common.configuration.domain.AppointmentPolicy;
 import es.uclm.esi.iso2.common.configuration.domain.Priority;
@@ -41,7 +42,8 @@ public class IU_ConfigureParameters extends JPanel {
     private boolean denied;
 
     /**
-     * Creates the screen and reads every group from the server.
+     * Creates the screen and reads every group from the server (UC17). The clinical guidelines are read and changed
+     * through the same service when it also implements {@link IClinicalGuidelineAdminService}.
      *
      * @param service the service of the parameters of the system
      * @param requester the username of the logged user
@@ -51,6 +53,23 @@ public class IU_ConfigureParameters extends JPanel {
      */
     public IU_ConfigureParameters(ISystemParameterService service, String requester, Predicate<String> confirm,
             Runnable onBack) {
+        this(service, service instanceof IClinicalGuidelineAdminService guidelines ? guidelines : null, requester,
+                confirm, onBack);
+    }
+
+    /**
+     * Creates the screen and reads every group from the server (UC17).
+     *
+     * @param service the service of the parameters of the system
+     * @param guidelineService reads and changes the clinical guidelines of the test types; {@code null} leaves the
+     *        field disabled
+     * @param requester the username of the logged user
+     * @param confirm asks the question of a deactivation and returns {@code true} if the user accepts it; the tests
+     *        pass an answer, so that they do not open a window
+     * @param onBack is run when the user presses <em>Back</em>
+     */
+    public IU_ConfigureParameters(ISystemParameterService service, IClinicalGuidelineAdminService guidelineService,
+            String requester, Predicate<String> confirm, Runnable onBack) {
         super(new BorderLayout(0, 12));
         this.service = service;
         this.requester = requester;
@@ -62,8 +81,8 @@ public class IU_ConfigureParameters extends JPanel {
         btnBack.setMnemonic('B');
         btnBack.addActionListener(event -> onBack.run());
 
-        TestTypePanel testTypes = new TestTypePanel(service, requester, confirm, this::showOperationResultSuccess,
-                this::showOperationResultError, this::accessDenied);
+        TestTypePanel testTypes = new TestTypePanel(service, guidelineService, requester, confirm,
+                this::showOperationResultSuccess, this::showOperationResultError, this::accessDenied);
         addTab("Test types", KeyEvent.VK_T, testTypes, testTypes::disableAll);
         // The priorities may have changed in their tab: the list of the test types is read when the tab is shown.
         tabs.addChangeListener(event -> {

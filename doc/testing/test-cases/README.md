@@ -18,6 +18,7 @@ Each file ends with what is not covered yet and the findings found while designi
 | | UC20 Configure integrations | `UC20-server-test-design.md`, `UC20-client-test-design.md` |
 | | Patch 1.1.2 server (#174), reads for `ORDER_PROCEDURES` and `MANAGE_APPOINTMENTS` | `C2-server-patch-1.1.2-test-design.md` |
 | | Patch 1.1.3 (#246), single test-type reads and RIS/PACS study access | `C2-patch-1.1.3-test-design.md` |
+| | Patch 1.1.4 (#300), clinical guidelines of each test type | `C2-patch-1.1.4-test-design.md` |
 | C3 Patients | UC12 Manage patient demographic data | `UC12-server-test-design.md`, `UC12-client-test-design.md` |
 | | Patch 1.0.1 (#175), reads of the patients for `ORDER_PROCEDURES` and `MANAGE_APPOINTMENTS` | `C3-patch-1.0.1-test-design.md` |
 | | Patch 1.0.2 (#247), reading one patient with a clinical permission | `C3-patch-1.0.2-test-design.md` |
