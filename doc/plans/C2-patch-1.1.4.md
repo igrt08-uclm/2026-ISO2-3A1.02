@@ -197,7 +197,7 @@ flowchart LR
   ```
   Check with `<module>` = `common`.
 
-- [ ] **2. `server-c2-configuration`: guidelines in `SystemParameterService` and the seed** (Q1–Q7). Module
+- [x] **2. `server-c2-configuration`: guidelines in `SystemParameterService` and the seed** (Q1–Q7). (`8e11fbc`) Module
   `server/c2-configuration`. Commit `feat(C2): store and read the clinical guidelines of the test types (#300)`.
   1. `ConfigurationSeedData.java`: add `import java.util.Map;` and, after `testTypes()`:
      ```java
@@ -456,7 +456,7 @@ Adam designs the table (rule 17); the cases that the decisions of this plan defi
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** step 2 (`server/c2-configuration`: `ConfigurationSeedData.java` and `SystemParameterService.java`).
+- **Next step:** step 3 (`client/c2-configuration`: `TestTypePanel.java` and `IU_ConfigureParameters.java`).
 - **Open questions:** none for the code. For the pull request: Marcos updates the C2 diagrams and approves the patch;
   Marcos and Adam review the seed texts of Q7; the Coordinator confirms `common` `1.22.0-SNAPSHOT`.
 - **Last update:** 03/12/2026, Javier.
