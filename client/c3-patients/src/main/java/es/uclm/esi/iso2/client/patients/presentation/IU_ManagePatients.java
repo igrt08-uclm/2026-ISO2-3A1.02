@@ -3,6 +3,7 @@ package es.uclm.esi.iso2.client.patients.presentation;
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.patients.contracts.DuplicatePatientException;
 import es.uclm.esi.iso2.common.patients.contracts.IPatientService;
+import es.uclm.esi.iso2.common.patients.domain.DischargeResult;
 import es.uclm.esi.iso2.common.patients.domain.Patient;
 import es.uclm.esi.iso2.common.patients.domain.Sex;
 import es.uclm.esi.iso2.common.shared.ValidationException;
@@ -28,6 +29,7 @@ import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
@@ -45,8 +47,10 @@ import javax.swing.border.Border;
 import javax.swing.table.DefaultTableModel;
 
 /**
- * Screen of UC12: the Admissions staff search for patients, and register a new patient or modify the demographic data
- * of the one that is selected. The search and the table are at the left and the form at the right. Every operation
+ * Screen of UC12: the Admissions staff search for patients, register a new patient, modify the demographic data of
+ * the one that is selected, or discharge it. The search and the table are at the left (the table shows whether each
+ * patient is active) and the form at the right. A discharge asks for confirmation; the server deactivates the
+ * patient and cancels its scheduled appointments, waitlist entries and pending scheduling needs. Every operation
  * goes to the server with the username of the requester, and the server checks the permission
  * {@code MANAGE_PATIENTS}.
  */
@@ -90,6 +94,7 @@ public class IU_ManagePatients extends JPanel {
     private final JLabel lblStatus = new WrappedLabel();
     private final JButton btnNew = new JButton("New patient");
     private final JButton btnSave = new JButton("Save");
+    private final JButton btnDischarge = new JButton("Discharge");
     private final JButton btnBack = new JButton("Back");
     private final transient Map<JComponent, Border> normalBorders = new HashMap<>();
 
@@ -129,6 +134,13 @@ public class IU_ManagePatients extends JPanel {
         btnNew.addActionListener(event -> onNewPatient());
         btnSave.setMnemonic('S');
         btnSave.addActionListener(event -> onSavePatient());
+        btnDischarge.setMnemonic('C');
+        btnDischarge.addActionListener(event -> {
+            Patient selected = selectedPatient();
+            if (selected != null) {
+                onDischarge(selected.getPatientId());
+            }
+        });
         btnSearch.addActionListener(event -> onSearchRequested());
         txtSearch.addActionListener(event -> onSearchRequested());
         cmbSex.setRenderer(new DefaultListCellRenderer() {
@@ -316,6 +328,51 @@ public class IU_ManagePatients extends JPanel {
         }
     }
 
+    /**
+     * Discharges a patient (UC12): if the form has unsaved changes, it first asks whether to discard them; then it asks
+     * for confirmation and, only if the user accepts, asks the server to discharge the patient. On success the list is
+     * searched again with the same text, the patient is selected and the cancelled appointments are shown in green; if
+     * the server rejects it, its errors are shown in red as they come. If the user declines, nothing is sent.
+     *
+     * @param patientId the id of the patient to discharge; if it is not in the list that is shown, the confirmation
+     *        uses the id in place of the full name and the server decides
+     */
+    public void onDischarge(String patientId) {
+        if (!confirmDiscard()) {
+            return;
+        }
+        Patient shown = patients.stream().filter(patient -> patient.getPatientId().equals(patientId)).findFirst()
+                .orElse(null);
+        String name = shown == null ? patientId : shown.getFullName();
+        if (!confirm.test("Discharge patient " + name + " (" + patientId + ")? Their scheduled appointments, waitlist"
+                + " entries and pending scheduling needs will be cancelled. This cannot be undone.")) {
+            return;
+        }
+        try {
+            DischargeResult result = service.dischargePatient(requester, patientId);
+            onSearch(txtSearch.getText());
+            select(patientId);
+            showOperationResultSuccess(dischargeMessage(patientId, result.getCancelledAppointmentIds()));
+        } catch (AccessDeniedException exception) {
+            accessDenied();
+        } catch (ValidationException exception) {
+            showDischargeErrors(exception.getErrors());
+        }
+    }
+
+    /** The success text of a discharge, with the cancelled appointments joined with commas, or none. */
+    private static String dischargeMessage(String patientId, List<String> cancelledAppointmentIds) {
+        return cancelledAppointmentIds.isEmpty()
+                ? "Patient " + patientId + " discharged. They had no scheduled appointments."
+                : "Patient " + patientId + " discharged. Cancelled appointments: "
+                        + String.join(", ", cancelledAppointmentIds) + ".";
+    }
+
+    /** Shows the errors of a rejected discharge in red, as the server gives them, joined with semicolons. */
+    private void showDischargeErrors(List<String> errors) {
+        showOperationResultError(String.join("; ", errors));
+    }
+
     /** Reads the form; every error found is added to {@code errors} and its field is marked with a red border. */
     private Patient readForm(List<String> errors) {
         String identifier = txtIdentifier.getText().strip();
@@ -416,15 +473,17 @@ public class IU_ManagePatients extends JPanel {
         updateControls();
     }
 
-    /** The identifier can only be written for a new patient; everything stops if the permission is denied. */
+    /** The identifier can only be written for a new patient; only an active selected patient can be discharged; everything stops if the permission is denied. */
     private void updateControls() {
         boolean enabled = !denied;
+        Patient selected = selectedPatient();
         txtSearch.setEnabled(enabled);
         btnSearch.setEnabled(enabled);
         btnNew.setEnabled(enabled);
         btnSave.setEnabled(enabled);
+        btnDischarge.setEnabled(enabled && selected != null && selected.isActive());
         table.setEnabled(enabled);
-        txtIdentifier.setEnabled(enabled && selectedPatient() == null);
+        txtIdentifier.setEnabled(enabled && selected == null);
         for (Component field : new Component[] {txtNationalId, txtFullName, txtBirth, cmbSex, txtAddress, txtPhone,
                 txtEmail}) {
             field.setEnabled(enabled);
@@ -476,6 +535,8 @@ public class IU_ManagePatients extends JPanel {
         addField(panel, "Phone", txtPhone, 12, 'O');
         addField(panel, "E-mail", txtEmail, 14, 'E');
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.TRAILING, 0, 0));
+        buttons.add(btnDischarge);
+        buttons.add(Box.createHorizontalStrut(8));
         buttons.add(btnSave);
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.gridy = 16;
