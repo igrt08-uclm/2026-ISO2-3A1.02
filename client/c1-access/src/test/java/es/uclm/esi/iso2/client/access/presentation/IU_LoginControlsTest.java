@@ -13,6 +13,8 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
+import javax.swing.event.DocumentListener;
+import javax.swing.text.AbstractDocument;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -145,6 +147,35 @@ class IU_LoginControlsTest {
         passwordField(login).setText("P");
 
         assertEquals(" ", errorText(login));
+    }
+
+    @Test
+    @DisplayName("Document attribute updates refresh the error label and Log in button state")
+    void documentAttributeUpdatesRefreshErrorAndButtonState() {
+        IU_Login login = new IU_Login(FakeAuthenticationService.failing(AuthenticationFailureReason.WRONG_PASSWORD),
+                user -> { });
+        login.enterCredentials("mgarcia", "Wrong.2026");
+        AbstractDocument document = (AbstractDocument) usernameField(login).getDocument();
+
+        for (DocumentListener listener : document.getDocumentListeners()) {
+            if (listener.getClass().getName().startsWith("es.uclm.esi.iso2.")) {
+                listener.changedUpdate(null);
+            }
+        }
+
+        assertAll(
+                () -> assertEquals(" ", errorText(login)),
+                () -> assertFalse(logInButton(login).isEnabled()));
+    }
+
+    @Test
+    @DisplayName("addNotify completes without error when the panel is attached")
+    void addNotifyCompletesWithoutError() {
+        IU_Login login = new IU_Login(FakeAuthenticationService.succeeding(mgarcia), user -> { });
+
+        login.addNotify();
+
+        assertFalse(logInButton(login).isEnabled());
     }
 
     private static JTextField usernameField(IU_Login login) {

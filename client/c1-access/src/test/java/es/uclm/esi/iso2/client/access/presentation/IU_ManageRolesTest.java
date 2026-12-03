@@ -417,6 +417,32 @@ class IU_ManageRolesTest {
         };
     }
 
+    @Test
+    @DisplayName("Assigning a role with no user or role selected does nothing")
+    void assigningRoleWithEmptySelectionDoesNothing() {
+        service = new FakeRoleManagementService(List.of(), List.of(), List.of());
+        IU_ManageRoles screen = openScreen();
+
+        button(screen, USER_ROLES_TAB, "Assign role").doClick();
+
+        assertAll(
+                () -> assertTrue(questions.isEmpty()),
+                () -> assertEquals(" ", status(screen).getText()));
+    }
+
+    @Test
+    @DisplayName("Assigning a permission with no role or permission selected does nothing")
+    void assigningPermissionWithEmptySelectionDoesNothing() {
+        service = new FakeRoleManagementService(List.of(), List.of(), List.of());
+        IU_ManageRoles screen = openScreen();
+
+        button(screen, ROLE_PERMISSIONS_TAB, "Assign permission").doClick();
+
+        assertAll(
+                () -> assertTrue(questions.isEmpty()),
+                () -> assertEquals(" ", status(screen).getText()));
+    }
+
     private static void assertSuccess(IU_ManageRoles screen, String expectedMessage) {
         assertAll(
                 () -> assertEquals(expectedMessage, status(screen).getText()),
