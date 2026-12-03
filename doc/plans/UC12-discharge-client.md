@@ -91,7 +91,7 @@ It must end with `BUILD SUCCESS`. If it fails twice, stop and report; do not cha
   - Check: the command above.
   - Commit: `build(UC12): version of the patients client for the discharge (#281)`
 
-- [ ] 2. **client – column `Status` (Q1).** In `IU_ManagePatients.java`:
+- [x] 2. **client – column `Status` (Q1).** (`2b47139`) In `IU_ManagePatients.java`:
   - Add two constants after `SUCCESS_ICON` (line 57):
     ```java
     private static final String ACTIVE = "Active";
@@ -287,7 +287,7 @@ Expected texts come only from `C3-design.md:151-159` and the server texts of `do
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** step 2, column `Status` in `IU_ManagePatients.java`.
+- **Next step:** step 3, button `Discharge` and `onDischarge` in `IU_ManagePatients.java`.
 - **Open questions:** (1) Ignacio: `client-c3-patients` `1.1.0-SNAPSHOT` and `client-c1-access` unchanged (1.2.14);
   (2) Design (Denis and Marcos): Q5 of the server plan (`PATIENT_ACCESS_DENIED` vs `ACCESS_DENIED`), no effect on the
   client.
