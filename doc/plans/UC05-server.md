@@ -270,8 +270,8 @@ No tests: they are Adam's (rule 17). Commits use Javier's identity, with no `Co-
       *Risks* (an `UnusedPrivateField` on `patientFollowUpService` is expected, Q12; a SpotBugs finding on
       `PatientFollowUpView` needs Javier's "yes" before touching `spotbugs-exclude.xml`, Q3). Commit
       `docs(UC05): state of the server sub-issue in the C6 context (#279)` (`62b5b18`).
-- [ ] 7. **Hand over to Adam:** fill *State for Adam* with the commit hashes, update *Status*; no push (rule 8).
-      Commit `docs(UC05): state for the tests (#279)`.
+- [x] 7. **Hand over to Adam:** fill *State for Adam* with the commit hashes, update *Status*; no push (rule 8).
+      Commit `docs(UC05): state for the tests (#279)` (`e535231`).
 
 If a step does not go as planned (for example, the build fails for a reason outside the step), stop and re-plan with
 Javier (cycle step 6).
