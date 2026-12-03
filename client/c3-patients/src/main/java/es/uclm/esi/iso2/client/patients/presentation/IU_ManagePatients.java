@@ -299,8 +299,8 @@ public class IU_ManagePatients extends JPanel {
     }
 
     /**
-     * Checks the form with the same rules as the server and, if it is right, registers the patient (nothing selected) or
-     * modifies the selected one. If anything is wrong, every error is shown together and nothing is sent.
+     * Checks the form with the same rules as the server and, if it is right, registers the patient (nothing selected)
+     * or modifies the selected one. If anything is wrong, every error is shown together and nothing is sent.
      */
     private void onSavePatient() {
         clearMarks();
@@ -351,8 +351,10 @@ public class IU_ManagePatients extends JPanel {
         try {
             DischargeResult result = service.dischargePatient(requester, patientId);
             onSearch(txtSearch.getText());
-            select(patientId);
-            showOperationResultSuccess(dischargeMessage(patientId, result.getCancelledAppointmentIds()));
+            if (!denied) {
+                select(patientId);
+                showOperationResultSuccess(dischargeMessage(patientId, result.getCancelledAppointmentIds()));
+            }
         } catch (AccessDeniedException exception) {
             accessDenied();
         } catch (ValidationException exception) {
@@ -473,7 +475,10 @@ public class IU_ManagePatients extends JPanel {
         updateControls();
     }
 
-    /** The identifier can only be written for a new patient; only an active selected patient can be discharged; everything stops if the permission is denied. */
+    /**
+     * The identifier can only be written for a new patient; only an active selected patient can be discharged;
+     * everything stops if the permission is denied.
+     */
     private void updateControls() {
         boolean enabled = !denied;
         Patient selected = selectedPatient();
