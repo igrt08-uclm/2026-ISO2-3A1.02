@@ -210,7 +210,7 @@ It must end with `BUILD SUCCESS`. If it fails twice, stop and report; do not cha
   - Check: the command above.
   - Commit: `feat(UC12): discharge the selected patient (#281)`
 
-- [ ] 4. **Context (rule 23).** `doc/plans/C3-context.md` line 37 becomes
+- [x] 4. **Context (rule 23).** (`5936e3b`) `doc/plans/C3-context.md` line 37 becomes
   `| #281 UC12 – Client (C3 v1.1.0) | `feature/UC12-discharge-client` | implementation done; tests pending (Adam) |`.
   No other line changes.
   - Commit: `docs(UC12): state of the discharge client in the C3 context (#281)`
@@ -287,7 +287,7 @@ Expected texts come only from `C3-design.md:151-159` and the server texts of `do
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** step 4, update the #281 line in `doc/plans/C3-context.md`.
+- **Next step:** step 5, hand over to Adam (update *State for Adam* and *Status* in `doc/plans/UC12-discharge-client.md`, no push).
 - **Open questions:** (1) Ignacio: `client-c3-patients` `1.1.0-SNAPSHOT` and `client-c1-access` unchanged (1.2.14);
   (2) Design (Denis and Marcos): Q5 of the server plan (`PATIENT_ACCESS_DENIED` vs `ACCESS_DENIED`), no effect on the
   client.
