@@ -16,15 +16,10 @@ import es.uclm.esi.iso2.client.portal.presentation.IU_PatientAppointments;
 import es.uclm.esi.iso2.client.portal.presentation.IU_PatientFeedback;
 import es.uclm.esi.iso2.client.reports.presentation.IU_DiagnosticReports;
 import es.uclm.esi.iso2.client.reports.presentation.IU_RecordExecution;
-import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.access.contracts.IAuthenticationService;
 import es.uclm.esi.iso2.common.access.contracts.IRoleManagementService;
 import es.uclm.esi.iso2.common.access.domain.UserAccount;
-import es.uclm.esi.iso2.common.patients.contracts.DuplicatePatientException;
 import es.uclm.esi.iso2.common.patients.contracts.IPatientService;
-import es.uclm.esi.iso2.common.patients.domain.DischargeResult;
-import es.uclm.esi.iso2.common.patients.domain.Patient;
-import es.uclm.esi.iso2.common.shared.ValidationException;
 import es.uclm.esi.iso2.server.access.integration.AuthenticatorSystemSimulator;
 import es.uclm.esi.iso2.server.access.persistence.IRoleRepository;
 import es.uclm.esi.iso2.server.access.persistence.IUserAccountRepository;
@@ -50,9 +45,9 @@ import es.uclm.esi.iso2.server.reports.persistence.InMemoryProcedureExecutionRep
 import es.uclm.esi.iso2.server.reports.service.DiagnosticReportService;
 import es.uclm.esi.iso2.server.reports.service.ProcedureExecutionService;
 import java.awt.Container;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.time.Clock;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
@@ -78,37 +73,16 @@ public final class Main {
             new SystemParameterService(roleManagementService, auditService);
     private final IntegrationManagementService integrationManagementService =
             new IntegrationManagementService(roleManagementService, auditService, authenticatorSystem);
-    private final AtomicReference<IPatientService> patientServiceRef = new AtomicReference<>();
-    private final IPatientService patientServiceDelegate = new IPatientService() {
-        @Override
-        public List<Patient> searchPatients(String requester, String filters) throws AccessDeniedException {
-            return patientServiceRef.get().searchPatients(requester, filters);
-        }
-
-        @Override
-        public Patient getPatient(String requester, String patientId)
-                throws AccessDeniedException, ValidationException {
-            return patientServiceRef.get().getPatient(requester, patientId);
-        }
-
-        @Override
-        public Patient registerPatient(String requester, Patient patient)
-                throws AccessDeniedException, ValidationException, DuplicatePatientException {
-            return patientServiceRef.get().registerPatient(requester, patient);
-        }
-
-        @Override
-        public Patient modifyPatient(String requester, String patientId, Patient patient)
-                throws AccessDeniedException, ValidationException {
-            return patientServiceRef.get().modifyPatient(requester, patientId, patient);
-        }
-
-        @Override
-        public DischargeResult dischargePatient(String requester, String patientId)
-                throws AccessDeniedException, ValidationException {
-            return patientServiceRef.get().dischargePatient(requester, patientId);
-        }
-    };
+    /** Stands for the patient service in C4 and C5, which are created before it (UC12). */
+    private final IPatientService patientServiceDelegate = (IPatientService) Proxy.newProxyInstance(
+            IPatientService.class.getClassLoader(), new Class<?>[] {IPatientService.class},
+            (proxy, method, args) -> {
+                try {
+                    return method.invoke(this.patientService, args);
+                } catch (InvocationTargetException e) {
+                    throw e.getCause();
+                }
+            });
     private final ClinicalOrderService clinicalOrderService =
             new ClinicalOrderService(roleManagementService, auditService, systemParameterService,
                     patientServiceDelegate);
@@ -136,11 +110,6 @@ public final class Main {
             roleManagementService, auditService, Clock.systemDefaultZone());
     private final DiagnosticReportService diagnosticReportService = new DiagnosticReportService(executionRepository,
             patientService, systemParameterService, integrationManagementService, roleManagementService, auditService);
-
-    /** Creates the application and wires the patient service delegate used by C4 and C5 (UC12). */
-    public Main() {
-        patientServiceRef.set(patientService);
-    }
 
     /**
      * Starts the application in the event dispatch thread of Swing: it loads the initial data of the components and
