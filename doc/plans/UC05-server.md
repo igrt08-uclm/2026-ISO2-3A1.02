@@ -288,7 +288,9 @@ Javier (cycle step 6).
   `mvn -B verify` is expected to fail on it, not a defect.
 
 ## State for Adam
-*(Filled in step 7.)*
+State of 03/12/2026, at the end of step 6. Steps 1 to 6 are committed on `feature/UC05-server` (poms `7724654`, views
+`695dc36`, contract `e0f31a7`, service `4c7a39f`, `Main` wiring `f1621cf`, C6 context `62b5b18`); nothing is pushed
+(rule 8).
 - **Classes:** `common` (1.23.0-SNAPSHOT): `portal/domain/PatientFollowUpNeedView`, `portal/domain/PatientFollowUpView`,
   `portal/contracts/IPatientFollowUpService`; `server-c6-portal` (1.3.0-SNAPSHOT): `portal/service/PatientFollowUpService`
   (one constructor, Q6); `Main` wiring (Q12).
@@ -328,7 +330,9 @@ test is written by the implementation agent (rule 17).
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 7 (`doc/plans/UC05-server.md` – fill *State for Adam* with the commit hashes, update *Status*; no push).
+- **Next step:** Javier pushes `feature/UC05-server` (rule 8) and hands over to Adam to write the JUnit tests of
+  `common` and `server-c6-portal` from *Cases to cover* (rule 17); open the pull request once the tests are in and
+  `mvn -B verify` is green.
 - **Open questions:** (a) to Ignacio: versions `common` 1.23.0-SNAPSHOT and `server-c6-portal` 1.3.0-SNAPSHOT, with
   `client-c1-access` unchanged. (b) to Adam: does he want a follow-up seed for `P-0001` (it would be a C4 patch, not
   #279)? (c) Branch `feature/UC05-server` exists only locally; Javier pushes it when he decides (rule 8).
