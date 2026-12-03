@@ -13,6 +13,7 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.KeyboardFocusManager;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -142,6 +143,8 @@ class TestTypePanel extends JPanel {
         btnDeactivate.addActionListener(event -> deactivate());
         txtGuidelines.setLineWrap(true);
         txtGuidelines.setWrapStyleWord(true);
+        txtGuidelines.setFocusTraversalKeys(KeyboardFocusManager.FORWARD_TRAVERSAL_KEYS, null);
+        txtGuidelines.setFocusTraversalKeys(KeyboardFocusManager.BACKWARD_TRAVERSAL_KEYS, null);
 
         add(buildList(), BorderLayout.CENTER);
         add(buildForm(), BorderLayout.EAST);
