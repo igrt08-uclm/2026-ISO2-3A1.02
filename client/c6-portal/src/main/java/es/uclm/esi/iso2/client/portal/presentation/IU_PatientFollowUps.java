@@ -199,6 +199,7 @@ public final class IU_PatientFollowUps extends JPanel {
         try {
             Optional<String> guidelines = service.getClinicalGuidelines(requester, testTypeId);
             txtGuidelines.setText(guidelines.filter(text -> !text.isBlank()).orElse(NO_GUIDELINES));
+            txtGuidelines.setCaretPosition(0);
         } catch (AccessDeniedException deniedException) {
             showAccessDenied();
         } catch (ValidationException validationException) {
