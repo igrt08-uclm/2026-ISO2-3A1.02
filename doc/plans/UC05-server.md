@@ -272,6 +272,13 @@ No tests: they are Adam's (rule 17). Commits use Javier's identity, with no `Co-
       `docs(UC05): state of the server sub-issue in the C6 context (#279)` (`62b5b18`).
 - [x] 7. **Hand over to Adam:** fill *State for Adam* with the commit hashes, update *Status*; no push (rule 8).
       Commit `docs(UC05): state for the tests (#279)` (`e535231`).
+- [x] 8. **Testing (Adam):** merged `origin/develop`, added T.04 design `doc/testing/test-cases/UC05-server-test-design.md`
+      (33 cases `TC05S-01`–`TC05S-33`) and its catalog row in `doc/testing/test-cases/README.md`, added JUnit 6 tests
+      in `common` (`PatientFollowUpViewTest` 5, `PatientFollowUpNeedViewTest` 2) and `server/c6-portal`
+      (`PatientFollowUpServiceTest` 26), plus 4 headless tests in `client/c1-access` (`IU_LoginControlsTest` 2,
+      `IU_ManageRolesTest` 2) to restore `client-c1-access` above 80 % line coverage after the `Main.java` wiring
+      (`f1621cf`). Checked full `mvn -B -ntp clean verify` and `mvn -B -ntp -Pmaintenance clean verify` (green across
+      all 15 modules). Commit `test(UC05): add server T.04 test design and JUnit 6 tests (#279)` (`c8257bd`).
 
 If a step does not go as planned (for example, the build fails for a reason outside the step), stop and re-plan with
 Javier (cycle step 6).
@@ -322,18 +329,23 @@ test is written by the implementation agent (rule 17).
   `PatientFollowUpNeedView` getters.
 
 ## Verification
-- [ ] Every acceptance criterion of #279: the server returns the guidelines and the scheduling information of the
+- [x] Every acceptance criterion of #279: the server returns the guidelines and the scheduling information of the
       follow-ups of the requesting patient after the permission check (UC18); no permission → rejected and registered
       (UC19); interfaces match #186 §6 and `C6-common.puml:117-138`.
-- [ ] `mvn -B verify` is green once Adam's tests exist (D-033: 80 % lines, 70 % branches).
-- [ ] `mvn -B -Pmaintenance clean verify` shows no new finding beyond the ones explained in *Risks*.
+- [x] `mvn -B -ntp clean verify` is green across all 15 modules (D-033: `common` 95.45 % lines / 82.35 % branches,
+      `PatientFollowUpView` and `PatientFollowUpNeedView` 100 %; `server-c6-portal` 100 % lines / 100 % branches,
+      `PatientFollowUpService` 38/38 lines and 14/14 branches; `client-c1-access` 80.74 % lines / 91.27 % branches).
+- [x] `mvn -B -ntp -Pmaintenance clean verify` is green across all 15 modules with 0 CPD duplications, 0 SpotBugs
+      findings, and 0 new PMD findings beyond the expected `UnusedPrivateField` on `Main.patientFollowUpService`
+      (Q12, *Risks*; the 2 `EmptyCatchBlock` findings in `server/c6-portal` are pre-existing in UC01/UC04).
 
 ## Status
 - **In progress:** nothing
-- **Next step:** Javier pushes `feature/UC05-server` (rule 8) and hands over to Adam to write the JUnit tests of
-  `common` and `server-c6-portal` from *Cases to cover* (rule 17); open the pull request once the tests are in and
-  `mvn -B verify` is green.
+- **Next step:** Adam pushes `feature/UC05-server` (rule 8) and opens the pull request to `develop` (reviewer
+  `igrt08-uclm`), noting `Main.patientFollowUpService` `UnusedPrivateField` (until `#278`) and the provisional
+  versions (open question a) in the PR description.
 - **Open questions:** (a) to Ignacio: versions `common` 1.23.0-SNAPSHOT and `server-c6-portal` 1.3.0-SNAPSHOT, with
-  `client-c1-access` unchanged. (b) to Adam: does he want a follow-up seed for `P-0001` (it would be a C4 patch, not
-  #279)? (c) Branch `feature/UC05-server` exists only locally; Javier pushes it when he decides (rule 8).
-- **Last update:** 03/12/2026, Javier
+  `client-c1-access` unchanged; also whether to exclude `Main.class` from JaCoCo in `client/c1-access/pom.xml` before
+  `#278`/UC03 add more lines to `Main`. (b) to Adam: does he want a follow-up seed for `P-0001` (it would be a C4
+  patch, not `#279`)?
+- **Last update:** 03/12/2026, Adam
