@@ -109,7 +109,7 @@ It must end with `BUILD SUCCESS`. If it fails twice, stop and report; do not cha
   - Check: the command above.
   - Commit: `feat(UC12): show whether each patient is active (#281)`
 
-- [ ] 3. **client – button `Discharge` and `onDischarge` (Q2-Q9).** In `IU_ManagePatients.java`:
+- [x] 3. **client – button `Discharge` and `onDischarge` (Q2-Q9).** (`266228b`) In `IU_ManagePatients.java`:
   - Imports, in alphabetical order with the existing ones: `es.uclm.esi.iso2.common.patients.domain.DischargeResult`
     (right after the `IPatientService` import, before `...domain.Patient`) and `javax.swing.Box` (right after
     `javax.swing.BorderFactory`).
@@ -287,7 +287,7 @@ Expected texts come only from `C3-design.md:151-159` and the server texts of `do
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** step 3, button `Discharge` and `onDischarge` in `IU_ManagePatients.java`.
+- **Next step:** step 4, update the #281 line in `doc/plans/C3-context.md`.
 - **Open questions:** (1) Ignacio: `client-c3-patients` `1.1.0-SNAPSHOT` and `client-c1-access` unchanged (1.2.14);
   (2) Design (Denis and Marcos): Q5 of the server plan (`PATIENT_ACCESS_DENIED` vs `ACCESS_DENIED`), no effect on the
   client.
