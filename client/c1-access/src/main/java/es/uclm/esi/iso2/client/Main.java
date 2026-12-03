@@ -19,6 +19,7 @@ import es.uclm.esi.iso2.client.reports.presentation.IU_RecordExecution;
 import es.uclm.esi.iso2.common.access.contracts.IAuthenticationService;
 import es.uclm.esi.iso2.common.access.contracts.IRoleManagementService;
 import es.uclm.esi.iso2.common.access.domain.UserAccount;
+import es.uclm.esi.iso2.common.patients.contracts.IPatientService;
 import es.uclm.esi.iso2.server.access.integration.AuthenticatorSystemSimulator;
 import es.uclm.esi.iso2.server.access.persistence.IRoleRepository;
 import es.uclm.esi.iso2.server.access.persistence.IUserAccountRepository;
@@ -44,6 +45,8 @@ import es.uclm.esi.iso2.server.reports.persistence.InMemoryProcedureExecutionRep
 import es.uclm.esi.iso2.server.reports.service.DiagnosticReportService;
 import es.uclm.esi.iso2.server.reports.service.ProcedureExecutionService;
 import java.awt.Container;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.time.Clock;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
@@ -70,15 +73,27 @@ public final class Main {
             new SystemParameterService(roleManagementService, auditService);
     private final IntegrationManagementService integrationManagementService =
             new IntegrationManagementService(roleManagementService, auditService, authenticatorSystem);
-    private final PatientService patientService = new PatientService(roleManagementService, auditService);
+    /** Stands for the patient service in C4 and C5, which are created before it (UC12). */
+    private final IPatientService patientServiceDelegate = (IPatientService) Proxy.newProxyInstance(
+            IPatientService.class.getClassLoader(), new Class<?>[] {IPatientService.class},
+            (proxy, method, args) -> {
+                try {
+                    return method.invoke(this.patientService, args);
+                } catch (InvocationTargetException e) {
+                    throw e.getCause();
+                }
+            });
     private final ClinicalOrderService clinicalOrderService =
-            new ClinicalOrderService(roleManagementService, auditService, systemParameterService, patientService);
+            new ClinicalOrderService(roleManagementService, auditService, systemParameterService,
+                    patientServiceDelegate);
     private final InMemoryAppointmentRepository appointmentRepository = new InMemoryAppointmentRepository();
     /** Shared by UC13, which cancels the entries of a discharged patient (UC12), and UC15, which manages them. */
     private final InMemoryWaitlistRepository waitlistRepository = new InMemoryWaitlistRepository();
     private final AppointmentService appointmentService = new AppointmentService(appointmentRepository,
-            waitlistRepository, clinicalOrderService, patientService, systemParameterService, roleManagementService,
-            auditService, Clock.systemDefaultZone());
+            waitlistRepository, clinicalOrderService, patientServiceDelegate, systemParameterService,
+            roleManagementService, auditService, Clock.systemDefaultZone());
+    private final PatientService patientService =
+            new PatientService(roleManagementService, auditService, appointmentService, clinicalOrderService);
     private final WaitlistService waitlistService = new WaitlistService(waitlistRepository, appointmentService,
             clinicalOrderService, patientService, systemParameterService, roleManagementService, auditService,
             Clock.systemDefaultZone());
