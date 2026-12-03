@@ -311,7 +311,7 @@ flowchart LR
      - Nothing else changes (`getTestTypes`, `getTestType`, `createTestType`, `updateTestType`, `deactivateTestType`).
   Check with `<module>` = `server/c2-configuration`.
 
-- [ ] **3. `client-c2-configuration`: the field "Clinical guidelines"** (Q3, Q8–Q11). Module `client/c2-configuration`.
+- [x] **3. `client-c2-configuration`: the field "Clinical guidelines"** (Q3, Q8–Q11). (`a487225`) Module `client/c2-configuration`.
   Commit `feat(C2): edit the clinical guideline of a test type in the catalogue (#300)`.
   1. `TestTypePanel.java`:
      - Imports to add: `es.uclm.esi.iso2.common.configuration.contracts.IClinicalGuidelineAdminService` and
@@ -456,7 +456,7 @@ Adam designs the table (rule 17); the cases that the decisions of this plan defi
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** step 3 (`client/c2-configuration`: `TestTypePanel.java` and `IU_ConfigureParameters.java`).
+- **Next step:** step 4 (versions in `pom.xml`, `common/pom.xml`, `server/c2-configuration/pom.xml` and `client/c2-configuration/pom.xml`).
 - **Open questions:** none for the code. For the pull request: Marcos updates the C2 diagrams and approves the patch;
   Marcos and Adam review the seed texts of Q7; the Coordinator confirms `common` `1.22.0-SNAPSHOT`.
 - **Last update:** 03/12/2026, Javier.
