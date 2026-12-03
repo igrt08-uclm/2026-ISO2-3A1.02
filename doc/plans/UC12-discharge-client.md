@@ -83,7 +83,7 @@ It must end with `BUILD SUCCESS`. If it fails twice, stop and report; do not cha
 | 4 | Context line of #281 | doc | docs | `doc/plans/C3-context.md` |
 | 5 | Hand over to Adam (no push) | doc | docs | this plan |
 
-- [ ] 1. **Build (rule 9).**
+- [x] 1. **Build (rule 9).** (`d58a171`)
   - `pom.xml`, inside `<dependencyManagement>`, the dependency with `<artifactId>client-c3-patients</artifactId>`
     (line 83): change `<version>1.0.0</version>` (line 84) to `<version>1.1.0-SNAPSHOT</version>`.
   - `client/c3-patients/pom.xml` line 15: change `<version>1.0.0</version>` to `<version>1.1.0-SNAPSHOT</version>`.
@@ -287,7 +287,7 @@ Expected texts come only from `C3-design.md:151-159` and the server texts of `do
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** step 1, `pom.xml` and `client/c3-patients/pom.xml` versions.
+- **Next step:** step 2, column `Status` in `IU_ManagePatients.java`.
 - **Open questions:** (1) Ignacio: `client-c3-patients` `1.1.0-SNAPSHOT` and `client-c1-access` unchanged (1.2.14);
   (2) Design (Denis and Marcos): Q5 of the server plan (`PATIENT_ACCESS_DENIED` vs `ACCESS_DENIED`), no effect on the
   client.
