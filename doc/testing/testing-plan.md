@@ -243,7 +243,7 @@ Dates follow the revised calendar approved in [Meeting 6](https://github.com/igr
 | **It5** | Milestone 3 | C5 Appointment planning | UC13, UC15, UC14 | 22/11/2026 | Done (**26/11/2026**, E-21) | `v0.5.0` |
 | **It6** | Milestone 4 | C6 Patient portal (part 1) | UC01, UC04 (+ C1/C2/C4/C5 patches) | 29/11/2026 | Done (**30/11/2026**, E-28) | `v0.6.0` |
 | **It7** | Milestone 4 | C7 Execution & reports | UC10, UC09 (+ C7 1.1.1 #306) | 29/11/2026 | Done (**30/11/2026**, tag `v0.7.0`) | `v0.7.0` |
-| **It8** | Milestone 5 | C6 (part 2) & C3 discharge | UC03, UC05, UC12 (discharge) | 06/12/2026 | Planned | `v0.8.0` |
+| **It8** | Milestone 5 | C6 (part 2) & C3 discharge | UC03, UC05, UC12 (discharge) | 06/12/2026 | In progress: UC12 discharge and four patches merged on `develop` (3/12); UC03 and UC05 pending | `v0.8.0` |
 | **It9** | Milestone 6 | C8 Notifications & C4 tracking | UC02, UC08 | 06/12/2026 | Planned | `v0.9.0` |
 | **It10** | Milestone 7 | C9 Statistics | UC11, UC16, UC21 | 09/12/2026 | Planned | `v0.10.0` |
 | **It11** | Transition | Final integration, reports, testing & maintenance plans | Full regression & final `v1.0.0` verification | Before 15/12/2026 | Planned (drafts started in #308) | **`v1.0.0`** |
@@ -293,6 +293,29 @@ After PR [#306](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/306) (`feat
 | `client/c7-reports` | 88 | 0 | 0 | 0 | 99.6 % (563/565) | 95.2 % (118/124) |
 | **Total** | **2,010** | **0** | **0** | **0** | **96.1 % (6,457/6,716)** | **95.0 % (2,131/2,242)** |
 
+### Reactor summary on `develop` after the first part of Iteration 8 (`mvn -B -ntp clean verify` on `1a4efbe`, 3/12/2026)
+
+`BUILD SUCCESS` after the discharge of UC12 and the patches C4 1.1.2 and 1.1.3, C5 1.2.2 and C2 1.1.4. It is not a release: `v0.8.0` is not tagged yet. **2,185 automated tests** (175 more than in `v0.7.0`), `0` failures, `0` errors, `0` skipped.
+
+| Module | Tests | Failures | Errors | Skipped | Line coverage | Branch coverage |
+|---|---:|---:|---:|---:|---:|---:|
+| `common` | 94 | 0 | 0 | 0 | 95.3% (507/532) | 82.4% (28/34) |
+| `server/c1-access` | 197 | 0 | 0 | 0 | 100.0% (222/222) | 99.0% (97/98) |
+| `server/c2-configuration` | 237 | 0 | 0 | 0 | 100.0% (323/323) | 97.3% (214/220) |
+| `server/c3-patients` | 200 | 0 | 0 | 0 | 97.3% (183/188) | 97.1% (101/104) |
+| `server/c4-orders` | 206 | 0 | 0 | 0 | 98.4% (246/250) | 100.0% (118/118) |
+| `server/c5-appointments` | 254 | 0 | 0 | 0 | 98.8% (586/593) | 99.0% (311/314) |
+| `server/c6-portal` | 91 | 0 | 0 | 0 | 100.0% (237/237) | 100.0% (98/98) |
+| `server/c7-reports` | 138 | 0 | 0 | 0 | 98.6% (291/295) | 98.7% (154/156) |
+| `client/c1-access` | 134 | 0 | 0 | 0 | 80.3% (534/665) | 88.1% (111/126) |
+| `client/c2-configuration` | 140 | 0 | 0 | 0 | 98.6% (945/958) | 94.0% (392/417) |
+| `client/c3-patients` | 135 | 0 | 0 | 0 | 97.4% (334/343) | 93.1% (148/159) |
+| `client/c4-orders` | 115 | 0 | 0 | 0 | 98.4% (506/514) | 99.2% (121/122) |
+| `client/c5-appointments` | 94 | 0 | 0 | 0 | 95.3% (773/811) | 86.0% (148/172) |
+| `client/c6-portal` | 62 | 0 | 0 | 0 | 96.1% (345/359) | 75.7% (53/70) |
+| `client/c7-reports` | 88 | 0 | 0 | 0 | 99.6% (540/542) | 95.2% (120/126) |
+| **Total** | **2,185** | **0** | **0** | **0** | **96.2 % (6,572/6,832)** | **94.9 % (2,214/2,334)** |
+
 ### Status by use case and patch
 
 *(Test counts in the table below are exact module/class totals verified from Surefire output on `4c72e85` where attributable to a single UC; shared module totals are indicated by component.)*
@@ -320,7 +343,13 @@ After PR [#306](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/306) (`feat
 | **UC10** (C7) | [UC10-server](test-cases/UC10-server-test-design.md), [UC10-client](test-cases/UC10-client-test-design.md) | `ProcedureExecutionServiceTest` (55), `ExecutionFormViewTest` (1), `ProcedureExecutionTest` (2), `IU_RecordExecutionTest` (54 after #306), `IU_WelcomeRecordExecutionTest` (4) | 116 | PR [#256](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/256) (passed 29/11, E-27) | Released (`v0.7.0`) |
 | **UC09** (C7) | [UC09-server](test-cases/UC09-server-test-design.md), [UC09-client](test-cases/UC09-client-test-design.md) | `DiagnosticReportServiceTest` (83), `DiagnosticReportTest` (5), `AddendumTest` (2), `ReportWorkspaceViewTest` (3), `ReportableExecutionViewTest` (2), `ReportStatusTest` (1), `IU_DiagnosticReportsTest` (34), `IU_WelcomeDiagnosticReportsTest` (4) | 134 | PR [#273](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/273) | Released (`v0.7.0`) |
 | **C7 patch 1.1.1** (#265) | [C7-patch-1.1.1](test-cases/C7-patch-1.1.1-test-design.md) | `IU_RecordExecutionTest` (+14 cases, 40 → 54) | +14 (in UC10 client) | PR [#306](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/306) | Released (`v0.7.0`) |
-| **UC03, UC05, UC12 discharge** | *Planned (It8)* | — | 0 | — | Planned (`v0.8.0`) |
+| **UC12 discharge, server** (C3 1.1.0) | [UC12-discharge-server](test-cases/UC12-discharge-server-test-design.md) (TC12D-01 to 37) | `PatientServiceTest` (`DischargeTests`), `DischargeResultTest` | 37 | N/A (server) | PR [#339](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/339) · Merged on `develop` (3/12), release `v0.8.0` pending |
+| **UC12 discharge, client** (C3 1.1.0) | [UC12-discharge-client](test-cases/UC12-discharge-client-test-design.md) (TC12E-01 to 23) | `IU_ManagePatientsTest` (`DischargeTests`) | 23 | PR [#340](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/340) (comment with screenshots) | Merged on `develop` (3/12), release `v0.8.0` pending |
+| **C4 patch 1.1.2** (#320) | [C4-patch-1.1.2](test-cases/C4-patch-1.1.2-test-design.md) (TC4P-01 to 21) | `PatientFollowUpReadServiceTest` (17), `InMemorySchedulingNeedRepositoryTest` (+2), `OpenFollowUpScheduleTest` (2) | 21 | N/A (server) | PR [#332](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/332) · Merged on `develop` (1/12) |
+| **C4 patch 1.1.3** (#301) | [C4-patch-1.1.3](test-cases/C4-patch-1.1.3-test-design.md) (TC4Q-01 to 18) | `ClinicalOrderServiceTest`, `PatientFollowUpReadServiceTest` (+1), `InMemorySchedulingNeedRepositoryTest`, `OrdersDomainTest` | Included in C4 | N/A (server) | PR [#334](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/334) · Merged on `develop` (2/12) |
+| **C5 patch 1.2.2** (#302) | [C5-patch-1.2.2](test-cases/C5-patch-1.2.2-test-design.md) (TC5P-01 to 26) | `AppointmentServiceTest` (24), `PatientCancellationTest` (2) | 26 | N/A (server) | PR [#335](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/335) · Merged on `develop` (2/12) |
+| **C2 patch 1.1.4** (#300) | [C2-patch-1.1.4](test-cases/C2-patch-1.1.4-test-design.md) (TC17S-47 to 75, TC17C-28 to 43) | `SystemParameterServiceTest` and the tests of the configuration screen (see the test design) | Included in C2 | PR [#342](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/342) | Merged on `develop` (3/12) |
+| **UC03, UC05** | *Planned (It8)* | — | 0 | — | Planned (`v0.8.0`) |
 | **UC02, UC08** | *Planned (It9)* | — | 0 | — | Planned (`v0.9.0`) |
 | **UC11, UC16, UC21** | *Planned (It10)* | — | 0 | — | Planned (`v0.10.0`) |
 
