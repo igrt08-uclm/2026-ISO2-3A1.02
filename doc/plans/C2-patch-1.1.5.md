@@ -148,7 +148,7 @@ flowchart LR
   finding is shown to Javier before the pull request (rule 24); it is not suppressed on its own.
   Check with `<module>` = `server/c2-configuration`.
 
-- [ ] **3. Versions** (rule 9, approved by Javier with the plan; provisional until the Coordinator confirms). Commit
+- [x] **3. Versions** (`a1dbfed`) (rule 9, approved by Javier with the plan; provisional until the Coordinator confirms). Commit
   `build(C2): versions of the patch 1.1.5 (#338)`.
   - `common/pom.xml:14` and `pom.xml:29`: `1.23.0-SNAPSHOT` → `1.24.0-SNAPSHOT`.
   - `server/c2-configuration/pom.xml:15` and `pom.xml:39`: `1.1.4-SNAPSHOT` → `1.1.5-SNAPSHOT`.
@@ -200,8 +200,8 @@ Adam designs the table (rule 17); the cases that the decisions of this plan defi
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** step 3, versions in `pom.xml`, `common/pom.xml` and `server/c2-configuration/pom.xml`.
+- **Next step:** step 4, run the existing tests of `common` and `server/c2-configuration` and fill in *State for Adam*.
 - **Open questions:** Marcos (Design, owner of C2) confirms Q1 and Q3–Q7, approves the contract (D-036) and updates
   the C2 diagrams; the Coordinator confirms `common` `1.24.0-SNAPSHOT`, `server-c2-configuration` `1.1.5-SNAPSHOT` and
   the merge order with #337.
-- **Last update:** 04/12/2026, Javier (step 2 done).
+- **Last update:** 04/12/2026, Javier (step 3 done).
