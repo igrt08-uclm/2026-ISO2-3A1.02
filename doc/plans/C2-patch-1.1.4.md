@@ -410,17 +410,20 @@ flowchart LR
   **Status**, and commit `docs(C2): state of the patch 1.1.4 for the tests (#300)`. No push until Javier says so.
 
 ## Verification
-- [ ] Every acceptance criterion of #300 checked: guideline separate from preparation (step 2); edited with the
+- [x] Every acceptance criterion of #300 checked: guideline separate from preparation (step 2); edited with the
   catalogue (step 3); read with `USE_PATIENT_PORTAL`, audited consultation and denials (step 2); design agreed before
-  the code (comment of Marcos, 01/12); tests (Adam); versions (step 4); `agents/components.md` in a later `docs/` pull
-  request (rule 23).
-- [ ] After Adam's tests are committed: `mvn -B -ntp verify 2>&1 | grep -E "Tests run:|FAIL|ERROR|WARN|BUILD|coverage
-  checks" | grep -v " -- in "` is green (coverage of `common`, `server-c2-configuration` and
-  `client-c2-configuration`).
-- [ ] Before the pull request: `mvn -B -Pmaintenance clean verify`, with no new findings in `target/cpd.xml`,
-  `target/pmd.xml` or `target/spotbugsXml.xml` of the three modules (rule 24). If SpotBugs reports `EI_EXPOSE_REP2` on
-  the 8-argument constructor (the map is kept, Q6), stop and ask Javier: a new entry in `spotbugs-exclude.xml` needs
-  his yes.
+  the code (comment of Marcos, 01/12); tests (Adam: `doc/testing/test-cases/C2-patch-1.1.4-test-design.md`,
+  `TC17S-47..75`, `TC17C-28..43`); versions (step 4); `agents/components.md` in a later `docs/` pull request (rule 23).
+- [x] After Adam's tests are committed: `mvn -B -ntp clean verify` is green across the whole reactor (`common` 94,
+  `server-c2-configuration` 237, `client-c2-configuration` 140; all JaCoCo checks pass).
+- [ ] Before the pull request: `mvn -B -ntp -Pmaintenance clean verify` ran green with 0 CPD and 0 PMD findings in
+  `common`, `server-c2-configuration` and `client-c2-configuration`, and 0 SpotBugs findings in `common`. SpotBugs
+  reports 1 finding in `server-c2-configuration` (`EI_EXPOSE_REP2` on `SystemParameterService`'s 8-arg constructor, as
+  anticipated in Q6) and 2 findings in `client-c2-configuration` (`CT_CONSTRUCTOR_THROW` on `TestTypePanel`'s 6-arg
+  and 7-arg constructors). Javier decides whether to add `spotbugs-exclude.xml` entries or document the exceptions in
+  the pull request (rule 24).
+- [ ] Manual visual verification (E-27) of the C2 client screen (`IU_ConfigureParameters` / `TestTypePanel`) with
+  screenshots for the pull request.
 - [ ] The pull request asks Marcos (owner of C2, D-036) to approve it and to update `C2-common.puml`,
   `C2-server-design.puml`, `C2-client-design.puml` and their PNG; it proposes the seed texts of Q7 to Marcos and Adam;
   and it says that `agents/components.md` is updated later (rule 23).
@@ -462,9 +465,11 @@ Adam designs the table (rule 17); the cases that the decisions of this plan defi
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** Adam writes the unit tests for `common`, `server-c2-configuration` and `client-c2-configuration`
-  (see *Cases to cover*), then run `mvn -B -ntp verify` and `mvn -B -Pmaintenance clean verify` before the pull
-  request.
-- **Open questions:** none for the code. For the pull request: Marcos updates the C2 diagrams and approves the patch;
-  Marcos and Adam review the seed texts of Q7; the Coordinator confirms `common` `1.22.0-SNAPSHOT`.
-- **Last update:** 03/12/2026, Javier.
+- **Next step:** Manual visual check (E-27) of `IU_ConfigureParameters` / `TestTypePanel` with screenshots, Javier's
+  decision on the 3 SpotBugs findings (`EI_EXPOSE_REP2` in `SystemParameterService` 8-arg constructor,
+  `CT_CONSTRUCTOR_THROW` in `TestTypePanel`), then open the pull request to `develop`.
+- **Open questions:** none for the tests. For the pull request: Marcos updates the C2 diagrams and approves the patch;
+  Marcos and Adam review the seed texts of Q7; the Coordinator confirms `common` `1.22.0-SNAPSHOT`; Javier confirms
+  handling of the 3 SpotBugs findings (rule 24).
+- **Last update:** 03/12/2026, Adam (T.04 test design `C2-patch-1.1.4-test-design.md`, 29 server + 16 client JUnit 6
+  tests, reactor `clean verify` and `-Pmaintenance clean verify` green).
