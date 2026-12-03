@@ -263,13 +263,13 @@ No tests: they are Adam's (rule 17). Commits use Javier's identity, with no `Co-
       Commit `feat(UC05): read the follow-ups and clinical guidelines of the patient (#279)` (`4c7a39f`).
 - [x] 5. **Main wiring (rule 9, granted in Q12):** change `Main.java` as specified. Check with
       `-pl client/c1-access -am`. Commit `feat(UC05): share the order repositories with the follow-up read of the portal (#279)` (`f1621cf`).
-- [ ] 6. **Context:** in `doc/plans/C6-context.md:66` replace the line by
+- [x] 6. **Context:** in `doc/plans/C6-context.md:66` replace the line by
       `| #279 UC05 – Server (C6 v1.3.0) | \`feature/UC05-server\` | implemented; tests pending (Adam) |`. Then run
       `mvn -B -Pmaintenance clean verify -Djacoco.skip=true` and check `target/pmd.xml`, `target/cpd.xml` and
       `target/spotbugsXml.xml` of `common`, `server/c6-portal` and `client/c1-access`: write any new finding in
       *Risks* (an `UnusedPrivateField` on `patientFollowUpService` is expected, Q12; a SpotBugs finding on
       `PatientFollowUpView` needs Javier's "yes" before touching `spotbugs-exclude.xml`, Q3). Commit
-      `docs(UC05): state of the server sub-issue in the C6 context (#279)`.
+      `docs(UC05): state of the server sub-issue in the C6 context (#279)` (`62b5b18`).
 - [ ] 7. **Hand over to Adam:** fill *State for Adam* with the commit hashes, update *Status*; no push (rule 8).
       Commit `docs(UC05): state for the tests (#279)`.
 
@@ -328,9 +328,7 @@ test is written by the implementation agent (rule 17).
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 6 (`doc/plans/C6-context.md:66` – update the #279 line, then run
-  `mvn -B -Pmaintenance clean verify -Djacoco.skip=true` and check `target/pmd.xml`, `target/cpd.xml` and
-  `target/spotbugsXml.xml` of `common`, `server/c6-portal` and `client/c1-access`).
+- **Next step:** step 7 (`doc/plans/UC05-server.md` – fill *State for Adam* with the commit hashes, update *Status*; no push).
 - **Open questions:** (a) to Ignacio: versions `common` 1.23.0-SNAPSHOT and `server-c6-portal` 1.3.0-SNAPSHOT, with
   `client-c1-access` unchanged. (b) to Adam: does he want a follow-up seed for `P-0001` (it would be a C4 patch, not
   #279)? (c) Branch `feature/UC05-server` exists only locally; Javier pushes it when he decides (rule 8).
