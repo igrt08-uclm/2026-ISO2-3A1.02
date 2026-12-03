@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.client.configuration.presentation;
 
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
+import es.uclm.esi.iso2.common.configuration.contracts.IClinicalGuidelineAdminService;
 import es.uclm.esi.iso2.common.configuration.contracts.ISystemParameterService;
 import es.uclm.esi.iso2.common.configuration.domain.Priority;
 import es.uclm.esi.iso2.common.configuration.domain.TestType;
@@ -28,6 +29,7 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
@@ -36,13 +38,15 @@ import javax.swing.table.DefaultTableModel;
  * The tab of the test types (the examination catalogue) of the configuration screen (UC17). It shows the test types in
  * a table, with the form of the selected one at the right, and creates, changes and deactivates them through the
  * server. The priority is chosen from the list of active priorities. The messages are not shown here: they go to the
- * screen that owns the panel.
+ * screen that owns the panel. When the screen has the service of the clinical guidelines, the form also reads and
+ * changes the guideline of the selected test type (#300).
  */
 class TestTypePanel extends JPanel {
     private static final String ACTIVE = "active";
     private static final String INACTIVE = "inactive";
 
     private final transient ISystemParameterService service;
+    private final transient IClinicalGuidelineAdminService guidelineService;
     private final String requester;
     private final transient Predicate<String> confirm;
     private final transient Consumer<String> onSuccess;
@@ -64,6 +68,7 @@ class TestTypePanel extends JPanel {
     private final JComboBox<Priority> cmbPriority = new JComboBox<>();
     private final JTextField txtPreparation = new JTextField(20);
     private final JTextField txtSafetyInfo = new JTextField(20);
+    private final JTextArea txtGuidelines = new JTextArea(4, 20);
     private final JCheckBox chkContrast = new JCheckBox("Requires contrast");
     private final JCheckBox chkConsent = new JCheckBox("Requires consent");
     private final JCheckBox chkFollowUp = new JCheckBox("Eligible for follow-up");
@@ -74,6 +79,7 @@ class TestTypePanel extends JPanel {
     private transient List<TestType> entries = new ArrayList<>();
     private transient List<Priority> priorities = new ArrayList<>();
     private boolean denied;
+    private String loadedGuideline = "";
 
     /**
      * Creates the panel and reads the test types and the priorities from the server.
@@ -87,8 +93,25 @@ class TestTypePanel extends JPanel {
      */
     TestTypePanel(ISystemParameterService service, String requester, Predicate<String> confirm,
             Consumer<String> onSuccess, Consumer<String> onError, Runnable onAccessDenied) {
+        this(service, null, requester, confirm, onSuccess, onError, onAccessDenied);
+    }
+
+    /**
+     * Creates the panel and reads the test types and the priorities from the server (UC17).
+     *
+     * @param service the service of the parameters of the system
+     * @param guidelineService reads and changes the clinical guidelines; {@code null} leaves the field disabled
+     * @param requester the username of the logged user
+     * @param confirm asks the question of a deactivation and returns {@code true} if the user accepts it
+     * @param onSuccess receives the message of a change that was made
+     * @param onError receives the message of a change that was rejected
+     * @param onAccessDenied is run when the server says that the user does not have the permission
+     */
+    TestTypePanel(ISystemParameterService service, IClinicalGuidelineAdminService guidelineService, String requester,
+            Predicate<String> confirm, Consumer<String> onSuccess, Consumer<String> onError, Runnable onAccessDenied) {
         super(new BorderLayout(16, 0));
         this.service = service;
+        this.guidelineService = guidelineService;
         this.requester = requester;
         this.confirm = confirm;
         this.onSuccess = onSuccess;
@@ -117,6 +140,8 @@ class TestTypePanel extends JPanel {
         btnNew.addActionListener(event -> startNew());
         btnSave.addActionListener(event -> save());
         btnDeactivate.addActionListener(event -> deactivate());
+        txtGuidelines.setLineWrap(true);
+        txtGuidelines.setWrapStyleWord(true);
 
         add(buildList(), BorderLayout.CENTER);
         add(buildForm(), BorderLayout.EAST);
@@ -183,8 +208,25 @@ class TestTypePanel extends JPanel {
         chkContrast.setSelected(selected != null && selected.isRequiresContrast());
         chkConsent.setSelected(selected != null && selected.isRequiresConsent());
         chkFollowUp.setSelected(selected != null && selected.isFollowUpEligible());
+        showGuideline(selected);
         showPriorities(selected == null ? null : selected.getPriority());
         updateControls();
+    }
+
+    /** Reads the clinical guideline of the selected test type; the field is empty when there is none. */
+    private void showGuideline(TestType selected) {
+        loadedGuideline = "";
+        if (guidelineService != null && selected != null && !denied) {
+            try {
+                loadedGuideline = guidelineService.getClinicalGuidelineForAdmin(requester, selected.getId())
+                        .orElse("");
+            } catch (AccessDeniedException exception) {
+                onAccessDenied.run();
+            } catch (ValidationException exception) {
+                onError.accept(joined(exception));
+            }
+        }
+        txtGuidelines.setText(loadedGuideline);
     }
 
     /** Offers the active priorities, plus the one that the test type has even if it was deactivated. */
@@ -208,6 +250,7 @@ class TestTypePanel extends JPanel {
                 txtPreparation, txtSafetyInfo, chkContrast, chkConsent, chkFollowUp}) {
             field.setEnabled(editable);
         }
+        txtGuidelines.setEnabled(editable && guidelineService != null);
         btnNew.setEnabled(!denied);
         btnSave.setEnabled(editable);
         btnDeactivate.setEnabled(!denied && selected != null && selected.isActive());
@@ -240,6 +283,16 @@ class TestTypePanel extends JPanel {
                 service.createTestType(requester, testType);
             } else {
                 service.updateTestType(requester, id, testType);
+            }
+            String guideline = txtGuidelines.getText().strip();
+            if (guidelineService != null && !guideline.equals(loadedGuideline)) {
+                try {
+                    guidelineService.saveClinicalGuideline(requester, id, guideline);
+                } catch (ValidationException exception) {
+                    onError.accept(joined(exception));
+                    load(id);
+                    return;
+                }
             }
             onSuccess.accept("Test type " + id + " saved.");
             load(id);
@@ -318,6 +371,21 @@ class TestTypePanel extends JPanel {
         addCheck(panel, chkContrast, 4);
         addCheck(panel, chkConsent, 5);
         addCheck(panel, chkFollowUp, 6);
+        JLabel lblGuidelines = new JLabel("Clinical guidelines");
+        lblGuidelines.setDisplayedMnemonic('G');
+        lblGuidelines.setLabelFor(txtGuidelines);
+        GridBagConstraints guidelineConstraints = new GridBagConstraints();
+        guidelineConstraints.gridx = 1;
+        guidelineConstraints.gridy = 7;
+        guidelineConstraints.anchor = GridBagConstraints.FIRST_LINE_START;
+        guidelineConstraints.insets = new Insets(12, 24, 0, 0);
+        panel.add(lblGuidelines, guidelineConstraints);
+        guidelineConstraints = new GridBagConstraints();
+        guidelineConstraints.gridx = 1;
+        guidelineConstraints.gridy = 8;
+        guidelineConstraints.fill = GridBagConstraints.HORIZONTAL;
+        guidelineConstraints.insets = new Insets(4, 24, 0, 0);
+        panel.add(new JScrollPane(txtGuidelines), guidelineConstraints);
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.TRAILING, 8, 0));
         buttons.add(btnSave);
         buttons.add(btnDeactivate);
