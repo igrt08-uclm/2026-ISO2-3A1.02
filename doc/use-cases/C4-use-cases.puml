@@ -16,20 +16,25 @@ Physician --|> Patient
 package "Client" {
   usecase "Order a diagnostic procedure (Client)" as UC06_C
   usecase "Order periodic follow-up procedures (Client)" as UC07_C
+  usecase "Track own orders and consult execution schedules (Client)" as UC08_C
 }
 
 package "Server" {
   usecase "Order a diagnostic procedure (Server)" as UC06_S
   usecase "Order periodic follow-up procedures (Server)" as UC07_S
+  usecase "Track own orders and consult execution schedules (Server)" as UC08_S
 }
 
 Physician -- UC06_C
 Physician -- UC07_C
+Physician -- UC08_C
 
 UC06_C -- ServerActor
 UC07_C -- ServerActor
+UC08_C -- ServerActor
 
 ClientActor -- UC06_S
 ClientActor -- UC07_S
+ClientActor -- UC08_S
 
 @enduml
