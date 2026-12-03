@@ -283,18 +283,20 @@ Expected texts come only from `C3-design.md:151-159` and the server texts of `do
 - Mnemonic Alt+C on `Discharge`; existing behaviour of search, save and back unchanged.
 
 ## Verification
-- [ ] Every acceptance criterion of #281 and the alternatives of #280: confirmation required, declined changes nothing,
+- [x] Every acceptance criterion of #281 and the alternatives of #280: confirmation required, declined changes nothing,
       not found / already inactive / no permission / cancellation failed rejected with their reason, nothing deleted,
       no reactivation.
-- [ ] `client/c1-access` and `agents/` untouched; only the #281 line of `C3-context.md` changed (rule 23).
-- [ ] Check of each code step green; full `mvn -B -ntp verify` green after Adam's commit.
-- [ ] `mvn -B -Pmaintenance clean verify` before the pull request (rule 24): no new duplicates, PMD or SpotBugs findings
-      in `client/c3-patients`.
+- [x] `client/c1-access` and `agents/` untouched; only the #281 line of `C3-context.md` changed (rule 23).
+- [x] Check of each code step green; full `mvn -B -ntp clean verify` green after Adam's commit (135 tests in
+      `client-c3-patients`, 0 failures; `IU_ManagePatients` coverage: 99.4% lines, 94.7% branches).
+- [x] `mvn -B -ntp -Pmaintenance clean verify` before the pull request (rule 24): 0 CPD duplications, 0 PMD
+      violations and 0 SpotBugs findings in `client/c3-patients`.
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** Ready for Adam — update the five `FakePatientService` test doubles to implement `dischargePatient`, update TC12C-01 for the 4-column table, write the `IU_ManagePatients` discharge tests, then run full `mvn -B -ntp verify` and `mvn -B -Pmaintenance clean verify` (branch not pushed).
+- **Next step:** Manual verification in the running app with screenshots (E-27), push `feature/UC12-discharge-client` and open the pull request to `develop`.
 - **Open questions:** (1) Ignacio: `client-c3-patients` `1.1.0-SNAPSHOT` and `client-c1-access` unchanged (1.2.14);
-  (2) Design (Denis and Marcos): Q5 of the server plan (`PATIENT_ACCESS_DENIED` vs `ACCESS_DENIED`), no effect on the
+  (2) Design (Denis): 8 open questions on #281 (kept unasserted in `doc/testing/test-cases/UC12-discharge-client-test-design.md` §5);
+  (3) Design (Denis and Marcos): Q5 of the server plan (`PATIENT_ACCESS_DENIED` vs `ACCESS_DENIED`), no effect on the
   client.
-- **Last update:** 03/12/2026, Javier
+- **Last update:** 03/12/2026, Adam (tests, test design, verify and `-Pmaintenance` green)

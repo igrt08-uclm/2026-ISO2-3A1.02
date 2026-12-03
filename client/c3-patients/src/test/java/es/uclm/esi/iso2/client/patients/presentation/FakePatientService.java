@@ -25,10 +25,17 @@ class FakePatientService implements IPatientService {
     private final List<Patient> registrations = new ArrayList<>();
     private final List<String> modifiedIds = new ArrayList<>();
     private final List<Patient> modifications = new ArrayList<>();
+    private final List<String> dischargedIds = new ArrayList<>();
+    private final List<String> dischargeRequesters = new ArrayList<>();
     private final List<String> requesters = new ArrayList<>();
 
     private boolean denyAll;
+    private boolean denyNextDischarge;
     private List<String> nextErrors;
+    private List<String> nextDischargeErrors;
+    private List<String> nextCancelledAppointments = List.of();
+    private List<String> nextCancelledWaitlistEntries = List.of();
+    private List<String> nextCancelledNeeds = List.of();
     private int nextNumber = 4;
 
     /** The usual data: the three invented patients of the seed data of the server, P-0001 to P-0003. */
@@ -57,6 +64,50 @@ class FakePatientService implements IPatientService {
     /** The next registration or modification is rejected with these errors. */
     void rejectNextChange(String... errors) {
         nextErrors = List.of(errors);
+    }
+
+    /** Marks the stored patient with the given id as inactive. */
+    void markInactive(String patientId) {
+        for (int index = 0; index < patients.size(); index++) {
+            Patient existing = patients.get(index);
+            if (existing.getPatientId().equals(patientId)) {
+                patients.set(index, withActive(existing, false));
+                return;
+            }
+        }
+        throw new IllegalArgumentException("Unknown patient id: " + patientId);
+    }
+
+    /** The next discharge call throws {@link AccessDeniedException}. */
+    void denyNextDischarge() {
+        denyNextDischarge = true;
+    }
+
+    /** The next discharge call is rejected with these errors. */
+    void rejectNextDischarge(String... errors) {
+        nextDischargeErrors = List.of(errors);
+    }
+
+    /** Configures the cancelled ids returned by the next successful discharge. */
+    void nextDischargeCancellations(List<String> appointments, List<String> waitlistEntries, List<String> needs) {
+        nextCancelledAppointments = List.copyOf(appointments);
+        nextCancelledWaitlistEntries = List.copyOf(waitlistEntries);
+        nextCancelledNeeds = List.copyOf(needs);
+    }
+
+    /** The ids of every discharge call, even if it was rejected. */
+    List<String> dischargedIds() {
+        return List.copyOf(dischargedIds);
+    }
+
+    /** The requesters of every discharge call, in order. */
+    List<String> dischargeRequesters() {
+        return List.copyOf(dischargeRequesters);
+    }
+
+    /** The stored patient with the given id, or {@code null} if not present. */
+    Patient stored(String patientId) {
+        return patients.stream().filter(patient -> patient.getPatientId().equals(patientId)).findFirst().orElse(null);
     }
 
     /** The texts of every search, in order. */
@@ -164,8 +215,41 @@ class FakePatientService implements IPatientService {
     }
 
     @Override
-    public DischargeResult dischargePatient(String requester, String patientId) {
-        throw new UnsupportedOperationException("Not used by UC12 register/modify client tests");
+    public DischargeResult dischargePatient(String requester, String patientId)
+            throws AccessDeniedException, ValidationException {
+        check(requester);
+        dischargeRequesters.add(requester);
+        dischargedIds.add(patientId);
+        if (denyNextDischarge) {
+            denyNextDischarge = false;
+            throw new AccessDeniedException(requester);
+        }
+        if (nextDischargeErrors != null) {
+            List<String> errors = nextDischargeErrors;
+            nextDischargeErrors = null;
+            throw new ValidationException(errors);
+        }
+        for (int index = 0; index < patients.size(); index++) {
+            Patient existing = patients.get(index);
+            if (existing.getPatientId().equals(patientId)) {
+                Patient inactive = withActive(existing, false);
+                patients.set(index, inactive);
+                List<String> appointments = nextCancelledAppointments;
+                List<String> waitlist = nextCancelledWaitlistEntries;
+                List<String> needs = nextCancelledNeeds;
+                nextCancelledAppointments = List.of();
+                nextCancelledWaitlistEntries = List.of();
+                nextCancelledNeeds = List.of();
+                return new DischargeResult(inactive, appointments, waitlist, needs);
+            }
+        }
+        throw new ValidationException(List.of("There is no patient with the id " + patientId));
+    }
+
+    private static Patient withActive(Patient existing, boolean active) {
+        return new Patient(existing.getPatientId(), existing.getIdentifier(), existing.getNationalId(),
+                existing.getFullName(), existing.getDateOfBirth(), existing.getSex(), existing.getAddress(),
+                existing.getPhone(), existing.getEmail(), active);
     }
 
     private static Patient copy(String patientId, String identifier, Patient data) {
