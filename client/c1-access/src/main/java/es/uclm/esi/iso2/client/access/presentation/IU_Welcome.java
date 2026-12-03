@@ -30,7 +30,7 @@ public class IU_Welcome extends JPanel {
     private static final String RECORD_EXECUTIONS = "RECORD_EXECUTIONS";
     private static final String WRITE_REPORTS = "WRITE_REPORTS";
     private static final String USE_PATIENT_PORTAL = "USE_PATIENT_PORTAL";
-    private static final int COLUMNS = 15;
+    private static final int COLUMNS = 16;
 
     /**
      * Creates the welcome screen with the button <em>Log out</em>. It passes no action and an empty list of
@@ -377,6 +377,7 @@ public class IU_Welcome extends JPanel {
 
     /**
      * Creates the welcome screen with the button <em>Diagnostic reports</em> of UC09.
+     * It passes no follow-ups action, so it does not show the button <em>My follow-ups</em>.
      *
      * @param user the logged user
      * @param onLogout is run when the user presses <em>Log out</em>
@@ -411,6 +412,52 @@ public class IU_Welcome extends JPanel {
             Runnable onManageAppointments, Runnable onManageWaitlist, Runnable onDailySchedule,
             Runnable onRecordExecution, Runnable onPatientAppointments,
             Runnable onPatientFeedback, Runnable onDiagnosticReports) {
+        this(user, onLogout, onViewAudit, permissions, onManageRoles, onConfigureSystem, onConfigureIntegrations,
+                onManagePatients, onOrderProcedure, onOrderFollowUp, onManageAppointments, onManageWaitlist,
+                onDailySchedule, onRecordExecution, onPatientAppointments, onPatientFeedback,
+                onDiagnosticReports, null);
+    }
+
+    /**
+     * Creates the welcome screen with the button <em>My follow-ups</em> of UC05.
+     *
+     * @param user the logged user
+     * @param onLogout is run when the user presses <em>Log out</em>
+     * @param onViewAudit is run when the user presses <em>View audit log</em> (see the other constructors)
+     * @param permissions the permissions of the user, read from the server, because the roles of the logged user do not
+     *                    carry them
+     * @param onManageRoles is run when the user presses <em>Manage roles</em> (see the other constructors)
+     * @param onConfigureSystem is run when the user presses <em>Configure system</em> (see the other constructors)
+     * @param onConfigureIntegrations is run when the user presses <em>Configure integrations</em> (see the other
+     *                                constructors)
+     * @param onManagePatients is run when the user presses <em>Manage patients</em> (see the other constructors)
+     * @param onOrderProcedure is run when the user presses <em>Order procedure</em> (see the other constructors)
+     * @param onOrderFollowUp is run when the user presses <em>Order follow-up</em> (see the other constructor)
+     * @param onManageAppointments is run when the user presses <em>Manage appointments</em> (see the other
+     *                             constructors)
+     * @param onManageWaitlist is run when the user presses <em>Manage waitlist</em> (see the other constructor)
+     * @param onDailySchedule is run when the user presses <em>Daily schedule</em> (see the other constructor)
+     * @param onRecordExecution is run when the user presses <em>Record execution</em> (see the other constructor)
+     * @param onPatientAppointments is run when the user presses <em>My appointments</em>; the button is only shown to a
+     *                              user with the permission {@code USE_PATIENT_PORTAL}, and not at all if this is
+     *                              {@code null}
+     * @param onPatientFeedback is run when the user presses <em>Incidents &amp; surveys</em>; the button is only shown
+     *                          to a user with the permission {@code USE_PATIENT_PORTAL}, and not at all if this is
+     *                          {@code null}
+     * @param onDiagnosticReports is run when the user presses <em>Diagnostic reports</em>; the button is only shown to
+     *                            a user with the permission {@code WRITE_REPORTS}, and not at all if this is
+     *                            {@code null}
+     * @param onPatientFollowUps is run when the user presses <em>My follow-ups</em>; the button is only shown to a
+     *                           user with the permission {@code USE_PATIENT_PORTAL}, and not at all if this is
+     *                           {@code null}
+     */
+    public IU_Welcome(UserAccount user, Runnable onLogout, Runnable onViewAudit, List<Permission> permissions,
+            Runnable onManageRoles, Runnable onConfigureSystem, Runnable onConfigureIntegrations,
+            Runnable onManagePatients, Runnable onOrderProcedure, Runnable onOrderFollowUp,
+            Runnable onManageAppointments, Runnable onManageWaitlist, Runnable onDailySchedule,
+            Runnable onRecordExecution, Runnable onPatientAppointments,
+            Runnable onPatientFeedback, Runnable onDiagnosticReports,
+            Runnable onPatientFollowUps) {
         super(new GridBagLayout());
         setBorder(BorderFactory.createEmptyBorder(24, 32, 24, 32));
 
@@ -508,7 +555,13 @@ public class IU_Welcome extends JPanel {
             btnPatientFeedback.addActionListener(event -> onPatientFeedback.run());
             addButton(btnPatientFeedback, 13);
         }
-        addButton(btnLogout, 14);
+        if (onPatientFollowUps != null && hasPermission(permissions, USE_PATIENT_PORTAL)) {
+            JButton btnPatientFollowUps = new JButton("My follow-ups");
+            btnPatientFollowUps.setMnemonic('U');
+            btnPatientFollowUps.addActionListener(event -> onPatientFollowUps.run());
+            addButton(btnPatientFollowUps, 14);
+        }
+        addButton(btnLogout, 15);
     }
 
     private static boolean hasPermission(List<Permission> permissions, String code) {
