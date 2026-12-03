@@ -39,3 +39,7 @@ actor "Client" as ClientActor
 !startsub Server
 actor "Server" as ServerActor
 !endsub
+
+!startsub Timer
+actor "Timer" as Timer
+!endsub
