@@ -406,7 +406,7 @@ flowchart LR
   Check of the whole reactor (no `-pl`):
   `mvn -B -ntp verify -Dmaven.test.skip=true -Djacoco.skip=true 2>&1 | grep -E "ERROR|BUILD|SKIPPED"`.
 
-- [ ] **5. Hand over to Adam.** Tick the steps with their hashes, fill in *State for Adam* (date and hashes) and
+- [x] **5. Hand over to Adam.** (`b059696`) Tick the steps with their hashes, fill in *State for Adam* (date and hashes) and
   **Status**, and commit `docs(C2): state of the patch 1.1.4 for the tests (#300)`. No push until Javier says so.
 
 ## Verification
@@ -461,7 +461,7 @@ Adam designs the table (rule 17); the cases that the decisions of this plan defi
   loading or saving disables the screen; `Alt+G` moves the focus to the text area.
 
 ## Status
-- **In progress:** step 5 (hand over to Adam).
+- **In progress:** nothing.
 - **Next step:** Adam writes the unit tests for `common`, `server-c2-configuration` and `client-c2-configuration`
   (see *Cases to cover*), then run `mvn -B -ntp verify` and `mvn -B -Pmaintenance clean verify` before the pull
   request.
