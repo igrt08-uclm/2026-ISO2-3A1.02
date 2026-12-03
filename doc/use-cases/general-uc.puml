@@ -2,7 +2,7 @@
 !include ../design/common/_style.puml
 left to right direction
 
-title General Use Case Diagram (C1–C7)
+title General Use Case Diagram (C1–C9)
 
 !includesub _actors.puml!User
 !includesub _actors.puml!SystemAdmin
@@ -12,6 +12,7 @@ title General Use Case Diagram (C1–C7)
 !includesub _actors.puml!AuthenticatorSystem
 !includesub _actors.puml!SSO
 !includesub _actors.puml!RisPacs
+!includesub _actors.puml!Timer
 
 SysAdmin --|> User
 Admissions --|> User
@@ -37,6 +38,11 @@ usecase "Consult the history of own completed diagnostic procedures" as UC03
 usecase "Consult clinical guidelines and follow-up scheduling information" as UC05
 usecase "Record procedure execution details and document incidents" as UC10
 usecase "Write, edit and review diagnostic reports" as UC09
+usecase "Receive automatic notifications and reminders about appointments" as UC02
+usecase "Track own orders and consult execution schedules" as UC08
+usecase "Consult operational metrics about own orders" as UC11
+usecase "Generate operational reports on schedule occupancy rates" as UC16
+usecase "Generate global statistics and usage reports" as UC21
 
 User -- UC22
 UC22 -- AuthSystem
@@ -46,22 +52,28 @@ SysAdmin -- UC18
 SysAdmin -- UC19
 SysAdmin -- UC17
 SysAdmin -- UC20
+SysAdmin -- UC21
 
 Admissions -- UC12
 Admissions -- UC13
 Admissions -- UC15
 Admissions -- UC14
+Admissions -- UC16
 UC15 .> UC13 : <<include>>
 
 Physician -- UC06
 Physician -- UC07
 Physician -- UC10
 Physician -- UC09
+Physician -- UC08
+Physician -- UC11
 UC09 -- RisPacs
 
 Patient -- UC01
 Patient -- UC04
 Patient -- UC03
 Patient -- UC05
+Patient -- UC02
+Timer -- UC02
 
 @enduml

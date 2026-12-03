@@ -1,0 +1,44 @@
+@startuml Component_9
+!include ../design/common/_style.puml
+left to right direction
+
+title Component 9 – Statistics (Client & Server Use Cases)
+
+!includesub _actors.puml!User
+!includesub _actors.puml!SystemAdmin
+!includesub _actors.puml!AdmissionsStaff
+!includesub _actors.puml!Patient
+!includesub _actors.puml!Physician
+!includesub _actors.puml!Client
+!includesub _actors.puml!Server
+
+SysAdmin --|> User
+Admissions --|> User
+Patient --|> User
+Physician --|> Patient
+
+package "C9 Client" {
+  usecase "Consult operational metrics about own orders (Client)" as UC11_C
+  usecase "Generate operational reports on schedule occupancy rates (Client)" as UC16_C
+  usecase "Generate global statistics and usage reports (Client)" as UC21_C
+}
+
+package "C9 Server" {
+  usecase "Consult operational metrics about own orders (Server)" as UC11_S
+  usecase "Generate operational reports on schedule occupancy rates (Server)" as UC16_S
+  usecase "Generate global statistics and usage reports (Server)" as UC21_S
+}
+
+Physician -- UC11_C
+Admissions -- UC16_C
+SysAdmin -- UC21_C
+
+UC11_C -- ServerActor
+UC16_C -- ServerActor
+UC21_C -- ServerActor
+
+ClientActor -- UC11_S
+ClientActor -- UC16_S
+ClientActor -- UC21_S
+
+@enduml
