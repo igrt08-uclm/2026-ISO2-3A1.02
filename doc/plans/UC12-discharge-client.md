@@ -215,7 +215,7 @@ It must end with `BUILD SUCCESS`. If it fails twice, stop and report; do not cha
   No other line changes.
   - Commit: `docs(UC12): state of the discharge client in the C3 context (#281)`
 
-- [ ] 5. **Hand over to Adam (no push).** Tick steps 1-4 with their hashes, update *State for Adam* (commits, last build
+- [x] 5. **Hand over to Adam (no push).** (`7340280`) Tick steps 1-4 with their hashes, update *State for Adam* (commits, last build
   result) and *Status*. Do not push.
   - Commit: `docs(UC12): state for the tests of the discharge client (#281)`
 
