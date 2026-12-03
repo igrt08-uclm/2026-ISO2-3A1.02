@@ -156,7 +156,7 @@ flowchart LR
   Check of the whole reactor (no `-pl`):
   `mvn -B -ntp verify -Dmaven.test.skip=true -Djacoco.skip=true 2>&1 | grep -E "ERROR|BUILD|SKIPPED"`.
 
-- [ ] **4. Hand over to Adam.** Run the existing tests
+- [x] **4. Hand over to Adam.** Run the existing tests
   (`mvn -B -ntp verify -Djacoco.skip=true -pl common,server/c2-configuration -am 2>&1 | grep -E "Tests run:|ERROR|BUILD"`),
   tick the steps with their hashes, fill in *State for Adam* (date, hashes, test counts) and **Status**, and commit
   `docs(C2): state of the patch 1.1.5 for the tests (#338)`. No push until Javier says so.
@@ -176,9 +176,12 @@ flowchart LR
   order with #337; and says that `agents/components.md` is updated later (rule 23).
 
 ## State for Adam
-- **Date:** – (filled in step 4).
-- **Commits:** –
-- **Verification:** –
+- **Date:** 04/12/2026.
+- **Commits:** step 0 `48af0fb`, step 1 `8f352c3`, step 2 `b4f2ee0`, step 3 `a1dbfed`.
+- **Verification:** the existing tests pass without changes: `common` 101 and `server/c2-configuration` 237, no
+  failures, errors or skipped, JaCoCo checks met. `mvn -B -ntp -Pmaintenance clean verify` on the whole reactor: BUILD
+  SUCCESS, 2222 tests, no failures; no CPD duplication, PMD violation or SpotBugs finding in `common` or
+  `server/c2-configuration`. The new method has no tests yet.
 - **Notes for the tests:** no existing interface changes, so no test double needs a new stub. The tests construct
   `IntegrationManagementService` with the 7-argument constructor (to pass a fake `IRisPacsGateway` that throws or
   returns `null`) or the 3-argument one with `loadSeedData()` (RIS/PACS `ACTIVE`). To make RIS/PACS unavailable, save
@@ -200,8 +203,9 @@ Adam designs the table (rule 17); the cases that the decisions of this plan defi
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** step 4, run the existing tests of `common` and `server/c2-configuration` and fill in *State for Adam*.
+- **Next step:** Adam writes the tests of `IntegrationManagementService.readStudyForValidatedReport` (*State for
+  Adam* and *Cases to cover*), after Javier says to push the branch.
 - **Open questions:** Marcos (Design, owner of C2) confirms Q1 and Q3–Q7, approves the contract (D-036) and updates
   the C2 diagrams; the Coordinator confirms `common` `1.24.0-SNAPSHOT`, `server-c2-configuration` `1.1.5-SNAPSHOT` and
   the merge order with #337.
-- **Last update:** 04/12/2026, Javier (step 3 done).
+- **Last update:** 04/12/2026, Javier (step 4 done, not pushed).
