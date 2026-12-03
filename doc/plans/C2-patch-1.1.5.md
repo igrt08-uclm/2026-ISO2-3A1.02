@@ -115,7 +115,7 @@ flowchart LR
     `@throws ValidationException if the study id is missing`.
   Check with `<module>` = `common`.
 
-- [ ] **2. Server.** Commit `feat(C2): read the study of a validated report for UC03 (#338)`.
+- [x] **2. Server.** (`b4f2ee0`) Commit `feat(C2): read the study of a validated report for UC03 (#338)`.
   In `IntegrationManagementService`: add `IValidatedReportImagingReader` to `implements`; add the imports
   (`IValidatedReportImagingReader`, `java.util.Optional`); extend the class Javadoc with one sentence: `It also gives
   the imaging study of a validated report to C7 for the patient portal (UC03), without a permission check, since C7
@@ -200,9 +200,8 @@ Adam designs the table (rule 17); the cases that the decisions of this plan defi
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** step 2, `readStudyForValidatedReport` in
-  `server/c2-configuration/.../service/IntegrationManagementService.java`.
+- **Next step:** step 3, versions in `pom.xml`, `common/pom.xml` and `server/c2-configuration/pom.xml`.
 - **Open questions:** Marcos (Design, owner of C2) confirms Q1 and Q3–Q7, approves the contract (D-036) and updates
   the C2 diagrams; the Coordinator confirms `common` `1.24.0-SNAPSHOT`, `server-c2-configuration` `1.1.5-SNAPSHOT` and
   the merge order with #337.
-- **Last update:** 04/12/2026, Javier (step 1 done).
+- **Last update:** 04/12/2026, Javier (step 2 done).
