@@ -8,6 +8,7 @@ import es.uclm.esi.iso2.common.configuration.domain.TestType;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /** The data loaded when the system starts with no data (D-003). They are invented examples, not real data. */
@@ -45,6 +46,22 @@ final class ConfigurationSeedData {
                 new TestType("DEXA-SPINE", "Bone densitometry", "Densitometry", "Room DX-1", 15,
                         "No calcium supplements during the previous 24 hours", false, false,
                         "Low radiation dose", "ROUTINE", true, true));
+    }
+
+    /**
+     * The clinical guidelines of four follow-up eligible test types (AN-C6 D74). DEXA-SPINE and CT-HEAD have none, so
+     * that the patient portal can show a test type without guidelines.
+     */
+    static Map<String, String> clinicalGuidelines() {
+        return Map.of(
+                "XRAY-CHEST", "A follow-up chest X-ray is usually repeated 6 to 12 weeks after the first one, or when"
+                        + " your doctor says so. Bring your previous images if they were taken in another hospital.",
+                "MRI-KNEE", "A follow-up knee MRI is usually done 3 to 6 months after the treatment, or when your"
+                        + " doctor says so. Tell the staff about any new implant before the study.",
+                "US-ABDOMEN", "A follow-up abdominal ultrasound is usually done every 6 to 12 months, or when your"
+                        + " doctor says so. Keep the same fasting as in the first study.",
+                "MAMMO-BILATERAL", "A follow-up mammography is usually done every 1 to 2 years, or after 6 months"
+                        + " when your doctor asks for a short-term control.");
     }
 
     /** One example of protocol. */

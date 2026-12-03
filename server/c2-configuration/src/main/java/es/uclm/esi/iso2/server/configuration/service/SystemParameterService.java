@@ -3,6 +3,8 @@ package es.uclm.esi.iso2.server.configuration.service;
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.access.contracts.IAuditRecorder;
 import es.uclm.esi.iso2.common.access.contracts.IRoleManagementService;
+import es.uclm.esi.iso2.common.configuration.contracts.IClinicalGuidelineAdminService;
+import es.uclm.esi.iso2.common.configuration.contracts.IClinicalGuidelineReadService;
 import es.uclm.esi.iso2.common.configuration.contracts.ISystemParameterService;
 import es.uclm.esi.iso2.common.configuration.domain.AppointmentPolicy;
 import es.uclm.esi.iso2.common.configuration.domain.Priority;
@@ -13,7 +15,10 @@ import es.uclm.esi.iso2.common.shared.ValidationException;
 import es.uclm.esi.iso2.server.configuration.persistence.IConfigurationRepository;
 import es.uclm.esi.iso2.server.configuration.persistence.InMemoryConfigurationRepository;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -23,19 +28,24 @@ import java.util.function.Predicate;
  * of deleting, and registers every change in the audit log. The reads of the test types, schedules, appointment
  * policies and priorities also accept an active user with {@code ORDER_PROCEDURES} (UC06 and UC07) or
  * {@code MANAGE_APPOINTMENTS} (UC13, UC15 and UC14). Reading one test type also accepts {@code USE_PATIENT_PORTAL}
- * (UC01 and UC04), {@code RECORD_EXECUTIONS} (UC10) and {@code WRITE_REPORTS} (UC09).
+ * (UC01 and UC04), {@code RECORD_EXECUTIONS} (UC10) and {@code WRITE_REPORTS} (UC09). It also keeps one optional
+ * clinical guideline per test type, apart from the test type (AN-C6 D74, #300): the administrator reads and changes it
+ * with {@code CONFIGURE_SYSTEM} (UC17), and an active patient with {@code USE_PATIENT_PORTAL} reads it (UC05).
  */
-public class SystemParameterService implements ISystemParameterService {
+public class SystemParameterService implements ISystemParameterService, IClinicalGuidelineReadService,
+        IClinicalGuidelineAdminService {
     private static final String CONFIGURE_SYSTEM = "CONFIGURE_SYSTEM";
     private static final String ORDER_PROCEDURES = "ORDER_PROCEDURES";
     private static final String MANAGE_APPOINTMENTS = "MANAGE_APPOINTMENTS";
     private static final String USE_PATIENT_PORTAL = "USE_PATIENT_PORTAL";
     private static final String RECORD_EXECUTIONS = "RECORD_EXECUTIONS";
     private static final String WRITE_REPORTS = "WRITE_REPORTS";
+    private static final String PATIENT_ROLE = "PATIENT";
     private static final String CREATED = "PARAMETER_CREATED";
     private static final String UPDATED = "PARAMETER_UPDATED";
     private static final String DEACTIVATED = "PARAMETER_DEACTIVATED";
     private static final String ACCESS_DENIED = "PARAMETER_ACCESS_DENIED";
+    private static final String GUIDELINES_ACCESSED = "GUIDELINES_ACCESSED";
     private static final String TEST_TYPE = "TEST_TYPE";
     private static final String PROTOCOL = "PROTOCOL";
     private static final String SCHEDULE = "SCHEDULE";
@@ -49,6 +59,7 @@ public class SystemParameterService implements ISystemParameterService {
     private final IConfigurationRepository<Priority> priorities;
     private final IRoleManagementService roleManagementService;
     private final IAuditRecorder auditRecorder;
+    private final Map<String, String> clinicalGuidelines;
 
     /**
      * Creates the service with the given repositories.
@@ -65,6 +76,28 @@ public class SystemParameterService implements ISystemParameterService {
             IConfigurationRepository<Protocol> protocols, IConfigurationRepository<Schedule> schedules,
             IConfigurationRepository<AppointmentPolicy> policies, IConfigurationRepository<Priority> priorities,
             IRoleManagementService roleManagementService, IAuditRecorder auditRecorder) {
+        this(testTypes, protocols, schedules, policies, priorities, roleManagementService, auditRecorder,
+                new HashMap<>());
+    }
+
+    /**
+     * Creates the service with the given repositories.
+     *
+     * @param testTypes where the test types are kept
+     * @param protocols where the protocols are kept
+     * @param schedules where the schedules are kept
+     * @param policies where the appointment policies are kept
+     * @param priorities where the priorities are kept
+     * @param roleManagementService used to know the permissions of the requester (contract of C1)
+     * @param auditRecorder where every change is registered (contract of C1)
+     * @param clinicalGuidelines where the clinical guidelines are kept, by the id of the test type; it is used as it
+     *        is, not copied (D-030)
+     */
+    public SystemParameterService(IConfigurationRepository<TestType> testTypes,
+            IConfigurationRepository<Protocol> protocols, IConfigurationRepository<Schedule> schedules,
+            IConfigurationRepository<AppointmentPolicy> policies, IConfigurationRepository<Priority> priorities,
+            IRoleManagementService roleManagementService, IAuditRecorder auditRecorder,
+            Map<String, String> clinicalGuidelines) {
         this.testTypes = testTypes;
         this.protocols = protocols;
         this.schedules = schedules;
@@ -72,6 +105,7 @@ public class SystemParameterService implements ISystemParameterService {
         this.priorities = priorities;
         this.roleManagementService = roleManagementService;
         this.auditRecorder = auditRecorder;
+        this.clinicalGuidelines = clinicalGuidelines;
     }
 
     /**
@@ -89,9 +123,9 @@ public class SystemParameterService implements ISystemParameterService {
     }
 
     /**
-     * Loads the examination catalogue and the other initial data, only if the system starts with no data at all
-     * (D-003). It is called when the program starts, not by a user, so it does not need a permission and it is not
-     * registered in the audit log.
+     * Loads the examination catalogue, its clinical guidelines and the other initial data, only if the system starts
+     * with no data at all (D-003). It is called when the program starts, not by a user, so it does not need a
+     * permission and it is not registered in the audit log.
      */
     public void loadSeedData() {
         boolean noData = testTypes.findAll().isEmpty() && protocols.findAll().isEmpty()
@@ -102,6 +136,7 @@ public class SystemParameterService implements ISystemParameterService {
             ConfigurationSeedData.protocols().forEach(protocols::save);
             ConfigurationSeedData.schedules().forEach(schedules::save);
             ConfigurationSeedData.policies().forEach(policies::save);
+            clinicalGuidelines.putAll(ConfigurationSeedData.clinicalGuidelines());
         }
     }
 
@@ -146,6 +181,38 @@ public class SystemParameterService implements ISystemParameterService {
         checkPermission(requester, TEST_TYPE);
         deactivate(requester, TEST_TYPE, testTypeId, testTypes, "test type", TestType::deactivated,
                 TestType::isActive);
+    }
+
+    @Override
+    public Optional<String> getClinicalGuidelines(String requester, String testTypeId)
+            throws AccessDeniedException, ValidationException {
+        checkPortalPermission(requester);
+        requireTestType(testTypeId);
+        auditRecorder.register(requester, GUIDELINES_ACCESSED, TEST_TYPE + ":" + testTypeId);
+        return storedGuideline(testTypeId);
+    }
+
+    @Override
+    public Optional<String> getClinicalGuidelineForAdmin(String requester, String testTypeId)
+            throws AccessDeniedException, ValidationException {
+        checkPermission(requester, TEST_TYPE);
+        requireTestType(testTypeId);
+        return storedGuideline(testTypeId);
+    }
+
+    @Override
+    public Optional<String> saveClinicalGuideline(String requester, String testTypeId, String guideline)
+            throws AccessDeniedException, ValidationException {
+        checkPermission(requester, TEST_TYPE);
+        requireTestType(testTypeId);
+        String text = guideline == null ? "" : guideline.strip();
+        if (text.isEmpty()) {
+            clinicalGuidelines.remove(testTypeId);
+        } else {
+            clinicalGuidelines.put(testTypeId, text);
+        }
+        auditRecorder.register(requester, UPDATED, TEST_TYPE + ":" + testTypeId);
+        return text.isEmpty() ? Optional.empty() : Optional.of(text);
     }
 
     @Override
@@ -310,6 +377,33 @@ public class SystemParameterService implements ISystemParameterService {
             auditRecorder.register(requester, ACCESS_DENIED, TEST_TYPE);
             throw new AccessDeniedException(requester);
         }
+    }
+
+    /** The requester must have USE_PATIENT_PORTAL and the PATIENT role; if not, it is registered and denied. */
+    private void checkPortalPermission(String requester) throws AccessDeniedException {
+        if (!roleManagementService.hasPermission(requester, USE_PATIENT_PORTAL) || !hasPatientRole(requester)) {
+            auditRecorder.register(requester, ACCESS_DENIED, TEST_TYPE);
+            throw new AccessDeniedException(requester);
+        }
+    }
+
+    /** Tells whether the requester has the PATIENT role, by the role id used in C1. */
+    private boolean hasPatientRole(String requester) {
+        return roleManagementService.getRoles(requester).stream()
+                .anyMatch(role -> PATIENT_ROLE.equals(role.getId()));
+    }
+
+    /** The id is required and must be the id of a test type, active or deactivated. */
+    private void requireTestType(String testTypeId) throws ValidationException {
+        if (blank(testTypeId)) {
+            throw new ValidationException(List.of("The test type is required"));
+        }
+        existing(testTypes, testTypeId, "test type");
+    }
+
+    /** The stored guideline of the test type, or an empty optional if there is none. */
+    private Optional<String> storedGuideline(String testTypeId) {
+        return Optional.ofNullable(clinicalGuidelines.get(testTypeId)).filter(text -> !text.isBlank());
     }
 
     private boolean canConfigure(String requester) {
