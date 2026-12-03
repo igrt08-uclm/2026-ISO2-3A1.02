@@ -160,7 +160,7 @@ No tests: they are Adam's (rule 17). Commits use Javier's identity, with no `Co-
       `feat(UC05): follow-ups screen of the patient portal (#278)`.
 - [x] 3. (`be3000d`) **Navigation:** change `IU_Welcome` and `Main` as specified. Check with `-pl client/c1-access -am` (the
       existing `IU_Welcome*Test` must pass unchanged). Commit `feat(UC05): open the follow-ups from the welcome screen (#278)`.
-- [ ] 4. **Context:** `doc/plans/C6-context.md:65` →
+- [x] 4. (`897e781`) **Context:** `doc/plans/C6-context.md:65` →
       `| #278 UC05 – Client (C6 v1.3.0) | \`feature/UC05-client\` | implemented; tests pending (Adam) |`. Then run
       `mvn -B -Pmaintenance clean verify -Djacoco.skip=true` and check `target/pmd.xml`, `target/cpd.xml` and
       `target/spotbugsXml.xml` of `client/c6-portal` and `client/c1-access`; write any new finding in *Risks* (the
@@ -216,8 +216,8 @@ written by the implementation agent (rule 17). Use a fake `IPatientFollowUpServi
 - [ ] Manual check in the application with a patient user (button, empty list, denial).
 
 ## Status
-- **In progress:** step 4
-- **Next step:** step 4, update the #278 line of `doc/plans/C6-context.md` and run the maintenance report.
+- **In progress:** nothing
+- **Next step:** step 5, fill *State for Adam* in `doc/plans/UC05-client.md` and update *Status*.
 - **Open questions:** (a) to Ignacio: versions `client-c6-portal` 1.3.0-SNAPSHOT and `client-c1-access`
   1.2.15-SNAPSHOT. (b) `feature/UC05-client` exists only locally; Javier pushes it when he decides (rule 8).
 - **Last update:** 03/12/2026, Javier
