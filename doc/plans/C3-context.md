@@ -34,7 +34,7 @@
 ## Sub-issues
 | Issue | Branch | Status |
 |---|---|---|
-| #281 UC12 – Client (C3 v1.1.0) | — | open |
+| #281 UC12 – Client (C3 v1.1.0) | `feature/UC12-discharge-client` | implementation and tests done; ready for manual check and PR |
 | #282 UC12 – Server (C3 v1.1.0) | `feature/UC12-discharge-server` | implementation done; tests pending (Adam) |
 | #280 UC12 discharge – design | `feature/c3-design-it8` | in progress |
 

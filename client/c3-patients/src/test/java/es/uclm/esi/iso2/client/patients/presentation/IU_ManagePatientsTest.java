@@ -15,8 +15,11 @@ import java.awt.event.KeyEvent;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
+import javax.swing.AbstractButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -170,7 +173,7 @@ class IU_ManagePatientsTest {
     @DisplayName("1. Display")
     class Display {
         @Test
-        @DisplayName("TC12C-01 Opens with every patient, three columns, dates as dd/MM/yyyy and nothing selected")
+        @DisplayName("TC12C-01 Opens with every patient, four columns, dates as dd/MM/yyyy and nothing selected")
         void opensWithEveryPatient() {
             // Act
             IU_ManagePatients screen = open();
@@ -178,12 +181,15 @@ class IU_ManagePatientsTest {
 
             // Assert
             assertAll(
-                    () -> assertEquals(List.of("Identifier", "Full name", "Date of birth"),
-                            List.of(table.getColumnName(0), table.getColumnName(1), table.getColumnName(2))),
+                    () -> assertEquals(4, table.getColumnCount()),
+                    () -> assertEquals(List.of("Identifier", "Full name", "Date of birth", "Status"),
+                            List.of(table.getColumnName(0), table.getColumnName(1), table.getColumnName(2),
+                                    table.getColumnName(3))),
                     () -> assertEquals(List.of("HC-0000001", "HC-0000002", "HC-0000003"), Screen.column(table, 0)),
                     () -> assertEquals(List.of("Lucía Ejemplo Prueba", "Mario Demo Simulado",
                             "Elena Muestra Ficticia"), Screen.column(table, 1)),
                     () -> assertEquals(List.of("14/03/1980", "02/11/1975", "25/07/2001"), Screen.column(table, 2)),
+                    () -> assertEquals(List.of("Active", "Active", "Active"), Screen.column(table, 3)),
                     () -> assertFalse(table.isCellEditable(0, 0)),
                     () -> assertEquals("3 patients found.", Screen.found(screen)),
                     () -> assertEquals(-1, table.getSelectedRow()),
@@ -1490,6 +1496,507 @@ class IU_ManagePatientsTest {
                     () -> assertEquals(GREEN, successColour),
                     () -> assertEquals("⚠ One. Two.", Screen.status(screen)),
                     () -> assertEquals(RED, Screen.statusLabel(screen).getForeground()));
+        }
+    }
+
+    @Nested
+    @DisplayName("Discharge (UC12)")
+    class DischargeTests {
+        private static final String DISCHARGE = "Discharge";
+
+        private void clickDischarge(IU_ManagePatients screen) {
+            Screen.button(screen, DISCHARGE).doClick();
+        }
+
+        private String expectedConfirmation(String fullName, String patientId) {
+            return "Discharge patient " + fullName + " (" + patientId
+                    + ")? Their scheduled appointments, waitlist entries and pending scheduling needs will be"
+                    + " cancelled. This cannot be undone.";
+        }
+
+        private void assertValidationErrorScreenState(IU_ManagePatients screen, String expectedFragment) {
+            assertAll(
+                    () -> assertTrue(Screen.status(screen).startsWith("⚠ ")),
+                    () -> assertTrue(Screen.status(screen).contains(expectedFragment)),
+                    () -> assertEquals(RED, Screen.statusLabel(screen).getForeground()),
+                    () -> assertTrue(Screen.enabled(screen, SEARCH)),
+                    () -> assertTrue(Screen.enabled(screen, "New patient")),
+                    () -> assertTrue(Screen.enabled(screen, "Save")),
+                    () -> assertTrue(Screen.enabled(screen, "Back")),
+                    () -> assertTrue(Screen.table(screen).isEnabled()));
+        }
+
+        @Test
+        @DisplayName("TC12E-01 Discharge button is present and disabled when no patient is selected on open")
+        void dischargeButtonIsDisabledWhenNoPatientSelected() {
+            // Act
+            IU_ManagePatients screen = open();
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(DISCHARGE, Screen.button(screen, DISCHARGE).getText()),
+                    () -> assertFalse(Screen.enabled(screen, DISCHARGE)),
+                    () -> assertTrue(service.dischargedIds().isEmpty()),
+                    () -> assertTrue(questions.isEmpty()),
+                    () -> assertEquals(" ", Screen.status(screen)));
+        }
+
+        @Test
+        @DisplayName("TC12E-02 Discharge button is enabled when an active patient is selected")
+        void dischargeButtonIsEnabledWhenActivePatientSelected() {
+            // Arrange
+            IU_ManagePatients screen = open();
+
+            // Act
+            select(screen, LUCIA);
+
+            // Assert
+            assertAll(
+                    () -> assertTrue(Screen.enabled(screen, DISCHARGE)),
+                    () -> assertTrue(service.dischargedIds().isEmpty()),
+                    () -> assertTrue(questions.isEmpty()));
+        }
+
+        @Test
+        @DisplayName("TC12E-03 Discharge button is disabled when an inactive patient is selected")
+        void dischargeButtonIsDisabledWhenInactivePatientSelected() {
+            // Arrange
+            service.markInactive("P-0003");
+            IU_ManagePatients screen = open();
+
+            // Act
+            select(screen, ELENA);
+
+            // Assert
+            assertAll(
+                    () -> assertFalse(Screen.enabled(screen, DISCHARGE)),
+                    () -> assertTrue(service.dischargedIds().isEmpty()),
+                    () -> assertTrue(questions.isEmpty()));
+        }
+
+        @Test
+        @DisplayName("TC12E-04 Switching selection from an active patient to an inactive patient disables Discharge")
+        void switchingFromActiveToInactiveDisablesDischargeButton() {
+            // Arrange
+            service.markInactive("P-0003");
+            IU_ManagePatients screen = open();
+            select(screen, LUCIA);
+            boolean enabledForActive = Screen.enabled(screen, DISCHARGE);
+
+            // Act
+            select(screen, ELENA);
+
+            // Assert
+            assertAll(
+                    () -> assertTrue(enabledForActive),
+                    () -> assertFalse(Screen.enabled(screen, DISCHARGE)),
+                    () -> assertTrue(service.dischargedIds().isEmpty()),
+                    () -> assertTrue(questions.isEmpty()));
+        }
+
+        @Test
+        @DisplayName("TC12E-05 Switching selection from an inactive patient to an active patient enables Discharge")
+        void switchingFromInactiveToActiveEnablesDischargeButton() {
+            // Arrange
+            service.markInactive("P-0003");
+            IU_ManagePatients screen = open();
+            select(screen, ELENA);
+            boolean enabledForInactive = Screen.enabled(screen, DISCHARGE);
+
+            // Act
+            select(screen, MARIO);
+
+            // Assert
+            assertAll(
+                    () -> assertFalse(enabledForInactive),
+                    () -> assertTrue(Screen.enabled(screen, DISCHARGE)),
+                    () -> assertTrue(service.dischargedIds().isEmpty()),
+                    () -> assertTrue(questions.isEmpty()));
+        }
+
+        @Test
+        @DisplayName("TC12E-06 Clicking New patient clears selection and disables Discharge")
+        void newPatientClearsSelectionAndDisablesDischargeButton() {
+            // Arrange
+            IU_ManagePatients screen = open();
+            select(screen, LUCIA);
+
+            // Act
+            newPatient(screen);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(-1, selectedRow(screen)),
+                    () -> assertFalse(Screen.enabled(screen, DISCHARGE)),
+                    () -> assertTrue(service.dischargedIds().isEmpty()),
+                    () -> assertEquals(List.of("", "", "", "", "", "", "", "null"), form(screen)));
+        }
+
+        @Test
+        @DisplayName("TC12E-07 Clicking Search clears selection and disables Discharge")
+        void searchClearsSelectionAndDisablesDischargeButton() {
+            // Arrange
+            IU_ManagePatients screen = open();
+            select(screen, LUCIA);
+
+            // Act
+            search(screen, "mario");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(-1, selectedRow(screen)),
+                    () -> assertFalse(Screen.enabled(screen, DISCHARGE)),
+                    () -> assertTrue(service.dischargedIds().isEmpty()),
+                    () -> assertEquals(List.of("HC-0000002"), Screen.column(Screen.table(screen), 0)));
+        }
+
+        @Test
+        @DisplayName("TC12E-08 Discharge button is disabled when access is denied on open while Back stays enabled")
+        void dischargeButtonIsDisabledWhenAccessDeniedOnOpen() {
+            // Arrange
+            service.denyAll();
+
+            // Act
+            IU_ManagePatients screen = open();
+            Screen.button(screen, "Back").doClick();
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(DENIED, Screen.status(screen)),
+                    () -> assertEquals(RED, Screen.statusLabel(screen).getForeground()),
+                    () -> assertFalse(Screen.enabled(screen, DISCHARGE)),
+                    () -> assertFalse(Screen.enabled(screen, SEARCH)),
+                    () -> assertFalse(Screen.enabled(screen, "New patient")),
+                    () -> assertFalse(Screen.enabled(screen, "Save")),
+                    () -> assertTrue(Screen.enabled(screen, "Back")),
+                    () -> assertEquals(1, backs),
+                    () -> assertTrue(service.dischargedIds().isEmpty()));
+        }
+
+        @Test
+        @DisplayName("TC12E-09 Declining confirmation on Discharge click sends nothing and keeps screen state")
+        void decliningConfirmationSendsNothingAndKeepsState() {
+            // Arrange
+            IU_ManagePatients screen = open();
+            select(screen, LUCIA);
+            answer = false;
+
+            // Act
+            clickDischarge(screen);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of(expectedConfirmation("Lucía Ejemplo Prueba", "P-0001")), questions),
+                    () -> assertTrue(service.dischargedIds().isEmpty()),
+                    () -> assertEquals(List.of(""), service.searches()),
+                    () -> assertTrue(service.stored("P-0001").isActive()),
+                    () -> assertEquals(LUCIA, selectedRow(screen)),
+                    () -> assertTrue(Screen.enabled(screen, DISCHARGE)),
+                    () -> assertEquals(" ", Screen.status(screen)));
+        }
+
+        @Test
+        @DisplayName("TC12E-10 Accepting confirmation on Discharge click calls service with requester and patient id")
+        void acceptingConfirmationCallsServiceWithRequesterAndPatientId() {
+            // Arrange
+            IU_ManagePatients screen = open();
+            select(screen, MARIO);
+            answer = true;
+
+            // Act
+            clickDischarge(screen);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of(expectedConfirmation("Mario Demo Simulado", "P-0002")), questions),
+                    () -> assertEquals(List.of(REQUESTER), service.dischargeRequesters()),
+                    () -> assertEquals(List.of("P-0002"), service.dischargedIds()),
+                    () -> assertFalse(service.stored("P-0002").isActive()),
+                    () -> assertEquals(List.of("", ""), service.searches()));
+        }
+
+        @Test
+        @DisplayName("TC12E-11 Direct onDischarge declined by user sends nothing and keeps patient active")
+        void onDischargeDeclinedSendsNothing() {
+            // Arrange
+            IU_ManagePatients screen = open();
+            answer = false;
+
+            // Act
+            screen.onDischarge("P-0001");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of(expectedConfirmation("Lucía Ejemplo Prueba", "P-0001")), questions),
+                    () -> assertTrue(service.dischargedIds().isEmpty()),
+                    () -> assertEquals(List.of(""), service.searches()),
+                    () -> assertTrue(service.stored("P-0001").isActive()));
+        }
+
+        @Test
+        @DisplayName("TC12E-12 Direct onDischarge accepted calls service, shows green message and refreshes")
+        void onDischargeAcceptedCallsServiceAndRefreshes() {
+            // Arrange
+            IU_ManagePatients screen = open();
+            answer = true;
+
+            // Act
+            screen.onDischarge("P-0001");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of(expectedConfirmation("Lucía Ejemplo Prueba", "P-0001")), questions),
+                    () -> assertEquals(List.of(REQUESTER), service.dischargeRequesters()),
+                    () -> assertEquals(List.of("P-0001"), service.dischargedIds()),
+                    () -> assertEquals("✔ Patient P-0001 discharged. They had no scheduled appointments.",
+                            Screen.status(screen)),
+                    () -> assertEquals(GREEN, Screen.statusLabel(screen).getForeground()),
+                    () -> assertFalse(service.stored("P-0001").isActive()),
+                    () -> assertEquals(List.of("", ""), service.searches()),
+                    () -> assertFalse(Screen.enabled(screen, DISCHARGE)));
+        }
+
+        @Test
+        @DisplayName("TC12E-13 Discharge with 0 cancelled appointments shows no-appointments message and reloads")
+        void successWithNoAppointmentsShowsNoAppointmentsMessageAndReloads() {
+            // Arrange
+            IU_ManagePatients screen = open();
+            select(screen, LUCIA);
+
+            // Act
+            clickDischarge(screen);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("✔ Patient P-0001 discharged. They had no scheduled appointments.",
+                            Screen.status(screen)),
+                    () -> assertEquals(GREEN, Screen.statusLabel(screen).getForeground()),
+                    () -> assertEquals(List.of(REQUESTER), service.dischargeRequesters()),
+                    () -> assertEquals(List.of("P-0001"), service.dischargedIds()),
+                    () -> assertEquals(List.of("", ""), service.searches()),
+                    () -> assertFalse(service.stored("P-0001").isActive()),
+                    () -> assertFalse(Screen.enabled(screen, DISCHARGE)));
+        }
+
+        @Test
+        @DisplayName("TC12E-14 Discharge with 1 cancelled appointment shows its id and reloads table")
+        void successWithOneAppointmentShowsAppointmentIdAndReloads() {
+            // Arrange
+            service.nextDischargeCancellations(List.of("APT-0001"), List.of(), List.of());
+            IU_ManagePatients screen = open();
+            select(screen, LUCIA);
+
+            // Act
+            clickDischarge(screen);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("✔ Patient P-0001 discharged. Cancelled appointments: APT-0001.",
+                            Screen.status(screen)),
+                    () -> assertEquals(GREEN, Screen.statusLabel(screen).getForeground()),
+                    () -> assertEquals(List.of(REQUESTER), service.dischargeRequesters()),
+                    () -> assertEquals(List.of("P-0001"), service.dischargedIds()),
+                    () -> assertEquals(List.of("", ""), service.searches()),
+                    () -> assertFalse(Screen.enabled(screen, DISCHARGE)));
+        }
+
+        @Test
+        @DisplayName("TC12E-15 Discharge with multiple cancelled appointments shows all ids and reloads table")
+        void successWithMultipleAppointmentsShowsAllIdsAndReloads() {
+            // Arrange
+            service.nextDischargeCancellations(List.of("APT-0001", "APT-0002"), List.of("WL-0001"),
+                    List.of("NEED-0001"));
+            IU_ManagePatients screen = open();
+            select(screen, LUCIA);
+
+            // Act
+            clickDischarge(screen);
+
+            // Assert
+            assertAll(
+                    () -> assertTrue(Screen.status(screen)
+                            .startsWith("✔ Patient P-0001 discharged. Cancelled appointments: ")),
+                    () -> assertTrue(Screen.status(screen).endsWith(".")),
+                    () -> assertTrue(Screen.status(screen).contains("APT-0001")),
+                    () -> assertTrue(Screen.status(screen).contains("APT-0002")),
+                    () -> assertEquals(GREEN, Screen.statusLabel(screen).getForeground()),
+                    () -> assertEquals(List.of(REQUESTER), service.dischargeRequesters()),
+                    () -> assertEquals(List.of("P-0001"), service.dischargedIds()),
+                    () -> assertEquals(List.of("", ""), service.searches()),
+                    () -> assertFalse(Screen.enabled(screen, DISCHARGE)));
+        }
+
+        @Test
+        @DisplayName("TC12E-16 Successful discharge reloads the table using the same active search filter")
+        void successReloadsTableWithSameActiveFilter() {
+            // Arrange
+            service.nextDischargeCancellations(List.of("APT-0001"), List.of(), List.of());
+            IU_ManagePatients screen = open();
+            search(screen, "lucía");
+            select(screen, 0);
+
+            // Act
+            clickDischarge(screen);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("✔ Patient P-0001 discharged. Cancelled appointments: APT-0001.",
+                            Screen.status(screen)),
+                    () -> assertEquals(GREEN, Screen.statusLabel(screen).getForeground()),
+                    () -> assertEquals(List.of("", "lucía", "lucía"), service.searches()),
+                    () -> assertEquals("lucía", text(screen, SEARCH)),
+                    () -> assertFalse(Screen.enabled(screen, DISCHARGE)));
+        }
+
+        @Test
+        @DisplayName("TC12E-17 AccessDeniedException on discharge locks the screen and keeps Back enabled")
+        void accessDeniedOnDischargeLocksScreenAndKeepsBackEnabled() {
+            // Arrange
+            IU_ManagePatients screen = open();
+            select(screen, LUCIA);
+            service.denyNextDischarge();
+
+            // Act
+            clickDischarge(screen);
+            Screen.button(screen, "Back").doClick();
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(DENIED, Screen.status(screen)),
+                    () -> assertEquals(RED, Screen.statusLabel(screen).getForeground()),
+                    () -> assertFalse(Screen.enabled(screen, DISCHARGE)),
+                    () -> assertFalse(Screen.enabled(screen, SEARCH)),
+                    () -> assertFalse(Screen.enabled(screen, "New patient")),
+                    () -> assertFalse(Screen.enabled(screen, "Save")),
+                    () -> assertFalse(Screen.table(screen).isEnabled()),
+                    () -> assertTrue(TEXT_FIELDS.stream().noneMatch(label -> field(screen, label).isEnabled())),
+                    () -> assertFalse(sex(screen).isEnabled()),
+                    () -> assertTrue(Screen.enabled(screen, "Back")),
+                    () -> assertEquals(1, backs),
+                    () -> assertTrue(service.stored("P-0001").isActive()),
+                    () -> assertEquals(List.of(""), service.searches()));
+        }
+
+        @Test
+        @DisplayName("TC12E-18 Cancellation failure (msg 25a) shows the server error in red and keeps patient active")
+        void cancellationFailureMsg25aShowsServerError() {
+            // Arrange
+            String error = "The patient P-0001 could not be discharged because their appointments could not be"
+                    + " cancelled: C5 failure reason";
+            IU_ManagePatients screen = open();
+            select(screen, LUCIA);
+            service.rejectNextDischarge(error);
+
+            // Act
+            clickDischarge(screen);
+
+            // Assert
+            assertValidationErrorScreenState(screen, error);
+            assertTrue(service.stored("P-0001").isActive());
+        }
+
+        @Test
+        @DisplayName("TC12E-19 Already-discharged ValidationException (msg 18a) shows the server error in red")
+        void alreadyDischargedValidationErrorShowsServerError() {
+            // Arrange
+            String error = "The patient P-0001 is already discharged";
+            IU_ManagePatients screen = open();
+            select(screen, LUCIA);
+            service.rejectNextDischarge(error);
+
+            // Act
+            clickDischarge(screen);
+
+            // Assert
+            assertValidationErrorScreenState(screen, error);
+        }
+
+        @Test
+        @DisplayName("TC12E-20 Unknown-patient ValidationException (msg 18b) shows the server error in red")
+        void unknownPatientValidationErrorShowsServerError() {
+            // Arrange
+            String error = "There is no patient with the id P-0001";
+            IU_ManagePatients screen = open();
+            select(screen, LUCIA);
+            service.rejectNextDischarge(error);
+
+            // Act
+            clickDischarge(screen);
+
+            // Assert
+            assertValidationErrorScreenState(screen, error);
+        }
+
+        @Test
+        @DisplayName("TC12E-21 Blank-patient ValidationException (msg 18) shows the server error in red")
+        void blankPatientValidationErrorShowsServerError() {
+            // Arrange
+            String error = "The patient is required";
+            IU_ManagePatients screen = open();
+            select(screen, LUCIA);
+            service.rejectNextDischarge(error);
+
+            // Act
+            clickDischarge(screen);
+
+            // Assert
+            assertValidationErrorScreenState(screen, error);
+        }
+
+        @Test
+        @DisplayName("TC12E-22 Multiple ValidationException errors are joined with semicolon and space")
+        void multipleValidationErrorsAreJoinedWithSemicolon() {
+            // Arrange
+            IU_ManagePatients screen = open();
+            select(screen, LUCIA);
+            service.rejectNextDischarge("First server error", "Second server error");
+
+            // Act
+            clickDischarge(screen);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("⚠ First server error; Second server error", Screen.status(screen)),
+                    () -> assertEquals(RED, Screen.statusLabel(screen).getForeground()),
+                    () -> assertTrue(Screen.enabled(screen, SEARCH)),
+                    () -> assertTrue(Screen.enabled(screen, "Save")),
+                    () -> assertTrue(Screen.enabled(screen, "Back")));
+        }
+
+        @Test
+        @DisplayName("TC12E-23 Discharge button mnemonic Alt+C does not collide with any existing mnemonic")
+        void dischargeButtonDoesNotCollideWithExistingMnemonics() {
+            // Act
+            IU_ManagePatients screen = open();
+            List<Integer> mnemonics = new ArrayList<>();
+            for (AbstractButton button : Screen.all(screen, AbstractButton.class)) {
+                if (button.getMnemonic() != 0) {
+                    mnemonics.add(button.getMnemonic());
+                }
+            }
+            for (JLabel label : Screen.all(screen, JLabel.class)) {
+                if (label.getDisplayedMnemonic() != 0) {
+                    mnemonics.add(label.getDisplayedMnemonic());
+                }
+            }
+            Set<Integer> unique = new HashSet<>(mnemonics);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(KeyEvent.VK_H, Screen.button(screen, SEARCH).getMnemonic()),
+                    () -> assertEquals(KeyEvent.VK_N, Screen.button(screen, "New patient").getMnemonic()),
+                    () -> assertEquals(KeyEvent.VK_S, Screen.button(screen, "Save").getMnemonic()),
+                    () -> assertEquals(KeyEvent.VK_B, Screen.button(screen, "Back").getMnemonic()),
+                    () -> assertEquals(KeyEvent.VK_C, Screen.button(screen, DISCHARGE).getMnemonic()),
+                    () -> assertEquals(KeyEvent.VK_I, Screen.labelOf(screen, IDENTIFIER).getDisplayedMnemonic()),
+                    () -> assertEquals(KeyEvent.VK_A, Screen.labelOf(screen, NATIONAL_ID).getDisplayedMnemonic()),
+                    () -> assertEquals(KeyEvent.VK_F, Screen.labelOf(screen, FULL_NAME).getDisplayedMnemonic()),
+                    () -> assertEquals(KeyEvent.VK_D, Screen.labelOf(screen, BIRTH).getDisplayedMnemonic()),
+                    () -> assertEquals(KeyEvent.VK_X, Screen.labelOf(screen, SEX).getDisplayedMnemonic()),
+                    () -> assertEquals(KeyEvent.VK_R, Screen.labelOf(screen, ADDRESS).getDisplayedMnemonic()),
+                    () -> assertEquals(KeyEvent.VK_O, Screen.labelOf(screen, PHONE).getDisplayedMnemonic()),
+                    () -> assertEquals(KeyEvent.VK_E, Screen.labelOf(screen, EMAIL).getDisplayedMnemonic()),
+                    () -> assertEquals(mnemonics.size(), unique.size()));
         }
     }
 }
