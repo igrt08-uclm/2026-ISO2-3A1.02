@@ -130,7 +130,7 @@ flowchart LR
 - [x] **0. Commit this plan** once Javier approves it. (`b424ad5`)
   `git add doc/plans/C2-patch-1.1.4.md && git commit -m "docs(C2): plan of the patch 1.1.4 (#300)"`.
 
-- [ ] **1. `common`: the two contracts** (Q1, Q2, Q4, Q5). Module `common`. Commit
+- [x] **1. `common`: the two contracts** (Q1, Q2, Q4, Q5). (`4f2b559`) Module `common`. Commit
   `feat(C2): contracts of the clinical guidelines in common (#300)`.
   Create `IClinicalGuidelineReadService.java`:
   ```java
@@ -456,7 +456,7 @@ Adam designs the table (rule 17); the cases that the decisions of this plan defi
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** Javier approves the plan; then step 0 (commit of this plan) and step 1 (`common`).
+- **Next step:** step 2 (`server/c2-configuration`: `ConfigurationSeedData.java` and `SystemParameterService.java`).
 - **Open questions:** none for the code. For the pull request: Marcos updates the C2 diagrams and approves the patch;
   Marcos and Adam review the seed texts of Q7; the Coordinator confirms `common` `1.22.0-SNAPSHOT`.
 - **Last update:** 03/12/2026, Javier.
