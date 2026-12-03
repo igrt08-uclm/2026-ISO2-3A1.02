@@ -42,7 +42,7 @@ import javax.swing.table.DefaultTableModel;
  * screen that owns the panel. When the screen has the service of the clinical guidelines, the form also reads and
  * changes the guideline of the selected test type (#300).
  */
-class TestTypePanel extends JPanel {
+final class TestTypePanel extends JPanel {
     private static final String ACTIVE = "active";
     private static final String INACTIVE = "inactive";
 

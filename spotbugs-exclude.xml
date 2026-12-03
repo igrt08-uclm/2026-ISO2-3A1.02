@@ -99,4 +99,10 @@
     <Method name="&lt;init&gt;"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
+  <!-- The clinical guidelines are kept in the map received, shared on purpose, not copied (D-030, #300) -->
+  <Match>
+    <Class name="es.uclm.esi.iso2.server.configuration.service.SystemParameterService"/>
+    <Method name="&lt;init&gt;"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
 </FindBugsFilter>
