@@ -21,6 +21,7 @@ import es.uclm.esi.iso2.common.orders.domain.FollowUpOrder;
 import es.uclm.esi.iso2.common.orders.domain.SchedulingNeed;
 import es.uclm.esi.iso2.common.orders.domain.SchedulingNeedStatus;
 import es.uclm.esi.iso2.common.patients.contracts.IPatientService;
+import es.uclm.esi.iso2.common.patients.domain.DischargeResult;
 import es.uclm.esi.iso2.common.patients.domain.Patient;
 import es.uclm.esi.iso2.common.patients.domain.Sex;
 import es.uclm.esi.iso2.common.shared.ValidationException;
@@ -216,6 +217,11 @@ final class TestDoubles {
         @Override
         public Patient modifyPatient(String requester, String patientId, Patient patient)
                 throws AccessDeniedException, ValidationException {
+            throw new UnsupportedOperationException("Not used by C5");
+        }
+
+        @Override
+        public DischargeResult dischargePatient(String requester, String patientId) {
             throw new UnsupportedOperationException("Not used by C5");
         }
     }

@@ -3,6 +3,7 @@ package es.uclm.esi.iso2.client.patients.presentation;
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.patients.contracts.DuplicatePatientException;
 import es.uclm.esi.iso2.common.patients.contracts.IPatientService;
+import es.uclm.esi.iso2.common.patients.domain.DischargeResult;
 import es.uclm.esi.iso2.common.patients.domain.Patient;
 import es.uclm.esi.iso2.common.patients.domain.Sex;
 import es.uclm.esi.iso2.common.shared.ValidationException;
@@ -160,6 +161,11 @@ class FakePatientService implements IPatientService {
             }
         }
         throw new ValidationException(List.of("The patient does not exist"));
+    }
+
+    @Override
+    public DischargeResult dischargePatient(String requester, String patientId) {
+        throw new UnsupportedOperationException("Not used by UC12 register/modify client tests");
     }
 
     private static Patient copy(String patientId, String identifier, Patient data) {

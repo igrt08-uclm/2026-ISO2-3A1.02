@@ -14,15 +14,28 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
+import es.uclm.esi.iso2.common.access.contracts.IAuditRecorder;
+import es.uclm.esi.iso2.common.appointments.domain.Appointment;
+import es.uclm.esi.iso2.common.appointments.domain.AppointmentStatus;
+import es.uclm.esi.iso2.common.appointments.domain.PatientCancellation;
+import es.uclm.esi.iso2.common.appointments.domain.WaitlistEntry;
+import es.uclm.esi.iso2.common.appointments.domain.WaitlistStatus;
+import es.uclm.esi.iso2.common.orders.domain.SchedulingNeed;
+import es.uclm.esi.iso2.common.orders.domain.SchedulingNeedStatus;
 import es.uclm.esi.iso2.common.patients.contracts.DuplicatePatientException;
 import es.uclm.esi.iso2.common.patients.contracts.IPatientService;
+import es.uclm.esi.iso2.common.patients.domain.DischargeResult;
 import es.uclm.esi.iso2.common.patients.domain.Patient;
 import es.uclm.esi.iso2.common.patients.domain.Sex;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import es.uclm.esi.iso2.server.patients.persistence.InMemoryPatientRepository;
 import es.uclm.esi.iso2.server.patients.service.RecordingAuditRecorder.AuditEntry;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -1342,6 +1355,605 @@ class PatientServiceTest {
 
             // Assert
             assertEquals(List.of("P-0005"), idsOf(repository.search("")));
+        }
+    }
+
+    @Nested
+    @DisplayName("Discharge patient (UC12, #282)")
+    class DischargeTests {
+        private static final String APPOINTMENT_CANCELLED = "APPOINTMENT_CANCELLED";
+        private static final String WAITLIST_REMOVED = "WAITLIST_REMOVED";
+        private static final String SCHEDULING_NEED_CANCELLED = "SCHEDULING_NEED_CANCELLED";
+        private static final String PATIENT_DISCHARGED = "PATIENT_DISCHARGED";
+        private static final String CANCEL_ERROR_PREFIX =
+                "The patient P-0001 could not be discharged because their appointments could not be cancelled: ";
+
+        private List<String> timeline;
+        private FakeAppointmentService appointments;
+        private FakeClinicalOrderService orders;
+        private PatientService dischargeService;
+
+        @BeforeEach
+        void setUpDischarge() {
+            timeline = new ArrayList<>();
+            appointments = new FakeAppointmentService(timeline);
+            orders = new FakeClinicalOrderService(timeline);
+            dischargeService = new PatientService(repository, new FakeRoleManagementService(), audit, appointments,
+                    orders);
+            dischargeService.loadSeedData();
+            audit.clear();
+        }
+
+        private Appointment appointment(String id) {
+            return new Appointment(id, "NEED-0001", "P-0001", "TT-01", "Room 1", PHYSICIAN,
+                    LocalDateTime.of(2026, 12, 10, 9, 0), LocalDateTime.of(2026, 12, 10, 9, 15),
+                    AppointmentStatus.BOOKED);
+        }
+
+        private WaitlistEntry waitlistEntry(String id) {
+            return new WaitlistEntry(id, "NEED-0002", "P-0001", "TT-01", "PR-01",
+                    LocalDateTime.of(2026, 12, 1, 10, 0), WaitlistStatus.WAITING);
+        }
+
+        private SchedulingNeed need(String id) {
+            return new SchedulingNeed(id, "ORD-0001", LocalDate.of(2026, 12, 10), SchedulingNeedStatus.CANCELLED);
+        }
+
+        private Patient inactiveCopyOf(Patient original) {
+            return new Patient(original.getPatientId(), original.getIdentifier(), original.getNationalId(),
+                    original.getFullName(), original.getDateOfBirth(), original.getSex(), original.getAddress(),
+                    original.getPhone(), original.getEmail(), false);
+        }
+
+        private void assertAuditMatchesSet(Set<AuditEntry> expected) {
+            assertAll(
+                    () -> assertEquals(expected.size(), audit.entries().size()),
+                    () -> assertEquals(expected, Set.copyOf(audit.entries())));
+        }
+
+        private void assertDeniedActivePatient(String requester) {
+            assertThrows(AccessDeniedException.class, () -> dischargeService.dischargePatient(requester, "P-0001"));
+            assertAll(
+                    () -> assertEquals(1, audit.entries().size()),
+                    () -> assertEquals(requester, audit.entries().get(0).author()),
+                    () -> assertTrue(appointments.cancelCalls().isEmpty()),
+                    () -> assertTrue(orders.cancelCalls().isEmpty()),
+                    () -> assertTrue(repository.findById("P-0001").isActive()));
+        }
+
+        private void assertDeniedBeforeValidation(String patientId) {
+            assertThrows(AccessDeniedException.class, () -> dischargeService.dischargePatient(ADMIN, patientId));
+            assertAll(
+                    () -> assertEquals(1, audit.entries().size()),
+                    () -> assertEquals(ADMIN, audit.entries().get(0).author()),
+                    () -> assertTrue(appointments.cancelCalls().isEmpty()),
+                    () -> assertTrue(orders.cancelCalls().isEmpty()));
+        }
+
+        private void assertBlankPatientIdRejected(String patientId) {
+            assertErrors(List.of(PATIENT_REQUIRED), () -> dischargeService.dischargePatient(ADMISSIONS, patientId));
+            assertAll(
+                    () -> assertTrue(appointments.cancelCalls().isEmpty()),
+                    () -> assertTrue(orders.cancelCalls().isEmpty()),
+                    () -> assertTrue(audit.entries().isEmpty()),
+                    () -> assertTrue(repository.findById("P-0001").isActive()),
+                    () -> assertTrue(repository.findById("P-0002").isActive()),
+                    () -> assertTrue(repository.findById("P-0003").isActive()));
+        }
+
+        @Test
+        @DisplayName("TC12D-01: active admissions staff with MANAGE_PATIENTS can discharge an active patient")
+        void admissionsStaffCanDischargePatient() throws Exception {
+            // Act
+            DischargeResult result = dischargeService.dischargePatient(ADMISSIONS, "P-0001");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("P-0001", result.getPatient().getPatientId()),
+                    () -> assertFalse(result.getPatient().isActive()),
+                    () -> assertTrue(result.getCancelledAppointmentIds().isEmpty()),
+                    () -> assertTrue(result.getRemovedWaitlistEntryIds().isEmpty()),
+                    () -> assertTrue(result.getCancelledNeedIds().isEmpty()),
+                    () -> assertFalse(repository.findById("P-0001").isActive()),
+                    () -> assertEquals(List.of(new AuditEntry(ADMISSIONS, PATIENT_DISCHARGED, "PATIENT:P-0001")),
+                            audit.entries()));
+        }
+
+        @Test
+        @DisplayName("TC12D-02: administrator without MANAGE_PATIENTS is denied")
+        void administratorIsDenied() {
+            // Act & Assert
+            assertDeniedActivePatient(ADMIN);
+        }
+
+        @Test
+        @DisplayName("TC12D-03: user with only ORDER_PROCEDURES is denied")
+        void physicianWithOrderProceduresOnlyIsDenied() {
+            // Act & Assert
+            assertDeniedActivePatient(ORDER_PROCEDURES_USER);
+        }
+
+        @Test
+        @DisplayName("TC12D-04: user with only MANAGE_APPOINTMENTS is denied")
+        void userWithManageAppointmentsOnlyIsDenied() {
+            // Act & Assert
+            assertDeniedActivePatient(APPOINTMENTS_USER);
+        }
+
+        @Test
+        @DisplayName("TC12D-05: user with only RECORD_EXECUTIONS is denied")
+        void userWithRecordExecutionsOnlyIsDenied() {
+            // Act & Assert
+            assertDeniedActivePatient(EXECUTION_USER);
+        }
+
+        @Test
+        @DisplayName("TC12D-06: user with only WRITE_REPORTS is denied")
+        void userWithWriteReportsOnlyIsDenied() {
+            // Act & Assert
+            assertDeniedActivePatient(REPORT_USER);
+        }
+
+        @Test
+        @DisplayName("TC12D-07: patient user without MANAGE_PATIENTS is denied")
+        void patientUserIsDenied() {
+            // Act & Assert
+            assertDeniedActivePatient(PATIENT_USER);
+        }
+
+        @Test
+        @DisplayName("TC12D-08: inactive user with MANAGE_PATIENTS is denied")
+        void inactiveUserWithManagePatientsIsDenied() {
+            // Act & Assert
+            assertDeniedActivePatient(INACTIVE);
+        }
+
+        @Test
+        @DisplayName("TC12D-09: unknown user is denied")
+        void unknownUserIsDenied() {
+            // Act & Assert
+            assertDeniedActivePatient(UNKNOWN);
+        }
+
+        @Test
+        @DisplayName("TC12D-10: null requester is denied with AccessDeniedException")
+        void nullRequesterIsDenied() {
+            // Act & Assert
+            assertThrows(AccessDeniedException.class, () -> dischargeService.dischargePatient(null, "P-0001"));
+            assertAll(
+                    () -> assertEquals(1, audit.entries().size()),
+                    () -> assertTrue(appointments.cancelCalls().isEmpty()),
+                    () -> assertTrue(orders.cancelCalls().isEmpty()),
+                    () -> assertTrue(repository.findById("P-0001").isActive()));
+        }
+
+        @Test
+        @DisplayName("TC12D-11: permission check runs before null patientId validation")
+        void permissionComesBeforeNullPatientId() {
+            // Act & Assert
+            assertDeniedBeforeValidation(null);
+            assertEquals(3, repository.search("").size());
+        }
+
+        @Test
+        @DisplayName("TC12D-12: permission check runs before empty patientId validation")
+        void permissionComesBeforeEmptyPatientId() {
+            // Act & Assert
+            assertDeniedBeforeValidation("");
+            assertEquals(3, repository.search("").size());
+        }
+
+        @Test
+        @DisplayName("TC12D-13: permission check runs before unknown patientId check")
+        void permissionComesBeforeUnknownPatientId() {
+            // Act & Assert
+            assertDeniedBeforeValidation("P-9999");
+            assertEquals(3, repository.search("").size());
+        }
+
+        @Test
+        @DisplayName("TC12D-14: permission check runs before already-discharged check")
+        void permissionComesBeforeAlreadyDischargedCheck() {
+            // Arrange
+            repository.save(inactiveCopyOf(repository.findById("P-0001")));
+
+            // Act & Assert
+            assertDeniedBeforeValidation("P-0001");
+            assertFalse(repository.findById("P-0001").isActive());
+        }
+
+        @Test
+        @DisplayName("TC12D-15: a denied attempt does not block a subsequent authorized discharge")
+        void denialDoesNotBlockSubsequentAuthorizedDischarge() throws Exception {
+            // Act
+            assertThrows(AccessDeniedException.class, () -> dischargeService.dischargePatient(ADMIN, "P-0001"));
+            DischargeResult result = dischargeService.dischargePatient(ADMISSIONS, "P-0001");
+
+            // Assert
+            assertAll(
+                    () -> assertFalse(result.getPatient().isActive()),
+                    () -> assertFalse(repository.findById("P-0001").isActive()),
+                    () -> assertEquals(2, audit.entries().size()),
+                    () -> assertEquals(ADMIN, audit.entries().get(0).author()),
+                    () -> assertEquals(new AuditEntry(ADMISSIONS, PATIENT_DISCHARGED, "PATIENT:P-0001"),
+                            audit.entries().get(1)));
+        }
+
+        @Test
+        @DisplayName("TC12D-16: null patientId is rejected with required message")
+        void nullPatientIdIsRejected() {
+            // Act & Assert
+            assertBlankPatientIdRejected(null);
+        }
+
+        @Test
+        @DisplayName("TC12D-17: empty patientId is rejected with required message")
+        void emptyPatientIdIsRejected() {
+            // Act & Assert
+            assertBlankPatientIdRejected("");
+        }
+
+        @Test
+        @DisplayName("TC12D-18: spaces-only patientId is rejected with required message")
+        void spacesOnlyPatientIdIsRejected() {
+            // Act & Assert
+            assertBlankPatientIdRejected("   ");
+        }
+
+        @Test
+        @DisplayName("TC12D-19: tab-only patientId is rejected with required message")
+        void tabOnlyPatientIdIsRejected() {
+            // Act & Assert
+            assertBlankPatientIdRejected("\t");
+        }
+
+        @Test
+        @DisplayName("TC12D-20: unknown patientId is rejected")
+        void unknownPatientIdIsRejected() {
+            // Act & Assert
+            assertErrors(List.of("There is no patient with the id P-9999"),
+                    () -> dischargeService.dischargePatient(ADMISSIONS, "P-9999"));
+            assertAll(
+                    () -> assertTrue(appointments.cancelCalls().isEmpty()),
+                    () -> assertTrue(orders.cancelCalls().isEmpty()),
+                    () -> assertTrue(audit.entries().isEmpty()),
+                    () -> assertTrue(repository.findById("P-0001").isActive()));
+        }
+
+        @Test
+        @DisplayName("TC12D-21: lowercase patientId is rejected as unknown")
+        void lowercasePatientIdIsRejectedAsUnknown() {
+            // Act & Assert
+            assertErrors(List.of("There is no patient with the id p-0001"),
+                    () -> dischargeService.dischargePatient(ADMISSIONS, "p-0001"));
+            assertAll(
+                    () -> assertTrue(appointments.cancelCalls().isEmpty()),
+                    () -> assertTrue(orders.cancelCalls().isEmpty()),
+                    () -> assertTrue(audit.entries().isEmpty()),
+                    () -> assertTrue(repository.findById("P-0001").isActive()));
+        }
+
+        @Test
+        @DisplayName("TC12D-22: already inactive patient is rejected")
+        void alreadyInactivePatientIsRejected() {
+            // Arrange
+            repository.save(inactiveCopyOf(repository.findById("P-0001")));
+
+            // Act & Assert
+            assertErrors(List.of("The patient P-0001 is already discharged"),
+                    () -> dischargeService.dischargePatient(ADMISSIONS, "P-0001"));
+            assertAll(
+                    () -> assertTrue(appointments.cancelCalls().isEmpty()),
+                    () -> assertTrue(orders.cancelCalls().isEmpty()),
+                    () -> assertTrue(audit.entries().isEmpty()),
+                    () -> assertFalse(repository.findById("P-0001").isActive()));
+        }
+
+        @Test
+        @DisplayName("TC12D-23: discharging the same patient twice in a row rejects the second call")
+        void secondDischargeOfSamePatientIsRejected() throws Exception {
+            // Arrange
+            dischargeService.dischargePatient(ADMISSIONS, "P-0001");
+            audit.clear();
+            appointments.clearCalls();
+            orders.clearCalls();
+
+            // Act & Assert
+            assertErrors(List.of("The patient P-0001 is already discharged"),
+                    () -> dischargeService.dischargePatient(ADMISSIONS, "P-0001"));
+            assertAll(
+                    () -> assertTrue(appointments.cancelCalls().isEmpty()),
+                    () -> assertTrue(orders.cancelCalls().isEmpty()),
+                    () -> assertTrue(audit.entries().isEmpty()),
+                    () -> assertFalse(repository.findById("P-0001").isActive()));
+        }
+
+        @Test
+        @DisplayName("TC12D-24: full discharge returns all cancelled ids, deactivates and audits all four events")
+        void fullDischargeCallsC5ThenC4DeactivatesAndAuditsAllEvents() throws Exception {
+            // Arrange
+            appointments.returnCancellation(new PatientCancellation("P-0001",
+                    List.of(appointment("APT-0001"), appointment("APT-0002")),
+                    List.of(waitlistEntry("WL-0001"), waitlistEntry("WL-0002"))));
+            orders.returnNeeds(List.of(need("NEED-0001"), need("NEED-0002")));
+
+            // Act
+            DischargeResult result = dischargeService.dischargePatient(ADMISSIONS, "P-0001");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals("P-0001", result.getPatient().getPatientId()),
+                    () -> assertFalse(result.getPatient().isActive()),
+                    () -> assertEquals(List.of("APT-0001", "APT-0002"), result.getCancelledAppointmentIds()),
+                    () -> assertEquals(List.of("WL-0001", "WL-0002"), result.getRemovedWaitlistEntryIds()),
+                    () -> assertEquals(List.of("NEED-0001", "NEED-0002"), result.getCancelledNeedIds()),
+                    () -> assertFalse(repository.findById("P-0001").isActive()),
+                    () -> assertTrue(appointments.restoreCalls().isEmpty()));
+            assertAuditMatchesSet(Set.of(
+                    new AuditEntry(ADMISSIONS, APPOINTMENT_CANCELLED, "APPOINTMENTS:APT-0001,APT-0002"),
+                    new AuditEntry(ADMISSIONS, WAITLIST_REMOVED, "WAITLIST:WL-0001,WL-0002"),
+                    new AuditEntry(ADMISSIONS, SCHEDULING_NEED_CANCELLED, "NEEDS:NEED-0001,NEED-0002"),
+                    new AuditEntry(ADMISSIONS, PATIENT_DISCHARGED, "PATIENT:P-0001")));
+        }
+
+        @Test
+        @DisplayName("TC12D-25: discharge runs strictly C5 cancel, then C4 cancel, then save inactive, then audit")
+        void dischargeExecutesInStrictOrderC5ThenC4ThenDeactivateThenAudit() throws Exception {
+            // Arrange
+            List<String> sharedLog = new ArrayList<>();
+            RecordingAuditRecorder localAudit = new RecordingAuditRecorder();
+            IAuditRecorder trackedAudit = (author, action, resource) -> {
+                localAudit.register(author, action, resource);
+                sharedLog.add("audit:" + action);
+            };
+            InMemoryPatientRepository trackedRepo = new InMemoryPatientRepository() {
+                @Override
+                public void save(Patient patient) {
+                    if ("P-0001".equals(patient.getPatientId()) && !patient.isActive()) {
+                        sharedLog.add("repo.save:P-0001:active=false:auditEmpty=" + localAudit.entries().isEmpty());
+                    }
+                    super.save(patient);
+                }
+            };
+            FakeAppointmentService trackedC5 = new FakeAppointmentService(sharedLog);
+            trackedC5.returnCancellation(new PatientCancellation("P-0001", List.of(appointment("APT-0001")),
+                    List.of(waitlistEntry("WL-0001"))));
+            FakeClinicalOrderService trackedC4 = new FakeClinicalOrderService(sharedLog);
+            trackedC4.returnNeeds(List.of(need("NEED-0001")));
+            AtomicBoolean activeDuringC4 = new AtomicBoolean(false);
+            AtomicBoolean auditEmptyDuringC4 = new AtomicBoolean(false);
+            trackedC4.onCancel(() -> {
+                activeDuringC4.set(trackedRepo.findById("P-0001").isActive());
+                auditEmptyDuringC4.set(localAudit.entries().isEmpty());
+            });
+            PatientService trackedService = new PatientService(trackedRepo, new FakeRoleManagementService(),
+                    trackedAudit, trackedC5, trackedC4);
+            trackedService.loadSeedData();
+            sharedLog.clear();
+            localAudit.clear();
+
+            // Act
+            trackedService.dischargePatient(ADMISSIONS, "P-0001");
+
+            // Assert
+            assertAll(
+                    () -> assertTrue(activeDuringC4.get(), "patient must still be active when C4 is called"),
+                    () -> assertTrue(auditEmptyDuringC4.get(), "audit must still be empty when C4 is called"),
+                    () -> assertFalse(trackedRepo.findById("P-0001").isActive()),
+                    () -> assertEquals(7, sharedLog.size()),
+                    () -> assertEquals("C5.cancelAppointmentsOfPatient(lmartin,P-0001)", sharedLog.get(0)),
+                    () -> assertEquals("C4.cancelPendingNeedsOfPatient(lmartin,P-0001)", sharedLog.get(1)),
+                    () -> assertEquals("repo.save:P-0001:active=false:auditEmpty=true", sharedLog.get(2)),
+                    () -> assertTrue(sharedLog.subList(3, 7).stream().allMatch(entry -> entry.startsWith("audit:"))),
+                    () -> assertEquals(4, localAudit.entries().size()));
+        }
+
+        @Test
+        @DisplayName("TC12D-26: single item in each cancellation list is formatted without commas in audit")
+        void singleItemIdsAreFormattedWithoutCommasInAudit() throws Exception {
+            // Arrange
+            appointments.returnCancellation(new PatientCancellation("P-0001", List.of(appointment("APT-0001")),
+                    List.of(waitlistEntry("WL-0001"))));
+            orders.returnNeeds(List.of(need("NEED-0001")));
+
+            // Act
+            DischargeResult result = dischargeService.dischargePatient(ADMISSIONS, "P-0001");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of("APT-0001"), result.getCancelledAppointmentIds()),
+                    () -> assertEquals(List.of("WL-0001"), result.getRemovedWaitlistEntryIds()),
+                    () -> assertEquals(List.of("NEED-0001"), result.getCancelledNeedIds()));
+            assertAuditMatchesSet(Set.of(
+                    new AuditEntry(ADMISSIONS, APPOINTMENT_CANCELLED, "APPOINTMENTS:APT-0001"),
+                    new AuditEntry(ADMISSIONS, WAITLIST_REMOVED, "WAITLIST:WL-0001"),
+                    new AuditEntry(ADMISSIONS, SCHEDULING_NEED_CANCELLED, "NEEDS:NEED-0001"),
+                    new AuditEntry(ADMISSIONS, PATIENT_DISCHARGED, "PATIENT:P-0001")));
+        }
+
+        @Test
+        @DisplayName("TC12D-27: discharge with nothing to cancel calls C5 then C4 and audits only PATIENT_DISCHARGED")
+        void dischargeWithNothingToCancelAuditsOnlyPatientDischarged() throws Exception {
+            // Act
+            DischargeResult result = dischargeService.dischargePatient(ADMISSIONS, "P-0001");
+
+            // Assert
+            assertAll(
+                    () -> assertFalse(result.getPatient().isActive()),
+                    () -> assertTrue(result.getCancelledAppointmentIds().isEmpty()),
+                    () -> assertTrue(result.getRemovedWaitlistEntryIds().isEmpty()),
+                    () -> assertTrue(result.getCancelledNeedIds().isEmpty()),
+                    () -> assertEquals(List.of("C5.cancelAppointmentsOfPatient(lmartin,P-0001)",
+                            "C4.cancelPendingNeedsOfPatient(lmartin,P-0001)"), timeline),
+                    () -> assertEquals(List.of(new AuditEntry(ADMISSIONS, PATIENT_DISCHARGED, "PATIENT:P-0001")),
+                            audit.entries()));
+        }
+
+        @Test
+        @DisplayName("TC12D-28: discharge without waitlist entries omits WAITLIST_REMOVED audit")
+        void dischargeWithoutWaitlistEntriesOmitsWaitlistAudit() throws Exception {
+            // Arrange
+            appointments.returnCancellation(
+                    new PatientCancellation("P-0001", List.of(appointment("APT-0001")), List.of()));
+            orders.returnNeeds(List.of(need("NEED-0001")));
+
+            // Act
+            DischargeResult result = dischargeService.dischargePatient(ADMISSIONS, "P-0001");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of("APT-0001"), result.getCancelledAppointmentIds()),
+                    () -> assertTrue(result.getRemovedWaitlistEntryIds().isEmpty()),
+                    () -> assertEquals(List.of("NEED-0001"), result.getCancelledNeedIds()));
+            assertAuditMatchesSet(Set.of(
+                    new AuditEntry(ADMISSIONS, APPOINTMENT_CANCELLED, "APPOINTMENTS:APT-0001"),
+                    new AuditEntry(ADMISSIONS, SCHEDULING_NEED_CANCELLED, "NEEDS:NEED-0001"),
+                    new AuditEntry(ADMISSIONS, PATIENT_DISCHARGED, "PATIENT:P-0001")));
+        }
+
+        @Test
+        @DisplayName("TC12D-29: discharge with only waitlist entries audits WAITLIST_REMOVED and PATIENT_DISCHARGED")
+        void dischargeWithOnlyWaitlistEntriesAuditsWaitlistAndDischarge() throws Exception {
+            // Arrange
+            appointments.returnCancellation(
+                    new PatientCancellation("P-0001", List.of(), List.of(waitlistEntry("WL-0001"))));
+
+            // Act
+            DischargeResult result = dischargeService.dischargePatient(ADMISSIONS, "P-0001");
+
+            // Assert
+            assertAll(
+                    () -> assertTrue(result.getCancelledAppointmentIds().isEmpty()),
+                    () -> assertEquals(List.of("WL-0001"), result.getRemovedWaitlistEntryIds()),
+                    () -> assertTrue(result.getCancelledNeedIds().isEmpty()));
+            assertAuditMatchesSet(Set.of(
+                    new AuditEntry(ADMISSIONS, WAITLIST_REMOVED, "WAITLIST:WL-0001"),
+                    new AuditEntry(ADMISSIONS, PATIENT_DISCHARGED, "PATIENT:P-0001")));
+        }
+
+        @Test
+        @DisplayName("TC12D-30: discharge with only pending needs audits SCHEDULING_NEED_CANCELLED and PATIENT_DISCHARGED")
+        void dischargeWithOnlyPendingNeedsAuditsNeedsAndDischarge() throws Exception {
+            // Arrange
+            orders.returnNeeds(List.of(need("NEED-0001")));
+
+            // Act
+            DischargeResult result = dischargeService.dischargePatient(ADMISSIONS, "P-0001");
+
+            // Assert
+            assertAll(
+                    () -> assertTrue(result.getCancelledAppointmentIds().isEmpty()),
+                    () -> assertTrue(result.getRemovedWaitlistEntryIds().isEmpty()),
+                    () -> assertEquals(List.of("NEED-0001"), result.getCancelledNeedIds()));
+            assertAuditMatchesSet(Set.of(
+                    new AuditEntry(ADMISSIONS, SCHEDULING_NEED_CANCELLED, "NEEDS:NEED-0001"),
+                    new AuditEntry(ADMISSIONS, PATIENT_DISCHARGED, "PATIENT:P-0001")));
+        }
+
+        @Test
+        @DisplayName("TC12D-31: discharge preserves record fields, other patients, portal account and id counter")
+        void dischargePreservesRecordFieldsOtherPatientsPortalAccountAndIdCounter() throws Exception {
+            // Arrange
+            Patient beforeP1 = repository.findById("P-0001");
+            Patient beforeP2 = repository.findById("P-0002");
+            Patient beforeP3 = repository.findById("P-0003");
+            Patient expectedP1 = inactiveCopyOf(beforeP1);
+
+            // Act
+            dischargeService.dischargePatient(ADMISSIONS, "P-0001");
+            Patient readP1 = dischargeService.getPatient(ADMISSIONS, "P-0001");
+            List<Patient> all = dischargeService.searchPatients(ADMISSIONS, "");
+            Patient registered = dischargeService.registerPatient(ADMISSIONS, ana());
+
+            // Assert
+            assertAllFieldsEqual(expectedP1, readP1);
+            assertAllFieldsEqual(beforeP2, repository.findById("P-0002"));
+            assertAllFieldsEqual(beforeP3, repository.findById("P-0003"));
+            assertAll(
+                    () -> assertEquals(List.of("P-0001", "P-0002", "P-0003"), idsOf(all)),
+                    () -> assertEquals("P-0004", registered.getPatientId()));
+        }
+
+        @Test
+        @DisplayName("TC12D-32: C5 ValidationException aborts discharge without calling C4 or restore")
+        void c5ValidationFailureAbortsWithoutCallingC4OrRestore() {
+            // Arrange
+            appointments.failCancelWith(new ValidationException(List.of("C5 failure reason")));
+
+            // Act & Assert
+            assertErrors(List.of(CANCEL_ERROR_PREFIX + "C5 failure reason"),
+                    () -> dischargeService.dischargePatient(ADMISSIONS, "P-0001"));
+            assertAll(
+                    () -> assertTrue(orders.cancelCalls().isEmpty()),
+                    () -> assertTrue(appointments.restoreCalls().isEmpty()),
+                    () -> assertTrue(repository.findById("P-0001").isActive()),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        @Test
+        @DisplayName("TC12D-33: C5 AccessDeniedException is wrapped into ValidationException without calling C4 or restore")
+        void c5AccessDeniedFailureAbortsWithoutCallingC4OrRestore() {
+            // Arrange
+            appointments.failCancelWith(new AccessDeniedException(ADMISSIONS));
+
+            // Act
+            ValidationException exception = assertThrows(ValidationException.class,
+                    () -> dischargeService.dischargePatient(ADMISSIONS, "P-0001"));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(1, exception.getErrors().size()),
+                    () -> assertTrue(exception.getErrors().get(0).startsWith(CANCEL_ERROR_PREFIX)),
+                    () -> assertTrue(exception.getErrors().get(0).contains(ADMISSIONS)),
+                    () -> assertTrue(orders.cancelCalls().isEmpty()),
+                    () -> assertTrue(appointments.restoreCalls().isEmpty()),
+                    () -> assertTrue(repository.findById("P-0001").isActive()),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        @Test
+        @DisplayName("TC12D-34: C4 ValidationException restores C5 cancellation and leaves patient active")
+        void c4ValidationFailureRestoresC5CancellationAndLeavesPatientActive() {
+            // Arrange
+            PatientCancellation cancellation = new PatientCancellation("P-0001", List.of(appointment("APT-0001")),
+                    List.of(waitlistEntry("WL-0001")));
+            appointments.returnCancellation(cancellation);
+            orders.failCancelWith(new ValidationException(List.of("C4 failure reason")));
+
+            // Act & Assert
+            assertErrors(List.of(CANCEL_ERROR_PREFIX + "C4 failure reason"),
+                    () -> dischargeService.dischargePatient(ADMISSIONS, "P-0001"));
+            assertAll(
+                    () -> assertEquals(1, appointments.restoreCalls().size()),
+                    () -> assertEquals(ADMISSIONS, appointments.restoreCalls().get(0).requester()),
+                    () -> assertSame(cancellation, appointments.restoreCalls().get(0).cancellation()),
+                    () -> assertTrue(repository.findById("P-0001").isActive()),
+                    () -> assertTrue(audit.entries().isEmpty()));
+        }
+
+        @Test
+        @DisplayName("TC12D-35: C4 AccessDeniedException restores C5 cancellation and leaves patient active")
+        void c4AccessDeniedFailureRestoresC5CancellationAndLeavesPatientActive() {
+            // Arrange
+            PatientCancellation cancellation = new PatientCancellation("P-0001", List.of(appointment("APT-0001")),
+                    List.of(waitlistEntry("WL-0001")));
+            appointments.returnCancellation(cancellation);
+            orders.failCancelWith(new AccessDeniedException(ADMISSIONS));
+
+            // Act
+            ValidationException exception = assertThrows(ValidationException.class,
+                    () -> dischargeService.dischargePatient(ADMISSIONS, "P-0001"));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(1, exception.getErrors().size()),
+                    () -> assertTrue(exception.getErrors().get(0).startsWith(CANCEL_ERROR_PREFIX)),
+                    () -> assertTrue(exception.getErrors().get(0).contains(ADMISSIONS)),
+                    () -> assertEquals(1, appointments.restoreCalls().size()),
+                    () -> assertEquals(ADMISSIONS, appointments.restoreCalls().get(0).requester()),
+                    () -> assertSame(cancellation, appointments.restoreCalls().get(0).cancellation()),
+                    () -> assertTrue(repository.findById("P-0001").isActive()),
+                    () -> assertTrue(audit.entries().isEmpty()));
         }
     }
 }

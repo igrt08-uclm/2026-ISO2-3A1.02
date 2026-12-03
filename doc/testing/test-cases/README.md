@@ -21,6 +21,7 @@ Each file ends with what is not covered yet and the findings found while designi
 | C3 Patients | UC12 Manage patient demographic data | `UC12-server-test-design.md`, `UC12-client-test-design.md` |
 | | Patch 1.0.1 (#175), reads of the patients for `ORDER_PROCEDURES` and `MANAGE_APPOINTMENTS` | `C3-patch-1.0.1-test-design.md` |
 | | Patch 1.0.2 (#247), reading one patient with a clinical permission | `C3-patch-1.0.2-test-design.md` |
+| | UC12 Manage patient demographic data (discharge) (#282) | `UC12-discharge-server-test-design.md` |
 | C4 Clinical orders | UC06 Order a diagnostic procedure | `UC06-server-test-design.md`, `UC06-client-test-design.md` |
 | | UC07 Order periodic follow-up procedures | `UC07-server-test-design.md`, `UC07-client-test-design.md` |
 | | Patch 1.1.1 (#248), portal permission for patient cancellation | `C4-patch-1.1.1-test-design.md` |
