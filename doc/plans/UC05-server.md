@@ -252,9 +252,9 @@ Tick each step with the hash of its commit. Each step is checked with the build 
 `mvn -B -ntp verify -Djacoco.skip=true -pl <module> -am`, filtered as in `agents/token-efficiency.md`:
 `mvn -B -ntp verify -Djacoco.skip=true -pl <module> -am 2>&1 | grep -E "Tests run:|FAIL|ERROR|WARN|BUILD|coverage checks" | grep -v " -- in "`.
 No tests: they are Adam's (rule 17). Commits use Javier's identity, with no `Co-Authored-By` or tool signatures (rule 13).
-- [ ] 1. **Build (rule 9, granted in Q1):** `common/pom.xml:14` → `1.23.0-SNAPSHOT`; `pom.xml:29` → `1.23.0-SNAPSHOT`;
+- [x] 1. **Build (rule 9, granted in Q1):** `common/pom.xml:14` → `1.23.0-SNAPSHOT`; `pom.xml:29` → `1.23.0-SNAPSHOT`;
       `pom.xml:59` → `1.3.0-SNAPSHOT`; `server/c6-portal/pom.xml:15` → `1.3.0-SNAPSHOT`. Check: `mvn -B -ntp verify
-      -Djacoco.skip=true` (whole reactor). Commit `build(UC05): versions of common and server-c6-portal (#279)`.
+      -Djacoco.skip=true` (whole reactor). Commit `build(UC05): versions of common and server-c6-portal (#279)` (`7724654`).
 - [ ] 2. **common – views:** create `PatientFollowUpNeedView` and `PatientFollowUpView`. Check with `-pl common`.
       Commit `feat(UC05): follow-up views of the patient portal (#279)`.
 - [ ] 3. **common – contract:** create `IPatientFollowUpService`. Check with `-pl common`. Commit
@@ -328,8 +328,8 @@ test is written by the implementation agent (rule 17).
 
 ## Status
 - **In progress:** nothing
-- **Next step:** Javier approves this plan; then step 1 (`common/pom.xml:14`, `pom.xml:29`, `pom.xml:59`,
-  `server/c6-portal/pom.xml:15`).
+- **Next step:** step 2 (`common` – create `PatientFollowUpNeedView` and `PatientFollowUpView` in
+  `common/src/main/java/es/uclm/esi/iso2/common/portal/domain/`).
 - **Open questions:** (a) to Ignacio: versions `common` 1.23.0-SNAPSHOT and `server-c6-portal` 1.3.0-SNAPSHOT, with
   `client-c1-access` unchanged. (b) to Adam: does he want a follow-up seed for `P-0001` (it would be a C4 patch, not
   #279)? (c) Branch `feature/UC05-server` exists only locally; Javier pushes it when he decides (rule 8).
