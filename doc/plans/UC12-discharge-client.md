@@ -228,7 +228,13 @@ It must end with `BUILD SUCCESS`. If it fails twice, stop and report; do not cha
   likely conflict on merge. Versions to be confirmed by Ignacio.
 
 ## State for Adam
-(Filled in step 5.)
+- **Branch & status:** `feature/UC12-discharge-client` (local, not pushed; branched from `feature/UC12-discharge-server`, `36ed928`). Production implementation of `IU_ManagePatients` (`Status` column, `Discharge` button, `onDischarge`) and `doc/plans/C3-context.md` (#281 line) are complete; no files under `src/test`, `client/c1-access`, `agents/`, or `doc/design/` were touched (rules 17 and 23).
+- **Implementation commits:**
+  - `d58a171` — `build(UC12): version of the patients client for the discharge (#281)`
+  - `2b47139` — `feat(UC12): show whether each patient is active (#281)`
+  - `266228b` — `feat(UC12): discharge the selected patient (#281)`
+  - `5936e3b` — `docs(UC12): state of the discharge client in the C3 context (#281)`
+- **Last build result:** `mvn -B -ntp verify -Dmaven.test.skip=true -Djacoco.skip=true -pl client/c3-patients -am` → **BUILD SUCCESS** (`radiodiagnostics` 0.7.0, `common` 1.21.0-SNAPSHOT, `client-c3-patients` 1.1.0-SNAPSHOT). Test compilation is skipped until the five `FakePatientService` test doubles implement `dischargePatient`.
 
 **Modules and classes**
 - `client/c3-patients` (`client-c3-patients` 1.1.0-SNAPSHOT), package `es.uclm.esi.iso2.client.patients.presentation`,
@@ -287,7 +293,7 @@ Expected texts come only from `C3-design.md:151-159` and the server texts of `do
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** step 5, hand over to Adam (update *State for Adam* and *Status* in `doc/plans/UC12-discharge-client.md`, no push).
+- **Next step:** Ready for Adam — update the five `FakePatientService` test doubles to implement `dischargePatient`, update TC12C-01 for the 4-column table, write the `IU_ManagePatients` discharge tests, then run full `mvn -B -ntp verify` and `mvn -B -Pmaintenance clean verify` (branch not pushed).
 - **Open questions:** (1) Ignacio: `client-c3-patients` `1.1.0-SNAPSHOT` and `client-c1-access` unchanged (1.2.14);
   (2) Design (Denis and Marcos): Q5 of the server plan (`PATIENT_ACCESS_DENIED` vs `ACCESS_DENIED`), no effect on the
   client.
