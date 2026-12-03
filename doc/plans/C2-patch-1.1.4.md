@@ -426,11 +426,17 @@ flowchart LR
   and it says that `agents/components.md` is updated later (rule 23).
 
 ## State for Adam
-(To be filled in at step 5.) Expected: steps 1 to 4 checked without compiling the tests. The interfaces of
-`ISystemParameterService` and `TestType` did not change, so no existing test double needs a stub; the constructors of
-6 arguments (`TestTypePanel`) and 4 arguments (`IU_ConfigureParameters`) still exist. For the new tests, the test
-double of roles needs a user with the role `PATIENT` and `USE_PATIENT_PORTAL`, and a client test double that implements
-both `ISystemParameterService` and `IClinicalGuidelineAdminService` (or the 5-argument constructor).
+- **Date:** 03/12/2026 (branch `feature/C2-patch-1.1.4`).
+- **Commits:** step 0 plan (`b424ad5`), step 1 `common` contracts (`4f2b559`), step 2 `server-c2-configuration`
+  service and seed (`8e11fbc`), step 3 `client-c2-configuration` UI (`a487225`), step 4 versions (`455dde4`).
+- **Verification:** steps 1 to 4 are implemented and existing tests pass (`mvn -B -ntp verify -Djacoco.skip=true -pl
+  common,server/c2-configuration,client/c2-configuration -am`: `common` 92, `server-c2-configuration` 208,
+  `client-c2-configuration` 124; `BUILD SUCCESS`).
+- **Notes for the tests:** the interfaces of `ISystemParameterService` and `TestType` did not change, so no existing
+  test double needs a stub; the constructors of 6 arguments (`TestTypePanel`) and 4 arguments
+  (`IU_ConfigureParameters`) still exist. For the new tests, the test double of roles needs a user with the role
+  `PATIENT` and `USE_PATIENT_PORTAL`, and a client test double that implements both `ISystemParameterService` and
+  `IClinicalGuidelineAdminService` (or the 5-argument constructor).
 
 ## Cases to cover
 Adam designs the table (rule 17); the cases that the decisions of this plan define:
@@ -455,8 +461,10 @@ Adam designs the table (rule 17); the cases that the decisions of this plan defi
   loading or saving disables the screen; `Alt+G` moves the focus to the text area.
 
 ## Status
-- **In progress:** nothing.
-- **Next step:** step 5 (hand over to Adam: fill in *State for Adam* and **Status**).
+- **In progress:** step 5 (hand over to Adam).
+- **Next step:** Adam writes the unit tests for `common`, `server-c2-configuration` and `client-c2-configuration`
+  (see *Cases to cover*), then run `mvn -B -ntp verify` and `mvn -B -Pmaintenance clean verify` before the pull
+  request.
 - **Open questions:** none for the code. For the pull request: Marcos updates the C2 diagrams and approves the patch;
   Marcos and Adam review the seed texts of Q7; the Coordinator confirms `common` `1.22.0-SNAPSHOT`.
 - **Last update:** 03/12/2026, Javier.
