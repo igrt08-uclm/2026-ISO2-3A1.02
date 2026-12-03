@@ -8,7 +8,7 @@
 |---|---|
 | **Component** | C3 Patients · module `c3-patients` (server and client) · UC12 register/modify → 1.0.x, UC12 discharge → 1.1.0 ([agents/components.md](../../agents/components.md)) |
 | **Iteration** | It3 (register, modify) · It8 · Milestone 5 (discharge) · component issue #47 |
-| **Last update** | 30/11/2026, Denis Ionescu, `feature/c3-design-it8` (design of the discharge) |
+| **Last update** | 02/12/2026, Javier Villanueva Crespo, `feature/UC12-discharge-server` (#282 implementation done; tests pending) |
 
 ## Decisions that apply
 - D-022 – Nothing is deleted: a patient is deactivated (`active = false`).
@@ -34,12 +34,12 @@
 ## Sub-issues
 | Issue | Branch | Status |
 |---|---|---|
-| #281 UC12 – Client (C3 v1.1.0) | — | open |
-| #282 UC12 – Server (C3 v1.1.0) | — | open |
+| #281 UC12 – Client (C3 v1.1.0) | `feature/UC12-discharge-client` | implementation and tests done; ready for manual check and PR |
+| #282 UC12 – Server (C3 v1.1.0) | `feature/UC12-discharge-server` | implementation done; tests pending (Adam) |
 | #280 UC12 discharge – design | `feature/c3-design-it8` | in progress |
 
 ## Links
-- #280, #301, #302 · analysis: [AN-C2-C3-DECISIONS.md](../AN-C2-C3-DECISIONS.md), `doc/analysis/UC12-manage-patients-sequence.puml` · plan: [C3-design.md](C3-design.md)
+- #280, #301, #302 · analysis: [AN-C2-C3-DECISIONS.md](../AN-C2-C3-DECISIONS.md), `doc/analysis/UC12-manage-patients-sequence.puml` · plan: [C3-design.md](C3-design.md) · plan [UC12-discharge-server.md](UC12-discharge-server.md)
 
 ## Discrepancies between sources
 - D79: a portal reschedule request whose appointment the discharge cancels does not change (Requirements, 01/12/2026; C3-design Q6).
