@@ -63,7 +63,7 @@ Status: *open* · *PR #n open* · *merged in #n* · *deferred (Itn)*.
 | #275 UC03 – Client (C6 v1.2.0) | — | open in It8; design under #274 |
 | #276 UC03 – Server (C6 v1.2.0) | — | open in It8; design under #274 |
 | #278 UC05 – Client (C6 v1.3.0) | — | open in It8; design under #277 |
-| #279 UC05 – Server (C6 v1.3.0) | — | open in It8; design under #277 |
+| #279 UC05 – Server (C6 v1.3.0) | `feature/UC05-server` | implemented and tested; ready for PR |
 
 v0.6.0 was tagged on 30/11/2026 from `b7ef516` ([PR #303](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/303));
 it publishes C6 1.1.0. C7 is in progress in the same branch (UC10 and the UC09 server).

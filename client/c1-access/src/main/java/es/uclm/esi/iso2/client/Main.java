@@ -37,10 +37,14 @@ import es.uclm.esi.iso2.server.appointments.service.DailyScheduleService;
 import es.uclm.esi.iso2.server.appointments.service.WaitlistService;
 import es.uclm.esi.iso2.server.configuration.service.IntegrationManagementService;
 import es.uclm.esi.iso2.server.configuration.service.SystemParameterService;
+import es.uclm.esi.iso2.server.orders.persistence.InMemoryClinicalOrderRepository;
+import es.uclm.esi.iso2.server.orders.persistence.InMemorySchedulingNeedRepository;
 import es.uclm.esi.iso2.server.orders.service.ClinicalOrderService;
+import es.uclm.esi.iso2.server.orders.service.PatientFollowUpReadService;
 import es.uclm.esi.iso2.server.patients.service.PatientService;
 import es.uclm.esi.iso2.server.portal.service.PatientAppointmentService;
 import es.uclm.esi.iso2.server.portal.service.PatientFeedbackService;
+import es.uclm.esi.iso2.server.portal.service.PatientFollowUpService;
 import es.uclm.esi.iso2.server.reports.persistence.InMemoryProcedureExecutionRepository;
 import es.uclm.esi.iso2.server.reports.service.DiagnosticReportService;
 import es.uclm.esi.iso2.server.reports.service.ProcedureExecutionService;
@@ -83,9 +87,12 @@ public final class Main {
                     throw e.getCause();
                 }
             });
-    private final ClinicalOrderService clinicalOrderService =
-            new ClinicalOrderService(roleManagementService, auditService, systemParameterService,
-                    patientServiceDelegate);
+    /** Shared by UC06 and UC07, which create the orders, and UC05, which reads the follow-ups of a patient (#279). */
+    private final InMemoryClinicalOrderRepository orderRepository = new InMemoryClinicalOrderRepository();
+    private final InMemorySchedulingNeedRepository schedulingNeedRepository = new InMemorySchedulingNeedRepository();
+    private final ClinicalOrderService clinicalOrderService = new ClinicalOrderService(orderRepository,
+            schedulingNeedRepository, roleManagementService, auditService, systemParameterService,
+            patientServiceDelegate, Clock.systemDefaultZone());
     private final InMemoryAppointmentRepository appointmentRepository = new InMemoryAppointmentRepository();
     /** Shared by UC13, which cancels the entries of a discharged patient (UC12), and UC15, which manages them. */
     private final InMemoryWaitlistRepository waitlistRepository = new InMemoryWaitlistRepository();
@@ -103,6 +110,12 @@ public final class Main {
             appointmentService, systemParameterService, roleManagementService, auditService);
     private final PatientFeedbackService patientFeedbackService = new PatientFeedbackService(
             appointmentService, systemParameterService, roleManagementService, auditService);
+    private final PatientFollowUpReadService patientFollowUpReadService = new PatientFollowUpReadService(
+            orderRepository, schedulingNeedRepository, roleManagementService, auditService, Clock.systemDefaultZone());
+    /** Opened by the follow-ups screen of the patient portal (UC05, client #278). */
+    private final PatientFollowUpService patientFollowUpService = new PatientFollowUpService(
+            patientFollowUpReadService, systemParameterService, systemParameterService, roleManagementService,
+            auditService);
     /** Shared by UC10, which records the executions, and UC09, which writes their reports. */
     private final InMemoryProcedureExecutionRepository executionRepository = new InMemoryProcedureExecutionRepository();
     private final ProcedureExecutionService procedureExecutionService = new ProcedureExecutionService(
