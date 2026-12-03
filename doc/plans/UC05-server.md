@@ -257,8 +257,8 @@ No tests: they are Adam's (rule 17). Commits use Javier's identity, with no `Co-
       -Djacoco.skip=true` (whole reactor). Commit `build(UC05): versions of common and server-c6-portal (#279)` (`7724654`).
 - [x] 2. **common – views:** create `PatientFollowUpNeedView` and `PatientFollowUpView`. Check with `-pl common`.
       Commit `feat(UC05): follow-up views of the patient portal (#279)` (`695dc36`).
-- [ ] 3. **common – contract:** create `IPatientFollowUpService`. Check with `-pl common`. Commit
-      `feat(UC05): contract of the follow-ups of the patient portal (#279)`.
+- [x] 3. **common – contract:** create `IPatientFollowUpService`. Check with `-pl common`. Commit
+      `feat(UC05): contract of the follow-ups of the patient portal (#279)` (`e0f31a7`).
 - [ ] 4. **server – service:** create `PatientFollowUpService` as specified. Check with `-pl server/c6-portal -am`.
       Commit `feat(UC05): read the follow-ups and clinical guidelines of the patient (#279)`.
 - [ ] 5. **Main wiring (rule 9, granted in Q12):** change `Main.java` as specified. Check with
@@ -328,8 +328,8 @@ test is written by the implementation agent (rule 17).
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 3 (`common` – create `IPatientFollowUpService` in
-  `common/src/main/java/es/uclm/esi/iso2/common/portal/contracts/`).
+- **Next step:** step 4 (`server/c6-portal` – create `PatientFollowUpService` in
+  `server/c6-portal/src/main/java/es/uclm/esi/iso2/server/portal/service/`).
 - **Open questions:** (a) to Ignacio: versions `common` 1.23.0-SNAPSHOT and `server-c6-portal` 1.3.0-SNAPSHOT, with
   `client-c1-access` unchanged. (b) to Adam: does he want a follow-up seed for `P-0001` (it would be a C4 patch, not
   #279)? (c) Branch `feature/UC05-server` exists only locally; Javier pushes it when he decides (rule 8).
