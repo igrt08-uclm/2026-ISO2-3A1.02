@@ -127,7 +127,7 @@ flowchart LR
 - If a check fails twice, or a step needs something that is not written here, stop and write it in **Open questions**.
 
 ## Steps
-- [ ] **0. Commit this plan** once Javier approves it.
+- [x] **0. Commit this plan** once Javier approves it. (`b424ad5`)
   `git add doc/plans/C2-patch-1.1.4.md && git commit -m "docs(C2): plan of the patch 1.1.4 (#300)"`.
 
 - [ ] **1. `common`: the two contracts** (Q1, Q2, Q4, Q5). Module `common`. Commit
@@ -397,7 +397,7 @@ flowchart LR
        {@code null} leaves the field disabled`.
   Check with `<module>` = `client/c2-configuration`.
 
-- [ ] **4. Versions** (rule 9). **Ask Javier for a yes before changing the poms.** Commit
+- [ ] **4. Versions** (rule 9). Javier approved the pom changes on 03/12/2026 with the plan. Commit
   `build(C2): versions of the patch 1.1.4 (#300)`.
   - `common/pom.xml:14` and `pom.xml:29`: `1.20.0-SNAPSHOT` → `1.22.0-SNAPSHOT`.
   - `server/c2-configuration/pom.xml:15` and `pom.xml:39`: `1.1.3` → `1.1.4-SNAPSHOT`.
