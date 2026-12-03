@@ -397,7 +397,7 @@ flowchart LR
        {@code null} leaves the field disabled`.
   Check with `<module>` = `client/c2-configuration`.
 
-- [ ] **4. Versions** (rule 9). Javier approved the pom changes on 03/12/2026 with the plan. Commit
+- [x] **4. Versions** (rule 9). (`455dde4`) Javier approved the pom changes on 03/12/2026 with the plan. Commit
   `build(C2): versions of the patch 1.1.4 (#300)`.
   - `common/pom.xml:14` and `pom.xml:29`: `1.20.0-SNAPSHOT` → `1.22.0-SNAPSHOT`.
   - `server/c2-configuration/pom.xml:15` and `pom.xml:39`: `1.1.3` → `1.1.4-SNAPSHOT`.
@@ -456,7 +456,7 @@ Adam designs the table (rule 17); the cases that the decisions of this plan defi
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** step 4 (versions in `pom.xml`, `common/pom.xml`, `server/c2-configuration/pom.xml` and `client/c2-configuration/pom.xml`).
+- **Next step:** step 5 (hand over to Adam: fill in *State for Adam* and **Status**).
 - **Open questions:** none for the code. For the pull request: Marcos updates the C2 diagrams and approves the patch;
   Marcos and Adam review the seed texts of Q7; the Coordinator confirms `common` `1.22.0-SNAPSHOT`.
 - **Last update:** 03/12/2026, Javier.
