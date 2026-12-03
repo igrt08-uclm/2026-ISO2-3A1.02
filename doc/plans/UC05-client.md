@@ -166,7 +166,7 @@ No tests: they are Adam's (rule 17). Commits use Javier's identity, with no `Co-
       `target/spotbugsXml.xml` of `client/c6-portal` and `client/c1-access`; write any new finding in *Risks* (the
       `UnusedPrivateField` on `Main.patientFollowUpService` should be gone). Commit
       `docs(UC05): state of the client sub-issue in the C6 context (#278)`.
-- [ ] 5. **Hand over to Adam:** fill *State for Adam* with the hashes and update *Status*; no push (rule 8). Commit
+- [x] 5. **Hand over to Adam:** fill *State for Adam* with the hashes and update *Status*; no push (rule 8). Commit
       `docs(UC05): state for the client tests (#278)`.
 
 If a step does not go as planned, stop and re-plan with Javier (cycle step 6).
@@ -190,7 +190,22 @@ If a step does not go as planned, stop and re-plan with Javier (cycle step 6).
   `IU_PatientFollowUps` or `client-c1-access`.
 
 ## State for Adam
-To be filled in step 5.
+**Done (steps 1-5, no tests, nothing pushed):** the client of UC05 is implemented on `feature/UC05-client`. Commits:
+`3a04bc3` (versions in the poms), `b96a2ab` (screen), `be3000d` (navigation), `897e781` (C6 context), `db40827` (fix:
+long guidelines open at the beginning). `develop` is merged into the branch (`80c8c9c`).
+
+**Modules and classes**
+- `client/c6-portal` (`client-c6-portal` 1.3.0-SNAPSHOT): `IU_PatientFollowUps extends JPanel`. Constructor
+  `(IPatientFollowUpService, String requester, Runnable onBack)`, which calls `loadData()` itself; public methods
+  `loadData()` and `onSelectFollowUp(String orderId)`.
+- Accessors: `getFollowUpsTable()` (*Test type*, *Recurrence interval (months)*), `getNeedsTable()` (*Due date*,
+  *Status*), `getGuidelinesText()`, `getStatusMessage()` (errors start with "⚠ "). The "No open scheduling needs."
+  label, the guidelines text area and *Back* have no accessor: reach them through the component tree.
+- `client/c1-access` (`client-c1-access` 1.2.15-SNAPSHOT): 18-argument `IU_Welcome` constructor with
+  `Runnable onPatientFollowUps` last; `Main.showPatientFollowUps` opens the screen.
+
+**Build:** the full `mvn verify` fails only on the coverage of `client-c6-portal` (lines 0.70 of 0.80, branches 0.56 of
+0.70) until the tests exist; the modules after it in the reactor were not reached.
 
 ## Cases to cover
 Expected results come only from #277, `C6-design.md:332-341`, `C6-client-design.puml:125-129` and Q1–Q14. No test is
@@ -205,6 +220,8 @@ written by the implementation agent (rule 17). Use a fake `IPatientFollowUpServi
 - **Guidelines:** text shown; empty optional and blank text → "No clinical guidelines are available for this test
   type."; `ValidationException` → "Test type unavailable." with needs kept; `RuntimeException` → "The clinical
   guidelines could not be loaded." with needs kept; `AccessDeniedException` → denial message, everything cleared.
+- **Long guidelines:** a text longer than the visible area is shown from its beginning (caret position 0 of the
+  text area), also after selecting another row.
 - **Welcome:** *My follow-ups* (Alt+U) shown with `USE_PATIENT_PORTAL` and non-null action; hidden without the
   permission or with `null`; the 17-argument constructor shows no such button; the action runs on click.
 
@@ -217,7 +234,7 @@ written by the implementation agent (rule 17). Use a fake `IPatientFollowUpServi
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 5, fill *State for Adam* in `doc/plans/UC05-client.md` and update *Status*.
+- **Next step:** Adam writes the tests of *Cases to cover*; then run the full `mvn -B verify` and *Verification*.
 - **Open questions:** (a) to Ignacio: versions `client-c6-portal` 1.3.0-SNAPSHOT and `client-c1-access`
   1.2.15-SNAPSHOT. (b) `feature/UC05-client` exists only locally; Javier pushes it when he decides (rule 8).
 - **Last update:** 03/12/2026, Javier
