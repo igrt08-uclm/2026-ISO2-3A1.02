@@ -100,9 +100,9 @@ flowchart LR
 - **Check of a step** (`<module>` given in each step):
   `mvn -B -ntp verify -Dmaven.test.skip=true -Djacoco.skip=true -pl <module> -am 2>&1 | grep -E "ERROR|BUILD|SKIPPED"`.
 
-- [ ] **0. Plan.** Commit this plan once approved: `docs(C2): plan of the patch 1.1.5 (#338)`.
+- [x] **0. Plan.** (`48af0fb`) Commit this plan once approved: `docs(C2): plan of the patch 1.1.5 (#338)`.
 
-- [ ] **1. Contract in `common`.** Commit `feat(C2): internal imaging reader contract for UC03 (#338)`.
+- [x] **1. Contract in `common`.** (`8f352c3`) Commit `feat(C2): internal imaging reader contract for UC03 (#338)`.
   Create `IValidatedReportImagingReader` in `es.uclm.esi.iso2.common.configuration.contracts`, imports
   `ImagingStudy` (`common.configuration.domain`), `ValidationException` (`common.shared`) and `java.util.Optional`.
   - Interface Javadoc: `Reads the imaging study of a procedure whose report is already validated, for the patient
@@ -200,9 +200,9 @@ Adam designs the table (rule 17); the cases that the decisions of this plan defi
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** Javier approves the plan; then step 0 (commit this plan) and step 1
-  (`IValidatedReportImagingReader` in `common/.../configuration/contracts`).
+- **Next step:** step 2, `readStudyForValidatedReport` in
+  `server/c2-configuration/.../service/IntegrationManagementService.java`.
 - **Open questions:** Marcos (Design, owner of C2) confirms Q1 and Q3–Q7, approves the contract (D-036) and updates
   the C2 diagrams; the Coordinator confirms `common` `1.24.0-SNAPSHOT`, `server-c2-configuration` `1.1.5-SNAPSHOT` and
   the merge order with #337.
-- **Last update:** 04/12/2026, Javier (plan written, approval pending).
+- **Last update:** 04/12/2026, Javier (step 1 done).
