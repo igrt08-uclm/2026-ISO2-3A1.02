@@ -55,6 +55,8 @@ public class IU_ManagePatients extends JPanel {
     private static final String ERROR_ICON = "⚠ ";
     private static final Color SUCCESS_COLOR = new Color(0x1B5E20);
     private static final String SUCCESS_ICON = "✔ ";
+    private static final String ACTIVE = "Active";
+    private static final String INACTIVE = "Inactive";
     private static final Border ERROR_BORDER = BorderFactory.createLineBorder(ERROR_COLOR, 2);
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s.]+(\\.[^@\\s.]+)+$");
     private static final LocalDate EARLIEST_BIRTH = LocalDate.of(1900, 1, 1);
@@ -67,7 +69,7 @@ public class IU_ManagePatients extends JPanel {
     private final transient Predicate<String> confirm;
 
     private final DefaultTableModel tableModel =
-            new DefaultTableModel(new String[] {"Identifier", "Full name", "Date of birth"}, 0) {
+            new DefaultTableModel(new String[] {"Identifier", "Full name", "Date of birth", "Status"}, 0) {
                 @Override
                 public boolean isCellEditable(int row, int column) {
                     return false;
@@ -177,7 +179,7 @@ public class IU_ManagePatients extends JPanel {
         lblFound.setText(found.size() == 1 ? "1 patient found." : found.size() + " patients found.");
     }
 
-    /** Shows the patients in the table, in the order they come, with none selected. */
+    /** Shows the patients in the table, in the order they come, with whether each one is active, and none selected. */
     public void displayPatients(List<Patient> found) {
         loading = true;
         try {
@@ -185,7 +187,7 @@ public class IU_ManagePatients extends JPanel {
             tableModel.setRowCount(0);
             for (Patient patient : patients) {
                 tableModel.addRow(new Object[] {patient.getIdentifier(), patient.getFullName(),
-                        patient.getDateOfBirth().format(DATE_FORMAT)});
+                        patient.getDateOfBirth().format(DATE_FORMAT), patient.isActive() ? ACTIVE : INACTIVE});
             }
             table.clearSelection();
         } finally {
