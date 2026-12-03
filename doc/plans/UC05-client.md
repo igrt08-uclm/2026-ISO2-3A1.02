@@ -182,6 +182,12 @@ If a step does not go as planned, stop and re-plan with Javier (cycle step 6).
   with UC07.
 - Coverage of `client-c6-portal` and `client-c1-access` (D-033) drops until Adam's tests exist; full `mvn -B verify`
   is expected to fail on it.
+- Maintenance report of step 4 (`mvn -B -Pmaintenance clean verify -Djacoco.skip=true`, green, 03/12/2026), modules
+  `client-c6-portal` and `client-c1-access`: PMD no violations (the `UnusedPrivateField` on
+  `Main.patientFollowUpService` is gone); SpotBugs two `EI_EXPOSE_REP` in `IU_PatientFollowUps`
+  (`getFollowUpsTable()` line 249, `getNeedsTable()` line 258, the test accessors of Q13), none in `client-c1-access`;
+  CPD one block of 54 lines between `IU_PatientAppointments:264-317` and `IU_PatientFeedback:278-331`, none involving
+  `IU_PatientFollowUps` or `client-c1-access`.
 
 ## State for Adam
 To be filled in step 5.
@@ -210,7 +216,7 @@ written by the implementation agent (rule 17). Use a fake `IPatientFollowUpServi
 - [ ] Manual check in the application with a patient user (button, empty list, denial).
 
 ## Status
-- **In progress:** nothing
+- **In progress:** step 4
 - **Next step:** step 4, update the #278 line of `doc/plans/C6-context.md` and run the maintenance report.
 - **Open questions:** (a) to Ignacio: versions `client-c6-portal` 1.3.0-SNAPSHOT and `client-c1-access`
   1.2.15-SNAPSHOT. (b) `feature/UC05-client` exists only locally; Javier pushes it when he decides (rule 8).
