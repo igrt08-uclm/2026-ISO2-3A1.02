@@ -101,9 +101,9 @@ Use `X.X days` for average waiting time, `N days` for minimum and maximum, `XX.X
 
 | Step | Deliverable | Commit |
 |---|---|---|
-| 1 | Record specification, pending Requirements decisions and patch contracts in this plan and [C9 context](C9-context.md). | Pending |
-| 2 | Define reusable common blocks, [server design](../design/C9-server-design.puml) with inline patch contracts, and [client design](../design/C9-client-design.puml) with both boundaries. | Pending |
-| 3 | Render the [server PNG](../design/C9-server-design.png) and [client PNG](../design/C9-client-design.png), verify includes, check whitespace and run Maven. | Pending |
+| 1 | Record specification, pending Requirements decisions and patch contracts in this plan and [C9 context](C9-context.md). | `6a22f74` |
+| 2 | Define reusable common blocks, [server design](../design/C9-server-design.puml) with inline patch contracts, and [client design](../design/C9-client-design.puml) with both boundaries. | `6a22f74` |
+| 3 | Render the [server PNG](../design/C9-server-design.png) and [client PNG](../design/C9-client-design.png), verify includes, check whitespace and run Maven. | `6a22f74` |
 
 ## Verification
 
@@ -113,4 +113,4 @@ Use `X.X days` for average waiting time, `N days` for minimum and maximum, `XX.X
 
 ## Status
 
-Local Design draft. The next step is to review the interpretations in **Questions and answers** with David and reconcile the UC08 contract reference before the #350 implementation. Commit pending parent review.
+Local Design ready on `feature/c9-design-it10` (`6a22f74`). Next step: get David's confirmation on AN-C9 D97–D99 & D102, then push and open the PR (`Refs #287, #288, #291`), post the #347/#349/#350 patch contracts for owner review, and hand off UC21 to Denis.
