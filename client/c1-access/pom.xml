@@ -77,4 +77,25 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+
+  <build>
+    <plugins>
+      <!-- Main only creates the services and the window: it cannot run without a screen, so it is left out of the
+           coverage minimum of this module (the screens it opens have their own tests) -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>check</id>
+            <configuration>
+              <excludes>
+                <exclude>es/uclm/esi/iso2/client/Main.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>
