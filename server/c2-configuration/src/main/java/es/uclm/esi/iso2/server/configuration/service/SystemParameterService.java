@@ -6,6 +6,7 @@ import es.uclm.esi.iso2.common.access.contracts.IRoleManagementService;
 import es.uclm.esi.iso2.common.configuration.contracts.IClinicalGuidelineAdminService;
 import es.uclm.esi.iso2.common.configuration.contracts.IClinicalGuidelineReadService;
 import es.uclm.esi.iso2.common.configuration.contracts.ISystemParameterService;
+import es.uclm.esi.iso2.common.configuration.contracts.ITestTypeReader;
 import es.uclm.esi.iso2.common.configuration.domain.AppointmentPolicy;
 import es.uclm.esi.iso2.common.configuration.domain.Priority;
 import es.uclm.esi.iso2.common.configuration.domain.Protocol;
@@ -35,7 +36,7 @@ import java.util.function.Predicate;
  * with {@code CONFIGURE_SYSTEM} (UC17), and an active patient with {@code USE_PATIENT_PORTAL} reads it (UC05).
  */
 public class SystemParameterService implements ISystemParameterService, IClinicalGuidelineReadService,
-        IClinicalGuidelineAdminService {
+        IClinicalGuidelineAdminService, ITestTypeReader {
     private static final String CONFIGURE_SYSTEM = "CONFIGURE_SYSTEM";
     private static final String ORDER_PROCEDURES = "ORDER_PROCEDURES";
     private static final String MANAGE_APPOINTMENTS = "MANAGE_APPOINTMENTS";
@@ -154,6 +155,11 @@ public class SystemParameterService implements ISystemParameterService, IClinica
     public TestType getTestType(String requester, String testTypeId) throws AccessDeniedException, ValidationException {
         checkTestTypeReadPermission(requester);
         return existing(testTypes, testTypeId, "test type");
+    }
+
+    @Override
+    public TestType getTestTypeForNotifications(String testTypeId) {
+        return blank(testTypeId) ? null : testTypes.findById(testTypeId);
     }
 
     @Override
