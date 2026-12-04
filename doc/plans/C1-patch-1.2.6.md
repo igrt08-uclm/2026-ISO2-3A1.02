@@ -121,5 +121,5 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
   - `null` dates and `toDate` before `fromDate`: `ValidationException`; the permission is checked first, so a denied
     requester with bad dates gets `AccessDeniedException`.
   - The summary has no username or target; its list of roles cannot be changed.
-  - Order: the newest first, as the Javadoc says. The code does not sort; \`InMemoryAuditLogRepository.find\` already
-    does (\`NEWEST_FIRST\`).
+  - Order: the newest first, as the Javadoc says. The code does not sort; `InMemoryAuditLogRepository.find` already
+    does (`NEWEST_FIRST`).
