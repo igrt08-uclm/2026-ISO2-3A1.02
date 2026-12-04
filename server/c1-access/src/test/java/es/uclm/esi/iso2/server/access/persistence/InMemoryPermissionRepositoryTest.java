@@ -28,13 +28,13 @@ class InMemoryPermissionRepositoryTest {
     // VIEW_AUDIT_LOG was removed on 06/11/2026, so that UC18 does not change UC19.
     @Test
     @DisplayName("findAll returns the ten permissions of C1, in their order")
-    void findAllReturnsTheTenPermissionsInOrder() {
+    void findAllReturnsTheThirteenPermissionsInOrder() {
         // Act
         List<Permission> permissions = repository.findAll();
 
         // Assert
         assertAll(
-                () -> assertEquals(10, permissions.size()),
+                () -> assertEquals(13, permissions.size()),
                 () -> assertEquals("MANAGE_ROLES", permissions.get(0).getCode()),
                 () -> assertEquals("CONFIGURE_SYSTEM", permissions.get(1).getCode()),
                 () -> assertEquals("CONFIGURE_INTEGRATIONS", permissions.get(2).getCode()),
@@ -44,7 +44,10 @@ class InMemoryPermissionRepositoryTest {
                 () -> assertEquals("MANAGE_APPOINTMENTS", permissions.get(6).getCode()),
                 () -> assertEquals("USE_PATIENT_PORTAL", permissions.get(7).getCode()),
                 () -> assertEquals("RECORD_EXECUTIONS", permissions.get(8).getCode()),
-                () -> assertEquals("WRITE_REPORTS", permissions.get(9).getCode()));
+                () -> assertEquals("WRITE_REPORTS", permissions.get(9).getCode()),
+                () -> assertEquals("CONSULT_OWN_METRICS", permissions.get(10).getCode()),
+                () -> assertEquals("GENERATE_REPORTS", permissions.get(11).getCode()),
+                () -> assertEquals("GENERATE_STATISTICS", permissions.get(12).getCode()));
     }
 
     @Test
@@ -66,7 +69,7 @@ class InMemoryPermissionRepositoryTest {
         // Assert
         Permission consultAudit = permissions.get(4);
         assertAll(
-                () -> assertEquals(10, permissions.size()),
+                () -> assertEquals(13, permissions.size()),
                 () -> assertEquals("CONSULT_AUDIT", consultAudit.getCode()),
                 () -> assertEquals("Consult the audit log of the system activity", consultAudit.getDescription()));
     }

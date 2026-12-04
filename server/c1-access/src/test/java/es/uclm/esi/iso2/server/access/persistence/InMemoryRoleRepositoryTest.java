@@ -39,9 +39,9 @@ class InMemoryRoleRepositoryTest {
 
     @ParameterizedTest(name = "{0} has the permissions [{1}]")
     @CsvSource({
-        "SYSTEM_ADMINISTRATOR, MANAGE_ROLES;CONFIGURE_SYSTEM;CONFIGURE_INTEGRATIONS;CONSULT_AUDIT",
-        "PHYSICIAN,            ORDER_PROCEDURES;RECORD_EXECUTIONS;WRITE_REPORTS",
-        "ADMISSIONS_STAFF,     MANAGE_PATIENTS;MANAGE_APPOINTMENTS",
+        "SYSTEM_ADMINISTRATOR, MANAGE_ROLES;CONFIGURE_SYSTEM;CONFIGURE_INTEGRATIONS;CONSULT_AUDIT;GENERATE_STATISTICS",
+        "PHYSICIAN,            ORDER_PROCEDURES;RECORD_EXECUTIONS;WRITE_REPORTS;CONSULT_OWN_METRICS",
+        "ADMISSIONS_STAFF,     MANAGE_PATIENTS;MANAGE_APPOINTMENTS;GENERATE_REPORTS",
         "PATIENT,              USE_PATIENT_PORTAL"
     })
     @DisplayName("TC18S-03: each role has its permissions")
@@ -56,7 +56,7 @@ class InMemoryRoleRepositoryTest {
     }
 
     @Test
-    @DisplayName("TC19S-10: only the System administrator has CONSULT_AUDIT, as its last permission")
+    @DisplayName("TC19S-10: only the System administrator has CONSULT_AUDIT, just before GENERATE_STATISTICS")
     void tc19s10OnlyTheAdministratorHasConsultAuditAsItsLastPermission() {
         // Act
         List<String> rolesWithConsultAudit = repository.findAll().stream()
@@ -67,7 +67,8 @@ class InMemoryRoleRepositoryTest {
         List<Permission> administrator = repository.findById("SYSTEM_ADMINISTRATOR").getPermissions();
         assertAll(
                 () -> assertEquals(List.of("SYSTEM_ADMINISTRATOR"), rolesWithConsultAudit),
-                () -> assertEquals("CONSULT_AUDIT", administrator.get(administrator.size() - 1).getCode()));
+                () -> assertEquals("GENERATE_STATISTICS", administrator.get(administrator.size() - 1).getCode()),
+                () -> assertEquals("CONSULT_AUDIT", administrator.get(administrator.size() - 2).getCode()));
     }
 
     @Test
