@@ -21,7 +21,9 @@ public interface IAppointmentReadService {
      *
      * @param requester the username of who asks; it needs {@code ORDER_PROCEDURES} or {@code MANAGE_APPOINTMENTS}
      * @param needId the id of the scheduling need
-     * @return the appointment, or empty if the need has none that is not cancelled
+     * @return the appointment, or empty if the need has none that is not cancelled; a requester with only
+     *     {@code ORDER_PROCEDURES} gets only appointments of their own orders (the physician of the appointment is
+     *     the requester), so a foreign need gives empty
      * @throws AccessDeniedException if the requester has neither permission
      * @throws ValidationException if the need id is missing
      */
@@ -33,7 +35,8 @@ public interface IAppointmentReadService {
      *
      * @param requester the username of who asks; it needs {@code CONSULT_OWN_METRICS}
      * @param needIds the ids of the scheduling needs; an id with no appointment gives nothing
-     * @return the appointments that are not cancelled, by start and then by id
+     * @return the appointments that are not cancelled and belong to the requester (the physician of the appointment
+     *     is the requester), by start and then by id; the ones of foreign needs are never returned
      * @throws AccessDeniedException if the requester does not have {@code CONSULT_OWN_METRICS}
      * @throws ValidationException if the list of need ids is missing
      */

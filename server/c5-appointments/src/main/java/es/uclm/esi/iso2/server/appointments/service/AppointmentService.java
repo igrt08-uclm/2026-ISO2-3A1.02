@@ -464,8 +464,10 @@ public class AppointmentService implements IAppointmentService, IAppointmentRead
         if (blank(needId)) {
             throw new ValidationException(List.of("The scheduling need is required"));
         }
+        boolean manager = roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS);
         return appointments.findByNeedId(needId).stream()
                 .filter(appointment -> appointment.getStatus() != AppointmentStatus.CANCELLED)
+                .filter(appointment -> manager || requester.equals(appointment.getPhysician()))
                 .findFirst();
     }
 
@@ -479,7 +481,8 @@ public class AppointmentService implements IAppointmentService, IAppointmentRead
         List<Appointment> found = new ArrayList<>();
         for (String needId : new LinkedHashSet<>(needIds)) {
             for (Appointment appointment : appointments.findByNeedId(needId)) {
-                if (appointment.getStatus() != AppointmentStatus.CANCELLED) {
+                if (appointment.getStatus() != AppointmentStatus.CANCELLED
+                        && requester.equals(appointment.getPhysician())) {
                     found.add(appointment);
                 }
             }
