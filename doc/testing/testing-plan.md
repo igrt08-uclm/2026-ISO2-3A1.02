@@ -377,4 +377,37 @@ Following [AGENTS.md](../../AGENTS.md) (*Cross-agent handoff* #3), Testing does 
 | [UC19-test-design.md](test-cases/UC19-test-design.md) | Whether UC18 audit actions (`ROLE_ASSIGNED`, `ROLE_REVOKED`, `PERMISSION_ASSIGNED`, `PERMISSION_REVOKED`, `ROLE_CHANGE_DENIED`) should be added to the *Action* filter of `IU_Audit`. |
 | [C1-patch-1.2.5](test-cases/C1-patch-1.2.5-test-design.md), [C2-patch-1.1.3](test-cases/C2-patch-1.1.3-test-design.md), [C3-patch-1.0.2](test-cases/C3-patch-1.0.2-test-design.md), [C5-patch-1.2.1](test-cases/C5-patch-1.2.1-test-design.md) | Blank username/requester handling (`C1 1.2.5`, `C3 1.0.2`); `null` constructor arguments, gateway failure, missing study response, and ID normalisation (`C2 1.1.3`); exact start-instant boundary, error ordering, and cancellation confirmation flag (`C5 1.2.1`). |
 
-`TODO(team): Design (Marcos, Denis) and Requirements (Ignacio, David) should triage this table before v1.0.0 so Testing can either assert the confirmed behaviour or move deferred items to the post-v1.0.0 maintenance backlog.`
+### Triage of the table (4 December 2026)
+The table is triaged in three groups. Requirements (David and Ignacio) approved the decisions of group A on 4 December
+2026; group B is for Design (Marcos and Denis); group C moves to the maintenance backlog after v1.0.0. Testing asserts
+the decisions of group A and does not assert anything of groups B and C until they are decided.
+
+**A. Decided by Requirements**
+
+| Question | Decision | Source |
+|---|---|---|
+| UC04 server Q1 (also UC04 client Q4): a survey for an appointment that was executed | Yes. A survey is for any appointment whose date and time are before now, executed or not | AN-C6 D55 |
+| UC04 server Q3 (also UC04 client Q5): an incident report about a cancelled appointment | Yes. An incident report is for any own appointment: past, upcoming or cancelled | AN-C6 D55 |
+| UC04 server Q2 (also UC04 client Q6): audit of a rejected submission | No. The audit log registers the accesses, the changes and the denied attempts; a rejected submission changes nothing, as in the other components | Criterion of C1 to C5 |
+| UC04 client Q2: button *Incidents & surveys* in `IU_Welcome` | Confirmed: it is the entry of UC04 for the patient | Released in v0.6.0 |
+| UC06 server: maximum length of the indication and of the justification | The specification sets no maximum: both are mandatory text. No limit is asserted | AN-C4 UC06 flow, 5b |
+| UC06 server: `dueDate` tied to the priority | No rule ties them in v1.0.0; it is not asserted | AN-C4 (D28, D31) |
+| UC06 server: a physician reads the orders of another physician | No. A physician only reads the orders that they asked for | AN-C4 D31, D83 (UC08) |
+| UC07 server: a priority in `FollowUpOrder` | No. Only `DiagnosticOrder` has a priority | AN-C4 D31 |
+| UC07 server: date of each repetition at the end of a month | `creationDate.plusMonths(k * n)`: if the day does not exist in that month, the last day of the month (31 January plus one month is 28 or 29 February) | Rule of `java.time` |
+| UC04 client Q2 to Q6 and UC07 server (the rest) | Wording of messages and handling of errors are Design's (group B) | #219 |
+| Performance, load and stress testing (section 3) | Not required before v1.0.0: it is outside the scope of the course practice; it is listed in the maintenance backlog if the hospital asks for it | Course practice |
+
+For any detail that the specification does not fix (blank spaces in a text, mutability of a returned list, order of
+two items that tie, width of an identifier beyond four digits, the seed data), Testing asserts the behaviour only if the
+Javadoc of the class documents it; if not, the detail is not asserted.
+
+**B. For Design (Marcos and Denis):** messages and contracts. UC01 server Q2 to Q4; UC07 wording of the limit of 12
+months; UC09 client Q2; UC10 server Q1, Q4, Q8 and Q10; UC13 client F-06; UC13 server (inactive patient, resource of
+`APPOINTMENT_ACCESS_DENIED`, recovery after a C4 failure); the blank requester of C1 1.2.5 and C3 1.0.2; the `null`
+arguments, gateway failures and ID normalisation of C2 1.1.3; the boundary instant and the order of errors of C5 1.2.1.
+
+**C. Deferred to the maintenance backlog after v1.0.0:** behaviour of the screens that is not part of the acceptance
+criteria: UC01 client Q1 to Q4; UC04 client Q1, Q3, Q7 and Q8; UC09 client Q1 and Q3 to Q6; UC13 client N-01, N-03 to
+N-08; the secondary sort of UC01 server Q1, of UC10 server Q5 and Q7 and of UC14; and the actions of UC18 in the filter
+of `IU_Audit` (UC19).
