@@ -74,11 +74,11 @@
 Tick each step with the hash of its commit (green `mvn -B verify`, tests aside while Adam adapts them).
 - [x] 1. Three permissions in `InMemoryPermissionRepository` (`ea3605d`).
 - [x] 2. Give them to the roles in `InMemoryRoleRepository` (`edcb87e`).
-- [ ] 3. Versions of the poms (rule 9; after the Coordinator confirms them).
-- [ ] 4. Hand over to Adam: state, notes for the tests, and the list of tests that count 10 permissions.
+- [x] 3. Versions of the poms (rule 9): `server-c1-access` `1.2.6-SNAPSHOT` (`432cb22`; confirmed by Ignacio to David, 04/12/2026).
+- [x] 4. Hand over to Adam: state, notes for the tests, and the list of tests that count 10 permissions (*State for Adam* below).
 - [x] 5. Part 2, `common`: the view and the interface of Q7 (`5398740`; David's yes 04/12/2026; Denis' confirmation still open).
 - [x] 6. Part 2, `AuditService` implements the interface (Q7) (`dd77fe5`).
-- [ ] 7. Version of `common` (rule 9; after the Coordinator confirms it).
+- [x] 7. Version of `common` `1.24.0-SNAPSHOT` → `1.25.0-SNAPSHOT` (`432cb22`; same confirmation). If another patch (#337, #347 to #351) merges first with the same MINOR, the number of `common` is changed when this one is merged.
 
 ## Verification
 - [ ] Every acceptance criterion of #346 checked: the three permissions exist and are given by default to the
@@ -89,11 +89,12 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** Denis' confirmation of the contract; step 3 and step 7 once Ignacio confirms the versions of
-  `server-c1-access` and `common`; step 4, the hand-over to Adam (it grows with the tests of part 2).
+- **Next step:** Adam adapts the 7 tests and writes the tests of the new read; then the pull request to `develop`
+  (rule 24 report already done: 0 CPD, 0 PMD and 0 SpotBugs findings in `common` and `server/c1-access`, with
+  `mvn -B -Pmaintenance clean verify`). Denis' confirmation of the contract of part 2 is still open.
 - **Open questions:** Design (Marcos, Denis): contract of part 2 and the final text of Q2. Coordinator (Ignacio):
   versions and merge order with #347 to #351.
-- **Last update:** 04/12/2026, David (steps 1, 2, 5 and 6 done)
+- **Last update:** 04/12/2026, David (all steps done; waiting for the tests). `develop` merged into the branch (`280da81`).
 
 ## State for Adam
 - **Date:** 04/12/2026. **Commits:** step 1 `ea3605d`, step 2 `edcb87e`.
