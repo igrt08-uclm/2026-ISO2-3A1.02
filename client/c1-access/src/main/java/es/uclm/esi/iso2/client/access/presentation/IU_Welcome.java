@@ -377,7 +377,7 @@ public class IU_Welcome extends JPanel {
 
     /**
      * Creates the welcome screen with the button <em>Diagnostic reports</em> of UC09.
-     * It passes no follow-ups action, so it does not show the button <em>My follow-ups</em>.
+     * It passes no follow-ups action, so it does not show the button <em>My Follow-ups</em>.
      *
      * @param user the logged user
      * @param onLogout is run when the user presses <em>Log out</em>
@@ -419,7 +419,7 @@ public class IU_Welcome extends JPanel {
     }
 
     /**
-     * Creates the welcome screen with the button <em>My follow-ups</em> of UC05.
+     * Creates the welcome screen with the button <em>My Follow-ups</em> of UC05.
      *
      * @param user the logged user
      * @param onLogout is run when the user presses <em>Log out</em>
@@ -447,7 +447,7 @@ public class IU_Welcome extends JPanel {
      * @param onDiagnosticReports is run when the user presses <em>Diagnostic reports</em>; the button is only shown to
      *                            a user with the permission {@code WRITE_REPORTS}, and not at all if this is
      *                            {@code null}
-     * @param onPatientFollowUps is run when the user presses <em>My follow-ups</em>; the button is only shown to a
+     * @param onPatientFollowUps is run when the user presses <em>My Follow-ups</em>; the button is only shown to a
      *                           user with the permission {@code USE_PATIENT_PORTAL}, and not at all if this is
      *                           {@code null}
      */
@@ -556,7 +556,7 @@ public class IU_Welcome extends JPanel {
             addButton(btnPatientFeedback, 13);
         }
         if (onPatientFollowUps != null && hasPermission(permissions, USE_PATIENT_PORTAL)) {
-            JButton btnPatientFollowUps = new JButton("My follow-ups");
+            JButton btnPatientFollowUps = new JButton("My Follow-ups");
             btnPatientFollowUps.setMnemonic('U');
             btnPatientFollowUps.addActionListener(event -> onPatientFollowUps.run());
             addButton(btnPatientFollowUps, 14);
