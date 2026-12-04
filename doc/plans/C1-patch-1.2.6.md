@@ -121,5 +121,5 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
   - `null` dates and `toDate` before `fromDate`: `ValidationException`; the permission is checked first, so a denied
     requester with bad dates gets `AccessDeniedException`.
   - The summary has no username or target; its list of roles cannot be changed.
-  - Open point of the plan (Q8): the entries come newest first only if the repository gives them in that order; the
-    code does not sort them. To be decided with Design if C9 needs the order.
+  - Order: the newest first, as the Javadoc says. The code does not sort; \`InMemoryAuditLogRepository.find\` already
+    does (\`NEWEST_FIRST\`).
