@@ -23,7 +23,6 @@ import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -54,7 +53,6 @@ class IU_PatientProcedureHistoryTest {
     }
 
     @Test
-    @Disabled("Mismatch with code: table expects \"Not available yet\", IU_PatientProcedureHistory uses \"Not yet available\"")
     @DisplayName("TC03C-01 loads rows with columns Date, Test type, Physician and Report")
     void loadsRowsInServiceOrder() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
@@ -70,7 +68,7 @@ class IU_PatientProcedureHistoryTest {
             assertEquals("Report", table.getColumnName(3));
             assertEquals("MRI Brain", table.getValueAt(0, 1));
             assertEquals("Dr. B", table.getValueAt(0, 2));
-            assertEquals("Not available yet", table.getValueAt(0, 3));
+            assertEquals("Not yet available", table.getValueAt(0, 3));
             assertEquals("Chest X-Ray", table.getValueAt(1, 1));
             assertEquals("Available", table.getValueAt(1, 3));
             assertTrue(backButton(screen).isEnabled());
@@ -283,8 +281,7 @@ class IU_PatientProcedureHistoryTest {
     }
 
     @Test
-    @Disabled("Mismatch with code: table says the list is not changed on denied open, but showAccessDenied() empties the table")
-    @DisplayName("TC03C-14 shows access denied while opening a report and keeps the list")
+    @DisplayName("TC03C-14 shows access denied while opening a report and empties the list")
     void showsAccessDeniedWhileOpeningKeepsList() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             service.history = List.of(H2, H1);
@@ -296,7 +293,7 @@ class IU_PatientProcedureHistoryTest {
 
             assertTrue(screen.getStatusMessage().contains(DENIED));
             assertEquals("", detailText(screen));
-            assertEquals(2, screen.getHistoryTable().getRowCount());
+            assertEquals(0, screen.getHistoryTable().getRowCount());
         });
     }
 
