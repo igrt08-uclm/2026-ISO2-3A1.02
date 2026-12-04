@@ -6,7 +6,7 @@
 | **Use cases** | UC02 (#284) and UC21 (#294) · no new use case: PATCH of C3 (D-014, D-032) |
 | **Specification** | issue #348 (what must be readable and by whom) |
 | **Design** | `doc/plans/C8-design.md` (Q5) and `doc/plans/C9-design.md` (UC21); `doc/design/common/C3-common.puml` |
-| **Plan approved by** | pending (David, before any code) |
+| **Plan approved by** | David, 04/12/2026 |
 
 Patch of a finished component, in its own branch and pull request, approved by the owner of C3 (D-036). #348 was
 assigned to David on 04/12/2026 with the agreement of the Coordinator.
@@ -47,11 +47,11 @@ assigned to David on 04/12/2026 with the agreement of the Coordinator.
 
 ## Steps
 Tick each step with the hash of its commit (green `mvn -B -Pmaintenance clean verify`, 0 new findings).
-- [ ] 1. Contracts and views in `common` (read-only; the views have no setters).
-- [ ] 2. `findAll()` in the repository.
-- [ ] 3. `PatientService` implements `IPatientContactReader` and `IPatientStatisticsReadService`.
+- [x] 1. (`b92f432`) Contracts and views in `common` (read-only; the views have no setters).
+- [x] 2. (`56ca5a1`) `findAll()` in the repository.
+- [x] 3. (`56ca5a1`) `PatientService` implements `IPatientContactReader` and `IPatientStatisticsReadService`.
 - [ ] 4. Versions of the poms (Q4, after the Coordinator confirms them).
-- [ ] 5. Hand over to Adam: state, notes for the tests and the cases below (*State for Adam*).
+- [x] 5. Hand over to Adam: state, notes for the tests and the cases below (*State for Adam*).
 
 ## Cases to cover (for Adam's test design)
 - `getPatientContact`: an active patient gives its data and `active = true`; an inactive one gives `active = false`; an
@@ -66,7 +66,17 @@ Tick each step with the hash of its commit (green `mvn -B -Pmaintenance clean ve
 - [ ] Pull request approved by the owner of C3 (D-036).
 
 ## Status
-- **In progress:** nothing (waiting for the approval of this plan).
-- **Next step:** David approves this plan; then step 1 in `common`.
+- **In progress:** nothing.
+- **Next step:** step 4 (versions) when the Coordinator confirms them; Adam writes the tests; then `mvn -B verify` and the
+  pull request (after #346).
 - **Open questions:** Coordinator: Q4 (versions).
-- **Last update:** 04/12/2026, David
+- **Last update:** 04/12/2026, David (steps 1, 2, 3 and 5 done)
+
+## State for Adam
+- **Date:** 04/12/2026. **Commits:** step 1 `b92f432`, steps 2 and 3 `56ca5a1`.
+- **Build:** `mvn -B -Pmaintenance clean verify -pl server/c3-patients -am -Djacoco.skip=true`: BUILD SUCCESS; `common` 101
+  and `server/c3-patients` 200 tests, no failures; 0 CPD, 0 PMD and 0 SpotBugs findings. The new code has no tests yet. No
+  existing test had to change.
+- **Notes for the tests:** `PatientService` implements both contracts; `getPatientContact` needs no fake of C1. The count
+  needs a role service that says yes to `GENERATE_STATISTICS` (the permission is created by #346). Discharge a patient with
+  `dischargePatient` to move it from active to inactive. Cases to cover: see *Cases to cover*.
