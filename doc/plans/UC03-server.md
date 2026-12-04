@@ -79,6 +79,19 @@ C6 no llama a `IValidatedReportImagingReader`: eso es interno de C7 (#338).
 
 ## Estado
 - **En curso:** nada.
-- **Siguiente paso:** David da el sí explícito al plan y a la versión 1.4.0, y acuerda con Adam y Javier (Q8).
-- **Preguntas abiertas:** Q2 (sí de versión), Q5 (nombres de las vistas), Q8 (asignación).
+- **Siguiente paso:** Adam escribe los tests (casos de abajo); después revisión humana y PR (no se hace aquí).
+- **Preguntas abiertas:** Q5 (nombres propuestos, pendientes de revisión), Q8 (asignación Adam y Javier).
 - **Última actualización:** 04/12/2026, David (sesión de plan UC03).
+
+## Hecho (sesión de implementación)
+- Paso 1 (versión 1.4.0-SNAPSHOT): `20b5e46`.
+- Pasos 2 a 4: contrato y vistas en `common` (`7347773`), servicio `PatientProcedureHistoryService` con historial y detalle (`933d088`). La clase tiene que implementar los dos métodos para compilar, por eso van en un solo commit.
+- Rama apilada sobre `origin/feature/C7-server-patch-1.1.1` (#337), sin esperar su merge (aprobado por David).
+- `mvn -B -Pmaintenance verify -pl common,server/c6-portal -am`: BUILD SUCCESS, 0 hallazgos de PMD, CPD y SpotBugs.
+- Pendiente: versión de `common` para el contrato nuevo (no se ha cambiado en este paso).
+
+## State for Adam
+- Clases a cubrir: `PatientProcedureHistoryService` (`server/c6-portal`), con el contrato `IPatientProcedureHistoryService` y las vistas en `common`.
+- Historial: denegado sin permiso `USE_PATIENT_PORTAL` o sin rol `PATIENT` (audita `ACCESS_DENIED`); sin paciente vinculado, error de validación; lista vacía (audita `PROCEDURE_HISTORY_ACCESSED`); orden descendente por fecha.
+- Detalle: ejecución ajena, inexistente o no realizada, mensaje "Procedure unavailable." (lo da C7); informe no validado devuelve vacío y no pide imágenes; validado devuelve hallazgos, impresión, adendas y referencias; RIS/PACS caído da `imagesUnavailable = true`.
+- Audita `PROCEDURE_ACCESSED` con el ID de ejecución como objetivo, también en el caso pendiente.
