@@ -41,4 +41,17 @@ public interface IOrderStatisticsReadService {
      */
     Map<String, ClinicalOrder> getOrdersByNeedIds(String requester, Collection<String> needIds)
             throws AccessDeniedException, ValidationException;
+
+    /**
+     * Counts the orders created in a period, of every requester (UC21).
+     *
+     * @param requester the username of who asks; it must be an active user with {@code GENERATE_STATISTICS}
+     * @param fromDate the first day of the period, included
+     * @param toDate the last day of the period, included
+     * @return the number of orders whose creation date is in the period
+     * @throws AccessDeniedException if the requester is not an active user with {@code GENERATE_STATISTICS}
+     * @throws ValidationException if a date is missing or {@code toDate} is before {@code fromDate}
+     */
+    int countOrdersInPeriod(String requester, LocalDate fromDate, LocalDate toDate)
+            throws AccessDeniedException, ValidationException;
 }

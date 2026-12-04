@@ -30,6 +30,11 @@ public class InMemoryClinicalOrderRepository implements IClinicalOrderRepository
     }
 
     @Override
+    public List<ClinicalOrder> findAll() {
+        return List.copyOf(orders.values());
+    }
+
+    @Override
     public void save(ClinicalOrder order) {
         orders.put(order.getOrderId(), order);
     }

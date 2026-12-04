@@ -59,6 +59,7 @@ public class ClinicalOrderService implements IClinicalOrderService, IOrderStatis
     private static final String MANAGE_PATIENTS = "MANAGE_PATIENTS";
     private static final String CONSULT_OWN_METRICS = "CONSULT_OWN_METRICS";
     private static final String GENERATE_REPORTS = "GENERATE_REPORTS";
+    private static final String GENERATE_STATISTICS = "GENERATE_STATISTICS";
     private static final String CREATED = "ORDER_CREATED";
     private static final String FOLLOW_UP_CREATED = "FOLLOW_UP_ORDER_CREATED";
     private static final String ACCESS_DENIED = "ORDER_ACCESS_DENIED";
@@ -272,6 +273,17 @@ public class ClinicalOrderService implements IClinicalOrderService, IOrderStatis
             }
         }
         return found;
+    }
+
+    @Override
+    public int countOrdersInPeriod(String requester, LocalDate fromDate, LocalDate toDate)
+            throws AccessDeniedException, ValidationException {
+        checkSpecificPermission(requester, GENERATE_STATISTICS);
+        checkPeriod(fromDate, toDate);
+        return (int) orders.findAll().stream()
+                .filter(order -> !order.getCreationDate().isBefore(fromDate)
+                        && !order.getCreationDate().isAfter(toDate))
+                .count();
     }
 
     /** The needs of an order by due date and then by id, so that the result is the same every time. */

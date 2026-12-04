@@ -30,6 +30,13 @@ public interface IClinicalOrderRepository {
     List<ClinicalOrder> findByRequester(String requester);
 
     /**
+     * Finds all the orders.
+     *
+     * @return every order, of every patient and requester
+     */
+    List<ClinicalOrder> findAll();
+
+    /**
      * Saves an order: it is added, or it replaces the one with the same {@code orderId}.
      *
      * @param order the order to save
