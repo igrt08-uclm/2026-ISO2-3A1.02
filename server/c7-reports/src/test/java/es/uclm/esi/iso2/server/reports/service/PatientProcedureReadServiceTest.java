@@ -31,7 +31,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
@@ -184,24 +183,17 @@ class PatientProcedureReadServiceTest {
     }
 
     @Test
-    @DisplayName("TC-C7P1S-11 rejects a blank execution id with 'The procedure is required'")
-    void requiresExecutionIdentifier() throws Exception {
-        for (String executionId : List.of("", "   ")) {
-            ValidationException report = assertThrows(ValidationException.class,
-                    () -> service.readValidatedReport(REQUESTER, executionId));
-            assertEquals(List.of("The procedure is required"), report.getErrors());
-            ValidationException study = assertThrows(ValidationException.class,
-                    () -> service.readProcedureStudy(REQUESTER, executionId));
-            assertEquals(List.of("The procedure is required"), study.getErrors());
+    @DisplayName("TC-C7P1S-11 hides a blank or null execution id behind 'Procedure unavailable.'")
+    void hidesBlankExecutionIdAsUnavailable() throws Exception {
+        for (String executionId : new String[] { "", "   ", null }) {
+            assertUnavailable(executionId);
         }
     }
 
     @Test
-    @Disabled("Plan says a blank requester gives a validation error, but the code denies it (AccessDenied). "
-            + "The owner of C7 must decide which one is right.")
-    @DisplayName("TC-C7P1S-12 rejects a blank requester with a validation error")
-    void rejectsBlankRequester() {
-        assertThrows(ValidationException.class, () -> service.listPerformedProcedures("   "));
+    @DisplayName("TC-C7P1S-12 denies a blank requester (the permission comes before the validation)")
+    void deniesBlankRequester() {
+        assertThrows(AccessDeniedException.class, () -> service.listPerformedProcedures("   "));
     }
 
     @Test

@@ -1,6 +1,6 @@
 # Test design · C7 server 1.1.1 · Patient read of performed procedures, validated reports and studies (#337)
 
-Written by Requirements (David) at the request of the team, from the plan and the contract and not from the code, following lesson T.04 and rule 17 (the tests are written from this table; the implementer does not change them). To be confirmed by Testing (Adam Gouram). Sources: [#337](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/337), [`doc/plans/C7-patch-1.1.1.md`](../../plans/C7-patch-1.1.1.md) (Q1–Q5, *Cases to cover*), and `IPatientProcedureReadService` (`common/reports/contracts`).
+Written by Requirements (David) at the request of the team, from the plan and the contract and not from the code, following lesson T.04 and rule 17 (the tests are written from this table; the implementer does not change them). To be confirmed by Testing (Adam Gouram). Sources: [#337](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/337), [`doc/plans/C7-server-patch-1.1.1.md`](../../plans/C7-server-patch-1.1.1.md) (Q1–Q5, *Cases to cover*), and `IPatientProcedureReadService` (`common/reports/contracts`).
 
 ## 1. Parameters and testing values
 
@@ -44,15 +44,16 @@ All methods belong to `PatientProcedureReadServiceTest` in `server/c7-reports`. 
 | TC-C7P1S-08 | `hidesForeignExecutionAsUnavailable` | Execution of `P2` (performed, validated); call `readValidatedReport` and `readProcedureStudy` as `P1`. | `ValidationException` with exactly `["Procedure unavailable."]` in both. |
 | TC-C7P1S-09 | `hidesMissingExecutionAsUnavailable` | Execution id `"E-missing"` that does not exist; call `readValidatedReport` and `readProcedureStudy`. | Same message as TC-C7P1S-08. |
 | TC-C7P1S-10 | `hidesOwnUnperformedExecutionAsUnavailable` | Own execution with `performed = false`; call `readValidatedReport` and `readProcedureStudy`. | Same message as TC-C7P1S-08. |
-| TC-C7P1S-11 | `requiresExecutionIdentifier` | Execution id `""` and `"   "`; call `readValidatedReport` and `readProcedureStudy`. | `ValidationException` with `["The procedure is required"]`. |
-| TC-C7P1S-12 | `rejectsBlankRequester` | Requester `"   "`; call `listPerformedProcedures`. | **Expected (plan):** `ValidationException`. **Real code:** `AccessDeniedException`. Test is `@Disabled` (see section 5). |
+| TC-C7P1S-11 | `hidesBlankExecutionIdAsUnavailable` | Execution id `""`, `"   "` and `null`; call `readValidatedReport` and `readProcedureStudy`. | Same message as TC-C7P1S-08 (C6 design, D75: a blank id is also "Procedure unavailable."). |
+| TC-C7P1S-12 | `deniesBlankRequester` | Requester `"   "`; call `listPerformedProcedures`. | `AccessDeniedException` (the permission is checked before the validation, as in the other components). |
 | TC-C7P1S-13 | `readsStudyOfValidatedReportByAppointment` | Own performed execution with appointment `A1` and validated report; fake C2 returns study `S1`; call `readProcedureStudy`. | Returns study `S1`; C2 called once with requester and `"A1"` (the appointment id). |
 | TC-C7P1S-14 | `readsNoStudyWhenReportIsNotValidated` | Own performed execution with draft report (and a second case with no report); call `readProcedureStudy`. | Returns empty; C2 is never called. |
 | TC-C7P1S-15 | `returnsEmptyStudyWhenRisPacsIsUnavailable` | Own validated execution; fake C2 throws `ValidationException`. | Returns empty, no exception. |
 
 ## 5. Discrepancies with the plan
 
-- **TC-C7P1S-12:** the plan says a blank requester gives a validation error. The code only checks the permission and the role, so a blank or unknown requester is denied with `AccessDeniedException`. The test is written with the plan's expectation and marked `@Disabled` until the owner of C7 decides which one is right. No production code was changed.
+- **TC-C7P1S-12:** the first version of the plan said a blank requester gives a validation error. The code checks the permission first, so it is denied with `AccessDeniedException`; the plan and the test now say so (review of #375). No test is disabled.
+- **TC-C7P1S-11:** a blank execution id now gives "Procedure unavailable.", as the C6 design says (D75); the code was changed to match (review of #375).
 
 ## 6. Not defined / Out of scope
 
