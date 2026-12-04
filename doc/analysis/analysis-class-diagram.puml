@@ -2,7 +2,7 @@
 !include ../design/common/_style.puml
 hide members
 
-title Analysis Class Diagram (C1–C7)
+title Analysis Class Diagram (C1–C8)
 
 ' ==================== Boundaries ====================
 class IU_Login <<boundary>>
@@ -25,6 +25,8 @@ class IU_PatientProcedureHistory <<boundary>>
 class IU_PatientFollowUps <<boundary>>
 class IU_RecordExecution <<boundary>>
 class IU_DiagnosticReports <<boundary>>
+class IU_Notifications <<boundary>>
+class IU_MessagingSystem <<boundary>>
 
 ' ==================== Controls ====================
 class Control_Login <<control>>
@@ -45,6 +47,7 @@ class Control_PatientProcedureHistory <<control>>
 class Control_PatientFollowUps <<control>>
 class Control_RecordExecution <<control>>
 class Control_DiagnosticReports <<control>>
+class Control_Notifications <<control>>
 
 ' ==================== Entities ====================
 class UserAccount <<entity>>
@@ -69,6 +72,7 @@ class SatisfactionSurvey <<entity>>
 class ProcedureExecution <<entity>>
 class DiagnosticReport <<entity>>
 class Addendum <<entity>>
+class Notification <<entity>>
 
 ' ==================== Generalizations ====================
 TestType --|> SystemParameter
@@ -99,6 +103,9 @@ DiagnosticReport -- UserAccount : author
 DiagnosticReport -- UserAccount : validator
 Addendum -- DiagnosticReport
 Addendum -- UserAccount
+Notification "*" -- "1" Patient
+Notification "*" -- "0..1" Appointment : reminder
+Notification "*" -- "0..1" DiagnosticReport : report notice
 
 ' ==================== C1 Associations ====================
 Control_Login -- IU_Login
@@ -242,5 +249,16 @@ Control_DiagnosticReports -- ProcedureExecution
 Control_DiagnosticReports -- DiagnosticReport
 Control_DiagnosticReports -- Addendum
 Control_DiagnosticReports -- AuditLog
+
+' ==================== C8 Associations ====================
+IU_Notifications -- Control_Notifications
+Control_Notifications -- IU_MessagingSystem
+Control_Notifications -- UserAccount
+Control_Notifications -- Appointment
+Control_Notifications -- DiagnosticReport
+Control_Notifications -- Patient
+Control_Notifications -- TestType
+Control_Notifications -- Notification
+Control_Notifications -- AuditLog
 
 @enduml
