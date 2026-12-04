@@ -25,7 +25,7 @@ assigned to David on 04/12/2026 with the agreement of the Coordinator.
 - **Q3 – `findAll` in the repository.** `IPatientRepository` has no method to list every patient (only `search`).
   **A (micro-decision, AGENTS rule 1):** add `findAll()` to the interface and to `InMemoryPatientRepository`. It is the
   only implementation of the interface.
-- **Q4 – Versions (rule 9).** **A (proposed, to be confirmed by the Coordinator):** `server-c3-patients`
+- **Q4 – Versions (rule 9).** **A (confirmed by the Coordinator on 04/12/2026):** `server-c3-patients`
   `1.1.1-SNAPSHOT` (from `1.1.0-SNAPSHOT`); `common` one MINOR after the last patch in the order, so 1.31.0-SNAPSHOT
   if this patch merges after #351; it is renumbered in the patch that merges later.
 - **Q5 – Order of merge.** **A:** after #346 (it needs `GENERATE_STATISTICS`); the rest of the order of the Coordinator
@@ -50,7 +50,7 @@ Tick each step with the hash of its commit (green `mvn -B -Pmaintenance clean ve
 - [x] 1. (`b92f432`) Contracts and views in `common` (read-only; the views have no setters).
 - [x] 2. (`56ca5a1`) `findAll()` in the repository.
 - [x] 3. (`56ca5a1`) `PatientService` implements `IPatientContactReader` and `IPatientStatisticsReadService`.
-- [ ] 4. Versions of the poms (Q4, after the Coordinator confirms them).
+- [x] 4. Versions of the poms (Q4, confirmed by the Coordinator on 04/12/2026: server-c3-patients 1.1.1-SNAPSHOT, common 1.31.0-SNAPSHOT) (`63dfefa`).
 - [x] 5. Hand over to Adam: state, notes for the tests and the cases below (*State for Adam*).
 
 ## Cases to cover (for Adam's test design)
@@ -67,9 +67,8 @@ Tick each step with the hash of its commit (green `mvn -B -Pmaintenance clean ve
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** step 4 (versions) when the Coordinator confirms them; Adam writes the tests; then `mvn -B verify` and the
-  pull request (after #346).
-- **Open questions:** Coordinator: Q4 (versions).
+- **Next step:** Adam writes the tests; then `mvn -B verify`, update the branch with `develop` and open the pull request after #346.
+- **Open questions:** none.
 - **Last update:** 04/12/2026, David (steps 1, 2, 3 and 5 done)
 
 ## State for Adam
