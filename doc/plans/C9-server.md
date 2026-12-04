@@ -40,10 +40,10 @@
 - Percentages are `numerator * 100.0 / denominator` and null when the denominator is zero; waiting time uses the order creation date and the appointment start date, never negative.
 
 ## Steps (one at a time, each with `mvn -B verify` green)
-- [ ] 1. Module skeleton `server/c9-statistics` v1.0.0 and product 0.10.0 (rule 9, needs the "yes").
-- [ ] 2. `common`: UC11 and UC16 views and interfaces (no logic). Check: compiles, Javadoc in English.
-- [ ] 3. `StatisticsCalculator`. Check: its table of cases.
-- [ ] 4. `OwnMetricsService` (UC11). Check: its table of cases, audit checked.
+- [x] 1. Module skeleton `server/c9-statistics` v1.0.0 and product 0.10.0 (rule 9, needs the "yes"). `2b10c1b`
+- [x] 2. `common`: UC11 and UC16 views and interfaces (no logic). Check: compiles, Javadoc in English. `ee4a8ec`
+- [x] 3. `StatisticsCalculator`. Check: its table of cases. `c4eb997`
+- [x] 4. `OwnMetricsService` (UC11). Check: its table of cases, audit checked. `0c350a0`
 - [ ] 5. `OperationalReportService` (UC16), module `1.1.0`. Check: its table of cases.
 - [ ] 6. `common` UC21 types and `GlobalStatisticsService`, module `1.2.0`. Check: its table of cases.
 - [ ] 7. Wiring in `Main`. Check: the server starts.
@@ -73,7 +73,7 @@ The patches #346, #347, #349, #350, #337, #351 and #348 merge first (PRs #371 to
 David approved the plan and the proposals of all the questions: 1. plan approved; 2. three branches, one pull request each, in the order UC11, UC16, UC21; 3. `common` 1.35.0 (UC11 and UC16) and 1.36.0 (UC21), tentative until the merge order is final; 4. product 0.10.0 and the `pom.xml` changes (rule 9) approved; 5. #290, #293 and #296 reassigned to David; 6. Denis is told that David writes the server of UC21; 7. Requirements prepares the table of cases and Testing confirms; 8. `Clock` only in `OwnMetricsService`.
 
 ## Status
-- **In progress:** nothing
-- **Next step:** step 1 (module skeleton).
+- **In progress:** nothing (UC11 steps 1–4 done; UC16 and UC21 not started)
+- **Next step:** step 5 on `feature/UC16-server` (`OperationalReportService`, module 1.1.0).
 - **Plan approved by:** David, 04/12/2026
 - **Last update:** 2026-12-04, draft based on C9-design.md
