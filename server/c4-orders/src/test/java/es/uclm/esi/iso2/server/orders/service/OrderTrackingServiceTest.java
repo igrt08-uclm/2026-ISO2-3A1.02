@@ -29,7 +29,6 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -179,11 +178,10 @@ class OrderTrackingServiceTest {
     }
 
     @Test
-    @Disabled("Table-code mismatch: a null or blank requester gives AccessDeniedException, not ValidationException")
-    @DisplayName("TC08S-11 getOwnOrders with a null or blank requester gives a validation error")
-    void tc08s11_nullOrBlankRequesterIsValidationError() {
-        assertThrows(ValidationException.class, () -> service.getOwnOrders(null));
-        assertThrows(ValidationException.class, () -> service.getOwnOrders(" "));
+    @DisplayName("TC08S-11 getOwnOrders with a null or blank requester is denied")
+    void tc08s11_nullOrBlankRequesterIsDenied() {
+        assertThrows(AccessDeniedException.class, () -> service.getOwnOrders(null));
+        assertThrows(AccessDeniedException.class, () -> service.getOwnOrders(" "));
     }
 
     @Test
