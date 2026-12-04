@@ -75,10 +75,10 @@ public class AuditService implements IAuditService, IAuditRecorder, IAuditStatis
             throw new AccessDeniedException(requester);
         }
         if (fromDate == null || toDate == null) {
-            throw new ValidationException(List.of("The period is required"));
+            throw new ValidationException(List.of("The period is required."));
         }
         if (toDate.isBefore(fromDate)) {
-            throw new ValidationException(List.of("The end of the period cannot be before its start"));
+            throw new ValidationException(List.of("The end date cannot be before the start date."));
         }
         List<AuditActivitySummary> summaries = new ArrayList<>();
         for (AuditLog entry : auditLogRepository.find(null)) {
