@@ -42,6 +42,13 @@ enum ReportStatus {
 }
 !endsub
 
+!startsub ExecutionStatistics
+class ExecutionStatistics <<view>> {
+  -performedProcedures : int
+  -validatedReports : int
+}
+!endsub
+
 !startsub DiagnosticReport
 class DiagnosticReport <<entity>> {
   -reportId : String
@@ -95,5 +102,19 @@ interface IDiagnosticReportService {
   +getReportsToValidate(requester : String) : List<ReportableExecutionView> throws AccessDeniedException
   +validateReport(requester : String, reportId : String) : DiagnosticReport throws AccessDeniedException, ValidationException
   +addAddendum(requester : String, reportId : String, text : String) : Addendum throws AccessDeniedException, ValidationException
+}
+!endsub
+
+!startsub ValidatedReportRef
+class ValidatedReportRef <<view>> {
+  -reportId : String
+  -patientId : String
+  -validatedAt : LocalDateTime
+}
+!endsub
+
+!startsub IReportNoticeReader
+interface IReportNoticeReader {
+  +findValidatedReports() : List<ValidatedReportRef>
 }
 !endsub
