@@ -377,6 +377,7 @@ public class IU_Welcome extends JPanel {
 
     /**
      * Creates the welcome screen with the button <em>Diagnostic reports</em> of UC09.
+     * It passes no follow-ups action, so it does not show the button <em>My Follow-ups</em>.
      *
      * @param user the logged user
      * @param onLogout is run when the user presses <em>Log out</em>

@@ -11,7 +11,8 @@ import java.util.Optional;
  * Reads the state of the report of an executed procedure, for tracking the own orders (UC08, C4). It is a read-only
  * contract: it never changes an execution or a report, and it gives only the state, never the content. It does not
  * check that the appointment belongs to an order of the requester: the caller does it before it asks (AN-C4 D85, D86).
- * A denied attempt is registered as {@code ACCESS_DENIED}; a successful read registers nothing, because the caller
+ * C7 only answers when the execution was recorded by the requester (the ordering physician); for another physician the
+ * answer is empty. A denied attempt is registered as {@code ACCESS_DENIED}; a successful read registers nothing, because the caller
  * registers its own event.
  */
 public interface IExecutionStatusReadService {

@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Reads the orders for the metrics and the reports of C9 (UC11 and UC16). It is a read-only contract: it never changes
- * an order or a need. A denied attempt is registered as {@code ORDER_ACCESS_DENIED}; a successful read registers
- * nothing, because the caller registers its own event.
+ * Reads the orders for the metrics, the reports and the statistics of C9 (UC11, UC16 and UC21). It is a read-only
+ * contract: it never changes an order or a need. A denied attempt is registered as {@code ORDER_ACCESS_DENIED}; a
+ * successful read registers nothing, because the caller registers its own event.
  */
 public interface IOrderStatisticsReadService {
     /**

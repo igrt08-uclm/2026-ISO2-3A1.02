@@ -14,6 +14,7 @@ import es.uclm.esi.iso2.client.orders.presentation.IU_OrderProcedure;
 import es.uclm.esi.iso2.client.patients.presentation.IU_ManagePatients;
 import es.uclm.esi.iso2.client.portal.presentation.IU_PatientAppointments;
 import es.uclm.esi.iso2.client.portal.presentation.IU_PatientFeedback;
+import es.uclm.esi.iso2.client.portal.presentation.IU_PatientFollowUps;
 import es.uclm.esi.iso2.client.reports.presentation.IU_DiagnosticReports;
 import es.uclm.esi.iso2.client.reports.presentation.IU_RecordExecution;
 import es.uclm.esi.iso2.common.access.contracts.IAuthenticationService;
@@ -169,7 +170,7 @@ public final class Main {
                 () -> showOrderProcedure(user), () -> showOrderFollowUp(user), () -> showManageAppointments(user),
                 () -> showManageWaitlist(user), () -> showDailySchedule(user), () -> showRecordExecution(user),
                 () -> showPatientAppointments(user), () -> showPatientFeedback(user),
-                () -> showDiagnosticReports(user)));
+                () -> showDiagnosticReports(user), () -> showPatientFollowUps(user)));
     }
 
     private void showManageRoles(UserAccount user) {
@@ -244,6 +245,12 @@ public final class Main {
     private void showPatientFeedback(UserAccount user) {
         window.setTitle(APPLICATION_TITLE + " - Incident Reports & Satisfaction Surveys");
         show(new IU_PatientFeedback(patientFeedbackService, user.getUsername(),
+                () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
+    }
+
+    private void showPatientFollowUps(UserAccount user) {
+        window.setTitle(APPLICATION_TITLE + " - My Follow-ups");
+        show(new IU_PatientFollowUps(patientFollowUpService, user.getUsername(),
                 () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
     }
 

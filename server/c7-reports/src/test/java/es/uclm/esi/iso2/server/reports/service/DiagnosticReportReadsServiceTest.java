@@ -198,11 +198,17 @@ class DiagnosticReportReadsServiceTest {
         reports.save(validated("REP-2", "E3", P1, P2, LocalDateTime.of(2026, 10, 30, 9, 0),
                 LocalDateTime.of(2026, 10, 31, 23, 0)));
         reports.save(draft("REP-3", "E4", P1, LocalDateTime.of(2026, 11, 15, 11, 0)));
+        reports.save(validated("REP-4", "E1", P1, P2, LocalDateTime.of(2026, 10, 31, 9, 0),
+                LocalDateTime.of(2026, 11, 1, 0, 0)));
+        reports.save(validated("REP-5", "E2", P1, P2, LocalDateTime.of(2026, 11, 29, 9, 0),
+                LocalDateTime.of(2026, 11, 30, 23, 59)));
+        reports.save(validated("REP-6", "E3", P1, P2, LocalDateTime.of(2026, 11, 30, 9, 0),
+                LocalDateTime.of(2026, 12, 1, 0, 0)));
 
         ExecutionStatistics stats = service.getExecutionStatistics(P1, FROM, TO);
         assertAll(
                 () -> assertEquals(2, stats.getPerformedProcedures()),
-                () -> assertEquals(1, stats.getValidatedReports()),
+                () -> assertEquals(3, stats.getValidatedReports()),
                 () -> assertTrue(audit.isEmpty()));
     }
 
@@ -214,6 +220,23 @@ class DiagnosticReportReadsServiceTest {
         assertAll(
                 () -> assertEquals(List.of("The period is required."), ex.getErrors()),
                 () -> assertTrue(audit.isEmpty()));
+    }
+
+    @Test
+    @DisplayName("TC-C7P2-21 rejects a statistics request without end date with 'The period is required.'")
+    void rejectsStatisticsWithMissingEndDate() {
+        ValidationException ex = assertThrows(ValidationException.class,
+                () -> service.getExecutionStatistics(P1, FROM, null));
+        assertAll(
+                () -> assertEquals(List.of("The period is required."), ex.getErrors()),
+                () -> assertTrue(audit.isEmpty()));
+    }
+
+    @Test
+    @DisplayName("TC-C7P2-22 checks the permission before the period")
+    void checksStatisticsPermissionBeforePeriod() {
+        assertThrows(AccessDeniedException.class, () -> service.getExecutionStatistics(STAFF, null, null));
+        assertEquals(List.of(new Audit(STAFF, "ACCESS_DENIED", GENERATE_STATISTICS)), audit);
     }
 
     @Test

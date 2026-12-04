@@ -12,7 +12,7 @@ import java.util.Optional;
 
 /**
  * Reads the appointments for the use cases that only look at them: tracking the own orders (UC08, C4) and the metrics
- * and reports (UC11 and UC16, C9). It is a read-only contract: it never changes an appointment. A denied attempt is
+ * and reports (UC11, UC16 and UC21, C9). It is a read-only contract: it never changes an appointment. A denied attempt is
  * registered as {@code APPOINTMENT_ACCESS_DENIED}; a successful read registers nothing, because the caller registers
  * its own event.
  */
