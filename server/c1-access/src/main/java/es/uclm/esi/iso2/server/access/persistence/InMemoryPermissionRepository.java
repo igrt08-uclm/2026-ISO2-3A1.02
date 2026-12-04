@@ -52,15 +52,15 @@ public class InMemoryPermissionRepository implements IPermissionRepository {
 
     /** Permission of UC11 to consult the operational metrics of the own orders. */
     public static final Permission CONSULT_OWN_METRICS =
-            new Permission("CONSULT_OWN_METRICS", "Consult the operational metrics of the own orders");
+            new Permission("CONSULT_OWN_METRICS", "Consult operational metrics about own orders");
 
     /** Permission of UC16 to generate operational reports on the occupancy of the schedules. */
     public static final Permission GENERATE_REPORTS = new Permission("GENERATE_REPORTS",
-            "Generate operational reports on the occupancy of the schedules");
+            "Generate operational reports on schedule occupancy rates");
 
     /** Permission of UC21 to generate global statistics and usage reports of the system. */
     public static final Permission GENERATE_STATISTICS = new Permission("GENERATE_STATISTICS",
-            "Generate global statistics and usage reports of the system");
+            "Generate global statistics and usage reports");
 
     private final List<Permission> permissions = List.of(MANAGE_ROLES, CONFIGURE_SYSTEM, CONFIGURE_INTEGRATIONS,
             MANAGE_PATIENTS, CONSULT_AUDIT, ORDER_PROCEDURES, MANAGE_APPOINTMENTS, USE_PATIENT_PORTAL, RECORD_EXECUTIONS,
