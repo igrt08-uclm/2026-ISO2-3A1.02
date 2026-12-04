@@ -61,7 +61,7 @@ Status: *open* · *PR #n open* · *merged in #n* · *deferred (Itn)*.
 | #192 UC04 – Server (C6 v1.1.0) | `feature/UC04-server` | merged in #270 |
 | #191 UC04 – Client (C6 v1.1.0) | `feature/UC04-client` | merged in #271 |
 | #275 UC03 – Client (C6 v1.2.0) | — | open in It8; design under #274 |
-| #276 UC03 – Server (C6 v1.2.0) | — | open in It8; design under #274 |
+| #276 UC03 – Server (C6 1.4.0) | 933d088 | service and contracts done; branch stacked on #337; tests by Adam |
 | #278 UC05 – Client (C6 v1.3.0) | — | open in It8; design under #277 |
 | #279 UC05 – Server (C6 v1.3.0) | `feature/UC05-server` | implemented and tested; ready for PR |
 
