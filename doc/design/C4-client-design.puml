@@ -1,5 +1,6 @@
 @startuml C4_client_design
 !include common/_style.puml
+left to right direction
 
 title C4 – Clinical Orders (Client Design)
 
@@ -10,11 +11,15 @@ package "common" {
     !includesub common/C4-common.puml!FollowUpOrder
     !includesub common/C4-common.puml!SchedulingNeed
     !includesub common/C4-common.puml!SchedulingNeedStatus
+    !includesub common/C4-common.puml!OrderFulfilmentStatus
+    !includesub common/C4-common.puml!OrderTrackingEntry
+    !includesub common/C5-common.puml!TimeSlot
   }
 
   package "Contracts (interfaces)" {
     !includesub common/shared-contracts.puml!AccessDeniedException
     !includesub common/C4-common.puml!IClinicalOrderService
+    !includesub common/C4-common.puml!IOrderTrackingService
     !includesub common/C3-common.puml!IPatientService
     !includesub common/C2-common.puml!ISystemParameterService
     !includesub common/shared-contracts.puml!ValidationException
@@ -23,6 +28,12 @@ package "common" {
 }
 
 package "Presentation" {
+  class IU_TrackOrders <<boundary>> {
+    +IU_TrackOrders(orderTrackingService : IOrderTrackingService, requester : String, onBack : Runnable)
+    +loadData() : void
+    +onSelectOrder(orderId : String) : void
+  }
+
   class IU_OrderFollowUp <<boundary>> {
     -selectedPatient : Patient
     +onSelectPatient(patientId : String) : void
@@ -63,6 +74,13 @@ IU_OrderFollowUp ..> ISystemParameterService : <<use>>
 IU_OrderFollowUp ..> ValidationException : <<use>>
 IU_OrderFollowUp ..> AccessDeniedException : <<use>>
 
+IU_TrackOrders ..> IOrderTrackingService : <<use>>
+IU_TrackOrders ..> AccessDeniedException : <<use>>
+IU_TrackOrders ..> ValidationException : <<use>>
+IOrderTrackingService ..> OrderTrackingEntry : returns
+IOrderTrackingService ..> TimeSlot : returns
+OrderTrackingEntry --> OrderFulfilmentStatus : status
+
 ' ==================== Notes ====================
 note as N1
   realizes IU_OrderProcedure (UC06)
@@ -73,5 +91,14 @@ note as N2
   realizes IU_OrderFollowUp (UC07)
 end note
 N2 .. IU_OrderFollowUp
+
+note as N3
+  UC08: My Orders & Schedules (ORDER_PROCEDURES).
+  Read-only master-detail screen, one row per need.
+  Selecting a row loads free slots by its order ID.
+  Refresh reloads orders and clears the detail.
+  Back stays enabled after access denial.
+end note
+N3 .. IU_TrackOrders
 
 @enduml
