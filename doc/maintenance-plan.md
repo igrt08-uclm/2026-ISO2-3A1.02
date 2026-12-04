@@ -120,7 +120,9 @@ mvn -Pmaintenance clean verify
 | CPD (part of PMD) | Duplicated blocks | `target/cpd.xml` | 11 | 1 |
 | SpotBugs (successor of FindBugs) | Possible bugs in the compiled code | `target/spotbugsXml.xml` | 50 | 0 |
 
-The report never fails the build, and CI does not run it. The numbers of section 9 come from a different script.
+The report never fails the build. The workflow `.github/workflows/maintenance.yml` runs it on every pull request,
+shows the number of findings in the summary of the run and uploads the reports as an artifact. The numbers of
+section 9 come from a different script.
 
 | Finding | Action | Status on 1 December 2026 |
 |---|---|---|
