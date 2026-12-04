@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.client.portal.presentation;
 
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.portal.contracts.IPatientProcedureHistoryService;
+import es.uclm.esi.iso2.common.portal.domain.PatientProcedureDetail;
 import es.uclm.esi.iso2.common.portal.domain.PatientProcedureHistoryEntry;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import java.awt.BorderLayout;
@@ -10,11 +11,13 @@ import java.awt.FlowLayout;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.JTextArea;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 
@@ -32,6 +35,8 @@ public final class IU_PatientProcedureHistory extends JPanel {
     private static final String AVAILABLE = "Available";
     private static final String NOT_AVAILABLE = "Not yet available";
     private static final String[] COLUMNS = { "Date", "Test type", "Physician", "Report" };
+    private static final String REPORT_NOT_AVAILABLE = "The report is not available yet.";
+    private static final String IMAGES_UNAVAILABLE = "Images are currently unavailable.";
 
     private final transient IPatientProcedureHistoryService service;
     private final String requester;
@@ -48,6 +53,7 @@ public final class IU_PatientProcedureHistory extends JPanel {
     private final JTable table = new JTable(model);
     private final transient List<PatientProcedureHistoryEntry> entries = new ArrayList<>();
     private final JLabel lblStatus = new JLabel(" ");
+    private final JTextArea txtDetail = new JTextArea(8, 40);
 
     /**
      * Creates the screen and loads the procedure history of the patient.
@@ -66,9 +72,69 @@ public final class IU_PatientProcedureHistory extends JPanel {
         header.add(new JLabel(TITLE));
         add(header, BorderLayout.NORTH);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.getSelectionModel().addListSelectionListener(event -> {
+            if (!event.getValueIsAdjusting()) {
+                openSelected();
+            }
+        });
+        txtDetail.setEditable(false);
+        txtDetail.setLineWrap(true);
+        txtDetail.setWrapStyleWord(true);
+        JPanel south = new JPanel(new BorderLayout(4, 4));
+        south.add(new JScrollPane(txtDetail), BorderLayout.CENTER);
+        south.add(buildFooter(), BorderLayout.SOUTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
-        add(buildFooter(), BorderLayout.SOUTH);
+        add(south, BorderLayout.SOUTH);
         loadData();
+    }
+
+    /** Opens the report of the selected row, or clears the detail if no row is selected. */
+    private void openSelected() {
+        int row = table.getSelectedRow();
+        if (row < 0 || row >= entries.size()) {
+            clearDetail();
+            return;
+        }
+        try {
+            Optional<PatientProcedureDetail> detail = service.openProcedure(requester,
+                    entries.get(row).getExecutionId());
+            if (detail.isPresent()) {
+                showDetail(detail.get());
+            } else {
+                clearDetail();
+                lblStatus.setForeground(getForeground());
+                lblStatus.setText(REPORT_NOT_AVAILABLE);
+            }
+        } catch (AccessDeniedException deniedException) {
+            showAccessDenied();
+        } catch (ValidationException validationException) {
+            clearDetail();
+            showErrors(validationException.getErrors());
+        } catch (RuntimeException exception) {
+            clearDetail();
+            showErrors(List.of("The report could not be read: " + exception.getMessage()));
+        }
+    }
+
+    private void showDetail(PatientProcedureDetail detail) {
+        StringBuilder text = new StringBuilder();
+        text.append("Findings: ").append(detail.getFindings()).append('\n');
+        text.append("Impression: ").append(detail.getImpression()).append('\n');
+        for (String addendum : detail.getAddenda()) {
+            text.append("Addendum: ").append(addendum).append('\n');
+        }
+        for (String reference : detail.getImageReferences()) {
+            text.append("Image: ").append(reference).append('\n');
+        }
+        txtDetail.setText(text.toString());
+        txtDetail.setCaretPosition(0);
+        lblStatus.setForeground(getForeground());
+        lblStatus.setText(detail.isImagesUnavailable() ? IMAGES_UNAVAILABLE : " ");
+    }
+
+    /** Empties the detail, for example when the selection changes or a read fails. */
+    private void clearDetail() {
+        txtDetail.setText("");
     }
 
     private JPanel buildFooter() {
@@ -107,6 +173,7 @@ public final class IU_PatientProcedureHistory extends JPanel {
      * @param history the rows of the history
      */
     public void showEntries(List<PatientProcedureHistoryEntry> history) {
+        clearDetail();
         entries.clear();
         entries.addAll(history);
         model.setRowCount(0);
@@ -124,6 +191,7 @@ public final class IU_PatientProcedureHistory extends JPanel {
 
     /** Shows that the patient has no completed procedures, with an empty table. */
     public void showNoProcedures() {
+        clearDetail();
         entries.clear();
         model.setRowCount(0);
         lblStatus.setForeground(getForeground());
@@ -132,6 +200,7 @@ public final class IU_PatientProcedureHistory extends JPanel {
 
     /** Explains that the user does not have the permission, empties the table and keeps <em>Back</em>. */
     public void showAccessDenied() {
+        clearDetail();
         entries.clear();
         model.setRowCount(0);
         showErrors(List.of(DENIED_MESSAGE));
