@@ -15,6 +15,7 @@ David (Requirements) verbally confirmed the following interpretations on 04/12/2
 | D97, *Analysis reading* | BOOKED, RESCHEDULED and EXECUTED appointments contribute to waiting time and booked minutes. A missing order omits the waiting-time sample. Follow-up adherence includes non-cancelled needs due in the inclusive period and on or before today. Figures with no sample or zero denominator are unavailable. Each use case has its own control and both use the same calculation helper. |
 | D98 | UC11 selects the requester's own orders by creation date, optionally by test type. It follows their need IDs to appointments without another date filter and measures offered schedule minutes in the selected period for those appointments' rooms. |
 | D99 | UC16 selects appointments by local start date in every state. Optional test type and room filters are combined when both are given. CANCELLED contributes to total and cancelled counts only. |
+| D100, D101 (UC21, decided by Denis, Design, 04/12/2026) | Patients are the **current** active and inactive counts (no dates in `Patient`). Orders created, appointments by state, procedures performed and reports validated are counted **in the period** (both dates included). The waiting time is not shown. Usage comes from `IAuditStatisticsReadService` (#346): logins are `LOGIN_OK` records, failed logins `LOGIN_FAILED`; actions are counted per action and per role, an entry once under each role of its author, `SYSTEM` for the Timer and `UNKNOWN` for an author without roles. Nothing per user or per patient. |
 | D102, event names and UC11 period check | Use `ACCESS_DENIED`, `OWN_METRICS_CONSULTED` and `OPERATIONAL_REPORT_GENERATED`. Audit successful empty reports as well. UC11 rejects an end date earlier than the start date, as UC16 does. The UC21 event is reserved for Denis. |
 
 ## Target design
@@ -30,6 +31,7 @@ C9 calculates non-persisted views on demand. The [common diagram blocks](../desi
 - `WaitingTimeSummary` exposes the sample count, mean, minimum and maximum. The three figures are null with zero samples and `isAvailable()` returns `sampleCount > 0`.
 - `OwnMetricsReport` echoes the period and nullable type filter and carries the order count, waiting time, booked and offered minutes, utilisation percentage, eligible and executed follow-up counts, and adherence percentage.
 - `RoomOccupancyEntry` carries a room, booked and offered minutes and nullable occupancy percentage.
+- `GlobalStatisticsReport` (UC21) echoes the period and carries the current active and inactive patients, the orders created, the appointments by status (every `AppointmentStatus`, zero included), the procedures performed, the reports validated, the logins and failed logins, and the actions by role and by type. `hasActivity()` is `false` when every count of the period is zero.
 - `OperationalReport` echoes the period and nullable type and room filters. It carries the total and cancelled appointment counts, cancellation percentage, total booked and offered minutes, total occupancy percentage, waiting time and a defensive unmodifiable copy of the room entries sorted alphabetically by room.
 
 ### Shared server rules
@@ -56,6 +58,14 @@ C9 calculates non-persisted views on demand. The [common diagram blocks](../desi
 - Compute per-room booked and offered minutes and occupancy. Sum the minutes across rooms and calculate the total rate from those sums.
 - Before returning either result, record `OPERATIONAL_REPORT_GENERATED` with target `"PERIOD:" + fromDate + ".." + toDate`.
 
+### UC21 · Global statistics
+
+- `GlobalStatisticsService` realizes `IGlobalStatisticsService.generateGlobalStatistics(requester, fromDate, toDate)` and receives `IRoleManagementService`, `IAuditRecorder`, `IPatientStatisticsReadService`, `IOrderStatisticsReadService`, `IAppointmentReadService`, `IExecutionStatusReadService` and `IAuditStatisticsReadService`. It does not use `StatisticsCalculator` (no waiting time or occupancy, D100).
+- Require `GENERATE_STATISTICS` and validate the period as in the shared server rules 1 and 2.
+- Read `countPatients`, `countOrdersInPeriod`, `countAppointmentsByStatus`, `getExecutionStatistics` and `getAuditEntriesForStatistics` for the period.
+- From the audit entries: `logins` = entries with action `LOGIN_OK`, `failedLogins` = `LOGIN_FAILED`; `actionsByType` counts every entry by its action; `actionsByRole` counts each entry once under each id in `authorRoles` (`UNKNOWN` when the list is empty). Both maps are sorted by count, highest first, then by name.
+- Before returning, also with no activity, record `GLOBAL_STATISTICS_GENERATED` with target `"PERIOD:" + fromDate + ".." + toDate`. The record is written after the read, so it is not counted in its own report.
+
 ## D-036 patch contracts
 
 The patches are separate from this C9 draft. D103 identifies the source-component reads.
@@ -66,6 +76,16 @@ The patches are separate from this C9 draft. D103 identifies the source-componen
 | [C2 #347](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/347) | Add the two C9 permissions to `SystemParameterService.checkReadPermission` for the existing read operations `getTestTypes`, `getTestType` and `getSchedules` without requiring `CONFIGURE_SYSTEM`. C9 uses the existing interface. The UC02 Timer read belongs to Denis. |
 | [C4 #349](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/349) | Add `IOrderStatisticsReadService` in `common.orders.contracts`, realized in `server-c4-orders`, and `OrderWithNeeds(order : ClinicalOrder, needs : List<SchedulingNeed>)` in `common.orders.domain`. |
 | [C5 #350](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/350) | Extend the UC08 `IAppointmentReadService` in `common.appointments.contracts`, realized by `AppointmentService`. Keep the UC08 `findActiveAppointmentByNeed` contract and leave UC02 and UC21 reads to Denis. |
+
+UC21 adds these operations (Design of UC21, Denis, 04/12/2026), all with `GENERATE_STATISTICS`, both dates required and included, `AccessDeniedException` and `ValidationException`, and no audit record on success (C9 registers `GLOBAL_STATISTICS_GENERATED`):
+
+| Patch | Operation |
+|---|---|
+| C1 #346 | `IAuditStatisticsReadService.getAuditEntriesForStatistics(requester, fromDate, toDate) : List<AuditActivitySummary>` — **confirmed as implemented** on `feature/C1-patch-1.2.6`; `action` is `AuditLog.getAction()`, `authorRoles` lists every role id of the author |
+| C3 #348 | `IPatientStatisticsReadService.countPatients(requester) : PatientCounts` (`active`, `inactive`; current, not per period) |
+| C4 #349 | `IOrderStatisticsReadService.countOrdersInPeriod(requester, fromDate, toDate) : int` (orders by creation date) |
+| C5 #350 | `IAppointmentReadService.countAppointmentsByStatus(requester, fromDate, toDate) : Map<AppointmentStatus, Integer>` (by start date, every status present) |
+| C7 #351 | `IExecutionStatusReadService.getExecutionStatistics(requester, fromDate, toDate) : ExecutionStatistics` (`performedProcedures` by execution date with `performed = true`; `validatedReports` by `validatedAt`) |
 
 The two C4 and two C5 operations below throw `AccessDeniedException` and `ValidationException`.
 
@@ -87,6 +107,8 @@ The [client diagram](../design/C9-client-design.puml) defines each constructor w
 | UC11, `CONSULT_OWN_METRICS` | **My Order Metrics** | Test type combo with **All test types** and the configured types. **Calculate** calls `onCalculateMetrics()`. The **Metric / Value** table shows **Orders in period**, **Average waiting time**, **Minimum waiting time**, **Maximum waiting time**, **Resource utilisation**, **Follow-up adherence**. |
 | UC16, `GENERATE_REPORTS` | **Operational Reports** | Test type combo with **All test types** and the configured types. Room combo with **All rooms** and rooms from schedules. **Generate report** calls `onGenerateReport()`. The **Metric / Value** summary shows **Total occupancy rate**, **Average waiting time**, **Minimum waiting time**, **Maximum waiting time**, **Cancelled appointments**. The room table has **Room**, **Booked (min)**, **Offered (min)** and **Occupancy (%)**. FR16 displays the report on screen without file export. |
 
+**UC21, `GENERATE_STATISTICS` — Global Statistics** (welcome button **Global statistics**): From and To as above, **Generate statistics** calls `onGenerateStatistics()`. Read-only tables: **Metric / Value** with **Active patients (current)**, **Inactive patients (current)**, **Orders created**, **Procedures performed**, **Reports validated**, **Logins**, **Failed logins**; **Appointments by status** (**Status / Count**: Booked, Rescheduled, Cancelled, Executed); **Actions by role** (**Role / Actions**); **Actions by type** (**Action / Count**). Texts: no activity `No activity was recorded in the selected period.` (the zeros are still shown); invalid date `Enter valid dates in dd/MM/yyyy format.`; reversed period `The end date cannot be before the start date.`; access denied `You do not have permission to generate global statistics.`; unexpected error `The global statistics could not be generated.`
+
 Use `X.X days` for average waiting time, `N days` for minimum and maximum, `XX.X %` for rates, `N (XX.X %)` for the cancellation count and rate, and `Not available` for unavailable figures.
 
 | Condition | UC11 | UC16 |
@@ -105,6 +127,8 @@ Use `X.X days` for average waiting time, `N days` for minimum and maximum, `XX.X
 | 2 | Define reusable common blocks, [server design](../design/C9-server-design.puml) with inline patch contracts, and [client design](../design/C9-client-design.puml) with both boundaries. | `6a22f74` |
 | 3 | Render the [server PNG](../design/C9-server-design.png) and [client PNG](../design/C9-client-design.png), verify includes, check whitespace and run Maven. | `6a22f74` |
 
+| 4 | UC21 (Denis): `GlobalStatisticsReport`, `IGlobalStatisticsService`, `GlobalStatisticsService`, `IU_GlobalStatistics`, the UC21 patch operations, PNGs re-rendered. | `feature/c9-design-uc21` |
+
 ## Verification
 
 - PlantUML rendered both diagrams successfully and their layouts were reviewed. Server PNG: 3330 × 1936. Client PNG: 3217 × 975. All shared sub-block references resolve.
@@ -112,5 +136,8 @@ Use `X.X days` for average waiting time, `N days` for minimum and maximum, `XX.X
 - `git diff --check` and the trailing-whitespace scan of the new text files passed.
 
 ## Status
+
+UC21 (Denis, 04/12/2026): design ready for review on `feature/c9-design-uc21` (`Refs #294`).
+
 
 Design ready for review on `feature/c9-design-it10` (`6a22f74`); David confirmed AN-C9 D97–D99 & D102 on 04/12/2026. Opening PR (`Refs #287, #288, #291`), posting #347/#349/#350 contracts for owner review, and handing off UC21 to Denis.
