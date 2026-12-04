@@ -1,6 +1,6 @@
 # Test design · C5 1.2.3 · Read-only reads of appointments for UC08, UC11, UC16, UC02 and UC21 (#350)
 
-**Designed by Testing following lesson T.04.** Sources: [#350](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/350), [patch plan Q1–Q9, Cases to cover and Extension](../../plans/C5-patch-1.2.3.md), and `common` 1.28.0-SNAPSHOT contracts (`IAppointmentReadService`, `IReminderAppointmentReader`). Fixture, audit and slot conventions follow the [C5 1.2.2](C5-patch-1.2.2-test-design.md) design.
+Written by Requirements (David) at the request of the team, from the plan and the contract and not from the code, following lesson T.04 and rule 17 (the tests are written from this table; the implementer does not change them). To be confirmed by Testing (Adam Gouram). Sources: [#350](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/350), [patch plan Q1–Q9, Cases to cover and Extension](../../plans/C5-patch-1.2.3.md), and `common` 1.28.0-SNAPSHOT contracts (`IAppointmentReadService`, `IReminderAppointmentReader`). Fixture, audit and slot conventions follow the [C5 1.2.2](C5-patch-1.2.2-test-design.md) design.
 
 ## 1. Parameters and testing values
 
