@@ -1,6 +1,6 @@
 # Test design · C4 1.1.4 · Read of orders for metrics and reports (#349)
 
-**Designed by Testing following lesson T.04.** Sources: [#349](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/349), [plan of C4 1.1.4](../../plans/C4-patch-1.1.4.md) (decisions Q1–Q8, extension E-Q1, cases to cover, state for Adam), and [test design of C4 1.1.3](C4-patch-1.1.3-test-design.md) (format).
+Written by Requirements (David) at the request of the team, from the plan and the contract and not from the code, following lesson T.04 and rule 17 (the tests are written from this table; the implementer does not change them). To be confirmed by Testing (Adam Gouram). Sources: [#349](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/349), [plan of C4 1.1.4](../../plans/C4-patch-1.1.4.md) (decisions Q1–Q8, extension E-Q1, cases to cover, state for Adam), and [test design of C4 1.1.3](C4-patch-1.1.3-test-design.md) (format).
 
 ## 1. Parameters and equivalence classes
 

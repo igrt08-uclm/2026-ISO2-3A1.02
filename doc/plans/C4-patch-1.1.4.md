@@ -114,7 +114,7 @@ missing period is rejected; the permission is checked before the period.
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** Adam writes the tests; then `mvn -B verify`, update the branch with `develop` if it is behind, renumber `common`
+- **Next step:** the tests are written (see the test design; to be confirmed by Testing, Adam); then `mvn -B verify`, update the branch with `develop` if it is behind, renumber `common`
   if another patch merges before (order: #346, #347, #349, #350, #337, #351) and open the pull request.
 - **Open questions:** Design (Marcos): Q3 (audit). Denis: Q7. Coordinator: Q8 (versions and merge order).
 - **Last update:** 04/12/2026, David (steps 1, 2, 3 and 5 done)
