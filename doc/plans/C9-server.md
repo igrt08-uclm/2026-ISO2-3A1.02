@@ -44,9 +44,9 @@
 - [x] 2. `common`: UC11 and UC16 views and interfaces (no logic). Check: compiles, Javadoc in English. `ee4a8ec`
 - [x] 3. `StatisticsCalculator`. Check: its table of cases. `c4eb997`
 - [x] 4. `OwnMetricsService` (UC11). Check: its table of cases, audit checked. `0c350a0`
-- [ ] 5. `OperationalReportService` (UC16), module `1.1.0`. Check: its table of cases.
-- [ ] 6. `common` UC21 types and `GlobalStatisticsService`, module `1.2.0`. Check: its table of cases.
-- [ ] 7. Wiring in `Main`. Check: the server starts.
+- [x] 5. `OperationalReportService` (UC16), module `1.1.0`. Check: its table of cases. `2a5d2a6`
+- [x] 6. `common` UC21 types and `GlobalStatisticsService`, module `1.2.0`. Check: its table of cases. `6021b16`
+- [ ] 7. Wiring in `Main`. Check: the server starts. **TODO (not done, needs David):** the repo has no `Main` in the server. `agents/architecture.md` (line 35) says only `es.uclm.esi.iso2.client.Main` starts the program and imports `server`. Decide whether the wiring goes in that client `Main` (a client change, outside this plan) or in a new server `Main` (a new class, rule 9).
 - [ ] 8. Maintenance check: `mvn -B -Pmaintenance clean verify`, no new findings (rule 24); coverage 80 % lines, 70 % branches.
 - [ ] 9. Clean-up of the local stacking when the patches are merged.
 
@@ -72,8 +72,20 @@ The patches #346, #347, #349, #350, #337, #351 and #348 merge first (PRs #371 to
 
 David approved the plan and the proposals of all the questions: 1. plan approved; 2. three branches, one pull request each, in the order UC11, UC16, UC21; 3. `common` 1.35.0 (UC11 and UC16) and 1.36.0 (UC21), tentative until the merge order is final; 4. product 0.10.0 and the `pom.xml` changes (rule 9) approved; 5. #290, #293 and #296 reassigned to David; 6. Denis is told that David writes the server of UC21; 7. Requirements prepares the table of cases and Testing confirms; 8. `Clock` only in `OwnMetricsService`.
 
+## Decisions and deviations taken while implementing (for review)
+- Module and branch versions: `server-c9-statistics` is `1.0.0-SNAPSHOT`, `1.1.0-SNAPSHOT` and `1.2.0-SNAPSHOT` on each branch, following the `-SNAPSHOT` of the other modules. `common` is `1.35.0-SNAPSHOT` (UC11, UC16) and `1.36.0-SNAPSHOT` (UC21), as approved.
+- Product `0.10.0` is set in the parent of every pom (the root and all `cN` modules), because Maven needs the parent version to match.
+- Patch merges (C1, C2, C3, C4, C5, C7) were merged locally into `feature/UC11-server`. The conflicts were only in the `<version>` lines of `pom.xml` and `common/pom.xml`; the highest version was kept each time.
+- `StatisticsCalculator` also holds the shared checks `validatePeriod` and `blankToNull` (moved from `OwnMetricsService` in step 5), so the three services use the same code.
+- UC16, rooms with a type filter: the room of the test type comes from `getTestType`. Its contract throws `ValidationException` when the test type does not exist; that case gives no room (the type's room is skipped).
+- UC21, `hasActivity()`: false only when orders, appointments, procedures, validated reports, logins, failed logins and actions are all zero. The current patients do not count.
+- UC21, `actionsByRole`: an author with no roles counts as `UNKNOWN`. The design also says `SYSTEM` for the Timer. This service does not add it: it depends on the `authorRoles` that C1 gives. Open question for Denis / C1.
+- Constructor parameters: the order was chosen here (the design does not fix it).
+- Tests: only the empty smoke test of the skeleton exists (rule 17). The tables of cases and their tests are still to be written by the other session.
+- Maintenance (`-Pmaintenance`, PMD, CPD and SpotBugs) of `common` and `server/c9-statistics` was run after every step: no findings.
+
 ## Status
-- **In progress:** nothing (UC11 steps 1–4 done; UC16 and UC21 not started)
-- **Next step:** step 5 on `feature/UC16-server` (`OperationalReportService`, module 1.1.0).
+- **In progress:** nothing. Steps 1–6 are done, each in its own commit, on the branches `feature/UC11-server` (steps 1–4), `feature/UC16-server` (step 5) and `feature/UC21-server` (step 6).
+- **Next step:** step 7 is blocked: it needs the decision in the step 7 note above. Steps 8 and 9 are not started.
 - **Plan approved by:** David, 04/12/2026
 - **Last update:** 2026-12-04, draft based on C9-design.md
