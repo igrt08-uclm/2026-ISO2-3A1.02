@@ -41,6 +41,8 @@ Each ID is one JUnit 6 method. Its `@DisplayName` starts with the ID.
 | TC-C4P4-20 | `OrderStatisticsReadServiceTest` · `twoNeedsOfTheSameOrderGiveTheOrderTwice` | `ORD-0001` has `NEED-0001` and `NEED-0002`. | Map has two keys, both pointing to `ORD-0001`. |
 | TC-C4P4-21 | `OrderStatisticsReadServiceTest` · `countIncludesEveryRequesterAndBothEndDays` | Orders by `mgarcia` and `metrics`, on `from - 1`, `from`, `to`, `to + 1`. | Count is 3 (the two on the edges and the one inside). |
 | TC-C4P4-22 | `OrderStatisticsReadServiceTest` · `countIsZeroWhenNoOrdersInPeriod` | No orders in the period. | Returns `0`. |
+| TC-C4P4-25 | `OrderStatisticsReadServiceTest` · `needWhoseOrderDoesNotExistIsLeftOut` | `NEED-0003` points to `ORD-GHOST`, which is not saved; call with `NEED-0003`. | Empty map; no exception. |
+| TC-C4P4-26 | `OrderStatisticsReadServiceTest` · `unknownUserIsDenied` | Requester `nobody`, who is not an account. | `AccessDeniedException`; one `ORDER_ACCESS_DENIED` registered. |
 | TC-C4P4-23 | `InMemoryClinicalOrderRepositoryTest` · `findByRequesterReturnsOnlyThatRequesterInOrder` | Saves `ORD-0001` (`mgarcia`), `ORD-0002` (`metrics`), `ORD-0003` (`mgarcia`). | `findByRequester("mgarcia")` returns `[ORD-0001, ORD-0003]`; unknown requester returns `[]`. |
 | TC-C4P4-24 | `InMemoryClinicalOrderRepositoryTest` · `findAllReturnsEveryOrder` | Saves two orders of two requesters; empty repository too. | `findAll()` returns both; empty repository returns `[]`. |
 
@@ -52,7 +54,7 @@ Each ID is one JUnit 6 method. Its `@DisplayName` starts with the ID.
 | `checkPeriod`: `from == null \|\| to == null`, then `to.isBefore(from)` | (T) → TC-C4P4-15; (F, T) → TC-C4P4-16; (F, F) → TC-C4P4-06, 10, 22. |
 | `blank(testTypeId) \|\| equals` filter | blank → TC-C4P4-11 (three blank values); equal → TC-C4P4-11; different → TC-C4P4-09, 11. |
 | `needIds == null` | true → TC-C4P4-19; false → TC-C4P4-17, 18, 20. |
-| `found` lookup: `need == null`, `order == null` | need missing → TC-C4P4-17; order missing → TC-C4P4-17; both present → TC-C4P4-17, 20. |
+| `found` lookup: `need == null`, `order == null` | need missing → TC-C4P4-17; order missing → TC-C4P4-25; both present → TC-C4P4-17, 20. |
 
 ## 4. Notes
 

@@ -49,8 +49,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * {@code ORDER_ACCESS_DENIED} (D30) and a created order as {@code ORDER_CREATED}. The server gives the ids
  * ({@code ORD-0001}, {@code NEED-0001}...). Orders are never edited, cancelled or deleted (D-039, D-022). It also reads
  * the orders for the metrics and the reports of C9, without changing them: the own orders of a period need
- * {@code CONSULT_OWN_METRICS} (UC11) and the order of each need needs {@code GENERATE_REPORTS} (UC16); a denied attempt
- * is registered like the others and a success registers nothing.
+ * {@code CONSULT_OWN_METRICS} (UC11), the order of each need needs {@code GENERATE_REPORTS} (UC16) and the count of the
+ * orders of a period needs {@code GENERATE_STATISTICS} (UC21); a denied attempt is registered like the others and a
+ * success registers nothing.
  */
 public class ClinicalOrderService implements IClinicalOrderService, IOrderStatisticsReadService {
     private static final String ORDER_PROCEDURES = "ORDER_PROCEDURES";

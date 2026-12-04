@@ -269,6 +269,20 @@ class OrderStatisticsReadServiceTest {
     }
 
     @Test
+    @DisplayName("TC-C4P4-25 a need whose order does not exist is left out")
+    void needWhoseOrderDoesNotExistIsLeftOut() throws AccessDeniedException, ValidationException {
+        need("NEED-0003", "ORD-GHOST", FROM, SchedulingNeedStatus.PENDING);
+        Map<String, ClinicalOrder> found = service.getOrdersByNeedIds(REPORTS, List.of("NEED-0003"));
+        assertTrue(found.isEmpty());
+    }
+
+    @Test
+    @DisplayName("TC-C4P4-26 an unknown user is denied and the attempt is registered")
+    void unknownUserIsDenied() {
+        assertDenied("nobody", () -> service.getOwnOrdersInPeriod("nobody", FROM, TO, null));
+    }
+
+    @Test
     @DisplayName("TC-C4P4-18 an empty list of needs gives an empty map")
     void emptyNeedIdsGiveEmptyMap() throws AccessDeniedException, ValidationException {
         assertTrue(service.getOrdersByNeedIds(REPORTS, List.of()).isEmpty());
