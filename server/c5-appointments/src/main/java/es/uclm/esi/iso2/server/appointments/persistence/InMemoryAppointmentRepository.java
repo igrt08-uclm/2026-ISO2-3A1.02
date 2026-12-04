@@ -29,6 +29,13 @@ public class InMemoryAppointmentRepository implements IAppointmentRepository {
     }
 
     @Override
+    public List<Appointment> findByNeedId(String needId) {
+        return appointments.values().stream()
+                .filter(appointment -> Objects.equals(appointment.getNeedId(), needId))
+                .toList();
+    }
+
+    @Override
     public List<Appointment> findByRoomAndDateRange(String room, LocalDate fromDate, LocalDate toDate) {
         return appointments.values().stream()
                 .filter(appointment -> Objects.equals(appointment.getRoom(), room))
