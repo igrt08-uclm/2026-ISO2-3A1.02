@@ -67,7 +67,7 @@
 Tick each step with the hash of its commit (green `mvn -B verify`, tests aside while Adam adapts them).
 - [x] 1. The interface in `common` (`3567689`).
 - [x] 2. `DiagnosticReportService` implements it (`544edcc`).
-- [ ] 3. Versions of the poms (after the Coordinator confirms them).
+- [x] 3. Versions of the poms (rule 9, confirmed by the Coordinator on 04/12/2026: server-c7-reports 1.1.2-SNAPSHOT, common 1.28.0-SNAPSHOT) (`95c468e`).
 - [x] 4. Hand over to Adam: state, notes for the tests and the cases below (*State for Adam*).
 - [ ] 5. Reads of Denis (Q6), only if they arrive before the pull request.
 
@@ -90,8 +90,8 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** step 3 (versions, rule 9) once the Coordinator confirms them and the merge order; Adam writes the
-  tests; then the pull request. Step 5 only if Denis sends his reads in time.
+- **Next step:** Adam writes the tests; then `mvn -B verify`, update the branch with `develop` if it is behind, renumber `common`
+  if another patch merges before (order: #346, #347, #349, #350, #351) and open the pull request.
 - **Open questions:** Design (Marcos): Q2 (audit) and Q4 (ownership). Denis: Q6. Coordinator: Q7 (versions and merge
   order).
 - **Last update:** 04/12/2026, David (steps 1, 2 and 4 done)
