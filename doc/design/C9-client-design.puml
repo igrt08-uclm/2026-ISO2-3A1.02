@@ -1,0 +1,82 @@
+@startuml C9-client-design
+!include common/_style.puml
+left to right direction
+
+title C9 – Statistics (Client Design)
+
+package "common" {
+  package "Domain (views)" {
+    !includesub common/C9-common.puml!WaitingTimeSummary
+    !includesub common/C9-common.puml!OwnMetricsReport
+    !includesub common/C9-common.puml!RoomOccupancyEntry
+    !includesub common/C9-common.puml!OperationalReport
+    !includesub common/C9-common.puml!GlobalStatisticsReport
+  }
+  package "Contracts (interfaces)" {
+    !includesub common/C9-common.puml!IOwnMetricsService
+    !includesub common/C9-common.puml!IOperationalReportService
+    !includesub common/C9-common.puml!IGlobalStatisticsService
+    !includesub common/C2-common.puml!ISystemParameterService
+    !includesub common/shared-contracts.puml!AccessDeniedException
+    !includesub common/shared-contracts.puml!ValidationException
+  }
+}
+
+package "Presentation" {
+  class IU_OwnMetrics <<boundary>> {
+    +IU_OwnMetrics(ownMetricsService : IOwnMetricsService, systemParameterService : ISystemParameterService, requester : String, onBack : Runnable)
+    +loadFilters() : void
+    +onCalculateMetrics() : void
+  }
+  class IU_OperationalReports <<boundary>> {
+    +IU_OperationalReports(operationalReportService : IOperationalReportService, systemParameterService : ISystemParameterService, requester : String, onBack : Runnable)
+    +loadFilters() : void
+    +onGenerateReport() : void
+  }
+  class IU_GlobalStatistics <<boundary>> {
+    +IU_GlobalStatistics(globalStatisticsService : IGlobalStatisticsService, requester : String, onBack : Runnable)
+    +onGenerateStatistics() : void
+  }
+}
+
+IU_OwnMetrics ..> IOwnMetricsService
+IU_OwnMetrics ..> ISystemParameterService : test types
+IU_OperationalReports ..> IOperationalReportService
+IU_OperationalReports ..> ISystemParameterService : test types and rooms
+IU_GlobalStatistics ..> IGlobalStatisticsService
+IGlobalStatisticsService ..> GlobalStatisticsReport : returns
+
+note left of IU_OwnMetrics
+  UC11 · C9 1.0.0 · My Order Metrics
+  From and To dates, optional test type.
+  Calculate displays the read-only metrics table.
+  Back returns through onBack.
+end note
+
+note left of IU_GlobalStatistics
+  UC21 · C9 1.2.0 · Global Statistics
+  From and To dates. Generate statistics displays the
+  summary, appointments by status, actions by role and
+  actions by type. Back returns through onBack.
+end note
+
+note left of IU_OperationalReports
+  UC16 · C9 1.1.0 · Operational Reports
+  From and To dates, optional test type and room.
+  Generate report displays summary and room tables.
+  Back returns through onBack.
+end note
+
+IOwnMetricsService ..> OwnMetricsReport : returns
+IOperationalReportService ..> OperationalReport : returns
+OwnMetricsReport --> "1" WaitingTimeSummary
+OperationalReport --> "1" WaitingTimeSummary
+OperationalReport *-- "0..*" RoomOccupancyEntry
+
+hide ISystemParameterService methods
+IOwnMetricsService ..> AccessDeniedException : throws
+IOwnMetricsService ..> ValidationException : throws
+IOperationalReportService ..> AccessDeniedException : throws
+IOperationalReportService ..> ValidationException : throws
+
+@enduml

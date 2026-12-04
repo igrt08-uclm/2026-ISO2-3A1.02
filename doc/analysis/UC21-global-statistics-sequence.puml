@@ -1,0 +1,47 @@
+@startuml UC21_GlobalStatistics_Sequence
+!include ../design/common/_style.puml
+
+title UC21 – Generate global statistics and usage reports (Analysis Sequence Diagram)
+
+actor "System administrator" as Admin
+boundary "IU_GlobalStatistics" as IU
+control "Control_GlobalStatistics" as Ctrl
+entity "UserAccount" as UserAcc
+entity "Patient" as Patient
+entity "ClinicalOrder" as Order
+entity "Appointment" as Appt
+entity "ProcedureExecution" as Exec
+entity "DiagnosticReport" as Report
+entity "AuditLog" as Audit
+
+Admin -> IU : 1: generateStatistics(from, to)
+IU -> Ctrl : 2: generateGlobalStatistics(from, to)
+Ctrl -> UserAcc : 3: hasPermission(admin, GENERATE_STATISTICS)
+alt permission granted
+  alt valid period
+    group global statistics (D100)
+      Ctrl -> Patient : 4: countPatients()
+      note right : active and inactive, today
+      Ctrl -> Order : 5: countOrders(from, to)
+      Ctrl -> Appt : 6: countAppointmentsByState(from, to)
+      Ctrl -> Exec : 7: countPerformedExecutions(from, to)
+      Ctrl -> Report : 8: countValidatedReports(from, to)
+    end
+    group usage report (D101)
+      Ctrl -> Audit : 9: getRecords(from, to)
+      note right : logins, failed logins and actions\nper type of action
+      Ctrl -> UserAcc : 10: getRoles(userIds)
+      note right : only totals per role, never\ndata of a patient or a user
+    end
+    Ctrl -> Audit : 11: register(admin, GLOBAL_STATISTICS_GENERATED, period)
+    Ctrl --> IU : 12: showStatistics(statistics, usage)
+    note right of IU : no activity in the period:\nthe screen says so and shows zeros
+  else the end of the period is before the start
+    Ctrl --> IU : 4a: showError(invalidPeriod)
+  end
+else no permission
+  Ctrl -> Audit : 3a: register(admin, ACCESS_DENIED, GENERATE_STATISTICS)
+  Ctrl --> IU : 3b: showError(accessDenied)
+end
+
+@enduml

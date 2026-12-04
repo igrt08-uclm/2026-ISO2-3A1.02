@@ -1,0 +1,42 @@
+@startuml UC16_OperationalReports_Sequence
+!include ../design/common/_style.puml
+
+title UC16 – Generate operational reports on schedule occupancy rates (Analysis Sequence Diagram)
+
+actor "Admissions staff" as Staff
+boundary "IU_OperationalReports" as IU
+control "Control_OperationalReports" as Ctrl
+entity "UserAccount" as UserAcc
+entity "Appointment" as Appt
+entity "SchedulingNeed" as Need
+entity "ClinicalOrder" as Order
+entity "Schedule" as Schedule
+entity "AuditLog" as Audit
+
+Staff -> IU : 1: generateReport(from, to, [testTypeId], [room])
+IU -> Ctrl : 2: generateOperationalReport(from, to, [testTypeId], [room])
+Ctrl -> UserAcc : 3: hasPermission(staff, GENERATE_REPORTS)
+alt permission granted
+  alt valid period
+    Ctrl -> Appt : 4: getAppointments(from, to, [testTypeId], [room])
+    note right : every state, by the date of the\nappointment (D99)
+    Ctrl -> Need : 5: getSchedulingNeeds(needIds)
+    Ctrl -> Order : 6: getOrders(orderIds)
+    note right : creation date of each order,\nfor the waiting time (D97)
+    Ctrl -> Schedule : 7: getSchedules(rooms, from, to)
+    note right : occupancy per room and in total,\nwaiting time and cancellations (D97)
+    Ctrl -> Audit : 8: register(staff, OPERATIONAL_REPORT_GENERATED, period)
+    alt there are appointments in the period
+      Ctrl --> IU : 9: showReport(report)
+    else no appointments in the period
+      Ctrl --> IU : 9a: showNoAppointments()
+    end
+  else the end of the period is before the start
+    Ctrl --> IU : 4a: showError(invalidPeriod)
+  end
+else no permission
+  Ctrl -> Audit : 3a: register(staff, ACCESS_DENIED, GENERATE_REPORTS)
+  Ctrl --> IU : 3b: showError(accessDenied)
+end
+
+@enduml

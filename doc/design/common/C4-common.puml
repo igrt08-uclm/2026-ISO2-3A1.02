@@ -49,6 +49,38 @@ class OpenFollowUpSchedule <<view>> {
 }
 !endsub
 
+!startsub OrderFulfilmentStatus
+enum OrderFulfilmentStatus {
+  PENDING_SCHEDULING
+  BOOKED
+  EXECUTED
+  REPORT_VALIDATED
+  CANCELLED
+}
+!endsub
+
+!startsub OrderTrackingEntry
+class OrderTrackingEntry <<view>> {
+  -orderId : String
+  -needId : String
+  -patientId : String
+  -patientName : String
+  -testTypeId : String
+  -testTypeName : String
+  -creationDate : LocalDate
+  -dueDate : LocalDate
+  -status : OrderFulfilmentStatus
+  -appointmentStart : LocalDateTime [0..1]
+}
+!endsub
+
+!startsub IOrderTrackingService
+interface IOrderTrackingService {
+  +getOwnOrders(requester : String) : List<OrderTrackingEntry> throws AccessDeniedException, ValidationException
+  +getExecutionSchedules(requester : String, orderId : String) : List<TimeSlot> throws AccessDeniedException, ValidationException
+}
+!endsub
+
 !startsub IClinicalOrderService
 interface IClinicalOrderService {
   +orderDiagnosticProcedure(requester : String, order : DiagnosticOrder) : DiagnosticOrder throws AccessDeniedException, ValidationException

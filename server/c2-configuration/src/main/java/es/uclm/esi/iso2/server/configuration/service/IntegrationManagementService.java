@@ -5,6 +5,7 @@ import es.uclm.esi.iso2.common.access.contracts.IAuditRecorder;
 import es.uclm.esi.iso2.common.access.contracts.IAuthenticatorSystem;
 import es.uclm.esi.iso2.common.access.contracts.IRoleManagementService;
 import es.uclm.esi.iso2.common.configuration.contracts.IIntegrationManagementService;
+import es.uclm.esi.iso2.common.configuration.contracts.IValidatedReportImagingReader;
 import es.uclm.esi.iso2.common.configuration.domain.ConnectionTestResult;
 import es.uclm.esi.iso2.common.configuration.domain.HospitalSystemType;
 import es.uclm.esi.iso2.common.configuration.domain.ImagingStudy;
@@ -26,14 +27,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Manages the integrations with the external hospital systems (UC20). Every operation checks that the requester is an
  * active user with the permission {@code CONFIGURE_INTEGRATIONS}, validates the settings, and registers every change
  * in the audit log. The connection test goes through the interface of each external system, so that nothing depends
- * on whether the system is real or simulated, and it never changes the stored configuration.
+ * on whether the system is real or simulated, and it never changes the stored configuration. It also gives the imaging
+ * study of a validated report to C7 for the patient portal (UC03), without a permission check, since C7 already checks
+ * the requester.
  */
-public class IntegrationManagementService implements IIntegrationManagementService {
+public class IntegrationManagementService implements IIntegrationManagementService, IValidatedReportImagingReader {
     private static final String CONFIGURE_INTEGRATIONS = "CONFIGURE_INTEGRATIONS";
     private static final String CHANGED = "INTEGRATION_CHANGED";
     private static final String ACCESS_DENIED = "INTEGRATION_ACCESS_DENIED";
@@ -193,6 +197,29 @@ public class IntegrationManagementService implements IIntegrationManagementServi
         ImagingStudy study = this.risPacs.getStudy(studyId);
         auditRecorder.register(requester, STUDY_ACCESSED, STUDY + studyId);
         return study;
+    }
+
+    @Override
+    public Optional<ImagingStudy> readStudyForValidatedReport(String requester, String studyId)
+            throws ValidationException {
+        if (studyId == null || studyId.isBlank()) {
+            throw new ValidationException(List.of("The study is required"));
+        }
+        IntegrationConfiguration configuration = integrations.findById(HospitalSystemType.RIS_PACS.name());
+        if (configuration == null || configuration.getStatus() != IntegrationStatus.ACTIVE) {
+            return Optional.empty();
+        }
+        ImagingStudy study;
+        try {
+            study = risPacs.getStudy(studyId);
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+        if (study == null) {
+            return Optional.empty();
+        }
+        auditRecorder.register(requester, STUDY_ACCESSED, STUDY + studyId);
+        return Optional.of(study);
     }
 
     /** The requester must exist, be active and have CONFIGURE_INTEGRATIONS; if not, it is registered and denied. */

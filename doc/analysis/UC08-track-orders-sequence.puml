@@ -1,0 +1,76 @@
+@startuml UC08_TrackOrders_Sequence
+!include ../design/common/_style.puml
+
+title UC08 – Track own orders and consult execution schedules (Analysis Sequence Diagram)
+
+actor "Physician" as Physician
+boundary "IU_TrackOrders" as IU
+control "Control_TrackOrders" as Ctrl
+entity "UserAccount" as UserAcc
+entity "ClinicalOrder" as Order
+entity "Patient" as Patient
+entity "TestType" as TestType
+entity "SchedulingNeed" as Need
+entity "Appointment" as Appt
+entity "ProcedureExecution" as Exec
+entity "DiagnosticReport" as Report
+entity "Schedule" as Schedule
+entity "AuditLog" as Audit
+
+== Own orders and their status ==
+Physician -> IU : 1: openOwnOrders()
+IU -> Ctrl : 2: obtainOwnOrders()
+Ctrl -> UserAcc : 3: hasPermission(physician, ORDER_PROCEDURES)
+alt permission granted
+  Ctrl -> Order : 4: getOrdersByRequester(physicianId)
+  note right : only the orders that the physician\nasked for (AN-C4 D31, D83)
+  loop for each order
+    Ctrl -> Patient : 5: getPatient(patientId)
+    Ctrl -> TestType : 6: getTestType(testTypeId)
+    Ctrl -> Need : 7: getSchedulingNeeds(orderId)
+    loop for each BOOKED need
+      Ctrl -> Appt : 8: getAppointment(needId)
+      opt appointment EXECUTED
+        Ctrl -> Exec : 9: getExecution(appointmentId)
+        Ctrl -> Report : 10: getReportStatus(executionId)
+      end
+    end
+  end
+  Ctrl -> Audit : 11: register(physician, OWN_ORDERS_ACCESSED, physicianId)
+  alt the physician has orders
+    Ctrl --> IU : 12: showOrders(orders)
+    note right of IU : one row per scheduling need (D84), newest first;\npatient, test type, status (D83) and date of the appointment
+  else no orders
+    Ctrl --> IU : 12a: showNoOrders()
+  end
+else no permission
+  Ctrl -> Audit : 3a: register(physician, ACCESS_DENIED, ORDER_PROCEDURES)
+  Ctrl --> IU : 3b: showError(accessDenied)
+end
+
+== Execution schedules of an order ==
+Physician -> IU : 13: selectOrder(orderId)
+IU -> Ctrl : 14: obtainExecutionSchedules(orderId)
+Ctrl -> UserAcc : 15: hasPermission(physician, ORDER_PROCEDURES)
+alt permission granted
+  Ctrl -> Order : 16: isRequestedBy(orderId, physicianId)
+  alt own order
+    Ctrl -> TestType : 17: getTestType(testTypeId)
+    Ctrl -> Schedule : 18: getSchedule(room)
+    Ctrl -> Appt : 19: getAppointments(room, next30Days)
+    note right : free slots computed as in UC13\n(AN-C5 D40); read-only (D85)
+    Ctrl -> Audit : 20: register(physician, EXECUTION_SCHEDULES_ACCESSED, orderId)
+    alt free slots in the next 30 days
+      Ctrl --> IU : 21: showFreeSlots(slots)
+    else no free slots
+      Ctrl --> IU : 21a: showNoFreeSlots()
+    end
+  else not found or not own
+    Ctrl --> IU : 21b: showError(reason)
+  end
+else no permission
+  Ctrl -> Audit : 15a: register(physician, ACCESS_DENIED, ORDER_PROCEDURES)
+  Ctrl --> IU : 15b: showError(accessDenied)
+end
+
+@enduml

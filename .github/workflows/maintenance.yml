@@ -1,0 +1,43 @@
+name: Maintenance report
+
+on:
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      # The profile only reports: it never fails the build (see doc/maintenance-plan.md, section 10)
+      - name: Generate the report of PMD, CPD and SpotBugs
+        run: mvn -B -Pmaintenance clean verify -DskipTests
+      - name: Count the findings
+        if: always()
+        run: |
+          count() { find . -path '*target*' -name "$1" -exec cat {} + | grep -c "$2" || true; }
+          {
+            echo "| Tool | Findings |"
+            echo "|---|---:|"
+            echo "| PMD | $(count pmd.xml '<violation ') |"
+            echo "| CPD | $(count cpd.xml '<duplication ') |"
+            echo "| SpotBugs | $(count spotbugsXml.xml '<BugInstance ') |"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maintenance-reports
+          path: |
+            **/target/pmd.xml
+            **/target/cpd.xml
+            **/target/spotbugsXml.xml
+            **/target/spotbugs.html

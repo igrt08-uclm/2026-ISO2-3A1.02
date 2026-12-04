@@ -1,0 +1,89 @@
+' C9 Statistics (UC11 and UC16) shared views and contracts
+
+!startsub WaitingTimeSummary
+class WaitingTimeSummary <<view>> {
+  -sampleCount : int
+  -averageDays : Double
+  -minDays : Long
+  -maxDays : Long
+  +isAvailable() : boolean
+}
+!endsub
+
+!startsub OwnMetricsReport
+class OwnMetricsReport <<view>> {
+  -fromDate : LocalDate
+  -toDate : LocalDate
+  -testTypeId : String
+  -orderCount : int
+  -waitingTime : WaitingTimeSummary
+  -bookedMinutes : long
+  -offeredMinutes : long
+  -resourceUtilisationPercent : Double
+  -eligibleFollowUpNeeds : int
+  -executedFollowUpNeeds : int
+  -followUpAdherencePercent : Double
+}
+!endsub
+
+!startsub RoomOccupancyEntry
+class RoomOccupancyEntry <<view>> {
+  -room : String
+  -bookedMinutes : long
+  -offeredMinutes : long
+  -occupancyPercent : Double
+}
+!endsub
+
+!startsub OperationalReport
+class OperationalReport <<view>> {
+  -fromDate : LocalDate
+  -toDate : LocalDate
+  -testTypeId : String
+  -roomFilter : String
+  -totalAppointments : int
+  -cancelledAppointments : int
+  -cancellationRatePercent : Double
+  -totalBookedMinutes : long
+  -totalOfferedMinutes : long
+  -totalOccupancyPercent : Double
+  -roomOccupancies : List<RoomOccupancyEntry>
+  -waitingTime : WaitingTimeSummary
+}
+!endsub
+
+!startsub IOwnMetricsService
+interface IOwnMetricsService {
+  +getOwnMetrics(requester : String, fromDate : LocalDate, toDate : LocalDate, testTypeId : String) : OwnMetricsReport throws AccessDeniedException, ValidationException
+}
+!endsub
+
+!startsub IOperationalReportService
+interface IOperationalReportService {
+  +generateOperationalReport(requester : String, fromDate : LocalDate, toDate : LocalDate, testTypeId : String, room : String) : OperationalReport throws AccessDeniedException, ValidationException
+}
+!endsub
+
+!startsub GlobalStatisticsReport
+class GlobalStatisticsReport <<view>> {
+  -fromDate : LocalDate
+  -toDate : LocalDate
+  -activePatients : int
+  -inactivePatients : int
+  -ordersCreated : int
+  -appointmentsByStatus : Map<AppointmentStatus, Integer>
+  -performedProcedures : int
+  -validatedReports : int
+  -logins : int
+  -failedLogins : int
+  -actionsByRole : Map<String, Integer>
+  -actionsByType : Map<String, Integer>
+  +hasActivity() : boolean
+}
+!endsub
+
+!startsub IGlobalStatisticsService
+interface IGlobalStatisticsService {
+  +generateGlobalStatistics(requester : String, fromDate : LocalDate, toDate : LocalDate) : GlobalStatisticsReport throws AccessDeniedException, ValidationException
+}
+!endsub
