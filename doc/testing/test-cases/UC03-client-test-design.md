@@ -14,7 +14,7 @@ Table of cases for `IU_PatientProcedureHistory` (`client/c6-portal`). Written by
 ## Cases
 | ID | Action | Precondition / input | Expected result |
 |---|---|---|---|
-| TC03C-01 | load | H1 and H2 | table with columns Date, Test type, Physician, Report; H2 first as given; report column "Available" / "Not available yet" |
+| TC03C-01 | load | H1 and H2 | table with columns Date, Test type, Physician, Report; H2 first as given; report column "Available" / "Not yet available" |
 | TC03C-02 | load | empty list | message "No completed procedures." and no rows |
 | TC03C-03 | load | access denied | portal access-denied text (shared with UC01/UC04/UC05); table and detail empty; Back enabled |
 | TC03C-04 | load | validation error (one or several messages) | all messages shown; table empty |
@@ -27,7 +27,7 @@ Table of cases for `IU_PatientProcedureHistory` (`client/c6-portal`). Written by
 | TC03C-11 | select | validated report, images unavailable | report visible plus "Images are currently unavailable." |
 | TC03C-12 | select | H1, then H2 | the detail of H1 is cleared before the one of H2 appears |
 | TC03C-13 | select | H1, then a failing H2 | H1 detail is cleared; the error is shown |
-| TC03C-14 | select | access denied while opening | access-denied text; detail empty; list not changed |
+| TC03C-14 | select | access denied while opening | access-denied text; detail and table emptied (shared portal handling `showAccessDenied`); Back enabled |
 | TC03C-15 | select | validated report with 0 addenda | addenda area is empty, no error |
 | TC03C-16 | select | no row selected on start | no call to `openProcedure` |
 | TC03C-17 | select | clicking the same row twice | detail remains; no duplicated text |
