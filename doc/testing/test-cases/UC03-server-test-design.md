@@ -22,15 +22,15 @@ Table of cases for `PatientProcedureHistoryService` (`server/c6-portal`) with th
 | TC03S-03 | history | success with 3 rows | audit `PROCEDURE_HISTORY_ACCESSED` once; the entry carries no report content |
 | TC03S-04 | history | user without `USE_PATIENT_PORTAL` | access denied; audit `ACCESS_DENIED`; no read of C7 |
 | TC03S-05 | history | user with permission but without role `PATIENT` | access denied; audit `ACCESS_DENIED` |
-| TC03S-06 | history | `null` and blank requester | validation error; no read of C7 |
+| TC03S-06 | history | `null` and blank requester | access denied (the permission check comes before the validation, as in the other components); no read of C7 |
 | TC03S-07 | history | user not linked to a patient | validation error; no audit of access |
 | TC03S-08 | history | C7 read fails with an unexpected exception | the exception is not hidden as an empty list |
 | TC03S-09 | detail | E1 (validated) | findings, impression, 1 addendum and 2 image references; `imagesUnavailable = false`; audit `PROCEDURE_ACCESSED` with target `E1` |
 | TC03S-10 | detail | E1 validated with 0 addenda | addenda list is empty, not `null` |
-| TC03S-11 | detail | E2 (report not validated) | detail with empty report and no addenda; no image request to C7; audit `PROCEDURE_ACCESSED` |
+| TC03S-11 | detail | E2 (report not validated) | `Optional.empty()` (no report to show); no image request to C7; audit `PROCEDURE_ACCESSED` |
 | TC03S-12 | detail | E3 (no report yet) | same as TC03S-11 |
 | TC03S-13 | detail | E1 with RIS/PACS down | report visible, `imagesUnavailable = true`; audit `PROCEDURE_ACCESSED` |
-| TC03S-14 | detail | blank and `null` `executionId` | validation error "The procedure is required"-type message from C7; nothing is shown |
+| TC03S-14 | detail | blank and `null` `executionId` | validation error "The procedure is required" (from C7); nothing is shown |
 | TC03S-15 | detail | execution of another patient | "Procedure unavailable."; same text as TC03S-16 |
 | TC03S-16 | detail | non-existent id | "Procedure unavailable." |
 | TC03S-17 | detail | procedure not performed yet | "Procedure unavailable." |
