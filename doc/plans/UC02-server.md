@@ -8,7 +8,7 @@
 | **Design sources** | [C8-design.md](C8-design.md) (rules, texts, Q1–Q7), [C8-context.md](C8-context.md), [C8-server-design.puml](../design/C8-server-design.puml), [C8-common.puml](../design/common/C8-common.puml), [AN-C8-DECISIONS.md](../analysis/AN-C8-DECISIONS.md) D88–D95, [UC02-notifications-sequence.puml](../analysis/UC02-notifications-sequence.puml) |
 | **Test design** | Not written yet. Rule 17: the table of cases (S.04.01) comes from Testing; this plan does not invent expected values. |
 
-> **Status of this plan: NOT APPROVED.** It is a draft for David. No step starts before his explicit "yes" (AGENTS.md, step 4).
+> **Status of this plan: APPROVED by David on 04/12/2026** (in the chat, with the answers below). Steps start one at a time (AGENTS.md, step 4).
 
 ---
 
@@ -168,9 +168,13 @@ After the patches are merged, `feature/UC02-server` is updated with a merge of `
 
 ---
 
+## Answers of David (04/12/2026)
+
+2. C8 does not need #346: `getLinkedPatientId` and `IAuditRecorder` from `develop` are enough. 3. It does not need #337; #351 is enough. 4. #349 stays out of the C8 stack. 5. Module name and package as proposed. 6. The `pom.xml` changes of rule 9 (module `1.0.0`, product `0.9.0`) are approved. 7. C8 raises `common` by its own MINOR, the next free one after UC03 and UC08 (1.34.0, tentative). 9. The table of cases of each step is prepared by Requirements; Testing reviews it. 11. The timer interval is a constructor parameter (default 1 h). 12. If `getTestTypeForNotifications` gives `null`, the text is sent without the test name. 13. A `FAILED` notice is retried in every hourly check. 14. Ids from an in-memory counter in the repository. 15. `Clock` is injected in the constructor of `NotificationService`. Questions 1, 8, 10 and 16: plan approved; `Main` is wired by the author of the step; the branch is pushed when the work is ready; the texts are those of C8-design.md.
+
 ## Status
 
 - **In progress:** nothing
-- **Next step:** David reviews this plan and answers the open questions. Then the "yes" and step 1.
-- **Plan approved by:** not approved (pending David)
+- **Next step:** step 1 (module skeleton).
+- **Plan approved by:** David, 04/12/2026
 - **Last update:** 2026-12-04, agent draft (based on C8-design.md dated 04/12/2026)
