@@ -15,6 +15,7 @@ class IU_HospitalSystem <<boundary>>
 class IU_ManagePatients <<boundary>>
 class IU_OrderProcedure <<boundary>>
 class IU_OrderFollowUp <<boundary>>
+class IU_TrackOrders <<boundary>>
 class IU_ManageAppointments <<boundary>>
 class IU_ManageWaitlist <<boundary>>
 class IU_DailySchedule <<boundary>>
@@ -34,6 +35,7 @@ class Control_ManageIntegrations <<control>>
 class Control_ManagePatients <<control>>
 class Control_OrderProcedure <<control>>
 class Control_OrderFollowUp <<control>>
+class Control_TrackOrders <<control>>
 class Control_ManageAppointments <<control>>
 class Control_ManageWaitlist <<control>>
 class Control_DailySchedule <<control>>
@@ -153,6 +155,18 @@ Control_OrderFollowUp -- TestType
 Control_OrderFollowUp -- FollowUpOrder
 Control_OrderFollowUp -- SchedulingNeed
 Control_OrderFollowUp -- AuditLog
+
+IU_TrackOrders -- Control_TrackOrders
+Control_TrackOrders -- UserAccount
+Control_TrackOrders -- ClinicalOrder
+Control_TrackOrders -- Patient
+Control_TrackOrders -- TestType
+Control_TrackOrders -- SchedulingNeed
+Control_TrackOrders -- Appointment
+Control_TrackOrders -- ProcedureExecution
+Control_TrackOrders -- DiagnosticReport
+Control_TrackOrders -- Schedule
+Control_TrackOrders -- AuditLog
 
 ' ==================== C5 Associations ====================
 IU_ManageAppointments -- Control_ManageAppointments
