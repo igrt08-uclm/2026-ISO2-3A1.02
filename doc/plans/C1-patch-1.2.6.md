@@ -28,9 +28,9 @@
 ## Questions and answers
 - **Q1 – Order of the permissions.** **A (proposed):** at the end, after `WRITE_REPORTS`: `CONSULT_OWN_METRICS`,
   `GENERATE_REPORTS`, `GENERATE_STATISTICS`. Indexes already used do not move, as in the previous patches.
-- **Q2 – Descriptions.** **A (proposed):** `CONSULT_OWN_METRICS`: "Consult the operational metrics of the own orders";
-  `GENERATE_REPORTS`: "Generate operational reports on the occupancy of the schedules"; `GENERATE_STATISTICS`:
-  "Generate global statistics and usage reports of the system". Design or Requirements may change the wording.
+- **Q2 – Descriptions.** **A (Design, Marcos, 04/12/2026):** `CONSULT_OWN_METRICS`: "Consult operational metrics about
+  own orders"; `GENERATE_REPORTS`: "Generate operational reports on schedule occupancy rates";
+  `GENERATE_STATISTICS`: "Generate global statistics and usage reports". Applied in `edbc5bb`.
 - **Q3 – Permissions of each role.** **A (agreed in #346):** `PHYSICIAN` gets `CONSULT_OWN_METRICS`;
   `ADMISSIONS_STAFF` gets `GENERATE_REPORTS`; `SYSTEM_ADMINISTRATOR` gets `GENERATE_STATISTICS` (each one last in its
   list). `PATIENT` gets none.
@@ -41,9 +41,22 @@
   the other patches (#347 to #351) is decided by the Coordinator (D-036).
 - **Q6 – `agents/`.** **A:** not changed here: rule 23 says `agents/*.md` are updated afterwards in one `docs/` pull
   request.
-- **Q7 – Part 2.** **A:** blocked until Design proposes the contract (a read of the audit log with the role of each
-  author, or the roles of a user so that C9 joins them with the log) and the permission it checks. If it ends up in
-  another patch, the Coordinator decides where it goes.
+- **Q7 – Part 2: contract. (proposed by Design, Marcos, 04/12/2026; Denis to confirm for UC21)** **A:** a read-only
+  contract in `common.access.contracts`, implemented by `AuditService` (it already has `auditLogRepository`,
+  `userAccountRepository` and `roleRepository`, so its constructor does not change):
+  - View `AuditActivitySummary` in `common.access.domain`, not stored: `LocalDateTime timestamp`, `String action`,
+    `List<String> authorRoles` (role ids of the author; `["SYSTEM"]` for `"system"`; empty if the author is
+    unknown). It has **no username**, to keep the privacy rule of #294.
+  - Interface `IAuditStatisticsReadService`:
+    `List<AuditActivitySummary> getAuditEntriesForStatistics(String requester, LocalDate fromDate, LocalDate toDate)
+    throws AccessDeniedException, ValidationException`.
+  - **Permission and audit:** an active user with `GENERATE_STATISTICS` (not `CONSULT_AUDIT`). A denial is registered
+    as `AUDIT_ACCESS_DENIED` with target `GENERATE_STATISTICS`. A success registers nothing (C9 registers
+    `GLOBAL_STATISTICS_GENERATED`). `null` dates or `toDate` before `fromDate` give `ValidationException`.
+- **Q8 – Part 2: version of `common`.** **A (proposed):** a contract is added without breaking any, so `common` goes
+  MINOR over the version on `develop` when the patch is merged (D-036), to be confirmed by the Coordinator with the
+  merge order. Open: the id of the role of a user with several roles, and what `action` text is used (the existing
+  `AuditLog.getAction()`).
 
 ## Files
 | File | Action | What | Step |
@@ -51,6 +64,10 @@
 | `server/c1-access/src/main/java/es/uclm/esi/iso2/server/access/persistence/InMemoryPermissionRepository.java` | change | three constants with Javadoc and the list `permissions` (Q1, Q2) | 1 |
 | `server/c1-access/src/main/java/es/uclm/esi/iso2/server/access/persistence/InMemoryRoleRepository.java` | change | the permission of each role (Q3) | 2 |
 | `pom.xml`, `server/c1-access/pom.xml` | change | version of `server-c1-access` (Q5) — **needs the yes of rule 9** | 3 |
+| `common/src/main/java/es/uclm/esi/iso2/common/access/domain/AuditActivitySummary.java` | create | the view of Q7 | 5 |
+| `common/src/main/java/es/uclm/esi/iso2/common/access/contracts/IAuditStatisticsReadService.java` | create | the interface of Q7 with its Javadoc | 5 |
+| `server/c1-access/src/main/java/es/uclm/esi/iso2/server/access/service/AuditService.java` | change | `implements` the interface; the read of Q7 | 6 |
+| `common/pom.xml` (and `pom.xml`) | change | version of `common` (Q8) — **needs the yes of rule 9** | 7 |
 | `server/c1-access/src/test/…/InMemoryPermissionRepositoryTest.java`, `InMemoryRoleRepositoryTest.java` and the tests that count permissions | change | **Adam** (rule 17), not this plan | – |
 
 ## Steps
@@ -59,7 +76,9 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 - [x] 2. Give them to the roles in `InMemoryRoleRepository` (`edcb87e`).
 - [ ] 3. Versions of the poms (rule 9; after the Coordinator confirms them).
 - [ ] 4. Hand over to Adam: state, notes for the tests, and the list of tests that count 10 permissions.
-- [ ] 5. Part 2, **only after the contract of Design exists**; new plan or update of this one.
+- [ ] 5. Part 2, `common`: the view and the interface of Q7 (**needs David's yes and Denis' confirmation**).
+- [ ] 6. Part 2, `AuditService` implements the interface (Q7).
+- [ ] 7. Version of `common` (rule 9; after the Coordinator confirms it).
 
 ## Verification
 - [ ] Every acceptance criterion of #346 checked: the three permissions exist and are given by default to the
@@ -70,10 +89,11 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** step 3 (versions of the poms) once Ignacio confirms them; then step 4, the hand-over to Adam.
+- **Next step:** David's yes for steps 5 to 7 (part 2) and Denis' confirmation of the contract; step 3 once Ignacio
+  confirms the versions; step 4, the hand-over to Adam (it grows with the tests of part 2).
 - **Open questions:** Design (Marcos, Denis): contract of part 2 and the final text of Q2. Coordinator (Ignacio):
   versions and merge order with #347 to #351.
-- **Last update:** 04/12/2026, David (steps 1 and 2 done)
+- **Last update:** 04/12/2026, David (steps 1 and 2 done; contract of part 2 proposed by Design)
 
 ## State for Adam
 - **Date:** 04/12/2026. **Commits:** step 1 `ea3605d`, step 2 `edcb87e`.
