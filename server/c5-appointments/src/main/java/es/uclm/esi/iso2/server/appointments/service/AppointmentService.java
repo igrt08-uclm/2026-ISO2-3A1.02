@@ -54,9 +54,10 @@ import java.util.concurrent.atomic.AtomicInteger;
  * {@code APPOINTMENT_BOOKED}, {@code APPOINTMENT_RESCHEDULED}, {@code APPOINTMENT_CONFIRMED},
  * {@code APPOINTMENT_CANCELLED} and {@code APPOINTMENT_EXECUTED}. The free slots come from the schedule of the room of
  * the test type and from the appointments that are not cancelled (so {@code EXECUTED} keeps its slot). Appointments are
- * never deleted (D-022). It also reads the appointments for UC08, UC11 and UC16 without changing them: the free slots
+ * never deleted (D-022). It also reads the appointments for UC08, UC11, UC16 and UC21 without changing them: the free slots
  * and the current appointment of a need need {@code ORDER_PROCEDURES} or {@code MANAGE_APPOINTMENTS}, those of some
- * needs need {@code CONSULT_OWN_METRICS}, and those of a period need {@code GENERATE_REPORTS}.
+ * needs need {@code CONSULT_OWN_METRICS}, those of a period need {@code GENERATE_REPORTS} and the count by status of
+ * a period needs {@code GENERATE_STATISTICS} (UC21).
  */
 public class AppointmentService implements IAppointmentService, IAppointmentReadService, IReminderAppointmentReader {
     private static final String MANAGE_APPOINTMENTS = "MANAGE_APPOINTMENTS";
@@ -498,12 +499,7 @@ public class AppointmentService implements IAppointmentService, IAppointmentRead
     public List<Appointment> findAppointmentsInPeriod(String requester, LocalDate fromDate, LocalDate toDate,
             String testTypeId, String room) throws AccessDeniedException, ValidationException {
         checkAnyPermission(requester, APPOINTMENTS, GENERATE_REPORTS);
-        if (fromDate == null || toDate == null) {
-            throw new ValidationException(List.of("The period is required."));
-        }
-        if (toDate.isBefore(fromDate)) {
-            throw new ValidationException(List.of("The end date cannot be before the start date."));
-        }
+        checkPeriod(fromDate, toDate);
         List<Appointment> found = appointments.findAll().stream()
                 .filter(appointment -> !appointment.getStart().toLocalDate().isBefore(fromDate)
                         && !appointment.getStart().toLocalDate().isAfter(toDate))
@@ -517,12 +513,7 @@ public class AppointmentService implements IAppointmentService, IAppointmentRead
     public Map<AppointmentStatus, Integer> countAppointmentsByStatus(String requester, LocalDate fromDate,
             LocalDate toDate) throws AccessDeniedException, ValidationException {
         checkAnyPermission(requester, APPOINTMENTS, GENERATE_STATISTICS);
-        if (fromDate == null || toDate == null) {
-            throw new ValidationException(List.of("The period is required."));
-        }
-        if (toDate.isBefore(fromDate)) {
-            throw new ValidationException(List.of("The end date cannot be before the start date."));
-        }
+        checkPeriod(fromDate, toDate);
         Map<AppointmentStatus, Integer> counts = new EnumMap<>(AppointmentStatus.class);
         for (AppointmentStatus status : AppointmentStatus.values()) {
             counts.put(status, 0);
@@ -534,6 +525,16 @@ public class AppointmentService implements IAppointmentService, IAppointmentRead
             }
         }
         return counts;
+    }
+
+    /** Both dates are required and the last one cannot be before the first. */
+    private static void checkPeriod(LocalDate fromDate, LocalDate toDate) throws ValidationException {
+        if (fromDate == null || toDate == null) {
+            throw new ValidationException(List.of("The period is required."));
+        }
+        if (toDate.isBefore(fromDate)) {
+            throw new ValidationException(List.of("The end date cannot be before the start date."));
+        }
     }
 
     @Override
