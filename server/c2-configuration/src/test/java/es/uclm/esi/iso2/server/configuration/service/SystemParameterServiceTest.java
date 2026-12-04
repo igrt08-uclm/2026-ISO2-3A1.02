@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
+import es.uclm.esi.iso2.common.configuration.contracts.ITestTypeReader;
 import es.uclm.esi.iso2.common.configuration.domain.AppointmentPolicy;
 import es.uclm.esi.iso2.common.configuration.domain.Priority;
 import es.uclm.esi.iso2.common.configuration.domain.Protocol;
@@ -1379,6 +1381,203 @@ class SystemParameterServiceTest {
                     () -> assertEquals(Optional.of("Initial"), ctGuideline),
                     () -> assertEquals(Optional.empty(), blankGuideline),
                     () -> assertEquals("Mutated", guidelines.get(CT_HEAD)));
+        }
+    }
+
+    @Nested
+    @DisplayName("Reads for CONSULT_OWN_METRICS and GENERATE_REPORTS (patch 1.1.6)")
+    class ConsultOwnMetricsReadTests {
+        private static final String METRICS = "metrics";
+        private static final String REPORTS = "reports";
+        private static final String METRICS_OFF = "metricsOff";
+        private static final String DENIED = "PARAMETER_ACCESS_DENIED";
+
+        /** Saves one test type and one schedule as the administrator. */
+        private void saveTestTypeAndSchedule() throws Exception {
+            saveUrgentPriority();
+            service.createTestType(ADMIN, headCt());
+            service.saveSchedule(ADMIN, schedule(LocalTime.of(8, 0), LocalTime.of(15, 0)));
+        }
+
+        /** Checks that the reads of the test types and schedules of {@code requester} are those of the administrator. */
+        private void assertReadsAsTheAdministrator(String requester) throws Exception {
+            assertAll(
+                    () -> assertEquals(service.getTestTypes(ADMIN), service.getTestTypes(requester)),
+                    () -> assertSame(service.getTestType(ADMIN, "CT-HEAD"), service.getTestType(requester, "CT-HEAD")),
+                    () -> assertEquals(service.getSchedules(ADMIN), service.getSchedules(requester)),
+                    () -> assertEquals(1, service.getTestTypes(requester).size()),
+                    () -> assertEquals(1, service.getSchedules(requester).size()));
+        }
+
+        @Test
+        @DisplayName("TC-C2P6-01: CONSULT_OWN_METRICS reads the test types and the schedules, not audited")
+        void metricsUserReadsTestTypesAndSchedulesWithoutAudit() throws Exception {
+            // Arrange
+            saveTestTypeAndSchedule();
+            List<AuditEntry> before = List.copyOf(audit.entries());
+
+            // Act and assert
+            assertReadsAsTheAdministrator(METRICS);
+            assertEquals(before, audit.entries());
+        }
+
+        @Test
+        @DisplayName("TC-C2P6-02: GENERATE_REPORTS reads the test types and the schedules, not audited")
+        void reportsUserReadsTestTypesAndSchedulesWithoutAudit() throws Exception {
+            // Arrange
+            saveTestTypeAndSchedule();
+            List<AuditEntry> before = List.copyOf(audit.entries());
+
+            // Act and assert
+            assertReadsAsTheAdministrator(REPORTS);
+            assertEquals(before, audit.entries());
+        }
+
+        @ParameterizedTest(name = "requester {0}")
+        @ValueSource(strings = {METRICS, REPORTS})
+        @DisplayName("TC-C2P6-03: the new permissions cannot read the policies or the priorities, audited")
+        void newPermissionsCannotReadPoliciesOrPriorities(String requester) throws Exception {
+            // Arrange
+            saveUrgentPriority();
+            service.saveAppointmentPolicy(ADMIN, new AppointmentPolicy("A1", "Policy", "Rule", true));
+            int before = audit.entries().size();
+
+            // Act
+            assertThrows(AccessDeniedException.class, () -> service.getAppointmentPolicies(requester));
+            assertThrows(AccessDeniedException.class, () -> service.getPriorities(requester));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(before + 2, audit.entries().size()),
+                    () -> assertEquals(new AuditEntry(requester, DENIED, "APPOINTMENT_POLICY"),
+                            audit.entries().get(before)),
+                    () -> assertEquals(new AuditEntry(requester, DENIED, "PRIORITY"), audit.entries().get(before + 1)));
+        }
+
+        @Test
+        @DisplayName("TC-C2P6-04: an inactive user with CONSULT_OWN_METRICS is denied on test types and schedules")
+        void inactiveMetricsUserIsDeniedAndAudited() throws Exception {
+            // Arrange
+            saveTestTypeAndSchedule();
+            int before = audit.entries().size();
+
+            // Act
+            assertThrows(AccessDeniedException.class, () -> service.getTestTypes(METRICS_OFF));
+            assertThrows(AccessDeniedException.class, () -> service.getSchedules(METRICS_OFF));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(before + 2, audit.entries().size()),
+                    () -> assertEquals(new AuditEntry(METRICS_OFF, DENIED, "TEST_TYPE"), audit.entries().get(before)),
+                    () -> assertEquals(new AuditEntry(METRICS_OFF, DENIED, "SCHEDULE"),
+                            audit.entries().get(before + 1)));
+        }
+
+        @ParameterizedTest(name = "requester {0}")
+        @ValueSource(strings = {METRICS, REPORTS})
+        @DisplayName("TC-C2P6-05: the new permissions cannot write, audited, and nothing changes")
+        void newPermissionsCannotWrite(String requester) throws Exception {
+            // Arrange
+            saveTestTypeAndSchedule();
+            List<TestType> testTypesBefore = service.getTestTypes(ADMIN);
+            List<Schedule> schedulesBefore = service.getSchedules(ADMIN);
+            int before = audit.entries().size();
+            List<Executable> writes = List.of(
+                    () -> service.createTestType(requester, testType("CT-NECK", 15)),
+                    () -> service.deactivateTestType(requester, "CT-HEAD"),
+                    () -> service.saveSchedule(requester, schedule(LocalTime.of(9, 0), LocalTime.of(10, 0))),
+                    () -> service.deactivateSchedule(requester, "Room CT-1"));
+
+            // Act and assert
+            for (Executable write : writes) {
+                assertThrows(AccessDeniedException.class, write);
+            }
+            assertAll(
+                    () -> assertEquals(before + writes.size(), audit.entries().size()),
+                    () -> assertEquals(testTypesBefore, service.getTestTypes(ADMIN)),
+                    () -> assertTrue(service.getTestTypes(ADMIN).get(0).isActive()),
+                    () -> assertEquals(schedulesBefore, service.getSchedules(ADMIN)),
+                    () -> assertTrue(service.getSchedules(ADMIN).get(0).isActive()));
+        }
+
+        @Test
+        @DisplayName("TC-C2P6-06: a user with no permission is still denied on test types, test type and schedules")
+        void unknownUserStillDeniedOnTestTypesAndSchedules() throws Exception {
+            // Arrange
+            saveTestTypeAndSchedule();
+            int before = audit.entries().size();
+
+            // Act
+            assertThrows(AccessDeniedException.class, () -> service.getTestTypes(UNKNOWN));
+            assertThrows(AccessDeniedException.class, () -> service.getTestType(UNKNOWN, "CT-HEAD"));
+            assertThrows(AccessDeniedException.class, () -> service.getSchedules(UNKNOWN));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(before + 3, audit.entries().size()),
+                    () -> assertEquals(new AuditEntry(UNKNOWN, DENIED, "TEST_TYPE"), audit.entries().get(before)),
+                    () -> assertEquals(new AuditEntry(UNKNOWN, DENIED, "TEST_TYPE"), audit.entries().get(before + 1)),
+                    () -> assertEquals(new AuditEntry(UNKNOWN, DENIED, "SCHEDULE"), audit.entries().get(before + 2)));
+        }
+    }
+
+    @Nested
+    @DisplayName("Internal reader of the test types for the Timer of C8 (patch 1.1.6)")
+    class TestTypeNotificationReaderTests {
+        @Test
+        @DisplayName("TC-C2P6-07: the reader gives the saved test type, the same one the administrator reads")
+        void readerGivesSavedTestType() throws Exception {
+            // Arrange
+            saveUrgentPriority();
+            service.createTestType(ADMIN, headCt());
+            ITestTypeReader reader = service;
+
+            // Act and assert
+            assertSame(service.getTestType(ADMIN, "CT-HEAD"), reader.getTestTypeForNotifications("CT-HEAD"));
+        }
+
+        @Test
+        @DisplayName("TC-C2P6-08: the reader gives null for an id that does not exist")
+        void readerGivesNullForUnknownId() throws Exception {
+            // Arrange
+            saveUrgentPriority();
+            service.createTestType(ADMIN, headCt());
+            ITestTypeReader reader = service;
+
+            // Act and assert
+            assertNull(reader.getTestTypeForNotifications("MR-KNEE"));
+        }
+
+        @ParameterizedTest(name = "id [{0}]")
+        @NullSource
+        @ValueSource(strings = {"", "   "})
+        @DisplayName("TC-C2P6-09: the reader gives null for a null or blank id, without an exception")
+        void readerGivesNullForBlankId(String testTypeId) throws Exception {
+            // Arrange
+            saveUrgentPriority();
+            service.createTestType(ADMIN, headCt());
+            ITestTypeReader reader = service;
+
+            // Act and assert
+            assertNull(reader.getTestTypeForNotifications(testTypeId));
+        }
+
+        @Test
+        @DisplayName("TC-C2P6-10: the reader registers nothing in the audit log, for a known, unknown or blank id")
+        void readerRegistersNothingInAudit() throws Exception {
+            // Arrange
+            saveUrgentPriority();
+            service.createTestType(ADMIN, headCt());
+            ITestTypeReader reader = service;
+            List<AuditEntry> before = List.copyOf(audit.entries());
+
+            // Act
+            reader.getTestTypeForNotifications("CT-HEAD");
+            reader.getTestTypeForNotifications("MR-KNEE");
+            reader.getTestTypeForNotifications(" ");
+
+            // Assert
+            assertEquals(before, audit.entries());
         }
     }
 }
