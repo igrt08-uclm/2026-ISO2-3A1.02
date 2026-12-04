@@ -259,7 +259,7 @@ public class DiagnosticReportService implements IDiagnosticReportService, IExecu
             throw new ValidationException(List.of("The appointment is required"));
         }
         ProcedureExecution execution = executions.findByAppointment(appointmentId);
-        if (execution == null) {
+        if (execution == null || !requester.equals(execution.getPhysician())) {
             return Optional.empty();
         }
         return Optional.ofNullable(reports.findByExecution(execution.getExecutionId()))

@@ -19,7 +19,8 @@ public interface IExecutionStatusReadService {
      * @param requester the username of who asks; it must be an active user with {@code ORDER_PROCEDURES}
      * @param appointmentId the id of the appointment
      * @return the state of the report ({@code DRAFT} or {@code VALIDATED}), or empty if the appointment has no
-     *         execution or its execution has no report yet
+     *         execution, its execution has no report yet, or the execution was recorded by another physician (a
+     *         foreign appointment gives empty, so nothing is revealed)
      * @throws AccessDeniedException if the requester is not an active user with {@code ORDER_PROCEDURES}
      * @throws ValidationException if the appointment id is missing
      */
