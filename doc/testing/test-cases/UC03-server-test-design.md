@@ -30,7 +30,7 @@ Table of cases for `PatientProcedureHistoryService` (`server/c6-portal`) with th
 | TC03S-11 | detail | E2 (report not validated) | `Optional.empty()` (no report to show); no image request to C7; audit `PROCEDURE_ACCESSED` |
 | TC03S-12 | detail | E3 (no report yet) | same as TC03S-11 |
 | TC03S-13 | detail | E1 with RIS/PACS down | report visible, `imagesUnavailable = true`; audit `PROCEDURE_ACCESSED` |
-| TC03S-14 | detail | blank and `null` `executionId` | validation error "The procedure is required" (from C7); nothing is shown |
+| TC03S-14 | detail | blank and `null` `executionId` | "Procedure unavailable." (C6 design, D75; C7 gives the same text as for a missing id); nothing is shown |
 | TC03S-15 | detail | execution of another patient | "Procedure unavailable."; same text as TC03S-16 |
 | TC03S-16 | detail | non-existent id | "Procedure unavailable." |
 | TC03S-17 | detail | procedure not performed yet | "Procedure unavailable." |
