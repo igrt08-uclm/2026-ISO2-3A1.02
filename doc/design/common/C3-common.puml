@@ -48,3 +48,19 @@ class DischargeResult <<entity>> {
   -cancelledNeedIds : List<String>
 }
 !endsub
+
+!startsub PatientContact
+class PatientContact <<view>> {
+  -patientId : String
+  -fullName : String
+  -email : String
+  -phone : String
+  -active : boolean
+}
+!endsub
+
+!startsub IPatientContactReader
+interface IPatientContactReader {
+  +getPatientContact(patientId : String) : PatientContact
+}
+!endsub
