@@ -101,8 +101,8 @@ Design sources: C8 design, PR #367, and C9 design, PR #368, approved by Requirem
 - **E-Q3 – Order of merge.** The UC21 method needs the permission of #346, so **#351 is no longer independent of
   #346**.
 
-- [ ] E1. Interface, method and the two views in `common`.
-- [ ] E2. `DiagnosticReportService` implements both.
+- [x] E1. (`76a4682`) Interface, method and the two views in `common`.
+- [x] E2. (`76a4682`) `DiagnosticReportService` implements both.
 
 **Cases for Adam:** reader: only validated reports, oldest first, no content, none gives empty list. Statistics:
 unperformed executions not counted; boundary dates; no activity gives zeros; denied without `GENERATE_STATISTICS`
@@ -117,7 +117,8 @@ unperformed executions not counted; boundary dates; no activity gives zeros; den
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** David approves the extension (E1 to E3 or E1 and E2); Adam writes the tests of the base patch meanwhile.
+- **Next step:** Adam writes the tests; then `mvn -B verify`, update the branch with `develop` if it is behind, renumber `common`
+  if another patch merges before (order: #346, #347, #349, #350, #337, #351) and open the pull request.
 - **Open questions:** Design (Marcos): Q2 (audit) and Q4 (ownership). Denis: Q6. Coordinator: Q7 (versions and merge
   order).
 - **Last update:** 04/12/2026, David (steps 1, 2, 4 and 6 done)
@@ -137,3 +138,6 @@ unperformed executions not counted; boundary dates; no activity gives zeros; den
 - **Update 04/12/2026 (step 6 `d6fc037`):** `getReportStatusByAppointment` gives empty for an execution recorded by another
   physician. `common` 101 and `server/c7-reports` 138 tests pass, 0 findings. New case for Adam: own appointment gives
   the state; the appointment of another physician gives empty. No existing test changed.
+- **Update 04/12/2026 (extension, `76a4682`):** `IReportNoticeReader`, `getExecutionStatistics` and the views `ValidatedReportRef` and
+  `ExecutionStatistics` are in. `common` 101 and `server/c7-reports` 138 tests pass, 0 findings. New cases for Adam in the
+  plan; no existing test changed.
