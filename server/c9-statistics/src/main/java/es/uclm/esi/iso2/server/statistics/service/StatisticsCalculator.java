@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.server.statistics.service;
 
 import es.uclm.esi.iso2.common.appointments.domain.Appointment;
 import es.uclm.esi.iso2.common.configuration.domain.Schedule;
+import es.uclm.esi.iso2.common.shared.ValidationException;
 import es.uclm.esi.iso2.common.statistics.domain.WaitingTimeSummary;
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -17,6 +18,8 @@ import java.util.Set;
  * UC11 and UC16 and it is package-private, so only the services of this package can call it.
  */
 final class StatisticsCalculator {
+    private static final String PERIOD_REQUIRED = "The period is required.";
+    private static final String END_BEFORE_START = "The end date cannot be before the start date.";
 
     /** Prevents instances: all the methods are static. */
     private StatisticsCalculator() {
@@ -99,6 +102,32 @@ final class StatisticsCalculator {
             }
         }
         return count;
+    }
+
+    /**
+     * Checks that both dates of a period are present and that the period is not reversed.
+     *
+     * @param fromDate first day of the period
+     * @param toDate last day of the period
+     * @throws ValidationException if a date is missing or the end is before the start
+     */
+    static void validatePeriod(LocalDate fromDate, LocalDate toDate) throws ValidationException {
+        if (fromDate == null || toDate == null) {
+            throw new ValidationException(List.of(PERIOD_REQUIRED));
+        }
+        if (toDate.isBefore(fromDate)) {
+            throw new ValidationException(List.of(END_BEFORE_START));
+        }
+    }
+
+    /**
+     * Returns the optional filter as null when it is missing or blank.
+     *
+     * @param value the optional filter
+     * @return the value, or null when it is null or blank
+     */
+    static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value;
     }
 
     /**

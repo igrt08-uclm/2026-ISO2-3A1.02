@@ -35,8 +35,6 @@ public class OwnMetricsService implements IOwnMetricsService {
     private static final String CONSULT_OWN_METRICS = "CONSULT_OWN_METRICS";
     private static final String DENIED = "ACCESS_DENIED";
     private static final String CONSULTED = "OWN_METRICS_CONSULTED";
-    private static final String PERIOD_REQUIRED = "The period is required.";
-    private static final String END_BEFORE_START = "The end date cannot be before the start date.";
     private static final Set<AppointmentStatus> COUNTED_STATES =
             EnumSet.of(AppointmentStatus.BOOKED, AppointmentStatus.RESCHEDULED, AppointmentStatus.EXECUTED);
 
@@ -86,30 +84,14 @@ public class OwnMetricsService implements IOwnMetricsService {
             auditRecorder.register(requester, DENIED, CONSULT_OWN_METRICS);
             throw new AccessDeniedException(requester);
         }
-        validatePeriod(fromDate, toDate);
-        String filter = blankToNull(testTypeId);
+        StatisticsCalculator.validatePeriod(fromDate, toDate);
+        String filter = StatisticsCalculator.blankToNull(testTypeId);
         List<OrderWithNeeds> orders = orderReads.getOwnOrdersInPeriod(requester, fromDate, toDate, filter);
         OwnMetricsReport report = orders.isEmpty()
                 ? emptyReport(fromDate, toDate, filter)
                 : buildReport(requester, orders, fromDate, toDate, filter);
         auditRecorder.register(requester, CONSULTED, "USER:" + requester);
         return report;
-    }
-
-    /**
-     * Checks that both dates are present and that the period is not reversed.
-     *
-     * @param fromDate first day of the period
-     * @param toDate last day of the period
-     * @throws ValidationException if a date is missing or the end is before the start
-     */
-    private static void validatePeriod(LocalDate fromDate, LocalDate toDate) throws ValidationException {
-        if (fromDate == null || toDate == null) {
-            throw new ValidationException(List.of(PERIOD_REQUIRED));
-        }
-        if (toDate.isBefore(fromDate)) {
-            throw new ValidationException(List.of(END_BEFORE_START));
-        }
     }
 
     /**
@@ -205,15 +187,5 @@ public class OwnMetricsService implements IOwnMetricsService {
             }
         }
         return eligible;
-    }
-
-    /**
-     * Returns the filter as null when it is missing or blank.
-     *
-     * @param value the optional filter
-     * @return the value, or null when it is null or blank
-     */
-    private static String blankToNull(String value) {
-        return value == null || value.isBlank() ? null : value;
     }
 }
