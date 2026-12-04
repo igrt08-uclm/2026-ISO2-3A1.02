@@ -87,6 +87,24 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 - Dates missing or reversed; the permission is checked before the dates.
 - The order of the results (Q5). The existing cases of `ClinicalOrderService` do not change.
 
+## Extension: reads of UC02 and UC21 (to approve)
+Design source: C9 design, PR #368 (`doc/plans/C9-design.md`, UC21), approved by Requirements on 04/12/2026.
+
+- **E-Q1 – What is added?** **A:** `countOrdersInPeriod(requester, fromDate, toDate) : int` in
+  `IOrderStatisticsReadService` (the interface of this patch), realized by `ClinicalOrderService`. It needs
+  `GENERATE_STATISTICS` (new permission of #346) and counts all the orders by `creationDate`, both dates included.
+  A denied attempt is registered as `ORDER_ACCESS_DENIED`; a success registers nothing (C9 registers
+  `GLOBAL_STATISTICS_GENERATED`). Period validation as in the other reads of this patch.
+- **E-Q2 – Order of merge.** This extension needs #346, as the other reads of this patch. `common` does not change
+  beyond the number already planned.
+
+- [ ] E1. Method in the interface (`common`).
+- [ ] E2. `ClinicalOrderService.countOrdersInPeriod` (reuse `checkSpecificPermission` and `checkPeriod`).
+
+**Cases for Adam:** orders of every requester are counted; boundary dates included; none gives 0; a user without
+`GENERATE_STATISTICS` (also with `GENERATE_REPORTS` or `CONSULT_OWN_METRICS`) is denied and registered; reversed or
+missing period is rejected; the permission is checked before the period.
+
 ## Verification
 - [ ] Every acceptance criterion of #349 checked: the reads of UC11 (own orders) and UC16 exist and work for the
   permissions of the design; the read of UC21 is either added (Denis) or moved to a later patch; design agreed before
@@ -96,8 +114,7 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** Adam writes the tests; then `mvn -B verify`, update the branch with `develop` if it is behind, renumber `common`
-  if another patch merges before (order: #346, #347, #349, #350, #351) and open the pull request.
+- **Next step:** David approves the extension (E1 to E3 or E1 and E2); Adam writes the tests of the base patch meanwhile.
 - **Open questions:** Design (Marcos): Q3 (audit). Denis: Q7. Coordinator: Q8 (versions and merge order).
 - **Last update:** 04/12/2026, David (steps 1, 2, 3 and 5 done)
 
