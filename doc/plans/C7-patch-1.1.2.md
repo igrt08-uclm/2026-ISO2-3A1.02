@@ -7,7 +7,7 @@
 | **Rule** | D-036: a finished component is changed in its own branch and pull request, approved by its owner. `server-c7-reports` `1.1.2`; `common` raises MINOR because a contract is added |
 | **Specification** | #351, #72 (UC08); `doc/analysis/AN-C4-DECISIONS.md` D83, D85, D86 |
 | **Design** | contract proposed by Design (Marcos) in a comment of #351 on 04/12/2026, from `doc/plans/C4-design-it9.md` (PR #362). Owner of C7 to approve (D-036) |
-| **Plan approved by** | pending (David, before any code) |
+| **Plan approved by** | David, 04/12/2026 |
 
 ## Decisions already taken
 - Contract of Design (#351, Marcos, 04/12/2026), kept as written: a new read-only interface `IExecutionStatusReadService`
@@ -65,10 +65,10 @@
 
 ## Steps
 Tick each step with the hash of its commit (green `mvn -B verify`, tests aside while Adam adapts them).
-- [ ] 1. The interface in `common`.
-- [ ] 2. `DiagnosticReportService` implements it.
+- [x] 1. The interface in `common` (`3567689`).
+- [x] 2. `DiagnosticReportService` implements it (`544edcc`).
 - [ ] 3. Versions of the poms (after the Coordinator confirms them).
-- [ ] 4. Hand over to Adam: state, notes for the tests and the cases below.
+- [x] 4. Hand over to Adam: state, notes for the tests and the cases below (*State for Adam*).
 - [ ] 5. Reads of Denis (Q6), only if they arrive before the pull request.
 
 ## Cases to cover (for Adam's test design)
@@ -90,7 +90,21 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** David approves this plan; then step 1, the interface in `common`.
+- **Next step:** step 3 (versions, rule 9) once the Coordinator confirms them and the merge order; Adam writes the
+  tests; then the pull request. Step 5 only if Denis sends his reads in time.
 - **Open questions:** Design (Marcos): Q2 (audit) and Q4 (ownership). Denis: Q6. Coordinator: Q7 (versions and merge
   order).
-- **Last update:** 04/12/2026, David
+- **Last update:** 04/12/2026, David (steps 1, 2 and 4 done)
+
+## State for Adam
+- **Date:** 04/12/2026. **Commits:** step 1 `3567689`, step 2 `544edcc`.
+- **Build:** `mvn -B -ntp -Pmaintenance clean verify -pl common,server/c7-reports -am -Djacoco.skip=true`: BUILD
+  SUCCESS; `common` 101 and `server/c7-reports` 138 tests, no failures, errors or skipped; 0 CPD, 0 PMD and 0
+  SpotBugs findings in both modules. The new read has no tests yet.
+- **No existing test changes:** the constructors of `DiagnosticReportService` do not change and no repository
+  interface changes, so no test double needs a new method.
+- **Notes for the tests:** the service only compares the code `ORDER_PROCEDURES`, so a fake
+  `IRoleManagementService` that says yes to it is enough. A denial registers `ACCESS_DENIED` on the target
+  `ORDER_PROCEDURES`; a success registers nothing (Q2, proposed). The message of the validation is "The appointment
+  is required". To make a report, save a draft or validate with the existing operations; to make an execution, use
+  the repository of executions that the tests of UC09 already use. Cases to cover: see *Cases to cover*.
