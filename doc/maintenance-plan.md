@@ -11,7 +11,7 @@ The server, client and `common` modules and their documents, after each componen
 |---|---|
 | Corrective | Fix the defects found by tests or reviews (for example, those logged in `doc/testing/defects-C1-C3.md`) |
 | Adaptive | *Proposed:* update the Java, Maven and plugin versions; replace the data in memory by a database if the environment requires it (D-030) |
-| Perfective | Patches that add behaviour needed by later use cases: #300, #301, #302 and #320 |
+| Perfective | Patches that add behaviour needed by later use cases: #300, #301, #302, #320, #337, #346, #347, #349, #350 and #351 |
 | Preventive | Remove the duplicated code (#325) and simplify the methods of section 9 |
 
 ## 3. Roles (*Proposed*)
@@ -69,8 +69,9 @@ Difficulty and lessons learned:
 | Item | Type |
 |---|---|
 | #300, #301, #302 and #320 | Perfective |
+| Read patches for the statistics, the reports and the metrics: #346 (C1), #347 (C2), #349 (C4), #350 (C5) and #351 (C7), plus #337 (C7, patient read) | Perfective |
 | The duplicated block of C6, after UC03 and UC05 (#325) | Preventive |
-| Long and complex methods and repeated methods of section 9 (no issue yet) | Preventive |
+| Long and complex methods and repeated methods of section 9 (#364) | Preventive |
 | User manual | Documentation |
 
 ## 8. Maintainability
@@ -97,7 +98,7 @@ After: `develop` `6d547a4`, with the preventive changes merged (1 December 2026)
 Cyclic dependencies between modules: none (Maven rejects them); between packages and classes they are not measured.
 Javadoc is published by CI; missing comments are not counted.
 
-Still to improve (preventive maintenance, no issue yet):
+Still to improve (preventive maintenance, issue #364):
 
 | Finding | Where | Principle |
 |---|---|---|
