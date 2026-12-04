@@ -116,9 +116,9 @@ The report is generated with Maven by the profile `maintenance`:
 mvn -Pmaintenance clean verify
 ```
 
-| Tool | What it reports | Report of each module | Before (`b0b0e01`) | After (`6d547a4`) |
+| Tool | What it reports | Report of each module | Before (`b0b0e01`) | After (`5ab8ec7`, 4 December 2026) |
 |---|---|---|---:|---:|
-| PMD | Rule violations (default rules) | `target/pmd.xml` | 4 | 2 |
+| PMD | Rule violations (default rules) | `target/pmd.xml` | 4 | 3 |
 | CPD (part of PMD) | Duplicated blocks | `target/cpd.xml` | 11 | 1 |
 | SpotBugs (successor of FindBugs) | Possible bugs in the compiled code | `target/spotbugsXml.xml` | 50 | 0 |
 
@@ -134,6 +134,7 @@ section 9 come from a different script.
 | 1 duplicated block of C6 (`IU_PatientAppointments`, `IU_PatientFeedback`) | After UC03 and UC05 are merged | Not started |
 | Unused field and unused import (PMD) | Removed | Merged (#324) |
 | 2 empty `catch` in `PatientAppointmentService` and `PatientFeedbackService` (PMD) | Kept: a comment explains that the appointment is listed with empty data | Accepted |
+| 1 unused private field `patientFollowUpService` in `Main` of the client C1 (PMD), added with UC05 (#279) | To be checked by the owner of UC05: remove it or use it | Open |
 
 The versions of the changed modules have not been raised yet; the Coordinator confirms them (D-014, D-036).
 
