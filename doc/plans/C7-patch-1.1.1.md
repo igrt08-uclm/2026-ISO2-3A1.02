@@ -62,7 +62,7 @@ Tick each step with the hash of its commit (green `mvn -B -Pmaintenance clean ve
 - **In progress:** nothing.
 - **Next step:** Adam writes the tests; then `mvn -B verify`, renumber `common` if another patch merges first (this
   one has to merge before #351) and open the pull request.
-- **Open questions:** Marcos: Q5 (audit). Coordinator: merge order with #351 (renumber of `common`).
+- **Open questions:** none. Marcos accepted Q5 on 04/12/2026 ("Fine for me"); the Coordinator confirmed the numbers and the order on 04/12/2026 (16:01, WhatsApp).
 - **Last update:** 04/12/2026, David (steps 1 to 4 done)
 
 ## State for Adam
@@ -76,3 +76,4 @@ Tick each step with the hash of its commit (green `mvn -B -Pmaintenance clean ve
   `ACCESS_DENIED` with the target `USE_PATIENT_PORTAL`; a success registers nothing. A missing, foreign or unperformed
   execution gives "Procedure unavailable."; a blank id gives "The procedure is required". The three repositories must
   be the ones `DiagnosticReportService` writes to (the wiring is part of UC03, not of this patch).
+- **Update 04/12/2026:** `common` 1.29.0-SNAPSHOT is confirmed (#346 1.25.0, #347 1.26.0, #349 1.27.0, #350 1.28.0, #337 1.29.0, #351 1.30.0); merge order #346, #347, #349, #350, #337, #351. `develop` merged into the branch.
