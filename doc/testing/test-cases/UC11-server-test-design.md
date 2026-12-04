@@ -70,5 +70,12 @@ Table of cases for `OwnMetricsService` and the package-private `StatisticsCalcul
 - Rounding of percentages: the plan says `numerator * 100.0 / denominator` with no rounding; the tests compare with a tolerance of 0.001.
 - TC11S-11: the plan does not say whether the offered minutes of a room are counted when the room has schedules but no appointment of the physician (only rooms of the physician's appointments are used).
 
+## Decisions taken while writing the tests
+- Rounding: percentages are compared with a tolerance of 0.0000001 (no rounding in the calculator).
+- TC11S-11: only the rooms of the appointments of the physician add offered minutes (R3 has a schedule but no appointment and is not counted).
+- TC11S-20: a follow-up need with status `CANCELLED` is not eligible (the order itself has no status).
+- TC11S-18 and TC11S-19 use the period 2026-12-01..2026-12-31, because a need due after today cannot be inside November with the clock at 2026-12-04.
+- TC11K-08 and TC11K-11 (unresolved orders and appointment states) are checked at service level: TC11S-09 (cancelled), TC16S-10 and TC16S-12.
+
 ## Not covered here
 UC16 and UC21 (their own designs), the client of C9, and the wiring in `Main` (blocked, see the plan).

@@ -46,5 +46,10 @@ Table of cases for `OperationalReportService` (`server/c9-statistics`). Written 
 - TC16S-15: whether the room of the type is added only when found or also when no appointment matches (the design says "if found").
 - TC16S-07: the plan does not say if the service filters again by date after C5; the test only checks the period passed to the read.
 
+## Decisions taken while writing the tests
+- TC16S-15: the room of the type is added when `getTestType` finds it; with an unknown type no room is added (TC16S-16).
+- TC16S-07: the fake of C5 filters by the dates, so the test checks both the period passed to the read and that appointments outside it are not counted.
+- Rooms are looked up by name in the tests; the order of the room list is not specified by the design.
+
 ## Not covered here
 UC11 and UC21, calculator internals (TC11K), the client of C9 and the wiring in `Main`.

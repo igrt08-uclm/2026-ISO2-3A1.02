@@ -40,5 +40,9 @@ Table of cases for `GlobalStatisticsService` (`server/c9-statistics`). Written b
 - TC21S-14: whether the report map includes all statuses with 0 or only the ones C5 returns.
 - Open question of #371: an entry written with author `system` counts as role `SYSTEM` only if C1 gives it in `authorRoles`; the service does not add `SYSTEM` itself (see the plan). No test asserts a `SYSTEM` role until Denis decides.
 
+## Decisions taken while writing the tests
+- TC21S-14: the report gives the map of C5 as it is; a missing status is read as 0 by the test.
+- TC21S-20 checks that only the count reads of C4 and C5 are used; the service has no access to schedules or test types by construction.
+
 ## Not covered here
 UC11 and UC16, the patches that supply the reads (their own designs), the client of C9 and the wiring in `Main`.
