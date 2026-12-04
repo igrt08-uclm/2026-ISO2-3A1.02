@@ -73,7 +73,7 @@ Difficulty and lessons learned:
 | Read patches for the statistics, the reports and the metrics: #346 (C1), #347 (C2), #349 (C4), #350 (C5) and #351 (C7), plus #337 (C7, patient read) | Perfective |
 | The duplicated block of C6, after UC03 and UC05 (#325) | Preventive |
 | Long and complex methods and repeated methods of section 9 (#364) | Preventive |
-| User manual | Documentation |
+| User manual: add the use cases of Iterations 8 to 10 when they are released (draft in `doc/user-manual.md`) | Documentation |
 
 ## 8. Maintainability
 | ISO/IEC 25010 | What helps us today |
@@ -140,7 +140,7 @@ The versions of the changed modules have not been raised yet; the Coordinator co
 
 ## 11. Known limitations
 - The data is kept in memory (D-030).
-- There is no user manual yet.
+- The user manual is a draft ([`user-manual.md`](user-manual.md)); the use cases of Iterations 8 to 10 are added when they are released.
 
 ## 12. Costs and reengineering (T.05)
 - Maintenance is 65-85 % of the total cost of a system, and it grows over the years. For that reason the cheapest
