@@ -76,8 +76,8 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 - [x] 2. Give them to the roles in `InMemoryRoleRepository` (`edcb87e`).
 - [ ] 3. Versions of the poms (rule 9; after the Coordinator confirms them).
 - [ ] 4. Hand over to Adam: state, notes for the tests, and the list of tests that count 10 permissions.
-- [ ] 5. Part 2, `common`: the view and the interface of Q7 (**needs David's yes and Denis' confirmation**).
-- [ ] 6. Part 2, `AuditService` implements the interface (Q7).
+- [x] 5. Part 2, `common`: the view and the interface of Q7 (`5398740`; David's yes 04/12/2026; Denis' confirmation still open).
+- [x] 6. Part 2, `AuditService` implements the interface (Q7) (`dd77fe5`).
 - [ ] 7. Version of `common` (rule 9; after the Coordinator confirms it).
 
 ## Verification
@@ -89,11 +89,11 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** David's yes for steps 5 to 7 (part 2) and Denis' confirmation of the contract; step 3 once Ignacio
-  confirms the versions; step 4, the hand-over to Adam (it grows with the tests of part 2).
+- **Next step:** Denis' confirmation of the contract; step 3 and step 7 once Ignacio confirms the versions of
+  `server-c1-access` and `common`; step 4, the hand-over to Adam (it grows with the tests of part 2).
 - **Open questions:** Design (Marcos, Denis): contract of part 2 and the final text of Q2. Coordinator (Ignacio):
   versions and merge order with #347 to #351.
-- **Last update:** 04/12/2026, David (steps 1 and 2 done; contract of part 2 proposed by Design)
+- **Last update:** 04/12/2026, David (steps 1, 2, 5 and 6 done)
 
 ## State for Adam
 - **Date:** 04/12/2026. **Commits:** step 1 `ea3605d`, step 2 `edcb87e`.
@@ -111,3 +111,15 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
   permissions.
 - The tests of the new permissions (`CONSULT_OWN_METRICS`, `GENERATE_REPORTS`, `GENERATE_STATISTICS`: code,
   description, role that has each one) are new cases for the test design.
+- **Part 2 (steps 5 and 6, `5398740`, `dd77fe5`):** new in `common`: `AuditActivitySummary` and
+  `IAuditStatisticsReadService`; new in `AuditService`: `getAuditEntriesForStatistics`. Same build as before: 7 tests
+  fail (the ones above), none new, `common` 101 pass. Cases for the test design of the new read:
+  - Denied without `GENERATE_STATISTICS` (also with `CONSULT_AUDIT` only, and for an inactive or unknown user):
+    `AccessDeniedException` and one `AUDIT_ACCESS_DENIED` on `GENERATE_STATISTICS`.
+  - Allowed: nothing is registered; the entries of the period (both days included) with the roles of the author;
+    `system` gives `["SYSTEM"]`; an unknown author gives an empty list; a user with two roles gives both ids.
+  - `null` dates and `toDate` before `fromDate`: `ValidationException`; the permission is checked first, so a denied
+    requester with bad dates gets `AccessDeniedException`.
+  - The summary has no username or target; its list of roles cannot be changed.
+  - Open point of the plan (Q8): the entries come newest first only if the repository gives them in that order; the
+    code does not sort them. To be decided with Design if C9 needs the order.
