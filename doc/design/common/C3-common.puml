@@ -34,6 +34,19 @@ interface IPatientService {
 }
 !endsub
 
+!startsub PatientCounts
+class PatientCounts <<view>> {
+  -active : int
+  -inactive : int
+}
+!endsub
+
+!startsub IPatientStatisticsReadService
+interface IPatientStatisticsReadService {
+  +countPatients(requester : String) : PatientCounts throws AccessDeniedException
+}
+!endsub
+
 !startsub DuplicatePatientException
 class DuplicatePatientException <<Exception>> {
   -existingPatient : Patient
