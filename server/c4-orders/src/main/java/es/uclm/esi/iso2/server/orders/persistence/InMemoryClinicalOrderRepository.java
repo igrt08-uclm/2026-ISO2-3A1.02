@@ -23,6 +23,13 @@ public class InMemoryClinicalOrderRepository implements IClinicalOrderRepository
     }
 
     @Override
+    public List<ClinicalOrder> findByRequester(String requester) {
+        return orders.values().stream()
+                .filter(order -> Objects.equals(order.getRequester(), requester))
+                .toList();
+    }
+
+    @Override
     public void save(ClinicalOrder order) {
         orders.put(order.getOrderId(), order);
     }
