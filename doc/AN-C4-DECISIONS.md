@@ -144,19 +144,19 @@ The messages of each communication diagram are traced to these steps (AN-IT1 D06
 - **Rationale:** #72 step 5: the access is registered in the audit log (UC19).
 
 ### D83 – The status of an order is derived, not stored
-- **Status:** Agreed for the five statuses (#72 step 3) · To confirm for a procedure not performed (question in #72)
+- **Status:** Agreed (#72 step 3; the procedure not performed answered by Requirements on 04/12/2026 in #355)
 - **Decision:** `ClinicalOrder` gets no status attribute. The control derives it from data that already exists, from the last state reached:
   - *pending scheduling*: the need is PENDING (D33);
   - *booked*: the need is BOOKED and its appointment is BOOKED or RESCHEDULED (AN-C5 D40), with its date;
   - *executed*: the appointment is EXECUTED (AN-C7 D62) and its report is not VALIDATED (no report yet, or DRAFT);
   - *report validated*: the report of the execution is VALIDATED (AN-C7 D64);
   - *cancelled*: the need is CANCELLED (AN-C2-C3 D79).
-  An appointment cancelled in UC13 gives its need back as PENDING (AN-C5 D41), so the order is shown as pending scheduling again. A procedure recorded with `performed` = false also leaves the appointment EXECUTED (AN-C7 D62); it is shown as *executed* until #72 says otherwise.
+  An appointment cancelled in UC13 gives its need back as PENDING (AN-C5 D41), so the order is shown as pending scheduling again. A procedure recorded with `performed` = false also leaves the appointment EXECUTED (AN-C7 D62); it is shown as *executed*.
 - **Alternatives:** A `status` attribute in `ClinicalOrder`, updated by C5 and C7 (every component would write in C4, against D-023).
 - **Rationale:** #72 builds the list of statuses from existing data; the order itself never changes (D32, D-039).
 
 ### D84 – One row per scheduling need
-- **Status:** To confirm (question in #72)
+- **Status:** Agreed (answered by Requirements on 04/12/2026 in #355)
 - **Context:** A diagnostic order has one scheduling need, but a follow-up order has the needs of the next 12 months (D33, D-040), each with its own state and appointment. A single status per order does not say which of them it refers to.
 - **Decision:** The list shows one row per scheduling need, with its order: a diagnostic order is one row, and a follow-up order is one row per need, each with its due date and its own status (D83). The rows are sorted by the creation date of the order, the newest first, and the needs of the same order by due date.
 - **Alternatives:** One row per order, with the status of its next open need (the first one that is not executed or cancelled).

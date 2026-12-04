@@ -2,7 +2,7 @@
 !include ../design/common/_style.puml
 hide members
 
-title Analysis Class Diagram (C1–C8)
+title Analysis Class Diagram (C1–C9)
 
 ' ==================== Boundaries ====================
 class IU_Login <<boundary>>
