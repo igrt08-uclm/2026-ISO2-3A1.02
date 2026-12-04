@@ -243,7 +243,7 @@ Dates follow the revised calendar approved in [Meeting 6](https://github.com/igr
 | **It5** | Milestone 3 | C5 Appointment planning | UC13, UC15, UC14 | 22/11/2026 | Done (**26/11/2026**, E-21) | `v0.5.0` |
 | **It6** | Milestone 4 | C6 Patient portal (part 1) | UC01, UC04 (+ C1/C2/C4/C5 patches) | 29/11/2026 | Done (**30/11/2026**, E-28) | `v0.6.0` |
 | **It7** | Milestone 4 | C7 Execution & reports | UC10, UC09 (+ C7 1.1.1 #306) | 29/11/2026 | Done (**30/11/2026**, tag `v0.7.0`) | `v0.7.0` |
-| **It8** | Milestone 5 | C6 (part 2) & C3 discharge | UC03, UC05, UC12 (discharge) | 06/12/2026 | In progress: UC12 discharge and four patches merged on `develop` (3/12); UC03 and UC05 pending | `v0.8.0` |
+| **It8** | Milestone 5 | C6 (part 2) & C3 discharge | UC03, UC05, UC12 (discharge) | 06/12/2026 | In progress: UC12 discharge, four patches and the UC05 server merged on `develop` (4/12); UC03 and the UC05 client pending | `v0.8.0` |
 | **It9** | Milestone 6 | C8 Notifications & C4 tracking | UC02, UC08 | 06/12/2026 | Planned | `v0.9.0` |
 | **It10** | Milestone 7 | C9 Statistics | UC11, UC16, UC21 | 09/12/2026 | Planned | `v0.10.0` |
 | **It11** | Transition | Final integration, reports, testing & maintenance plans | Full regression & final `v1.0.0` verification | Before 15/12/2026 | Planned (drafts started in #308) | **`v1.0.0`** |
