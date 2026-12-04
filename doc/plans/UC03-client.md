@@ -72,7 +72,7 @@ Solo plan. Nada de código hasta el sí de David.
 ## Estado
 - **En curso:** nada.
 - **Siguiente paso:** paso 4 (botón en IU_Welcome y Main) cuando UC05 cliente esté fusionado en develop; Adam escribe los tests (la puerta de cobertura de JaCoCo falla hasta entonces).
-- **Preguntas abiertas:** Q5 (nombres propuestos y aceptados por David), Q8 (asignación Adam y Javier), versión de `common` (1.32.0-SNAPSHOT, pendiente de confirmar por David).
+- **Preguntas abiertas:** Q5 (nombres propuestos y aceptados por David), Q8 (asignación Adam y Javier). Versión de `common` 1.32.0-SNAPSHOT confirmada por David.
 - **Última actualización:** 04/12/2026, David (sesión de plan UC03).
 
 ## Hecho (sesión de implementación)
