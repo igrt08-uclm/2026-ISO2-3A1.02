@@ -7,7 +7,7 @@
 | **Design sources** | [C9-design.md](C9-design.md) (shared rules, UC11, UC16, UC21, patch contracts), [C9-context.md](C9-context.md), [C9-server-design.puml](../design/C9-server-design.puml), [C9-common.puml](../design/common/C9-common.puml), [AN-C9-DECISIONS.md](../analysis/AN-C9-DECISIONS.md) D96–D104 |
 | **Test design** | Not written yet. Rule 17: the table of cases of each use case is written apart from the code and the tests come from it. |
 
-> **Status of this plan: NOT APPROVED.** Draft for David. No step starts before his explicit "yes" (AGENTS.md, step 4).
+> **Status of this plan: APPROVED by David on 04/12/2026** (in the chat, with the proposals of the open questions as answers). Steps start one at a time (AGENTS.md, step 4).
 
 ## Scope
 - Three read-only controls that calculate non-persisted views on demand: `OwnMetricsService` (UC11), `OperationalReportService` (UC16) and `GlobalStatisticsService` (UC21), plus the package-private helper `StatisticsCalculator` (waiting time, offered minutes, percentages) shared by UC11 and UC16.
@@ -68,8 +68,12 @@ The patches #346, #347, #349, #350, #337, #351 and #348 merge first (PRs #371 to
 7. Who writes the table of cases of each use case? Proposal: Requirements prepares them and Testing confirms (as for the patches).
 8. Is `Clock` injected in `OwnMetricsService` only (as in the design) or in the three services? Proposal: only where the design says.
 
+## Answers of David (04/12/2026)
+
+David approved the plan and the proposals of all the questions: 1. plan approved; 2. three branches, one pull request each, in the order UC11, UC16, UC21; 3. `common` 1.35.0 (UC11 and UC16) and 1.36.0 (UC21), tentative until the merge order is final; 4. product 0.10.0 and the `pom.xml` changes (rule 9) approved; 5. #290, #293 and #296 reassigned to David; 6. Denis is told that David writes the server of UC21; 7. Requirements prepares the table of cases and Testing confirms; 8. `Clock` only in `OwnMetricsService`.
+
 ## Status
 - **In progress:** nothing
-- **Next step:** David reviews this plan and answers the open questions.
-- **Plan approved by:** not approved
+- **Next step:** step 1 (module skeleton).
+- **Plan approved by:** David, 04/12/2026
 - **Last update:** 2026-12-04, draft based on C9-design.md
