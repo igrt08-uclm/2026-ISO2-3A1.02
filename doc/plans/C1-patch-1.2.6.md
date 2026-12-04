@@ -107,8 +107,9 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
   - `InMemoryRoleRepositoryTest.tc19s10OnlyTheAdministratorHasConsultAuditAsItsLastPermission` (the last permission
     of the administrator is now `GENERATE_STATISTICS`)
   - `RoleManagementServiceIntegrationTest.tc19s08ConsultAuditCanBeRevokedFromEveryRole`
-- **Not run yet:** the tests of the other modules that use C1 (`client/c1-access` and C2 to C7), which may also count
-  permissions.
+- **Other modules (04/12/2026):** all the other modules pass with the new permissions, `common` and C2 to C7 of the
+  server, the clients of C2 to C7, and `client-c1-access` (138 tests, which Maven skips while `server-c1-access` fails;
+  run with `-pl client/c1-access -am -Dmaven.test.failure.ignore=true`). The only failures are the 7 above.
 - The tests of the new permissions (`CONSULT_OWN_METRICS`, `GENERATE_REPORTS`, `GENERATE_STATISTICS`: code,
   description, role that has each one) are new cases for the test design.
 - **Part 2 (steps 5 and 6, `5398740`, `dd77fe5`):** new in `common`: `AuditActivitySummary` and
