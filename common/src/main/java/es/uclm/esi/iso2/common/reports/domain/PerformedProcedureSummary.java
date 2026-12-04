@@ -32,27 +32,47 @@ public class PerformedProcedureSummary {
         this.validatedReportAvailable = validatedReportAvailable;
     }
 
-    /** Returns the id of the execution. */
+    /**
+     * Returns the id of the execution.
+     *
+     * @return the execution id
+     */
     public String getExecutionId() {
         return executionId;
     }
 
-    /** Returns the date and time of the execution. */
+    /**
+     * Returns the date and time of the execution.
+     *
+     * @return the date and time
+     */
     public LocalDateTime getExecutedAt() {
         return executedAt;
     }
 
-    /** Returns the id of the test type. */
+    /**
+     * Returns the id of the test type.
+     *
+     * @return the test type id
+     */
     public String getTestTypeId() {
         return testTypeId;
     }
 
-    /** Returns the physician who recorded the execution. */
+    /**
+     * Returns the physician who recorded the execution.
+     *
+     * @return the physician
+     */
     public String getPhysician() {
         return physician;
     }
 
-    /** Tells whether the execution has a validated report. */
+    /**
+     * Tells whether the execution has a validated report.
+     *
+     * @return {@code true} if a validated report exists
+     */
     public boolean isValidatedReportAvailable() {
         return validatedReportAvailable;
     }

@@ -37,6 +37,11 @@ public class InMemoryPatientRepository implements IPatientRepository {
     }
 
     @Override
+    public List<Patient> findAll() {
+        return List.copyOf(patients.values());
+    }
+
+    @Override
     public void save(Patient patient) {
         patients.put(patient.getPatientId(), patient);
     }

@@ -21,12 +21,20 @@ public class ValidatedProcedureReport {
         this.addenda = List.copyOf(addenda);
     }
 
-    /** Returns the validated report. */
+    /**
+     * Returns the validated report.
+     *
+     * @return the report
+     */
     public DiagnosticReport getReport() {
         return report;
     }
 
-    /** Returns the addenda of the report, oldest first; the list cannot be changed. */
+    /**
+     * Returns the addenda of the report, oldest first; the list cannot be changed.
+     *
+     * @return the addenda
+     */
     public List<Addendum> getAddenda() {
         return addenda;
     }

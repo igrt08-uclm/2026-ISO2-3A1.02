@@ -118,13 +118,11 @@ public class PatientProcedureReadService implements IPatientProcedureReadService
         return roleManagementService.getRoles(requester).stream().anyMatch(role -> PATIENT_ROLE.equals(role.getId()));
     }
 
-    /** Returns the performed execution of the patient; a missing, foreign or unperformed one gives the same error. */
+    /** Returns the performed execution of the patient; a blank, missing, foreign or unperformed one gives the same error (C6 design, D75). */
     private ProcedureExecution ownPerformedExecution(String patientId, String executionId)
             throws ValidationException {
-        if (executionId == null || executionId.isBlank()) {
-            throw new ValidationException(List.of("The procedure is required"));
-        }
-        ProcedureExecution execution = executions.findById(executionId);
+        ProcedureExecution execution = executionId == null || executionId.isBlank() ? null
+                : executions.findById(executionId);
         if (execution == null || !execution.isPerformed() || !patientId.equals(execution.getPatientId())) {
             throw new ValidationException(List.of(UNAVAILABLE));
         }
