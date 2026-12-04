@@ -9,12 +9,15 @@ import es.uclm.esi.iso2.common.configuration.domain.ImagingStudy;
 import es.uclm.esi.iso2.common.patients.contracts.IPatientService;
 import es.uclm.esi.iso2.common.reports.contracts.IDiagnosticReportService;
 import es.uclm.esi.iso2.common.reports.contracts.IExecutionStatusReadService;
+import es.uclm.esi.iso2.common.reports.contracts.IReportNoticeReader;
 import es.uclm.esi.iso2.common.reports.domain.Addendum;
 import es.uclm.esi.iso2.common.reports.domain.DiagnosticReport;
 import es.uclm.esi.iso2.common.reports.domain.ProcedureExecution;
+import es.uclm.esi.iso2.common.reports.domain.ExecutionStatistics;
 import es.uclm.esi.iso2.common.reports.domain.ReportStatus;
 import es.uclm.esi.iso2.common.reports.domain.ReportWorkspaceView;
 import es.uclm.esi.iso2.common.reports.domain.ReportableExecutionView;
+import es.uclm.esi.iso2.common.reports.domain.ValidatedReportRef;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import es.uclm.esi.iso2.server.reports.persistence.IAddendumRepository;
 import es.uclm.esi.iso2.server.reports.persistence.IDiagnosticReportRepository;
@@ -22,6 +25,7 @@ import es.uclm.esi.iso2.server.reports.persistence.IProcedureExecutionRepository
 import es.uclm.esi.iso2.server.reports.persistence.InMemoryAddendumRepository;
 import es.uclm.esi.iso2.server.reports.persistence.InMemoryDiagnosticReportRepository;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -40,9 +44,11 @@ import java.util.stream.Collectors;
  * appointment to UC08 (C4), read-only: that read needs {@code ORDER_PROCEDURES} instead, and C4 checks the ownership
  * of the order before it asks.
  */
-public class DiagnosticReportService implements IDiagnosticReportService, IExecutionStatusReadService {
+public class DiagnosticReportService
+        implements IDiagnosticReportService, IExecutionStatusReadService, IReportNoticeReader {
     private static final String WRITE_REPORTS = "WRITE_REPORTS";
     private static final String ORDER_PROCEDURES = "ORDER_PROCEDURES";
+    private static final String GENERATE_STATISTICS = "GENERATE_STATISTICS";
     private static final String DENIED = "ACCESS_DENIED";
     private static final String REPORTS_ACCESSED = "REPORTS_ACCESSED";
     private static final String REPORT_SAVED = "REPORT_SAVED";
@@ -264,6 +270,45 @@ public class DiagnosticReportService implements IDiagnosticReportService, IExecu
         }
         return Optional.ofNullable(reports.findByExecution(execution.getExecutionId()))
                 .map(DiagnosticReport::getStatus);
+    }
+
+    @Override
+    public ExecutionStatistics getExecutionStatistics(String requester, LocalDate fromDate, LocalDate toDate)
+            throws AccessDeniedException, ValidationException {
+        if (!roleManagementService.hasPermission(requester, GENERATE_STATISTICS)) {
+            auditRecorder.register(requester, DENIED, GENERATE_STATISTICS);
+            throw new AccessDeniedException(requester);
+        }
+        if (fromDate == null || toDate == null) {
+            throw new ValidationException(List.of("The period is required."));
+        }
+        if (toDate.isBefore(fromDate)) {
+            throw new ValidationException(List.of("The end date cannot be before the start date."));
+        }
+        int performed = (int) executions.findAll().stream()
+                .filter(ProcedureExecution::isPerformed)
+                .filter(execution -> inPeriod(execution.getExecutedAt(), fromDate, toDate))
+                .count();
+        int validated = (int) reports.findByStatus(ReportStatus.VALIDATED).stream()
+                .filter(report -> inPeriod(report.getValidatedAt(), fromDate, toDate))
+                .count();
+        return new ExecutionStatistics(performed, validated);
+    }
+
+    @Override
+    public List<ValidatedReportRef> findValidatedReports() {
+        return reports.findByStatus(ReportStatus.VALIDATED).stream()
+                .sorted(Comparator.comparing(DiagnosticReport::getValidatedAt)
+                        .thenComparing(DiagnosticReport::getReportId))
+                .map(report -> new ValidatedReportRef(report.getReportId(), report.getPatientId(),
+                        report.getValidatedAt()))
+                .toList();
+    }
+
+    /** Tells whether the day of the moment is between the two dates, both included. */
+    private static boolean inPeriod(LocalDateTime moment, LocalDate fromDate, LocalDate toDate) {
+        LocalDate day = moment.toLocalDate();
+        return !day.isBefore(fromDate) && !day.isAfter(toDate);
     }
 
     /** The requester must have WRITE_REPORTS; if not, the attempt is registered and denied. */

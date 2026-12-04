@@ -1,8 +1,10 @@
 package es.uclm.esi.iso2.common.reports.contracts;
 
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
+import es.uclm.esi.iso2.common.reports.domain.ExecutionStatistics;
 import es.uclm.esi.iso2.common.reports.domain.ReportStatus;
 import es.uclm.esi.iso2.common.shared.ValidationException;
+import java.time.LocalDate;
 import java.util.Optional;
 
 /**
@@ -25,5 +27,19 @@ public interface IExecutionStatusReadService {
      * @throws ValidationException if the appointment id is missing
      */
     Optional<ReportStatus> getReportStatusByAppointment(String requester, String appointmentId)
+            throws AccessDeniedException, ValidationException;
+
+    /**
+     * Counts the procedures performed and the reports validated in a period (UC21), both dates included.
+     *
+     * @param requester the username of who asks; it must be an active user with {@code GENERATE_STATISTICS}
+     * @param fromDate the first day of the period
+     * @param toDate the last day of the period
+     * @return the procedures with {@code performed = true} counted by the day of their execution, and the reports
+     *     counted by the day they were validated
+     * @throws AccessDeniedException if the requester is not an active user with {@code GENERATE_STATISTICS}
+     * @throws ValidationException if a date is missing or {@code toDate} is before {@code fromDate}
+     */
+    ExecutionStatistics getExecutionStatistics(String requester, LocalDate fromDate, LocalDate toDate)
             throws AccessDeniedException, ValidationException;
 }
