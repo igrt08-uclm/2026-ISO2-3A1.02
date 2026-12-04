@@ -83,8 +83,8 @@ Design source: C8 design, PR #367 (`doc/plans/C8-design.md`, Q5), approved by Re
 | `SystemParameterService.java` | implements it (`testTypes.findById`, `null` for blank) | E2 |
 | `pom.xml`, `common/pom.xml` | `common` MINOR (E-Q2) | E3 |
 
-- [ ] E1. The interface in `common`.
-- [ ] E2. `SystemParameterService` implements it.
+- [x] E1. (`3255b15`) The interface in `common`.
+- [x] E2. (`3255b15`) `SystemParameterService` implements it.
 - [ ] E3. Version of `common` (after the Coordinator confirms the number).
 
 **Cases for Adam:** known id gives the test type; unknown, blank and `null` give `null`; nothing is registered in the
@@ -99,7 +99,7 @@ audit log; the existing reads do not change.
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** David approves the extension (E1 to E3 or E1 and E2); Adam writes the tests of the base patch meanwhile.
+- **Next step:** Adam writes the tests; E3 (number of `common`) waits for the Coordinator; then `mvn -B verify` and the pull request.
 - **Open questions:** Design (Marcos): Q7 (keep or close). Coordinator: Q5 (version).
 - **Last update:** 04/12/2026, David (steps 1 and 3 done)
 
@@ -114,3 +114,4 @@ audit log; the existing reads do not change.
   user with only one of them must read `getTestTypes`, `getTestType` and `getSchedules`, and must be denied on
   `getAppointmentPolicies` and `getPriorities` (registered as `PARAMETER_ACCESS_DENIED`). Cases to cover: see
   *Cases to cover*.
+- **Update 04/12/2026 (extension, `3255b15`):** the reader is in; `common` 101 and `server/c2-configuration` 250 tests pass, 0 findings. New cases for Adam in the plan; no existing test changed.
