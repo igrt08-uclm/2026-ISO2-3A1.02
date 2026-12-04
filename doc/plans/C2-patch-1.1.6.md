@@ -67,6 +67,29 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
   `ORDER_PROCEDURES`, `MANAGE_APPOINTMENTS` and the three of one test type do not change.
 - Writing (save, deactivate) still needs `CONFIGURE_SYSTEM` for the two new permissions.
 
+## Extension: reads of UC02 and UC21 (to approve)
+Design source: C8 design, PR #367 (`doc/plans/C8-design.md`, Q5), approved by Requirements on 04/12/2026.
+
+- **E-Q1 – What is added?** **A:** `ITestTypeReader.getTestTypeForNotifications(testTypeId) : TestType` in
+  `common.configuration.contracts`, realized by `SystemParameterService`. It is an internal reader for the Timer of C8
+  (D93): no requester, no permission, no audit; it is wired only into C8 in `Main`. A blank or unknown id gives `null`.
+- **E-Q2 – Does `common` change now?** **A:** yes: a new contract is a MINOR of `common` (D-036). Until now this patch
+  did not touch `common`; the number goes after #346 (1.26.0 if the order stays #346, #347, ...) and the later patches
+  move one place. **For the Coordinator.**
+
+| File | Action | Step |
+|---|---|---|
+| `common/.../configuration/contracts/ITestTypeReader.java` | create | E1 |
+| `SystemParameterService.java` | implements it (`testTypes.findById`, `null` for blank) | E2 |
+| `pom.xml`, `common/pom.xml` | `common` MINOR (E-Q2) | E3 |
+
+- [ ] E1. The interface in `common`.
+- [ ] E2. `SystemParameterService` implements it.
+- [ ] E3. Version of `common` (after the Coordinator confirms the number).
+
+**Cases for Adam:** known id gives the test type; unknown, blank and `null` give `null`; nothing is registered in the
+audit log; the existing reads do not change.
+
 ## Verification
 - [ ] Every acceptance criterion of #347 checked: UC11 and UC16 can read the schedules and the test types with their
   own permission; the UC02 read is moved to the design of C8 (Denis); design agreed before the code; tests updated
@@ -76,8 +99,7 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** Adam writes the tests; then `mvn -B verify`, update the branch with `develop` if it is behind, renumber `common`
-  if another patch merges before (order: #346, #347, #349, #350, #351) and open the pull request.
+- **Next step:** David approves the extension (E1 to E3 or E1 and E2); Adam writes the tests of the base patch meanwhile.
 - **Open questions:** Design (Marcos): Q7 (keep or close). Coordinator: Q5 (version).
 - **Last update:** 04/12/2026, David (steps 1 and 3 done)
 
