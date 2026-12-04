@@ -6,6 +6,7 @@ import es.uclm.esi.iso2.common.access.contracts.IRoleManagementService;
 import es.uclm.esi.iso2.common.configuration.contracts.IClinicalGuidelineAdminService;
 import es.uclm.esi.iso2.common.configuration.contracts.IClinicalGuidelineReadService;
 import es.uclm.esi.iso2.common.configuration.contracts.ISystemParameterService;
+import es.uclm.esi.iso2.common.configuration.contracts.ITestTypeReader;
 import es.uclm.esi.iso2.common.configuration.domain.AppointmentPolicy;
 import es.uclm.esi.iso2.common.configuration.domain.Priority;
 import es.uclm.esi.iso2.common.configuration.domain.Protocol;
@@ -27,19 +28,23 @@ import java.util.function.Predicate;
  * requester is an active user with the permission {@code CONFIGURE_SYSTEM}, validates the data, deactivates instead
  * of deleting, and registers every change in the audit log. The reads of the test types, schedules, appointment
  * policies and priorities also accept an active user with {@code ORDER_PROCEDURES} (UC06 and UC07) or
- * {@code MANAGE_APPOINTMENTS} (UC13, UC15 and UC14). Reading one test type also accepts {@code USE_PATIENT_PORTAL}
+ * {@code MANAGE_APPOINTMENTS} (UC13, UC15 and UC14). The reads of the test types and the schedules also accept
+ * {@code CONSULT_OWN_METRICS} (UC11) and {@code GENERATE_REPORTS} (UC16), so that C9 reads them without
+ * {@code CONFIGURE_SYSTEM}. Reading one test type also accepts {@code USE_PATIENT_PORTAL}
  * (UC01 and UC04), {@code RECORD_EXECUTIONS} (UC10) and {@code WRITE_REPORTS} (UC09). It also keeps one optional
  * clinical guideline per test type, apart from the test type (AN-C6 D74, #300): the administrator reads and changes it
  * with {@code CONFIGURE_SYSTEM} (UC17), and an active patient with {@code USE_PATIENT_PORTAL} reads it (UC05).
  */
 public class SystemParameterService implements ISystemParameterService, IClinicalGuidelineReadService,
-        IClinicalGuidelineAdminService {
+        IClinicalGuidelineAdminService, ITestTypeReader {
     private static final String CONFIGURE_SYSTEM = "CONFIGURE_SYSTEM";
     private static final String ORDER_PROCEDURES = "ORDER_PROCEDURES";
     private static final String MANAGE_APPOINTMENTS = "MANAGE_APPOINTMENTS";
     private static final String USE_PATIENT_PORTAL = "USE_PATIENT_PORTAL";
     private static final String RECORD_EXECUTIONS = "RECORD_EXECUTIONS";
     private static final String WRITE_REPORTS = "WRITE_REPORTS";
+    private static final String CONSULT_OWN_METRICS = "CONSULT_OWN_METRICS";
+    private static final String GENERATE_REPORTS = "GENERATE_REPORTS";
     private static final String PATIENT_ROLE = "PATIENT";
     private static final String CREATED = "PARAMETER_CREATED";
     private static final String UPDATED = "PARAMETER_UPDATED";
@@ -150,6 +155,11 @@ public class SystemParameterService implements ISystemParameterService, IClinica
     public TestType getTestType(String requester, String testTypeId) throws AccessDeniedException, ValidationException {
         checkTestTypeReadPermission(requester);
         return existing(testTypes, testTypeId, "test type");
+    }
+
+    @Override
+    public TestType getTestTypeForNotifications(String testTypeId) {
+        return blank(testTypeId) ? null : testTypes.findById(testTypeId);
     }
 
     @Override
@@ -343,17 +353,20 @@ public class SystemParameterService implements ISystemParameterService, IClinica
 
     /**
      * Checks a read of the test types, schedules, appointment policies or priorities: the requester must be an active
-     * user with {@code CONFIGURE_SYSTEM}, {@code ORDER_PROCEDURES} or {@code MANAGE_APPOINTMENTS}; if not, the denial
-     * is registered with the group and the access is denied, as in {@link #checkPermission(String, String)}.
+     * user with {@code CONFIGURE_SYSTEM}, {@code ORDER_PROCEDURES} or {@code MANAGE_APPOINTMENTS}; for the test types
+     * and the schedules {@code CONSULT_OWN_METRICS} and {@code GENERATE_REPORTS} are also enough. If not, the denial is
+     * registered with the group and the access is denied, as in {@link #checkPermission(String, String)}.
      *
      * @param requester the username of the user who reads; it may be {@code null}
      * @param group the group of parameters that is read, registered if the access is denied
-     * @throws AccessDeniedException if the requester has none of the three permissions
+     * @throws AccessDeniedException if the requester has none of the permissions that the group accepts
      */
     private void checkReadPermission(String requester, String group) throws AccessDeniedException {
+        boolean metricsGroup = TEST_TYPE.equals(group) || SCHEDULE.equals(group);
         if (!canConfigure(requester)
                 && !roleManagementService.hasPermission(requester, ORDER_PROCEDURES)
-                && !roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS)) {
+                && !roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS)
+                && !(metricsGroup && hasMetricsPermission(requester))) {
             auditRecorder.register(requester, ACCESS_DENIED, group);
             throw new AccessDeniedException(requester);
         }
@@ -365,18 +378,25 @@ public class SystemParameterService implements ISystemParameterService, IClinica
      * denial is registered with the group of the test types and the access is denied.
      *
      * @param requester the username of the user who reads; it may be {@code null}
-     * @throws AccessDeniedException if the requester has none of the six permissions
+     * @throws AccessDeniedException if the requester has none of the permissions that a test type accepts
      */
     private void checkTestTypeReadPermission(String requester) throws AccessDeniedException {
         if (!canConfigure(requester)
                 && !roleManagementService.hasPermission(requester, ORDER_PROCEDURES)
                 && !roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS)
+                && !hasMetricsPermission(requester)
                 && !roleManagementService.hasPermission(requester, USE_PATIENT_PORTAL)
                 && !roleManagementService.hasPermission(requester, RECORD_EXECUTIONS)
                 && !roleManagementService.hasPermission(requester, WRITE_REPORTS)) {
             auditRecorder.register(requester, ACCESS_DENIED, TEST_TYPE);
             throw new AccessDeniedException(requester);
         }
+    }
+
+    /** Tells whether the requester has CONSULT_OWN_METRICS (UC11) or GENERATE_REPORTS (UC16), the readers of C9. */
+    private boolean hasMetricsPermission(String requester) {
+        return roleManagementService.hasPermission(requester, CONSULT_OWN_METRICS)
+                || roleManagementService.hasPermission(requester, GENERATE_REPORTS);
     }
 
     /** The requester must have USE_PATIENT_PORTAL and the PATIENT role; if not, it is registered and denied. */
