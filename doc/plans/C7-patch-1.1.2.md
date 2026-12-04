@@ -1,0 +1,96 @@
+# Plan – Patch of C7 1.1.2 (#351)
+
+| | |
+|---|---|
+| **Issue** | #351 (patch of C7 *Execution and reports* needed by UC08 and, later, UC02 and UC21) · assigned to David on 04/12/2026 · branch `feature/C7-patch-1.1.2` (from `develop`) |
+| **Use case** | none: it is a PATCH of C7 (D-014, D-032). It adds no use case |
+| **Rule** | D-036: a finished component is changed in its own branch and pull request, approved by its owner. `server-c7-reports` `1.1.2`; `common` raises MINOR because a contract is added |
+| **Specification** | #351, #72 (UC08); `doc/analysis/AN-C4-DECISIONS.md` D83, D85, D86 |
+| **Design** | contract proposed by Design (Marcos) in a comment of #351 on 04/12/2026, from `doc/plans/C4-design-it9.md` (PR #362). Owner of C7 to approve (D-036) |
+| **Plan approved by** | pending (David, before any code) |
+
+## Decisions already taken
+- Contract of Design (#351, Marcos, 04/12/2026), kept as written: a new read-only interface `IExecutionStatusReadService`
+  in `common.reports.contracts`, implemented in `server-c7-reports` with the existing
+  `IProcedureExecutionRepository.findByAppointment` and `IDiagnosticReportRepository.findByExecution`:
+  `Optional<ReportStatus> getReportStatusByAppointment(String requester, String appointmentId)
+  throws AccessDeniedException, ValidationException`.
+  - It needs an active user with `ORDER_PROCEDURES`; a denial is registered as `ACCESS_DENIED` with the target
+    `"ORDER_PROCEDURES"`.
+  - A `null` or blank `appointmentId` gives `ValidationException`.
+  - It returns `Optional.of(report.getStatus())` when the execution and its report both exist, and empty otherwise.
+- The reads of UC02 (the validated reports, without content) and UC21 (counts of executions and validated reports) are
+  left by Design to Denis, "in this same patch".
+- Tests: Adam writes and adapts the tests (D-034, rule 17). Nobody in this plan writes, edits or deletes a test. The
+  build with tests can be red until Adam finishes, so the pull request is not opened before.
+- Both repository methods already exist, so the repositories do not change.
+- The patch of C7 #337 (patient read service) also changes `server-c7-reports`. They touch different classes.
+
+## Questions and answers
+- **Q1 – Which class implements it?** **A (proposed):** `DiagnosticReportService` implements both
+  `IDiagnosticReportService` and `IExecutionStatusReadService`. It already holds `reports`, `executions`,
+  `roleManagementService` and `auditRecorder` and the constant `ACCESS_DENIED`, so its constructors do not change.
+  Its class Javadoc says "every operation needs `WRITE_REPORTS`": it is updated for the new read.
+- **Q2 – Audit.** The design only says that a denial is registered. **A (proposed, as in #350, to be confirmed by
+  Design):** a success registers nothing, because the caller (UC08 in C4) registers its own event
+  (`OWN_ORDERS_ACCESSED`).
+- **Q3 – Order of the checks.** **A (proposed):** (1) permission, with the denial registered; (2) `appointmentId` null
+  or blank gives `ValidationException` with the single error `"The appointment is required"`; (3) the reads. The
+  permission goes first, as in the other reads of C5 and C7.
+- **Q4 – Ownership.** The contract does not check that the appointment belongs to an order of the requester: any user
+  with `ORDER_PROCEDURES` can ask the status of any appointment. **A:** UC08 in C4 reads only the appointments of the
+  own orders before it calls this (AN-C4 D85, D86; `doc/plans/C4-design-it9.md`), and the answer is only a state
+  (draft or validated), with no patient data. It stays as designed; it is written in the Javadoc. Design may decide
+  otherwise (the same point was raised for C5 in the comment on PR #361).
+- **Q5 – Execution without a report, or a report of a procedure not performed.** **A:** an execution with no report
+  gives empty; a report gives its state. The `performed = false` case follows the same rule: if there is a report
+  its state is given (AN-C4 D83 shows it as *executed*).
+- **Q6 – Reads of Denis (UC02, UC21).** **Open, for Denis:** their signatures are not defined. **A (proposed):** this
+  plan implements the read above; the ones of Denis are a later step of this branch if they arrive before the pull
+  request, or a later patch of C7.
+- **Q7 – Versions (rule 9).** **A (proposed, to be confirmed by the Coordinator):** `server-c7-reports` `1.1.0` →
+  `1.1.2-SNAPSHOT` (the title of #351 says v1.1.2; #337 uses `1.1.1-SNAPSHOT`); `common` goes one MINOR over the
+  version on `develop` when this patch is merged, so its number depends on the merge order with #337, #346, #350 and
+  the other patches (D-036).
+- **Q8 – `agents/`.** **A:** not changed here: rule 23 says `agents/*.md` are updated afterwards in one `docs/` pull
+  request.
+
+## Files
+| File | Action | What | Step |
+|---|---|---|---|
+| `common/src/main/java/es/uclm/esi/iso2/common/reports/contracts/IExecutionStatusReadService.java` | create | the interface with its Javadoc | 1 |
+| `server/c7-reports/src/main/java/es/uclm/esi/iso2/server/reports/service/DiagnosticReportService.java` | change | `implements` the interface; `getReportStatusByAppointment` (Q1 to Q5); class Javadoc | 2 |
+| `pom.xml`, `server/c7-reports/pom.xml`, `common/pom.xml` | change | versions (Q7) — **needs the yes of rule 9** | 3 |
+| `server/c7-reports/src/test/…/DiagnosticReportServiceTest.java` (new cases) | change | **Adam** (rule 17), not this plan | – |
+
+## Steps
+Tick each step with the hash of its commit (green `mvn -B verify`, tests aside while Adam adapts them).
+- [ ] 1. The interface in `common`.
+- [ ] 2. `DiagnosticReportService` implements it.
+- [ ] 3. Versions of the poms (after the Coordinator confirms them).
+- [ ] 4. Hand over to Adam: state, notes for the tests and the cases below.
+- [ ] 5. Reads of Denis (Q6), only if they arrive before the pull request.
+
+## Cases to cover (for Adam's test design)
+- Allowed: `ORDER_PROCEDURES` only; a user with `WRITE_REPORTS` but not `ORDER_PROCEDURES` is denied.
+- Denied: any other user (or an unknown or inactive one): `AccessDeniedException` and one `ACCESS_DENIED` on
+  `ORDER_PROCEDURES`; nothing is registered on success.
+- `appointmentId` null, `""` and `"   "`: `ValidationException` "The appointment is required"; the permission is
+  checked before.
+- Execution and a report in `DRAFT`: `Optional.of(DRAFT)`. Execution and a `VALIDATED` report: `Optional.of(VALIDATED)`.
+- Execution with no report: empty. No execution for that appointment: empty.
+- The existing cases of `DiagnosticReportService` do not change (it still needs `WRITE_REPORTS` for the rest).
+
+## Verification
+- [ ] Every acceptance criterion of #351 checked: the read of UC08 exists and works for `ORDER_PROCEDURES`; the reads
+  of UC02 and UC21 are either added (Denis) or moved to a later patch; design agreed before the code; tests updated
+  (Adam); versions; `agents/components.md` in a later `docs/` pull request (rule 23); `mvn -B verify` green;
+  `mvn -B -Pmaintenance clean verify` adds no CPD, PMD or SpotBugs finding (rule 24); pull request approved by the
+  owner of C7.
+
+## Status
+- **In progress:** nothing.
+- **Next step:** David approves this plan; then step 1, the interface in `common`.
+- **Open questions:** Design (Marcos): Q2 (audit) and Q4 (ownership). Denis: Q6. Coordinator: Q7 (versions and merge
+  order).
+- **Last update:** 04/12/2026, David
