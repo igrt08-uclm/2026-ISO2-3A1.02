@@ -98,8 +98,8 @@ Design source: C9 design, PR #368 (`doc/plans/C9-design.md`, UC21), approved by 
 - **E-Q2 – Order of merge.** This extension needs #346, as the other reads of this patch. `common` does not change
   beyond the number already planned.
 
-- [ ] E1. Method in the interface (`common`).
-- [ ] E2. `ClinicalOrderService.countOrdersInPeriod` (reuse `checkSpecificPermission` and `checkPeriod`).
+- [x] E1. (`cb1122d`) Method in the interface (`common`).
+- [x] E2. (`cb1122d`) `ClinicalOrderService.countOrdersInPeriod` (reuse `checkSpecificPermission` and `checkPeriod`).
 
 **Cases for Adam:** orders of every requester are counted; boundary dates included; none gives 0; a user without
 `GENERATE_STATISTICS` (also with `GENERATE_REPORTS` or `CONSULT_OWN_METRICS`) is denied and registered; reversed or
@@ -114,7 +114,8 @@ missing period is rejected; the permission is checked before the period.
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** David approves the extension (E1 to E3 or E1 and E2); Adam writes the tests of the base patch meanwhile.
+- **Next step:** Adam writes the tests; then `mvn -B verify`, update the branch with `develop` if it is behind, renumber `common`
+  if another patch merges before (order: #346, #347, #349, #350, #337, #351) and open the pull request.
 - **Open questions:** Design (Marcos): Q3 (audit). Denis: Q7. Coordinator: Q8 (versions and merge order).
 - **Last update:** 04/12/2026, David (steps 1, 2, 3 and 5 done)
 
@@ -131,3 +132,6 @@ missing period is rejected; the permission is checked before the period.
   registers `ORDER_ACCESS_DENIED` on `orders`; a success registers nothing (Q3, proposed). The messages are "The
   period is required.", "The end date cannot be before the start date." and "The scheduling needs are required".
   Cases to cover: see *Cases to cover*.
+- **Update 04/12/2026 (extension, `cb1122d`):** `countOrdersInPeriod` is in. It needed `IClinicalOrderRepository.findAll()` (new
+  method, in memory too), which the plan did not list. `common` 101 and `server/c4-orders` 206 tests pass, 0 findings.
+  New cases for Adam in the plan; no existing test changed.
