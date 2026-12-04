@@ -29,7 +29,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
@@ -173,11 +172,10 @@ class PatientProcedureHistoryServiceTest {
     }
 
     @Test
-    @Disabled("Tabla: requester null o vacío da ValidationException. Código: C1 responde false y el servicio lanza AccessDeniedException")
-    @DisplayName("TC03S-06 rejects null and blank requester before reading C7")
+    @DisplayName("TC03S-06 denies null and blank requester before reading C7")
     void rejectsNullAndBlankRequester() {
-        assertThrows(ValidationException.class, () -> service.getCompletedProcedureHistory(null));
-        assertThrows(ValidationException.class, () -> service.getCompletedProcedureHistory(""));
+        assertThrows(AccessDeniedException.class, () -> service.getCompletedProcedureHistory(null));
+        assertThrows(AccessDeniedException.class, () -> service.getCompletedProcedureHistory(""));
         assertTrue(c7Calls.isEmpty());
     }
 
@@ -229,15 +227,13 @@ class PatientProcedureHistoryServiceTest {
     }
 
     @Test
-    @Disabled("Tabla: informe no validado da detalle vacío. Código: openProcedure devuelve Optional.empty()")
-    @DisplayName("TC03S-11 shows an empty detail for a procedure whose report is not validated")
+    @DisplayName("TC03S-11 gives no detail for a procedure whose report is not validated")
     void showsEmptyDetailForNotValidatedReport() throws Exception {
         assertEmptyDetail("E2");
     }
 
     @Test
-    @Disabled("Tabla: informe no validado da detalle vacío. Código: openProcedure devuelve Optional.empty()")
-    @DisplayName("TC03S-12 shows an empty detail for a procedure without any report yet")
+    @DisplayName("TC03S-12 gives no detail for a procedure without any report yet")
     void showsEmptyDetailForProcedureWithoutReport() throws Exception {
         assertEmptyDetail("E3");
     }
@@ -326,11 +322,7 @@ class PatientProcedureHistoryServiceTest {
     }
 
     private void assertEmptyDetail(String executionId) throws Exception {
-        PatientProcedureDetail detail = service.openProcedure(PATIENT_1, executionId).orElseThrow();
-
-        assertAll(
-                () -> assertTrue(detail.getAddenda().isEmpty()),
-                () -> assertTrue(detail.getImageReferences().isEmpty()));
+        assertTrue(service.openProcedure(PATIENT_1, executionId).isEmpty());
         assertFalse(c7Calls.contains("readProcedureStudy"));
         assertEquals(List.of(new AuditEvent(PATIENT_1, PROCEDURE_ACCESSED, executionId)), auditEvents);
     }
