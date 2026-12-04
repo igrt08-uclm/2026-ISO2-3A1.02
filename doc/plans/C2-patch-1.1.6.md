@@ -7,7 +7,7 @@
 | **Rule** | D-036: a finished component is changed in its own branch and pull request, approved by its owner. `server-c2-configuration` `1.1.6`; `common` is **not** changed (no contract is added) |
 | **Specification** | #347, #288 (UC11), #291 (UC16) |
 | **Design** | proposed by Design (Marcos) in a comment of #347 on 04/12/2026, from `doc/plans/C9-design.md` (PR #361): **no new interface**; the read permission of `SystemParameterService` also accepts `CONSULT_OWN_METRICS` and `GENERATE_REPORTS`. Owner of C2 to approve (D-036) |
-| **Plan approved by** | pending (David, before any code) |
+| **Plan approved by** | David, 04/12/2026 |
 
 ## What was checked (04/12/2026, `develop`)
 - A correction of Requirements: the first comment of #347 said that the reads of the test types and the schedules need
@@ -54,9 +54,9 @@
 
 ## Steps
 Tick each step with the hash of its commit (green `mvn -B verify`, tests aside while Adam adapts them).
-- [ ] 1. `SystemParameterService`: the read permission (Q1).
+- [x] 1. `SystemParameterService`: the read permission (Q1) (`cda9d93`).
 - [ ] 2. Version of the pom (after the Coordinator confirms it).
-- [ ] 3. Hand over to Adam: state, notes for the tests and the cases below.
+- [x] 3. Hand over to Adam: state, notes for the tests and the cases below (*State for Adam*).
 
 ## Cases to cover (for Adam's test design)
 - A user with only `CONSULT_OWN_METRICS` reads `getTestTypes`, `getTestType` and `getSchedules`; the same with only
@@ -76,6 +76,19 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** David approves this plan; then step 1 in `SystemParameterService`.
+- **Next step:** step 2 (version, rule 9) once the Coordinator confirms it; Marcos answers Q7 (keep or close); Adam
+  writes the tests; then the pull request.
 - **Open questions:** Design (Marcos): Q7 (keep or close). Coordinator: Q5 (version).
-- **Last update:** 04/12/2026, David
+- **Last update:** 04/12/2026, David (steps 1 and 3 done)
+
+## State for Adam
+- **Date:** 04/12/2026. **Commit:** step 1 `cda9d93`.
+- **Build:** `mvn -B -ntp -Pmaintenance clean verify -pl server/c2-configuration -am -Djacoco.skip=true`: BUILD
+  SUCCESS; `common` 101 and `server/c2-configuration` 250 tests, no failures, errors or skipped; 0 CPD, 0 PMD and 0
+  SpotBugs findings. The two new permissions have no tests yet. `common` does not change.
+- **No existing test changes:** only the checks of the read permission changed, and the old cases still hold.
+- **Notes for the tests:** the service only compares the codes `CONSULT_OWN_METRICS` and `GENERATE_REPORTS`, so a fake
+  `IRoleManagementService` that says yes to them is enough (the permissions are created by the patch of C1 #346). A
+  user with only one of them must read `getTestTypes`, `getTestType` and `getSchedules`, and must be denied on
+  `getAppointmentPolicies` and `getPriorities` (registered as `PARAMETER_ACCESS_DENIED`). Cases to cover: see
+  *Cases to cover*.
