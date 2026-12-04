@@ -22,6 +22,21 @@ public interface IClinicalOrderRepository {
     List<ClinicalOrder> findByPatient(String patientId);
 
     /**
+     * Finds the orders that a user asked for.
+     *
+     * @param requester the username of the physician who ordered
+     * @return the orders of that requester, in the order in which they were saved; empty if there are none
+     */
+    List<ClinicalOrder> findByRequester(String requester);
+
+    /**
+     * Finds all the orders.
+     *
+     * @return every order, of every patient and requester
+     */
+    List<ClinicalOrder> findAll();
+
+    /**
      * Saves an order: it is added, or it replaces the one with the same {@code orderId}.
      *
      * @param order the order to save

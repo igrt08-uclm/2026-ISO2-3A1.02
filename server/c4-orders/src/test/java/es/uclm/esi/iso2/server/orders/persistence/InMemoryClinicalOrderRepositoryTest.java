@@ -63,4 +63,33 @@ class InMemoryClinicalOrderRepositoryTest {
                 () -> assertEquals(1, repository.findByPatient("P-0001").size() + repository.findByPatient("P-0002")
                         .size()));
     }
+
+    @Test
+    @DisplayName("TC-C4P4-23 the orders of one requester come in the order they were saved, and others are left out")
+    void findByRequesterReturnsOnlyThatRequesterInOrder() {
+        ClinicalOrder first = new DiagnosticOrder("ORD-0001", "P-0001", "TT-01", "mgarcia", "Chest pain",
+                "Rule out pneumonia", TODAY, "URGENT");
+        ClinicalOrder other = new DiagnosticOrder("ORD-0002", "P-0001", "TT-01", "metrics", "Chest pain",
+                "Rule out pneumonia", TODAY, "URGENT");
+        ClinicalOrder last = new DiagnosticOrder("ORD-0003", "P-0002", "TT-01", "mgarcia", "Chest pain",
+                "Rule out pneumonia", TODAY, "URGENT");
+        repository.save(first);
+        repository.save(other);
+        repository.save(last);
+        assertAll(
+                () -> assertEquals(List.of(first, last), repository.findByRequester("mgarcia")),
+                () -> assertEquals(List.of(other), repository.findByRequester("metrics")),
+                () -> assertEquals(List.of(), repository.findByRequester("nobody")));
+    }
+
+    @Test
+    @DisplayName("TC-C4P4-24 findAll gives every order, and an empty list when there are none")
+    void findAllReturnsEveryOrder() {
+        assertEquals(List.of(), repository.findAll());
+        ClinicalOrder first = order("ORD-0001", "P-0001");
+        ClinicalOrder second = order("ORD-0002", "P-0002");
+        repository.save(first);
+        repository.save(second);
+        assertEquals(List.of(first, second), repository.findAll());
+    }
 }
