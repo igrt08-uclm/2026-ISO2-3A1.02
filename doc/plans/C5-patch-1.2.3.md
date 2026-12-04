@@ -7,7 +7,7 @@
 | **Rule** | D-036: a finished component is changed in its own branch and pull request, approved by its owner. `server-c5-appointments` `1.2.3`; `common` raises MINOR because a contract is added |
 | **Specification** | #350, #72 (UC08), #288 (UC11), #291 (UC16); `doc/analysis/AN-C4-DECISIONS.md` D85, D86; `doc/analysis/AN-C9-DECISIONS.md` D98, D99, D103 |
 | **Design** | contract proposed by Design (Marcos) in a comment of #350 on 04/12/2026, from `doc/plans/C4-design-it9.md` (PR #362) and `doc/plans/C9-design.md` (PR #361). Owner of C5 to approve (D-036) |
-| **Plan approved by** | pending (David, before any code) |
+| **Plan approved by** | David, 04/12/2026 |
 
 ## Decisions already taken
 - Contract of Design (#350, Marcos, 04/12/2026), kept as written:
@@ -73,11 +73,11 @@
 
 ## Steps
 Tick each step with the hash of its commit (green `mvn -B verify`, tests aside while Adam adapts them).
-- [ ] 1. The interface in `common`.
-- [ ] 2. `findByNeedId` in the repository.
-- [ ] 3. `AppointmentService`: `getFreeSlots` and the three reads.
+- [x] 1. The interface in `common` (`51de60d`).
+- [x] 2. `findByNeedId` in the repository (`ce2dc9c`).
+- [x] 3. `AppointmentService`: `getFreeSlots` and the three reads (`f16b8a9`).
 - [ ] 4. Versions of the poms (after the Coordinator confirms them).
-- [ ] 5. Hand over to Adam: state, notes for the tests and the cases below.
+- [x] 5. Hand over to Adam: state, notes for the tests and the cases below (*State for Adam*).
 - [ ] 6. Reads of Denis (Q7), only if they arrive before the pull request.
 
 ## Cases to cover (for Adam's test design)
@@ -102,7 +102,22 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** David approves this plan; then step 1, the interface in `common`.
+- **Next step:** step 4 (versions, rule 9) once the Coordinator confirms the number of `common` and the merge order;
+  Adam writes the tests; then the pull request. Step 6 only if Denis sends his reads in time.
 - **Open questions:** Design (Marcos): Q2 (ownership in `findAppointmentsByNeedIds`) and Q3 (audit). Denis: Q7.
   Coordinator: Q8 (versions and merge order with #346 and the other patches).
-- **Last update:** 04/12/2026, David
+- **Last update:** 04/12/2026, David (steps 1, 2, 3 and 5 done)
+
+## State for Adam
+- **Date:** 04/12/2026. **Commits:** step 1 `51de60d`, step 2 `ce2dc9c`, step 3 `f16b8a9`.
+- **Build:** `mvn -B -ntp -Pmaintenance clean verify -pl common,server/c5-appointments -am -Djacoco.skip=true`: BUILD
+  SUCCESS; `common` 101 and `server/c5-appointments` 254 tests, no failures, errors or skipped; 0 CPD, 0 PMD and 0
+  SpotBugs findings in both modules. The new reads have no tests yet.
+- **No existing test changes:** `InMemoryAppointmentRepository` is the only implementer of `IAppointmentRepository`, so
+  no test double needs the new method. `getFreeSlots` keeps working for `MANAGE_APPOINTMENTS`.
+- **Notes for the tests:** the permissions `CONSULT_OWN_METRICS` and `GENERATE_REPORTS` are created by the patch of C1
+  #346; the service only compares the code of the permission, so a fake `IRoleManagementService` that says yes to
+  those codes is enough. A denied attempt registers `APPOINTMENT_ACCESS_DENIED` on the resource `appointments`; a
+  success registers nothing (Q3, proposed). The messages of the new validations are "The scheduling need is
+  required", "The scheduling needs are required", "The period is required." and "The end date cannot be before the
+  start date.". Cases to cover: see *Cases to cover*.
