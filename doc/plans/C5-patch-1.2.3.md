@@ -37,10 +37,11 @@
   `IAppointmentRepository` and `InMemoryAppointmentRepository` (and the test doubles that implement the interface,
   which Adam adapts). The period read uses `findAll()` filtered in memory, as the data is in memory (D-030).
 - **Q2 – Privacy of `findAppointmentsByNeedIds`.** It checks only `CONSULT_OWN_METRICS`, so a physician could pass the
-  need ids of another physician. #349 and #288 say UC11 reads only the own orders. **Open, for Design:** asked in the
-  comment on PR #361. Until Marcos answers, the plan implements the contract as written, and it is changed before the
-  pull request if he decides on an ownership check.
-- **Q3 – Audit.** The design does not say what the new reads register. **A (proposed, to be confirmed by Design):** a
+  need ids of another physician. #349 and #288 say UC11 reads only the own orders. **A (Marcos, #350, 04/12/2026):** filter by the
+  physician of the appointment (`ClinicalOrder.requester`, AN-C5 D44): `findAppointmentsByNeedIds` returns only
+  appointments whose physician is the requester; `findActiveAppointmentByNeed` does the same unless the requester has
+  `MANAGE_APPOINTMENTS`, and a foreign need gives empty. No signature changes (step 7).
+- **Q3 – Audit.** The design does not say what the new reads register. **A (confirmed by Marcos, 04/12/2026):** a
   denied attempt is registered as `APPOINTMENT_ACCESS_DENIED` on the resource `appointments`, as the other reads of C5;
   a success registers nothing, because the caller registers its own event (`OWN_ORDERS_ACCESSED`,
   `OWN_METRICS_CONSULTED`, `OPERATIONAL_REPORT_GENERATED`).
@@ -78,7 +79,10 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 - [x] 3. `AppointmentService`: `getFreeSlots` and the three reads (`f16b8a9`).
 - [x] 4. Versions of the poms (rule 9, confirmed by the Coordinator on 04/12/2026: server-c5-appointments 1.2.3-SNAPSHOT, common 1.27.0-SNAPSHOT) (`635b676`).
 - [x] 5. Hand over to Adam: state, notes for the tests and the cases below (*State for Adam*).
-- [ ] 6. Reads of Denis (Q7), only if they arrive before the pull request.
+- [ ] 6. Reads of Denis (Q7), only if they arrive before the pull request. Denis listed on 04/12/2026 (#346):
+  `IReminderAppointmentReader.findAppointmentsStartingBetween` (UC02) and `countAppointmentsByStatus` (UC21); they wait
+  for his C8 design (PR #367) and the UC21 design.
+- [x] 7. Ownership filters of Q2 (`99e3720`).
 
 ## Cases to cover (for Adam's test design)
 - `getFreeSlots`: a user with `ORDER_PROCEDURES` only gets the slots; a user with neither permission is denied and
@@ -86,6 +90,9 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 - `findActiveAppointmentByNeed`: `BOOKED`, `RESCHEDULED` and `EXECUTED` are returned; a need with only `CANCELLED`
   appointments gives empty; a need rebooked after a cancellation gives the new one; unknown, null and blank ids;
   `ORDER_PROCEDURES` and `MANAGE_APPOINTMENTS` allowed, any other denied and registered.
+- Ownership (Q2): `findAppointmentsByNeedIds` never returns appointments of another physician, even with their need
+  ids; `findActiveAppointmentByNeed` with only `ORDER_PROCEDURES` gives empty for a foreign need, and with
+  `MANAGE_APPOINTMENTS` gives it.
 - `findAppointmentsByNeedIds`: only non-cancelled; ids with no appointment are ignored; empty list gives empty;
   `null` gives `ValidationException`; only `CONSULT_OWN_METRICS` allowed.
 - `findAppointmentsInPeriod`: every state; both end days included; the filters alone and together; blank filters; a
@@ -106,7 +113,7 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
   if another patch merges before (order: #346, #347, #349, #350, #351) and open the pull request.
 - **Open questions:** Design (Marcos): Q2 (ownership in `findAppointmentsByNeedIds`) and Q3 (audit). Denis: Q7.
   Coordinator: Q8 (versions and merge order with #346 and the other patches).
-- **Last update:** 04/12/2026, David (steps 1, 2, 3 and 5 done)
+- **Last update:** 04/12/2026, David (steps 1, 2, 3, 5 and 7 done)
 
 ## State for Adam
 - **Date:** 04/12/2026. **Commits:** step 1 `51de60d`, step 2 `ce2dc9c`, step 3 `f16b8a9`.
@@ -121,3 +128,5 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
   success registers nothing (Q3, proposed). The messages of the new validations are "The scheduling need is
   required", "The scheduling needs are required", "The period is required." and "The end date cannot be before the
   start date.". Cases to cover: see *Cases to cover*.
+- **Update 04/12/2026 (step 7 `99e3720`):** the ownership filters are in; `common` 101 and `server/c5-appointments` 254 tests
+  pass, 0 findings. The tests of Q2 are new for Adam; no existing test changed.
