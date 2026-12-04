@@ -1,0 +1,81 @@
+# Plan – Patch of C2 1.1.6 (#347)
+
+| | |
+|---|---|
+| **Issue** | #347 (patch of C2 *Configuration and integrations* needed by UC11 and UC16 and, later, UC02) · assigned to David on 04/12/2026 · branch `feature/C2-patch-1.1.6` (from `develop`) |
+| **Use case** | none: it is a PATCH of C2 (D-014, D-032). It adds no use case |
+| **Rule** | D-036: a finished component is changed in its own branch and pull request, approved by its owner. `server-c2-configuration` `1.1.6`; `common` is **not** changed (no contract is added) |
+| **Specification** | #347, #288 (UC11), #291 (UC16) |
+| **Design** | proposed by Design (Marcos) in a comment of #347 on 04/12/2026, from `doc/plans/C9-design.md` (PR #361): **no new interface**; the read permission of `SystemParameterService` also accepts `CONSULT_OWN_METRICS` and `GENERATE_REPORTS`. Owner of C2 to approve (D-036) |
+| **Plan approved by** | pending (David, before any code) |
+
+## What was checked (04/12/2026, `develop`)
+- A correction of Requirements: the first comment of #347 said that the reads of the test types and the schedules need
+  `CONFIGURE_SYSTEM`. That is **not true**: `getTestTypes`, `getSchedules`, the policies and the priorities already
+  accept `CONFIGURE_SYSTEM`, `ORDER_PROCEDURES` or `MANAGE_APPOINTMENTS`, and `getTestType` also accepts
+  `USE_PATIENT_PORTAL`, `RECORD_EXECUTIONS` and `WRITE_REPORTS`.
+- So, with the **default roles**, UC11 and UC16 can already read: the physician has `ORDER_PROCEDURES` and the
+  admissions staff `MANAGE_APPOINTMENTS`. The change of Design matters only for a role built in UC18 with
+  `CONSULT_OWN_METRICS` or `GENERATE_REPORTS` and without those. UC21 uses the administrator, who has
+  `CONFIGURE_SYSTEM`.
+- The issue allows closing it without code if the existing contracts are enough. It is a decision of Design whether to
+  keep the small change (below) or to close; this plan does the small change because Design asked for it.
+
+## Decisions already taken
+- Design (#347, Marcos): `SystemParameterService.checkReadPermission` (and the one of one test type) also accept
+  `CONSULT_OWN_METRICS` and `GENERATE_REPORTS`, so that C9 reads `getTestTypes`, `getTestType` and `getSchedules`
+  read-only without `CONFIGURE_SYSTEM`.
+- The UC02 read of the preparation instructions of a test type (for the Timer, C8) is left by Design to Denis, in the
+  design of C8.
+- Tests: Adam writes and adapts the tests (D-034, rule 17). Nobody in this plan writes, edits or deletes a test.
+- The permissions are created by the patch of C1 #346; the tests of this patch need it merged first.
+
+## Questions and answers
+- **Q1 – Which reads?** `checkReadPermission(requester, group)` serves four groups: test types, schedules, appointment
+  policies and priorities. **A (proposed):** only the **test types and the schedules** accept the two new permissions,
+  because the design only asks for those and UC11 and UC16 do not need the policies or the priorities. So the policies
+  and the priorities are not opened to the new permissions.
+- **Q2 – Denial.** **A:** unchanged: it is registered as `PARAMETER_ACCESS_DENIED` on the group, as today.
+- **Q3 – Audit of a success.** **A:** unchanged: the reads of C2 do not register a success; C9 registers its own event.
+- **Q4 – Javadoc.** **A:** the class Javadoc and the one of the two check methods ("none of the three permissions",
+  "none of the six permissions") are updated.
+- **Q5 – Versions (rule 9).** **A (proposed, to be confirmed by the Coordinator):** `server-c2-configuration` →
+  `1.1.6-SNAPSHOT` (after #338, `1.1.5`). `common` does not change.
+- **Q6 – `agents/`.** **A:** not changed here: rule 23.
+- **Q7 – Keep or close.** **Open, for Design (Marcos):** keep this small change, or close #347 without code because the
+  default roles already work. This plan waits for the pull request until he answers.
+
+## Files
+| File | Action | What | Step |
+|---|---|---|---|
+| `server/c2-configuration/src/main/java/es/uclm/esi/iso2/server/configuration/service/SystemParameterService.java` | change | the two read checks accept the two permissions for test types and schedules (Q1); Javadoc (Q4) | 1 |
+| `pom.xml`, `server/c2-configuration/pom.xml` | change | version (Q5) — **needs the yes of rule 9** | 2 |
+| `server/c2-configuration/src/test/…/SystemParameterServiceTest.java` | change | **Adam** (rule 17), not this plan | – |
+
+## Steps
+Tick each step with the hash of its commit (green `mvn -B verify`, tests aside while Adam adapts them).
+- [ ] 1. `SystemParameterService`: the read permission (Q1).
+- [ ] 2. Version of the pom (after the Coordinator confirms it).
+- [ ] 3. Hand over to Adam: state, notes for the tests and the cases below.
+
+## Cases to cover (for Adam's test design)
+- A user with only `CONSULT_OWN_METRICS` reads `getTestTypes`, `getTestType` and `getSchedules`; the same with only
+  `GENERATE_REPORTS`.
+- The same user is denied on the policies and the priorities, and the denial is registered as
+  `PARAMETER_ACCESS_DENIED` on `APPOINTMENT_POLICY` or `PRIORITY`.
+- A user with none of the permissions is still denied and registered; the cases of `CONFIGURE_SYSTEM`,
+  `ORDER_PROCEDURES`, `MANAGE_APPOINTMENTS` and the three of one test type do not change.
+- Writing (save, deactivate) still needs `CONFIGURE_SYSTEM` for the two new permissions.
+
+## Verification
+- [ ] Every acceptance criterion of #347 checked: UC11 and UC16 can read the schedules and the test types with their
+  own permission; the UC02 read is moved to the design of C8 (Denis); design agreed before the code; tests updated
+  (Adam); version; `agents/components.md` in a later `docs/` pull request (rule 23); `mvn -B verify` green;
+  `mvn -B -Pmaintenance clean verify` adds no CPD, PMD or SpotBugs finding (rule 24); pull request approved by the
+  owner of C2.
+
+## Status
+- **In progress:** nothing.
+- **Next step:** David approves this plan; then step 1 in `SystemParameterService`.
+- **Open questions:** Design (Marcos): Q7 (keep or close). Coordinator: Q5 (version).
+- **Last update:** 04/12/2026, David
