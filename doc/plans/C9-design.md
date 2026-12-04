@@ -8,7 +8,7 @@ Sources: [AN-C9 D96–D104](../analysis/AN-C9-DECISIONS.md), [UC11 sequence](../
 
 ## Questions and answers
 
-The draft uses the following interpretations pending David's confirmation for Requirements. The status in Analysis remains *To confirm*.
+David (Requirements) verbally confirmed the following interpretations on 04/12/2026 (recorded here; AN-C9-DECISIONS.md status update to *Agreed* can follow in a docs PR).
 
 | Analysis item | Interpretation in this draft |
 |---|---|
@@ -113,4 +113,4 @@ Use `X.X days` for average waiting time, `N days` for minimum and maximum, `XX.X
 
 ## Status
 
-Local Design ready on `feature/c9-design-it10` (`6a22f74`). Next step: get David's confirmation on AN-C9 D97–D99 & D102, then push and open the PR (`Refs #287, #288, #291`), post the #347/#349/#350 patch contracts for owner review, and hand off UC21 to Denis.
+Design ready for review on `feature/c9-design-it10` (`6a22f74`); David confirmed AN-C9 D97–D99 & D102 on 04/12/2026. Opening PR (`Refs #287, #288, #291`), posting #347/#349/#350 contracts for owner review, and handing off UC21 to Denis.

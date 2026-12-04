@@ -4,7 +4,7 @@
 |---|---|
 | **Component** | C9 Statistics · modules `server-c9-statistics` and `client-c9-statistics` · [Design plan](C9-design.md) |
 | **Iteration** | It10 · Milestone 7 · [component #287](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/287) |
-| **Last update** | 04/12/2026 · Marcos · local draft, pull request pending ([plan](C9-design.md)) |
+| **Last update** | 04/12/2026 · Marcos · UC11 & UC16 Design PR ready ([plan](C9-design.md)) |
 
 ## Decisions that apply
 
@@ -23,7 +23,7 @@
 
 ## Design (`doc/design/`)
 
-Local draft pending review. [Design status](C9-design.md#status)
+UC11 & UC16 Design ready for PR review. [Design status](C9-design.md#status)
 
 | Side | Classes | File |
 |---|---|---|
@@ -35,8 +35,8 @@ Local draft pending review. [Design status](C9-design.md#status)
 
 | Use case | Design branch | Status |
 |---|---|---|
-| [#288 UC11 (C9 1.0.0)](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/288) | `feature/c9-design-it10` | Local Design draft. [Plan](C9-design.md) |
-| [#291 UC16 (C9 1.1.0)](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/291) | `feature/c9-design-it10` | Local Design draft. [Plan](C9-design.md) |
+| [#288 UC11 (C9 1.0.0)](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/288) | `feature/c9-design-it10` | Design PR ready. [Plan](C9-design.md) |
+| [#291 UC16 (C9 1.1.0)](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/291) | `feature/c9-design-it10` | Design PR ready. [Plan](C9-design.md) |
 | [#294 UC21 (C9 1.2.0)](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/294) | Pending confirmation | Denis owns Design. [Plan](C9-design.md) |
 
 ## Links
@@ -45,4 +45,4 @@ Local draft pending review. [Design status](C9-design.md#status)
 
 ## Discrepancies between sources
 
-- UC08's `IAppointmentReadService.findActiveAppointmentByNeed` is defined on sibling branch `feature/c4-design-it9` (`doc/plans/C4-design-it9.md`) and combines with C9's methods in #350. Requirements confirmations for AN-C9 D97–D99 and D102 are tracked in [C9-design.md](C9-design.md#questions-and-answers).
+- UC08's `IAppointmentReadService.findActiveAppointmentByNeed` is defined on sibling branch `feature/c4-design-it9` (`doc/plans/C4-design-it9.md`) and combines with C9's methods in #350. David verbally confirmed AN-C9 D97–D99 and D102 on 04/12/2026 (recorded in [C9-design.md](C9-design.md#questions-and-answers)); AN-C9-DECISIONS.md still shows *To confirm* until Analysis flips them.
