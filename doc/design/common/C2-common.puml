@@ -143,3 +143,9 @@ class ImagingStudy <<entity>> {
   -imageReferences : List<String>
 }
 !endsub
+
+!startsub ITestTypeReader
+interface ITestTypeReader {
+  +getTestTypeForNotifications(testTypeId : String) : TestType
+}
+!endsub

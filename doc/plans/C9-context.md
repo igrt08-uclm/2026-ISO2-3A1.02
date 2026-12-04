@@ -4,7 +4,7 @@
 |---|---|
 | **Component** | C9 Statistics · modules `server-c9-statistics` and `client-c9-statistics` · [Design plan](C9-design.md) |
 | **Iteration** | It10 · Milestone 7 · [component #287](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/287) |
-| **Last update** | 04/12/2026 · Marcos · UC11 & UC16 Design PR ready ([plan](C9-design.md)) |
+| **Last update** | 04/12/2026 · Denis · UC21 Design (`feature/c9-design-uc21`) |
 
 ## Decisions that apply
 
@@ -19,7 +19,8 @@
 |---|---|
 | `getOwnMetrics(requester, fromDate, toDate, testTypeId)` | Own orders by creation date, waiting time, utilisation and follow-up adherence. `CONSULT_OWN_METRICS`. [UC11 design](C9-design.md#uc11--own-metrics) |
 | `generateOperationalReport(requester, fromDate, toDate, testTypeId, room)` | Appointments by start date, cancellations, waiting time and room occupancy. `GENERATE_REPORTS`. [UC16 design](C9-design.md#uc16--operational-reports) |
-| C1 #346, C2 #347, C4 #349, C5 #350 | Permissions, schedule and catalogue reads, order/need reads and appointment reads. [Patch contracts](C9-design.md#d-036-patch-contracts) |
+| `generateGlobalStatistics(requester, fromDate, toDate)` | Current patients, orders, appointments by status, procedures and reports of the period, logins and actions per role and type. `GENERATE_STATISTICS`. [UC21 design](C9-design.md#uc21--global-statistics) |
+| C1 #346, C2 #347, C3 #348, C4 #349, C5 #350, C7 #351 | Permissions, schedule and catalogue reads, order/need reads and appointment reads. [Patch contracts](C9-design.md#d-036-patch-contracts) |
 
 ## Design (`doc/design/`)
 
@@ -27,9 +28,9 @@ UC11 & UC16 Design ready for PR review. [Design status](C9-design.md#status)
 
 | Side | Classes | File |
 |---|---|---|
-| common | `WaitingTimeSummary`, `OwnMetricsReport`, `RoomOccupancyEntry`, `OperationalReport`, `IOwnMetricsService`, `IOperationalReportService` | [C9-common.puml](../design/common/C9-common.puml) |
-| server | `OwnMetricsService`, `OperationalReportService`, `StatisticsCalculator` | [C9-server-design.puml](../design/C9-server-design.puml) |
-| client | `IU_OwnMetrics`, `IU_OperationalReports` | [C9-client-design.puml](../design/C9-client-design.puml) |
+| common | `WaitingTimeSummary`, `OwnMetricsReport`, `RoomOccupancyEntry`, `OperationalReport`, `GlobalStatisticsReport`, `IOwnMetricsService`, `IOperationalReportService`, `IGlobalStatisticsService` | [C9-common.puml](../design/common/C9-common.puml) |
+| server | `OwnMetricsService`, `OperationalReportService`, `GlobalStatisticsService`, `StatisticsCalculator` | [C9-server-design.puml](../design/C9-server-design.puml) |
+| client | `IU_OwnMetrics`, `IU_OperationalReports`, `IU_GlobalStatistics` | [C9-client-design.puml](../design/C9-client-design.puml) |
 
 ## Sub-issues
 
@@ -37,7 +38,7 @@ UC11 & UC16 Design ready for PR review. [Design status](C9-design.md#status)
 |---|---|---|
 | [#288 UC11 (C9 1.0.0)](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/288) | `feature/c9-design-it10` | Design PR ready. [Plan](C9-design.md) |
 | [#291 UC16 (C9 1.1.0)](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/291) | `feature/c9-design-it10` | Design PR ready. [Plan](C9-design.md) |
-| [#294 UC21 (C9 1.2.0)](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/294) | Pending confirmation | Denis owns Design. [Plan](C9-design.md) |
+| [#294 UC21 (C9 1.2.0)](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/294) | `feature/c9-design-uc21` | Design PR (Denis). [Plan](C9-design.md#uc21--global-statistics) |
 
 ## Links
 
