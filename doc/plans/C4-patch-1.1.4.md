@@ -72,7 +72,7 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 - [x] 1. The view and the interface in `common` (`5145e50`).
 - [x] 2. `findByRequester` in the repository (`818971b`).
 - [x] 3. `ClinicalOrderService`: the two reads (`91bb1c2`).
-- [x] 4. Versions of the poms (rule 9, confirmed by the Coordinator on 04/12/2026: server-c4-orders 1.1.4-SNAPSHOT, common 1.26.0-SNAPSHOT) (`f84b10b`).
+- [x] 4. Versions of the poms (rule 9, confirmed by the Coordinator on 04/12/2026: server-c4-orders 1.1.4-SNAPSHOT, 1.27.0-SNAPSHOT) (`f84b10b`).
 - [x] 5. Hand over to Adam: state, notes for the tests and the cases below (*State for Adam*).
 - [ ] 6. Read of Denis (Q7), only if it arrives before the pull request.
 
@@ -135,3 +135,4 @@ missing period is rejected; the permission is checked before the period.
 - **Update 04/12/2026 (extension, `cb1122d`):** `countOrdersInPeriod` is in. It needed `IClinicalOrderRepository.findAll()` (new
   method, in memory too), which the plan did not list. `common` 101 and `server/c4-orders` 206 tests pass, 0 findings.
   New cases for Adam in the plan; no existing test changed.
+- **Update 04/12/2026 (16:01, WhatsApp, Ignacio):** the Coordinator confirmed the numbers and the order of the patches: `common` one MINOR per patch (#346 1.25.0, #347 1.26.0, #349 1.27.0, #350 1.28.0, #337 1.29.0, #351 1.30.0) and merge order #346, #347, #349, #350, #337, #351. This branch now uses `common` 1.27.0-SNAPSHOT. `develop` merged into the branch.
