@@ -6,7 +6,7 @@
 | **Use case** | UC03 (#274, sub-issues #275 and #276) · no new use case: PATCH of C7 (D-014, D-032) |
 | **Specification** | issue #337 and the C7 part of `doc/plans/C6-design.md` (D70) |
 | **Design** | `doc/plans/C6-design.md`, rows `IPatientProcedureReadService` and `IValidatedReportImagingReader` |
-| **Plan approved by** | pending (David, before any code) |
+| **Plan approved by** | David, 04/12/2026 |
 
 Patch of a finished component, in its own branch and pull request, approved by the owner of C7 (D-036). #337 was
 assigned to David by the Coordinator on 04/12/2026; the branch had no commits of its own.
@@ -37,11 +37,11 @@ assigned to David by the Coordinator on 04/12/2026; the branch had no commits of
 
 ## Steps
 Tick each step with the hash of its commit (green `mvn -B -Pmaintenance clean verify`, 0 new findings).
-- [ ] 1. Contract and view classes in `common` (read-only; the views have no setters).
-- [ ] 2. `PatientProcedureReadService`: role and permission, linked patient (`getLinkedPatientId`), ownership,
+- [x] 1. (`1272b02`) Contract and view classes in `common` (read-only; the views have no setters).
+- [x] 2. (`a81cc1c`) `PatientProcedureReadService`: role and permission, linked patient (`getLinkedPatientId`), ownership,
   performed and validated checks; `readProcedureStudy` calls C2 and returns empty if RIS/PACS gives nothing.
-- [ ] 3. Versions of the poms (Q4).
-- [ ] 4. Hand over to Adam: state, notes for the tests and the cases below (*State for Adam*).
+- [x] 3. Versions of the poms (Q4) (`163975a`).
+- [x] 4. Hand over to Adam: state, notes for the tests and the cases below (*State for Adam*).
 
 ## Cases to cover (Adam)
 - No role `PATIENT`, or no `USE_PATIENT_PORTAL`: denied and `ACCESS_DENIED` registered, in the three operations.
@@ -49,8 +49,8 @@ Tick each step with the hash of its commit (green `mvn -B -Pmaintenance clean ve
   only the performed ones, newest first.
 - `readValidatedReport`: own validated report with its addenda; own execution without a validated report gives
   empty; foreign, missing and unperformed executions give "Procedure unavailable." (same message).
-- `readProcedureStudy`: repeats the checks; study found; RIS/PACS unavailable gives empty; a draft report gives empty
-  or the same error as without a validated report (to settle with the design in step 2).
+- `readProcedureStudy`: repeats the checks; study found; RIS/PACS unavailable gives empty; a draft report or no report
+  gives empty (as `readValidatedReport`).
 - Blank requester or execution id: validation error.
 
 ## Verification
@@ -59,7 +59,20 @@ Tick each step with the hash of its commit (green `mvn -B -Pmaintenance clean ve
 - [ ] Pull request approved by the owner of C7 (D-036); `agents/components.md` in a later `docs/` pull request (rule 23).
 
 ## Status
-- **In progress:** nothing (waiting for the approval of this plan).
-- **Next step:** David approves this plan; then step 1 in `common`.
+- **In progress:** nothing.
+- **Next step:** Adam writes the tests; then `mvn -B verify`, renumber `common` if another patch merges first (this
+  one has to merge before #351) and open the pull request.
 - **Open questions:** Marcos: Q5 (audit). Coordinator: merge order with #351 (renumber of `common`).
-- **Last update:** 04/12/2026, David
+- **Last update:** 04/12/2026, David (steps 1 to 4 done)
+
+## State for Adam
+- **Date:** 04/12/2026. **Commits:** step 1 `1272b02`, step 2 `a81cc1c`, step 3 `163975a`.
+- **Build:** `mvn -B -Pmaintenance clean verify -pl server/c7-reports -am -Djacoco.skip=true`: BUILD SUCCESS; `common` 101
+  and `server/c7-reports` 138 tests, no failures; 0 CPD, 0 PMD and 0 SpotBugs findings. The three new classes have no
+  tests yet. No existing test had to change.
+- **Notes for the tests:** the constructor of `PatientProcedureReadService` takes the three repositories of C7, the
+  contract `IValidatedReportImagingReader` of C2 (a fake that gives or does not give the study is enough), the role
+  service (roles, `USE_PATIENT_PORTAL` and `getLinkedPatientId`) and the audit recorder. A denial is registered as
+  `ACCESS_DENIED` with the target `USE_PATIENT_PORTAL`; a success registers nothing. A missing, foreign or unperformed
+  execution gives "Procedure unavailable."; a blank id gives "The procedure is required". The three repositories must
+  be the ones `DiagnosticReportService` writes to (the wiring is part of UC03, not of this patch).
