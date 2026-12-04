@@ -6,7 +6,7 @@
 | **Use case** | none: it is a PATCH of C1 (D-014, D-032). It adds no use case |
 | **Rule** | D-036: a finished component is changed in its own branch and pull request, approved by its owner (Ignacio). `server-c1-access` `1.2.6`; `common` raises MINOR only if a contract is added (part 2) |
 | **Specification** | #346, #287 (C9), #294 and #344 (agreed on 03/12/2026) |
-| **Design** | part 1 needs none. Part 2 (a read of the audit log with the role of each author) is **not designed yet**: it is asked from Design in a comment of #346 |
+| **Design** | part 1 needs none. Part 2 (a read of the audit log with the role of each author): contract proposed by Design (Marcos) on 04/12/2026, see Q7; Denis' confirmation for UC21 is open |
 | **Plan approved by** | David, 04/12/2026 |
 
 ## Decisions already taken
@@ -23,7 +23,7 @@
      has both.
   3. The filters are the text `key=value;…` with `author`, `action`, `target`, `from` and `to`; there is no filter by
      role.
-- So the issue is not closed without code. Part 2 waits for the contract of Design.
+- So the issue is not closed without code. Part 2 uses the contract of Design (Q7).
 
 ## Questions and answers
 - **Q1 – Order of the permissions.** **A (proposed):** at the end, after `WRITE_REPORTS`: `CONSULT_OWN_METRICS`,
