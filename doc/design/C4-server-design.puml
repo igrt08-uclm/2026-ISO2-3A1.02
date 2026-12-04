@@ -1,5 +1,6 @@
 @startuml C4_server_design
 !include common/_style.puml
+left to right direction
 
 title C4 – Clinical Orders (Server Design)
 
@@ -10,6 +11,11 @@ package "common" {
     !includesub common/C4-common.puml!FollowUpOrder
     !includesub common/C4-common.puml!SchedulingNeed
     !includesub common/C4-common.puml!SchedulingNeedStatus
+    !includesub common/C4-common.puml!OrderFulfilmentStatus
+    !includesub common/C4-common.puml!OrderTrackingEntry
+    !includesub common/C5-common.puml!TimeSlot
+    !includesub common/C5-common.puml!Appointment
+    !includesub common/C7-common.puml!ReportStatus
     !includesub common/C4-common.puml!OpenFollowUpSchedule
   }
 
@@ -17,6 +23,15 @@ package "common" {
     !includesub common/shared-contracts.puml!AccessDeniedException
     !includesub common/shared-contracts.puml!IAuditRecorder
     !includesub common/C4-common.puml!IClinicalOrderService
+    !includesub common/C4-common.puml!IOrderTrackingService
+    !includesub common/C5-common.puml!IAppointmentService
+
+    interface IAppointmentReadService <<C5 patch #350>> {
+      +findActiveAppointmentByNeed(requester : String, needId : String) : Optional<Appointment> throws AccessDeniedException, ValidationException
+    }
+    interface IExecutionStatusReadService <<C7 patch #351>> {
+      +getReportStatusByAppointment(requester : String, appointmentId : String) : Optional<ReportStatus> throws AccessDeniedException, ValidationException
+    }
     !includesub common/C4-common.puml!IPatientFollowUpReadService
     !includesub common/C3-common.puml!IPatientService
     !includesub common/C1-common.puml!IRoleManagementService
@@ -43,6 +58,12 @@ package "server" {
       -createSchedulingNeeds(order : ClinicalOrder) : List<SchedulingNeed>
     }
 
+    class OrderTrackingService <<control>> {
+      -clock : Clock
+      +getOwnOrders(requester : String) : List<OrderTrackingEntry> throws AccessDeniedException, ValidationException
+      +getExecutionSchedules(requester : String, orderId : String) : List<TimeSlot> throws AccessDeniedException, ValidationException
+    }
+
     class PatientFollowUpReadService <<control>> {
       +getOpenFollowUpSchedules(requester : String) : List<OpenFollowUpSchedule> throws AccessDeniedException, ValidationException
       -checkPortalAccess(requester : String) : void
@@ -57,6 +78,7 @@ package "server" {
     interface IClinicalOrderRepository {
       +findById(orderId : String) : ClinicalOrder
       +findByPatient(patientId : String) : List<ClinicalOrder>
+      +findByRequester(requester : String) : List<ClinicalOrder>
       +save(order : ClinicalOrder) : void
     }
 
@@ -71,6 +93,7 @@ package "server" {
       -orders : Map<String, ClinicalOrder>
       +findById(orderId : String) : ClinicalOrder
       +findByPatient(patientId : String) : List<ClinicalOrder>
+      +findByRequester(requester : String) : List<ClinicalOrder>
       +save(order : ClinicalOrder) : void
     }
 
@@ -112,6 +135,24 @@ PatientFollowUpReadService ..> ValidationException : <<throw>>
 PatientFollowUpReadService ..> OpenFollowUpSchedule : returns
 OpenFollowUpSchedule "1" *-- "0..*" SchedulingNeed : open needs
 
+OrderTrackingService ..|> IOrderTrackingService
+OrderTrackingService ..> IClinicalOrderRepository : <<use>>
+OrderTrackingService ..> ISchedulingNeedRepository : <<use>>
+OrderTrackingService ..> IRoleManagementService : <<use>>
+OrderTrackingService ..> IAuditRecorder : <<use>>
+OrderTrackingService ..> IPatientService : <<use>>
+OrderTrackingService ..> ISystemParameterService : <<use>>
+OrderTrackingService ..> IAppointmentService : <<use>>
+OrderTrackingService ..> IAppointmentReadService : <<use>>
+OrderTrackingService ..> IExecutionStatusReadService : <<use>>
+OrderTrackingService ..> AccessDeniedException : <<throw>>
+OrderTrackingService ..> ValidationException : <<throw>>
+IOrderTrackingService ..> OrderTrackingEntry : returns
+IOrderTrackingService ..> TimeSlot : returns
+OrderTrackingEntry --> OrderFulfilmentStatus : status
+IAppointmentReadService ..> Appointment : returns
+IExecutionStatusReadService ..> ReportStatus : returns
+
 ' ==================== Notes ====================
 note as N1
   realizes Control_OrderProcedure (UC06) and
@@ -148,5 +189,15 @@ note as N5
   due today or later; no appointment is read.
 end note
 N5 .. PatientFollowUpReadService
+
+note as N6
+  UC08 (D81-D87): realizes Control_TrackOrders.
+  ORDER_PROCEDURES; one derived row per scheduling need.
+  Checks order ownership before reading free slots
+  from today through today + 30 days via C5 (patch #350).
+  Reads report status via C7 (patch #351).
+  Audits denials and successful consultations.
+end note
+N6 .. OrderTrackingService
 
 @enduml
