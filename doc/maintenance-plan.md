@@ -1,7 +1,8 @@
 # Maintenance plan (draft)
 
 Draft for issue #308. Nothing here is approved: the points marked *Proposed* need a decision of the team.
-Source of the concepts: lesson T.05 *Maintenance Management*.
+Source of the concepts: lesson T.05 *Maintenance Management*. Standards of the lesson: ISO/IEC 12207 (life cycle),
+ISO/IEC 14764 (maintenance process) and ISO/IEC 25000 (quality).
 
 ## 1. Scope
 The server, client and `common` modules and their documents, after each component is finished and after v1.0.0.
@@ -137,3 +138,30 @@ The versions of the changed modules have not been raised yet; the Coordinator co
 ## 11. Known limitations
 - The data is kept in memory (D-030).
 - There is no user manual yet.
+
+## 12. Costs and reengineering (T.05)
+- Maintenance is 65-85 % of the total cost of a system, and it grows over the years. For that reason the cheapest
+  change is the one that is not needed: the preventive rounds (#325, #364) and the tests first reduce future cost.
+- A defect is cheaper to fix in the phase where it was introduced. We keep requirements, design and plans updated
+  in the same pull request as the code, because documents are easier to change than code.
+- The project has no legacy code: the system was built in 2026 and the data is in memory (D-030). If the real
+  environment requires a database, that is adaptive maintenance, and it would follow the three stages of
+  reengineering: reverse engineering (recover the model from the code), restructuring (change the persistence
+  classes without changing the contracts of `common`) and forward engineering (the new implementation).
+- The preventive rounds are restructuring: the shared support classes change the structure and not the behaviour.
+
+## 13. Change records
+Records of the preventive changes of #325, in the format of section 5. Size is lines added / removed. Effort was not
+measured, so it is not invented here; from now on it is written in the pull request.
+
+| Pull request | Type | Location | Size | Problem and lesson |
+|---|---|---|---|---|
+| #323 | Preventive (tooling) | Root `pom.xml`, `spotbugs-exclude.xml` | 153 / 0, 3 files | There was no measure of quality. The profile `maintenance` gives PMD, CPD and SpotBugs reports; it only reports, so it does not block anyone. |
+| #324 | Preventive | Two classes with an unused field and import (PMD) | 0 / 3, 2 files | Small cleanups are easy to do when the report shows them (boy scout). |
+| #326 | Preventive | Screens and `PatientService`: `transient` fields, `final` classes | 18 / 18, 10 files | 8 `SE_BAD_FIELD` and 13 `CT_CONSTRUCTOR_THROW`. The 29 `EI_EXPOSE_REP` were accepted and justified in #323 because the models are shared on purpose. |
+| #327 | Preventive | `OrderScreenSupport` (client C4) | 734 / 742, 6 files | Duplicated screen code. A shared class in the same package avoids touching `common`. |
+| #328 | Preventive | `ParameterTabSupport` (client C2) | 127 / 57, 5 files | Same problem; the two tabs now share the code. |
+| #329 | Preventive | `AppointmentScreenSupport` (client C5) | 163 / 102, 5 files | Same problem in the appointment screens. |
+| #330 | Preventive | `ReportScreenSupport` (client C7) | 148 / 84, 6 files | Same problem in the report screens. The owner of the component approved it (D-036). |
+
+Regression of all of them: `mvn -B verify` green in CI; no test was changed to make it pass.
