@@ -26,7 +26,7 @@ Write the user name and the password and press the login button. The accounts of
 | `mgarcia` | Physician and patient | Orders and reviews tests; also uses the patient portal for their own record |
 | `lmartin` | Admissions staff | Registers patients and manages appointments |
 | `jfernandez` | Patient | Uses the patient portal |
-| `pnavarro` | Physician (inactive account) | Cannot log in: shows what happens with an inactive user |
+| `pnavarro` | Physician (inactive account) | An account that is switched off: it shows what happens with an inactive user |
 
 After logging in, the welcome screen shows **only the buttons that the role can use**. **Log out** closes the session.
 Every access to clinical data and every denied attempt is registered in the audit log.
@@ -70,8 +70,8 @@ A patient only sees their own data, and the account must be linked to a patient 
 - **"Access denied":** the attempt was registered in the audit log. Log in with an account of the right role.
 - **A form is rejected:** it shows the reason (for example, a missing field or an end date before the start date);
   correct it and try again.
-- **A message says RIS/PACS is not available:** the integration is simulated; the screen shows a text instead of the
-  images. Try again later.
+- **A message says RIS/PACS is not available:** the integration is simulated and may be switched off by the
+  administrator (UC20). The operation that needs it cannot finish; try again later.
 
 ## 5. Not released yet
 These use cases are being built in Iterations 8 to 10 and will be in the next versions of this manual:
