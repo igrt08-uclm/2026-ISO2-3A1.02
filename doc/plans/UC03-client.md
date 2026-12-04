@@ -71,6 +71,18 @@ Solo plan. Nada de código hasta el sí de David.
 
 ## Estado
 - **En curso:** nada.
-- **Siguiente paso:** David da el sí al plan y a las versiones, y acuerda con Adam y Javier (Q8).
-- **Preguntas abiertas:** Q2, Q5, Q6, Q8.
+- **Siguiente paso:** paso 4 (botón en IU_Welcome y Main) cuando UC05 cliente esté fusionado en develop; Adam escribe los tests (la puerta de cobertura de JaCoCo falla hasta entonces).
+- **Preguntas abiertas:** Q5 (nombres propuestos y aceptados por David), Q8 (asignación Adam y Javier), versión de `common` (1.32.0-SNAPSHOT, pendiente de confirmar por David).
 - **Última actualización:** 04/12/2026, David (sesión de plan UC03).
+
+## Hecho (sesión de implementación)
+- Paso 1 (versión 1.4.0-SNAPSHOT): `3669faa`.
+- Paso 2 (lista): `35dcc01`, `IU_PatientProcedureHistory` con la tabla y los estados de lista vacía y error.
+- Paso 3 (detalle): mismo fichero, commit propio (ver `git log`): al seleccionar una fila se llama a `openProcedure`; informe no validado muestra "The report is not available yet."; "Procedure unavailable." viene de C7 y se muestra como error; RIS/PACS caído muestra "Images are currently unavailable.".
+- Apilado sobre `feature/UC03-server`.
+- Verificación: `mvn -B -Pmaintenance verify -Djacoco.skip=true -pl client/c6-portal -am`: BUILD SUCCESS (101 + 62 tests, 0 hallazgos). Con JaCoCo activo falla la puerta de cobertura, porque la pantalla no tiene tests todavía.
+- Paso 4 (botón en `IU_Welcome` y `Main`): **pendiente**. Espera a que UC05 cliente (`feature/UC05-client`) esté fusionado en `develop`. Así no hay conflicto en los constructores de `IU_Welcome`. No se hace sobre `develop`.
+
+## State for Adam
+- Clase: `client/c6-portal/.../presentation/IU_PatientProcedureHistory` (constructor con `IPatientProcedureHistoryService`, `requester` y `onBack`).
+- Casos: lista vacía muestra "No completed procedures."; fila con informe disponible y pendiente; error de acceso muestra el mensaje de permiso; selección que devuelve vacío muestra "The report is not available yet."; `ValidationException` muestra sus mensajes; imágenes caídas muestra "Images are currently unavailable."; cambiar de fila limpia el detalle.
