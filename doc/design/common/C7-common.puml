@@ -97,3 +97,17 @@ interface IDiagnosticReportService {
   +addAddendum(requester : String, reportId : String, text : String) : Addendum throws AccessDeniedException, ValidationException
 }
 !endsub
+
+!startsub ValidatedReportRef
+class ValidatedReportRef <<view>> {
+  -reportId : String
+  -patientId : String
+  -validatedAt : LocalDateTime
+}
+!endsub
+
+!startsub IReportNoticeReader
+interface IReportNoticeReader {
+  +findValidatedReports() : List<ValidatedReportRef>
+}
+!endsub
