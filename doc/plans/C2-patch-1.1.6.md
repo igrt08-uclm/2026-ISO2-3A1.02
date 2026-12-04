@@ -85,7 +85,7 @@ Design source: C8 design, PR #367 (`doc/plans/C8-design.md`, Q5), approved by Re
 
 - [x] E1. (`3255b15`) The interface in `common`.
 - [x] E2. (`3255b15`) `SystemParameterService` implements it.
-- [ ] E3. Version of `common` (after the Coordinator confirms the number).
+- [x] E3. Version of `common` 1.26.0-SNAPSHOT (confirmed by the Coordinator on 04/12/2026) (`913d8da`).
 
 **Cases for Adam:** known id gives the test type; unknown, blank and `null` give `null`; nothing is registered in the
 audit log; the existing reads do not change.
@@ -99,7 +99,7 @@ audit log; the existing reads do not change.
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** Adam writes the tests; E3 (number of `common`) waits for the Coordinator; then `mvn -B verify` and the pull request.
+- **Next step:** Adam writes the tests; then `mvn -B verify` and the pull request (order: #346, #347, #349, #350, #337, #351).
 - **Open questions:** Design (Marcos): Q7 (keep or close). Coordinator: Q5 (version).
 - **Last update:** 04/12/2026, David (steps 1 and 3 done)
 
@@ -115,3 +115,4 @@ audit log; the existing reads do not change.
   `getAppointmentPolicies` and `getPriorities` (registered as `PARAMETER_ACCESS_DENIED`). Cases to cover: see
   *Cases to cover*.
 - **Update 04/12/2026 (extension, `3255b15`):** the reader is in; `common` 101 and `server/c2-configuration` 250 tests pass, 0 findings. New cases for Adam in the plan; no existing test changed.
+- **Update 04/12/2026 (16:01, WhatsApp, Ignacio):** the Coordinator confirmed the numbers and the order of the patches (`common`: #346 1.25.0, #347 1.26.0, #349 1.27.0, #350 1.28.0, #337 1.29.0, #351 1.30.0). `develop` merged into the branch.
