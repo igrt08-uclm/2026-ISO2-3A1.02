@@ -81,7 +81,7 @@ Solo plan. Nada de código hasta el sí de David.
 - Paso 3 (detalle): mismo fichero, commit propio (ver `git log`): al seleccionar una fila se llama a `openProcedure`; informe no validado muestra "The report is not available yet."; "Procedure unavailable." viene de C7 y se muestra como error; RIS/PACS caído muestra "Images are currently unavailable.".
 - Apilado sobre `feature/UC03-server`.
 - Verificación: `mvn -B -Pmaintenance verify -Djacoco.skip=true -pl client/c6-portal -am`: BUILD SUCCESS (101 + 62 tests, 0 hallazgos). Con JaCoCo activo falla la puerta de cobertura, porque la pantalla no tiene tests todavía.
-- Paso 4 (botón en `IU_Welcome` y `Main`): **pendiente**. Espera a que UC05 cliente (`feature/UC05-client`) esté fusionado en `develop`. Así no hay conflicto en los constructores de `IU_Welcome`. No se hace sobre `develop`.
+- Paso 4 (botón en `IU_Welcome` y `Main`): **hecho** tras fusionar UC05 cliente (#378). Constructor nuevo de `IU_Welcome` (botón *Procedure history*, permiso `USE_PATIENT_PORTAL`), cableado en `Main` (servicio de historial con los repositorios compartidos con UC09) y `client-c1-access` 1.2.16-SNAPSHOT. TC03C-20 escrito. **Bloqueo:** la cobertura de líneas de `client-c1-access` baja a 0,796 (mínimo 0,80) porque `Main` no se puede probar sin pantalla; hace falta decidir cómo se resuelve (ver el informe en el chat).
 
 ## State for Adam
 - Clase: `client/c6-portal/.../presentation/IU_PatientProcedureHistory` (constructor con `IPatientProcedureHistoryService`, `requester` y `onBack`).

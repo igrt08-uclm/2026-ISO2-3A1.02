@@ -15,6 +15,7 @@ import es.uclm.esi.iso2.client.patients.presentation.IU_ManagePatients;
 import es.uclm.esi.iso2.client.portal.presentation.IU_PatientAppointments;
 import es.uclm.esi.iso2.client.portal.presentation.IU_PatientFeedback;
 import es.uclm.esi.iso2.client.portal.presentation.IU_PatientFollowUps;
+import es.uclm.esi.iso2.client.portal.presentation.IU_PatientProcedureHistory;
 import es.uclm.esi.iso2.client.reports.presentation.IU_DiagnosticReports;
 import es.uclm.esi.iso2.client.reports.presentation.IU_RecordExecution;
 import es.uclm.esi.iso2.common.access.contracts.IAuthenticationService;
@@ -46,8 +47,12 @@ import es.uclm.esi.iso2.server.patients.service.PatientService;
 import es.uclm.esi.iso2.server.portal.service.PatientAppointmentService;
 import es.uclm.esi.iso2.server.portal.service.PatientFeedbackService;
 import es.uclm.esi.iso2.server.portal.service.PatientFollowUpService;
+import es.uclm.esi.iso2.server.portal.service.PatientProcedureHistoryService;
+import es.uclm.esi.iso2.server.reports.persistence.InMemoryAddendumRepository;
+import es.uclm.esi.iso2.server.reports.persistence.InMemoryDiagnosticReportRepository;
 import es.uclm.esi.iso2.server.reports.persistence.InMemoryProcedureExecutionRepository;
 import es.uclm.esi.iso2.server.reports.service.DiagnosticReportService;
+import es.uclm.esi.iso2.server.reports.service.PatientProcedureReadService;
 import es.uclm.esi.iso2.server.reports.service.ProcedureExecutionService;
 import java.awt.Container;
 import java.lang.reflect.InvocationTargetException;
@@ -122,8 +127,17 @@ public final class Main {
     private final ProcedureExecutionService procedureExecutionService = new ProcedureExecutionService(
             executionRepository, dailyScheduleService, appointmentService, patientService, systemParameterService,
             roleManagementService, auditService, Clock.systemDefaultZone());
-    private final DiagnosticReportService diagnosticReportService = new DiagnosticReportService(executionRepository,
-            patientService, systemParameterService, integrationManagementService, roleManagementService, auditService);
+    /** Shared by UC09, which writes the reports, and UC03, which lets the patient read the validated ones. */
+    private final InMemoryDiagnosticReportRepository reportRepository = new InMemoryDiagnosticReportRepository();
+    private final InMemoryAddendumRepository addendumRepository = new InMemoryAddendumRepository();
+    private final DiagnosticReportService diagnosticReportService = new DiagnosticReportService(reportRepository,
+            addendumRepository, executionRepository, patientService, systemParameterService,
+            integrationManagementService, roleManagementService, auditService, Clock.systemDefaultZone());
+    /** Opened by the procedure history screen of the patient portal (UC03, client #275). */
+    private final PatientProcedureHistoryService patientProcedureHistoryService = new PatientProcedureHistoryService(
+            new PatientProcedureReadService(executionRepository, reportRepository, addendumRepository,
+                    integrationManagementService, roleManagementService, auditService),
+            systemParameterService, roleManagementService, auditService);
 
     /**
      * Starts the application in the event dispatch thread of Swing: it loads the initial data of the components and
@@ -170,7 +184,8 @@ public final class Main {
                 () -> showOrderProcedure(user), () -> showOrderFollowUp(user), () -> showManageAppointments(user),
                 () -> showManageWaitlist(user), () -> showDailySchedule(user), () -> showRecordExecution(user),
                 () -> showPatientAppointments(user), () -> showPatientFeedback(user),
-                () -> showDiagnosticReports(user), () -> showPatientFollowUps(user)));
+                () -> showDiagnosticReports(user), () -> showPatientFollowUps(user),
+                () -> showProcedureHistory(user)));
     }
 
     private void showManageRoles(UserAccount user) {
@@ -251,6 +266,12 @@ public final class Main {
     private void showPatientFollowUps(UserAccount user) {
         window.setTitle(APPLICATION_TITLE + " - My Follow-ups");
         show(new IU_PatientFollowUps(patientFollowUpService, user.getUsername(),
+                () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
+    }
+
+    private void showProcedureHistory(UserAccount user) {
+        window.setTitle(APPLICATION_TITLE + " - Procedure history");
+        show(new IU_PatientProcedureHistory(patientProcedureHistoryService, user.getUsername(),
                 () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
     }
 

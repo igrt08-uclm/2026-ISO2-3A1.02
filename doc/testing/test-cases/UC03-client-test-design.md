@@ -35,7 +35,7 @@ Table of cases for `IU_PatientProcedureHistory` (`client/c6-portal`). Written by
 | TC03C-19 | back | access-denied state | Back enabled; `onBack` called once |
 | TC03C-20 | welcome | patient with `USE_PATIENT_PORTAL` (after UC05 client is merged) | button opens the screen; absent without permission or with `null` callback |
 
-TC03C-20 is written when step 4 of the plan (button in `IU_Welcome`) exists; it waits for UC05 client.
+TC03C-20 is written in `IU_WelcomeProcedureHistoryTest` (button shown with `USE_PATIENT_PORTAL` and a callback, hidden without the permission or with a `null` callback).
 
 ## Not covered here
 The service logic (`UC03-server-test-design.md`) and manual checks with a real patient user.

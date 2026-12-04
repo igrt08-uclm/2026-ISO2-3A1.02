@@ -30,7 +30,7 @@ public class IU_Welcome extends JPanel {
     private static final String RECORD_EXECUTIONS = "RECORD_EXECUTIONS";
     private static final String WRITE_REPORTS = "WRITE_REPORTS";
     private static final String USE_PATIENT_PORTAL = "USE_PATIENT_PORTAL";
-    private static final int COLUMNS = 16;
+    private static final int COLUMNS = 17;
 
     /**
      * Creates the welcome screen with the button <em>Log out</em>. It passes no action and an empty list of
@@ -458,6 +458,44 @@ public class IU_Welcome extends JPanel {
             Runnable onRecordExecution, Runnable onPatientAppointments,
             Runnable onPatientFeedback, Runnable onDiagnosticReports,
             Runnable onPatientFollowUps) {
+        this(user, onLogout, onViewAudit, permissions, onManageRoles, onConfigureSystem, onConfigureIntegrations,
+                onManagePatients, onOrderProcedure, onOrderFollowUp, onManageAppointments, onManageWaitlist,
+                onDailySchedule, onRecordExecution, onPatientAppointments, onPatientFeedback, onDiagnosticReports,
+                onPatientFollowUps, null);
+    }
+
+    /**
+     * Creates the welcome screen with the buttons of every function, including <em>Procedure history</em> of the
+     * patient portal (UC03). The other parameters are described in the other constructors.
+     *
+     * @param user the user who has logged in
+     * @param onLogout is run when the user presses <em>Log out</em>
+     * @param onViewAudit is run when the user presses <em>View audit log</em>
+     * @param permissions the permissions of the user, read from the server
+     * @param onManageRoles is run when the user presses <em>Manage roles</em>
+     * @param onConfigureSystem is run when the user presses <em>Configure system</em>
+     * @param onConfigureIntegrations is run when the user presses <em>Configure integrations</em>
+     * @param onManagePatients is run when the user presses <em>Manage patients</em>
+     * @param onOrderProcedure is run when the user presses <em>Order procedure</em>
+     * @param onOrderFollowUp is run when the user presses <em>Order follow-up</em>
+     * @param onManageAppointments is run when the user presses <em>Manage appointments</em>
+     * @param onManageWaitlist is run when the user presses <em>Manage waitlist</em>
+     * @param onDailySchedule is run when the user presses <em>Daily schedule</em>
+     * @param onRecordExecution is run when the user presses <em>Record execution</em>
+     * @param onPatientAppointments is run when the user presses <em>My appointments</em>
+     * @param onPatientFeedback is run when the user presses <em>Incidents &amp; surveys</em>
+     * @param onDiagnosticReports is run when the user presses <em>Diagnostic reports</em>
+     * @param onPatientFollowUps is run when the user presses <em>My Follow-ups</em>
+     * @param onProcedureHistory is run when the user presses <em>Procedure history</em>; the button is only shown to a
+     *                           user with the permission {@code USE_PATIENT_PORTAL}, and not at all if this is
+     *                           {@code null}
+     */
+    public IU_Welcome(UserAccount user, Runnable onLogout, Runnable onViewAudit, List<Permission> permissions,
+            Runnable onManageRoles, Runnable onConfigureSystem, Runnable onConfigureIntegrations,
+            Runnable onManagePatients, Runnable onOrderProcedure, Runnable onOrderFollowUp,
+            Runnable onManageAppointments, Runnable onManageWaitlist, Runnable onDailySchedule,
+            Runnable onRecordExecution, Runnable onPatientAppointments, Runnable onPatientFeedback,
+            Runnable onDiagnosticReports, Runnable onPatientFollowUps, Runnable onProcedureHistory) {
         super(new GridBagLayout());
         setBorder(BorderFactory.createEmptyBorder(24, 32, 24, 32));
 
@@ -561,7 +599,13 @@ public class IU_Welcome extends JPanel {
             btnPatientFollowUps.addActionListener(event -> onPatientFollowUps.run());
             addButton(btnPatientFollowUps, 14);
         }
-        addButton(btnLogout, 15);
+        if (onProcedureHistory != null && hasPermission(permissions, USE_PATIENT_PORTAL)) {
+            JButton btnProcedureHistory = new JButton("Procedure history");
+            btnProcedureHistory.setMnemonic('H');
+            btnProcedureHistory.addActionListener(event -> onProcedureHistory.run());
+            addButton(btnProcedureHistory, 15);
+        }
+        addButton(btnLogout, 16);
     }
 
     private static boolean hasPermission(List<Permission> permissions, String code) {
