@@ -11,6 +11,7 @@ import es.uclm.esi.iso2.common.access.domain.AuditLog;
 import es.uclm.esi.iso2.common.access.domain.Role;
 import es.uclm.esi.iso2.common.access.domain.UserAccount;
 import es.uclm.esi.iso2.common.shared.ValidationException;
+import es.uclm.esi.iso2.server.access.persistence.InMemoryAuditLogRepository;
 import es.uclm.esi.iso2.server.access.persistence.InMemoryPermissionRepository;
 import java.lang.reflect.Field;
 import java.time.LocalDate;
@@ -118,7 +119,33 @@ class AuditServiceStatisticsReadTest {
         List<AuditActivitySummary> summaries = service.getAuditEntriesForStatistics("stats", FROM, TO);
 
         // Assert
-        assertEquals(List.of("FROM_START", "TO_END"), summaries.stream().map(AuditActivitySummary::getAction).toList());
+        // The order is not checked here (the fake repository does not sort); TC-C1P6-21 checks it.
+        assertEquals(List.of("FROM_START", "TO_END"),
+                summaries.stream().map(AuditActivitySummary::getAction).sorted().toList());
+    }
+
+    @Test
+    @DisplayName("TC-C1P6-21: with the real in-memory audit log the entries come newest first")
+    void tcC1P621EntriesComeNewestFirst() throws Exception {
+        // Arrange
+        InMemoryAuditLogRepository realLog = new InMemoryAuditLogRepository();
+        realLog.save(entry(1L, at(FROM, 9, 0), "doc", "FIRST"));
+        realLog.save(entry(2L, at(FROM.plusDays(1), 9, 0), "doc", "SECOND"));
+        realLog.save(entry(3L, at(TO, 9, 0), "doc", "THIRD"));
+        FakeUserAccountRepository users = new FakeUserAccountRepository(
+                new UserAccount("stats", "Stats Test", "stats@test.test", true, List.of(ANALYST)),
+                new UserAccount("doc", "Doc Test", "doc@test.test", true, List.of(PHYSICIAN)));
+        FakeRoleRepository roles = new FakeRoleRepository(
+                new Role("ANALYST", "Analyst", "Test role", List.of(InMemoryPermissionRepository.GENERATE_STATISTICS)),
+                new Role("PHYSICIAN", "Physician", "Test role"));
+        AuditService realService = new AuditService(realLog, users, roles);
+
+        // Act
+        List<AuditActivitySummary> summaries = realService.getAuditEntriesForStatistics("stats", FROM, TO);
+
+        // Assert
+        assertEquals(List.of("THIRD", "SECOND", "FIRST"),
+                summaries.stream().map(AuditActivitySummary::getAction).toList());
     }
 
     @Test

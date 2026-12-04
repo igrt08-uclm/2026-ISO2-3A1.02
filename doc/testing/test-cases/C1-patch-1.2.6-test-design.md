@@ -1,6 +1,6 @@
 # Test design · Patch of C1 1.2.6 (#346) – statistics and reports permissions, audit read for UC21
 
-Designed by Testing for the tests of the patch (issue #346, owner Testing: Adam Gouram). Written following the format of the [1.2.5 test design](C1-patch-1.2.5-test-design.md).
+Test design of the patch (issue #346). Written by Requirements (David) at the request of the team, because Testing could not do it in time; the tests are to be confirmed by Testing (Adam Gouram). Written following the format of the [1.2.5 test design](C1-patch-1.2.5-test-design.md).
 
 Sources: [issue #346](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/346), the [patch plan](../../plans/C1-patch-1.2.6.md) (Q1–Q8, *State for Adam*), and the diff of `feature/C1-patch-1.2.6` against `develop`.
 
@@ -49,6 +49,7 @@ Each case starts with fresh fixtures. Read-only cases leave the repositories as 
 | TC-C1P6-17 | `toDate` before `fromDate` | `ValidationException`; nothing registered | `tcC1P617EndBeforeStartIsValidationError` | Nothing registered | Q7 |
 | TC-C1P6-18 | Denied requester with null dates | `AccessDeniedException`, not `ValidationException` (permission is checked first) | `tcC1P618PermissionIsCheckedBeforeDates` | Only the denial is registered | Q7 |
 | TC-C1P6-19 | Active user with only `GENERATE_STATISTICS` calls the old `getActivityLog` | `AccessDeniedException` (the old read still needs `CONSULT_AUDIT`) | `tcC1P619ActivityLogStillNeedsConsultAudit` | Only the denial is registered | Q7 |
+| TC-C1P6-21 | Three entries on three days saved in the real `InMemoryAuditLogRepository` | The summaries come newest first, as the contract says (the shared fake does not sort) | `tcC1P621EntriesComeNewestFirst` | Read only | Q7 |
 | TC-C1P6-20 | Any summary | Only the getters `timestamp`, `action` and `authorRoles`; the list of roles cannot be changed | `tcC1P620SummaryHasNoUsernameAndIsUnmodifiable` | Read only | Q7 |
 
 Existing cases also check the permission order and the audit permission (TC19S-09a) with 13 permissions, and the roles of the four seed roles (TC18S-03), after the changes in section 5.

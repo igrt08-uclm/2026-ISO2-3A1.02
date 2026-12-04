@@ -15,7 +15,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** Tests of {@link InMemoryPermissionRepository}: the ten permissions of C1 and {@code findByCode}. */
+/** Tests of {@link InMemoryPermissionRepository}: the thirteen permissions of C1 and {@code findByCode}. */
 @DisplayName("InMemoryPermissionRepository")
 class InMemoryPermissionRepositoryTest {
     private InMemoryPermissionRepository repository;
@@ -27,7 +27,7 @@ class InMemoryPermissionRepositoryTest {
 
     // VIEW_AUDIT_LOG was removed on 06/11/2026, so that UC18 does not change UC19.
     @Test
-    @DisplayName("findAll returns the ten permissions of C1, in their order")
+    @DisplayName("findAll returns the thirteen permissions of C1, in their order")
     void findAllReturnsTheThirteenPermissionsInOrder() {
         // Act
         List<Permission> permissions = repository.findAll();
@@ -130,7 +130,7 @@ class InMemoryPermissionRepositoryTest {
         "RECORD_EXECUTIONS,      8",
         "WRITE_REPORTS,          9"
     })
-    @DisplayName("TC18S-05: findByCode finds each of the ten permissions (each use)")
+    @DisplayName("TC18S-05: findByCode finds each of the thirteen permissions (each use)")
     void tc18s05FindByCodeFindsEachPermission(String code, int position) {
         // Act
         Permission permission = repository.findByCode(code);

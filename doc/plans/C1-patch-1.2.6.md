@@ -89,11 +89,11 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** Adam adapts the 7 tests and writes the tests of the new read; then the pull request to `develop`
-  (rule 24 report already done: 0 CPD, 0 PMD and 0 SpotBugs findings in `common` and `server/c1-access`, with
-  `mvn -B -Pmaintenance clean verify`). Denis' confirmation of the contract of part 2 is still open.
-- **Open questions:** Design (Marcos, Denis): contract of part 2 and the final text of Q2. Coordinator (Ignacio):
-  versions and merge order with #347 to #351.
+- **Next step:** review of the pull request #371 and approval of the Coordinator (owner of C1, D-036). The tests are done
+  (the 7 existing tests adapted and the tests of the new read written by Requirements, to be confirmed by Testing) and
+  Denis confirmed the contract of part 2 (04/12/2026). Rule 24 report: 0 CPD, 0 PMD and 0 SpotBugs findings.
+- **Open questions:** Design (Marcos, Denis): should a failed login typed with the username `system` count as role
+  `SYSTEM` or as unknown? (`rolesOf` compares the text of the author.) Decision entry for the new audit read (box D).
 - **Last update:** 04/12/2026, David (all steps done; waiting for the tests). `develop` merged into the branch (`280da81`).
 
 ## State for Adam

@@ -57,7 +57,7 @@ class InMemoryRoleRepositoryTest {
 
     @Test
     @DisplayName("TC19S-10: only the System administrator has CONSULT_AUDIT, just before GENERATE_STATISTICS")
-    void tc19s10OnlyTheAdministratorHasConsultAuditAsItsLastPermission() {
+    void tc19s10OnlyTheAdministratorHasConsultAuditBeforeGenerateStatistics() {
         // Act
         List<String> rolesWithConsultAudit = repository.findAll().stream()
                 .filter(role -> role.getPermissions().stream().anyMatch(p -> p.getCode().equals("CONSULT_AUDIT")))
