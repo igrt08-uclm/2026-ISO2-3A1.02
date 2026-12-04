@@ -1,6 +1,6 @@
 # Test design · C7 server 1.1.2 · Reads for UC08, UC21 and UC02 (#351)
 
-**Designed by Testing for #351 (rule 17: tests written from this table).** Sources: [#351](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/351), [C7 patch plan](../../plans/C7-patch-1.1.2.md) (sections *Contract of Design*, *Cases to cover* and *Extension*), [C7 1.1.1 test design](C7-patch-1.1.1-test-design.md) (format), and `DiagnosticReportService` (`server/c7-reports`).
+Written by Requirements (David) at the request of the team, from the plan and the contract and not from the code, following lesson T.04 and rule 17 (the tests are written from this table; the implementer does not change them). To be confirmed by Testing (Adam Gouram). Sources: [#351](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/351), [C7 patch plan](../../plans/C7-patch-1.1.2.md) (sections *Contract of Design*, *Cases to cover* and *Extension*), [C7 1.1.1 test design](C7-patch-1.1.1-test-design.md) (format), and `DiagnosticReportService` (`server/c7-reports`).
 
 ## 1. Parameters and testing values
 

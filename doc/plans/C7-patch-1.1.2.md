@@ -117,7 +117,7 @@ unperformed executions not counted; boundary dates; no activity gives zeros; den
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** Adam writes the tests; then `mvn -B verify`, update the branch with `develop` if it is behind, renumber `common`
+- **Next step:** the tests are written (see the test design; to be confirmed by Testing, Adam); then `mvn -B verify`, update the branch with `develop` if it is behind, renumber `common`
   if another patch merges before (order: #346, #347, #349, #350, #337, #351) and open the pull request.
 - **Open questions:** Design (Marcos): Q2 (audit) and Q4 (ownership). Denis: Q6. Coordinator: Q7 (versions and merge
   order).
