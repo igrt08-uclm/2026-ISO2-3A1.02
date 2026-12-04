@@ -86,6 +86,28 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 - Execution with no report: empty. No execution for that appointment: empty.
 - The existing cases of `DiagnosticReportService` do not change (it still needs `WRITE_REPORTS` for the rest).
 
+## Extension: reads of UC02 and UC21 (to approve)
+Design sources: C8 design, PR #367, and C9 design, PR #368, approved by Requirements on 04/12/2026.
+
+- **E-Q1 – UC02, new interface and view.** **A:** `IReportNoticeReader.findValidatedReports() :
+  List<ValidatedReportRef>` and the view `ValidatedReportRef` (`reportId`, `patientId`, `validatedAt`, never the
+  content) in `common.reports`, realized by `DiagnosticReportService`. Internal reader for the Timer of C8 (D93): no
+  requester, no permission, no audit, wired only into C8. Every `VALIDATED` report, oldest validation first.
+- **E-Q2 – UC21, new method and view.** **A:** `getExecutionStatistics(requester, fromDate, toDate) :
+  ExecutionStatistics` in `IExecutionStatusReadService` and the view `ExecutionStatistics` (`performedProcedures`,
+  `validatedReports`). It needs `GENERATE_STATISTICS`; `performedProcedures` counts executions with `performed = true`
+  by execution date, and `validatedReports` counts by `validatedAt`; both dates included. Denial as `ACCESS_DENIED`;
+  success registers nothing. Period validation as the other reads.
+- **E-Q3 – Order of merge.** The UC21 method needs the permission of #346, so **#351 is no longer independent of
+  #346**.
+
+- [ ] E1. Interface, method and the two views in `common`.
+- [ ] E2. `DiagnosticReportService` implements both.
+
+**Cases for Adam:** reader: only validated reports, oldest first, no content, none gives empty list. Statistics:
+unperformed executions not counted; boundary dates; no activity gives zeros; denied without `GENERATE_STATISTICS`
+(registered); permission before period; reversed or missing period rejected.
+
 ## Verification
 - [ ] Every acceptance criterion of #351 checked: the read of UC08 exists and works for `ORDER_PROCEDURES`; the reads
   of UC02 and UC21 are either added (Denis) or moved to a later patch; design agreed before the code; tests updated
@@ -95,8 +117,7 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** Adam writes the tests; then `mvn -B verify`, update the branch with `develop` if it is behind, renumber `common`
-  if another patch merges before (order: #346, #347, #349, #350, #351) and open the pull request.
+- **Next step:** David approves the extension (E1 to E3 or E1 and E2); Adam writes the tests of the base patch meanwhile.
 - **Open questions:** Design (Marcos): Q2 (audit) and Q4 (ownership). Denis: Q6. Coordinator: Q7 (versions and merge
   order).
 - **Last update:** 04/12/2026, David (steps 1, 2, 4 and 6 done)
