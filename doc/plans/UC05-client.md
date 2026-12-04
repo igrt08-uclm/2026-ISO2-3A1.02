@@ -226,15 +226,20 @@ written by the implementation agent (rule 17). Use a fake `IPatientFollowUpServi
   permission or with `null`; the 17-argument constructor shows no such button; the action runs on click.
 
 ## Verification
-- [ ] Every acceptance criterion of #278: the patient sees the follow-ups, their scheduling information and the
-      guidelines; interfaces match `C6-client-design.puml:67-71` and the contract of #279.
-- [ ] `mvn -B verify` is green once Adam's tests exist (D-033).
-- [ ] `mvn -B -Pmaintenance clean verify` shows no new finding beyond the ones explained in *Risks*.
-- [ ] Manual check in the application with a patient user (button, empty list, denial).
+- [x] Every acceptance criterion of #278 covered by `doc/testing/test-cases/UC05-client-test-design.md` (32 cases: 28 in
+      `IU_PatientFollowUpsTest` + 4 in `IU_WelcomePatientFollowUpsTest`).
+- [ ] `mvn -B -ntp clean verify` is green across the whole reactor: `client-c6-portal` passes 90/90 (28/28 in
+      `IU_PatientFollowUpsTest`; JaCoCo 97.1% lines / 79.8% branches); `client-c1-access` passes 141/142 (JaCoCo 80.4%
+      lines / 91.5% branches) with 1 defect in `IU_Welcome.java:559` (`"My follow-ups"` instead of `"My Follow-ups"`,
+      Design #279 #13, failing `TC05C-23`).
+- [x] `mvn -B -ntp -Pmaintenance verify` shows no new finding in `client-c6-portal` (0 PMD, 1 pre-existing CPD, 2
+      pre-existing SpotBugs `EI_EXPOSE_REP`) or `client-c1-access` (0 PMD, 0 CPD, 0 SpotBugs).
+- [ ] Manual check in the application with a patient user (button, empty list, follow-up selection, denial — E-27).
 
 ## Status
 - **In progress:** nothing
-- **Next step:** Adam writes the tests of *Cases to cover*; then run the full `mvn -B verify` and *Verification*.
+- **Next step:** Javier fixes `IU_Welcome.java:559` (`"My follow-ups"` → `"My Follow-ups"`, Design #279 #13), then re-run
+  full `mvn -B -ntp clean verify` and run the E-27 visual manual verification before opening the PR.
 - **Open questions:** (a) to Ignacio: versions `client-c6-portal` 1.3.0-SNAPSHOT and `client-c1-access`
-  1.2.15-SNAPSHOT. (b) `feature/UC05-client` exists only locally; Javier pushes it when he decides (rule 8).
-- **Last update:** 03/12/2026, Javier
+  1.2.15-SNAPSHOT.
+- **Last update:** 04/12/2026, Adam (tests written; 1 defect pending in `IU_Welcome.java:559`)

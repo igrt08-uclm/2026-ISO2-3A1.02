@@ -35,7 +35,7 @@ Each file ends with what is not covered yet and the findings found while designi
 | | Patch 1.2.2 (#302), cancel and restore appointments and waitlist entries of a discharged patient | `C5-patch-1.2.2-test-design.md` |
 | C6 Patient portal | UC01 Manage diagnostic appointments | `UC01-server-test-design.md`, `UC01-client-test-design.md` |
 | | UC04 Submit incident reports and satisfaction surveys | `UC04-server-test-design.md`, `UC04-client-test-design.md` |
-| | UC05 Consult follow-up examinations and clinical guidelines | `UC05-server-test-design.md` |
+| | UC05 Consult follow-up examinations and clinical guidelines | `UC05-server-test-design.md`, `UC05-client-test-design.md` |
 | C7 Execution and reports | UC10 Record procedure execution details and document incidents | `UC10-server-test-design.md`, `UC10-client-test-design.md` |
 | | UC09 Write, edit and review diagnostic reports | `UC09-server-test-design.md`, `UC09-client-test-design.md` |
 | | Patch 1.1.1 (#265), client validation before confirmation and error separator | `C7-patch-1.1.1-test-design.md` |

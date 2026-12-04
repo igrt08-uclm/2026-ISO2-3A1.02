@@ -62,7 +62,7 @@ Status: *open* · *PR #n open* · *merged in #n* · *deferred (Itn)*.
 | #191 UC04 – Client (C6 v1.1.0) | `feature/UC04-client` | merged in #271 |
 | #275 UC03 – Client (C6 v1.2.0) | — | open in It8; design under #274 |
 | #276 UC03 – Server (C6 v1.2.0) | — | open in It8; design under #274 |
-| #278 UC05 – Client (C6 v1.3.0) | `feature/UC05-client` | implemented; tests pending (Adam) |
+| #278 UC05 – Client (C6 v1.3.0) | `feature/UC05-client` | implemented and tested; 1 defect in `IU_Welcome` button label pending fix |
 | #279 UC05 – Server (C6 v1.3.0) | `feature/UC05-server` | implemented and tested; ready for PR |
 
 v0.6.0 was tagged on 30/11/2026 from `b7ef516` ([PR #303](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/303));
