@@ -99,7 +99,7 @@ Other patches in the list, and whether C8 needs them (open question 2 and 3):
 
 Each step ends with `mvn -B verify` green (rule 5). The test cases of each step come from the Testing table (rule 17). Until that table exists, the step is not started.
 
-- [ ] 1. Module skeleton: `server/c8-notifications` with an empty test. **Check:** `mvn -B verify` green for the module. *(needs "yes" on rule 9 files)*
+- [x] 1. Module skeleton: `server/c8-notifications` with an empty test. **Check:** `mvn -B verify` green for the module. *(needs "yes" on rule 9 files)*
 - [ ] 2. Common types and `INotificationService`. **Check:** `mvn -B verify` green for `common`; Javadoc in English on every public type.
 - [ ] 3. `INotificationRepository` and `InMemoryNotificationRepository` (`save`, `findById`, `findReminderOf`, `findReportNoticeOf`, `findByPatient`, `findAll`). **Check:** repository test table green.
 - [ ] 4. `IMessagingGateway` and `MessagingGatewaySimulator` (`send` returns `true` by default; `setAvailable(false)` returns `false`). **Check:** simulator test table green.
