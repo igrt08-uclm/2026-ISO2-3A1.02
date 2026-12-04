@@ -86,3 +86,10 @@ Solo plan. Nada de código hasta el sí de David.
 ## State for Adam
 - Clase: `client/c6-portal/.../presentation/IU_PatientProcedureHistory` (constructor con `IPatientProcedureHistoryService`, `requester` y `onBack`).
 - Casos: lista vacía muestra "No completed procedures."; fila con informe disponible y pendiente; error de acceso muestra el mensaje de permiso; selección que devuelve vacío muestra "The report is not available yet."; `ValidationException` muestra sus mensajes; imágenes caídas muestra "Images are currently unavailable."; cambiar de fila limpia el detalle.
+
+## Tests escritos por el agente (a petición de David)
+- Tests JUnit 6 de `IU_PatientProcedureHistory` escritos por el agente a petición de David, a partir de `doc/testing/test-cases/UC03-client-test-design.md`. Cubren TC03C-01 a TC03C-19 en `IU_PatientProcedureHistoryTest`.
+- TC03C-20 (botón en `IU_Welcome`) no está escrito: espera al paso 4.
+- Discrepancias tabla–código, marcadas con `@Disabled` (no se han adaptado los tests al código):
+  - TC03C-01: la tabla dice "Not available yet"; el código usa "Not yet available".
+  - TC03C-14: la tabla dice que la lista no cambia si se deniega el acceso al abrir un informe; `showAccessDenied()` vacía la tabla.
