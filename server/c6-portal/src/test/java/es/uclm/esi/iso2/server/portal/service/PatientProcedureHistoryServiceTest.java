@@ -129,7 +129,12 @@ class PatientProcedureHistoryServiceTest {
                 () -> assertEquals(PHYSICIAN_1, entries.get(0).getPhysician()),
                 () -> assertFalse(entries.get(0).isReportAvailable()),
                 () -> assertEquals("Chest X-Ray", entries.get(1).getTestTypeName()),
+                () -> assertEquals(LocalDateTime.of(2026, 11, 20, 10, 0), entries.get(1).getExecutedAt()),
+                () -> assertEquals(PHYSICIAN_1, entries.get(1).getPhysician()),
                 () -> assertTrue(entries.get(1).isReportAvailable()),
+                () -> assertEquals(LocalDateTime.of(2026, 10, 2, 8, 30), entries.get(2).getExecutedAt()),
+                () -> assertEquals("MRI Brain", entries.get(2).getTestTypeName()),
+                () -> assertEquals(PHYSICIAN_1, entries.get(2).getPhysician()),
                 () -> assertFalse(entries.get(2).isReportAvailable()));
     }
 
@@ -151,6 +156,8 @@ class PatientProcedureHistoryServiceTest {
 
         assertEquals(3, entries.size());
         assertEquals(List.of(new AuditEvent(PATIENT_1, HISTORY_ACCESSED, "PATIENT:" + PATIENT_ID)), auditEvents);
+        // The history only reads the summaries of C7, never a report: no report content can reach the entries.
+        assertEquals(List.of("listPerformedProcedures"), c7Calls);
     }
 
     @Test
