@@ -88,7 +88,7 @@ C6 no llama a `IValidatedReportImagingReader`: eso es interno de C7 (#338).
 - Pasos 2 a 4: contrato y vistas en `common` (`7347773`), servicio `PatientProcedureHistoryService` con historial y detalle (`933d088`). La clase tiene que implementar los dos métodos para compilar, por eso van en un solo commit.
 - Rama apilada sobre `origin/feature/C7-server-patch-1.1.1` (#337), sin esperar su merge (aprobado por David).
 - `mvn -B -Pmaintenance verify -pl common,server/c6-portal -am`: BUILD SUCCESS, 0 hallazgos de PMD, CPD y SpotBugs.
-- Pendiente: versión de `common` para el contrato nuevo (no se ha cambiado en este paso).
+- Versión de `common` 1.32.0-SNAPSHOT (common y pom raíz), confirmada por David en esta sesión.
 
 ## State for Adam
 - Clases a cubrir: `PatientProcedureHistoryService` (`server/c6-portal`), con el contrato `IPatientProcedureHistoryService` y las vistas en `common`.
