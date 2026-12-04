@@ -77,7 +77,7 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 - [x] 1. The interface in `common` (`51de60d`).
 - [x] 2. `findByNeedId` in the repository (`ce2dc9c`).
 - [x] 3. `AppointmentService`: `getFreeSlots` and the three reads (`f16b8a9`).
-- [x] 4. Versions of the poms (rule 9, confirmed by the Coordinator on 04/12/2026: server-c5-appointments 1.2.3-SNAPSHOT, common 1.27.0-SNAPSHOT) (`635b676`).
+- [x] 4. Versions of the poms (rule 9, confirmed by the Coordinator on 04/12/2026: server-c5-appointments 1.2.3-SNAPSHOT, 1.28.0-SNAPSHOT) (`635b676`).
 - [x] 5. Hand over to Adam: state, notes for the tests and the cases below (*State for Adam*).
 - [ ] 6. Reads of Denis (Q7), only if they arrive before the pull request. Denis listed on 04/12/2026 (#346):
   `IReminderAppointmentReader.findAppointmentsStartingBetween` (UC02) and `countAppointmentsByStatus` (UC21); they wait
@@ -152,3 +152,4 @@ only `GENERATE_STATISTICS` allowed; reversed or missing period rejected.
   pass, 0 findings. The tests of Q2 are new for Adam; no existing test changed.
 - **Update 04/12/2026 (extension, `fc67659`):** `IReminderAppointmentReader` and `countAppointmentsByStatus` are in. `common` 101
   and `server/c5-appointments` 254 tests pass, 0 findings. New cases for Adam in the plan; no existing test changed.
+- **Update 04/12/2026 (16:01, WhatsApp, Ignacio):** the Coordinator confirmed the numbers and the order of the patches: `common` one MINOR per patch (#346 1.25.0, #347 1.26.0, #349 1.27.0, #350 1.28.0, #337 1.29.0, #351 1.30.0) and merge order #346, #347, #349, #350, #337, #351. This branch now uses `common` 1.28.0-SNAPSHOT. `develop` merged into the branch.
