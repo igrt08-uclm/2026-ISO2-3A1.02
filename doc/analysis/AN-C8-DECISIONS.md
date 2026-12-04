@@ -68,20 +68,20 @@ As in C6 and C7, the alternative scenarios are `alt`/`else` fragments, and their
 - **Rationale:** #284 needs to know which appointments and reports were already notified (once each) and the patient reads a list of them (step 5).
 
 ### D91 – Once per appointment and per report; what is tried again
-- **Status:** Agreed for "once" and for the retry of a failure (#284) · To confirm for NOT_DELIVERED (question in #284)
+- **Status:** Agreed (#284; NOT_DELIVERED answered by Requirements on 04/12/2026 in #356)
 - **Decision:** Before sending, the control reads the notification of the appointment or report (`getReminder`, msg 3; `getReportNotice`, msg 11). It sends only if there is none, or if the last attempt was FAILED: a failure of the channel is tried again in the next check, and every failed attempt is registered (`NOTIFICATION_FAILED`). A notification SENT is never sent again. A notification NOT_DELIVERED (no phone and no e-mail) is not tried again, because nothing changes in the next check. A reminder stops being tried when the appointment leaves the 24-hour window (it is no longer read in msg 2).
 - **Rationale:** #284: "a reminder is sent once per appointment and a report notice once per report"; "the failure is registered and the notification is tried again in the next check"; "no phone or e-mail: registered as not delivered".
 
 ### D92 – What is sent, and the simulated messaging service
-- **Status:** Agreed for the content (#284 steps 2–3) and the simulation (D-016) · To confirm for the choice of e-mail or SMS (question in #284) and the name of the boundary (AN-C2-C3 D21)
+- **Status:** Agreed for the content (#284 steps 2–3) and the simulation (D-016) and the channel (answered by Requirements on 04/12/2026 in #356) · To confirm for the name of the boundary (AN-C2-C3 D21)
 - **Decision:**
   - The reminder carries the date, time and room of the appointment, the test type and its preparation instructions (`TestType`, AN-C2-C3 D14, msg 5). The report notice only says that a report is available; it never carries its content.
   - The messages go through a new boundary with an external system, `IU_MessagingSystem` (msgs 6, 13), to the actor *Messaging service*, which is simulated: no real message leaves the system (D-016). The name follows the other external boundaries (`IU_HospitalSystem`, AN-C2-C3 D21).
-  - Proposal for the channel: e-mail if the patient has one, otherwise SMS.
+  - The channel is e-mail if the patient has one, otherwise SMS.
 - **Rationale:** #284 rules: the channel (e-mail or SMS) is simulated behind an interface.
 
 ### D93 – Permission, audit and the list of the patient
-- **Status:** Agreed for the permission and the audit of the sending (#284 step 4, rules) · To confirm for `NOTIFICATIONS_ACCESSED` and for what the list shows (question in #284)
+- **Status:** Agreed (#284 step 4 and rules; `NOTIFICATIONS_ACCESSED` and what the list shows answered by Requirements on 04/12/2026 in #356)
 - **Decision:**
   - The Timer is internal and needs no permission; its records are written with the user `system`: `NOTIFICATION_SENT`, `NOTIFICATION_FAILED` and `NOTIFICATION_NOT_DELIVERED`, with the patient (AN-C2-C3 D25).
   - The patient reads with `USE_PATIENT_PORTAL` (AN-C6 D46) and only their own notifications, through their linked patient (AN-C6 D48, msg 20). The denied attempt is registered (`ACCESS_DENIED`) and, as every access of the portal (AN-C6 D47), so is the consultation (`NOTIFICATIONS_ACCESSED`, msg 22).
