@@ -74,4 +74,26 @@ class InMemoryAppointmentRepositoryTest {
                         idsOf(repository.findByDateAndPhysician(FROM, "jfernandez"))),
                 () -> assertTrue(repository.findByDateAndPhysician(FROM.plusDays(1), "mgarcia").isEmpty()));
     }
+
+    /** An appointment of the need {@code NEED-0009}, the same patient, room and physician for every one. */
+    private static Appointment ofNeed9(String id, AppointmentStatus status) {
+        LocalDateTime start = LocalDateTime.of(FROM, LocalTime.of(9, 0));
+        return new Appointment(id, "NEED-0009", "P-0001", "TT-01", "Room 1", "mgarcia", start,
+                start.plusMinutes(15), status, false);
+    }
+
+    @Test
+    @DisplayName("TC-C5P3-42 findByNeedId returns every appointment of the need, cancelled ones included, in saved order")
+    void findByNeedIdReturnsAllAppointmentsOfTheNeed() {
+        repository.save(ofNeed9("APT-0006", AppointmentStatus.BOOKED));
+        repository.save(ofNeed9("APT-0007", AppointmentStatus.CANCELLED));
+        repository.save(ofNeed9("APT-0008", AppointmentStatus.BOOKED));
+        assertEquals(List.of("APT-0006", "APT-0007", "APT-0008"), idsOf(repository.findByNeedId("NEED-0009")));
+    }
+
+    @Test
+    @DisplayName("TC-C5P3-43 findByNeedId of a need with no appointment gives an empty list")
+    void findByNeedIdUnknownIsEmpty() {
+        assertTrue(repository.findByNeedId("NEED-9999").isEmpty());
+    }
 }
