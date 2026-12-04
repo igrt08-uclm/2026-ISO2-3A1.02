@@ -42,6 +42,13 @@ enum ReportStatus {
 }
 !endsub
 
+!startsub ExecutionStatistics
+class ExecutionStatistics <<view>> {
+  -performedProcedures : int
+  -validatedReports : int
+}
+!endsub
+
 !startsub DiagnosticReport
 class DiagnosticReport <<entity>> {
   -reportId : String
