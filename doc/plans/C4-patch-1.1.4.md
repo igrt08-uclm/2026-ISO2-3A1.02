@@ -7,7 +7,7 @@
 | **Rule** | D-036: a finished component is changed in its own branch and pull request, approved by its owner. `server-c4-orders` `1.1.4`; `common` raises MINOR because a contract is added |
 | **Specification** | #349, #288 (UC11), #291 (UC16); `doc/analysis/AN-C9-DECISIONS.md` D98, D99, D103 |
 | **Design** | contract proposed by Design (Marcos) in a comment of #349 on 04/12/2026, from `doc/plans/C9-design.md` (PR #361). Owner of C4 to approve (D-036) |
-| **Plan approved by** | pending (David, before any code) |
+| **Plan approved by** | David, 04/12/2026 |
 
 ## Decisions already taken
 - Contract of Design (#349, Marcos, 04/12/2026), kept as written:
@@ -69,11 +69,11 @@
 
 ## Steps
 Tick each step with the hash of its commit (green `mvn -B verify`, tests aside while Adam adapts them).
-- [ ] 1. The view and the interface in `common`.
-- [ ] 2. `findByRequester` in the repository.
-- [ ] 3. `ClinicalOrderService`: the two reads.
+- [x] 1. The view and the interface in `common` (`5145e50`).
+- [x] 2. `findByRequester` in the repository (`818971b`).
+- [x] 3. `ClinicalOrderService`: the two reads (`91bb1c2`).
 - [ ] 4. Versions of the poms (after the Coordinator confirms them).
-- [ ] 5. Hand over to Adam: state, notes for the tests and the cases below.
+- [x] 5. Hand over to Adam: state, notes for the tests and the cases below (*State for Adam*).
 - [ ] 6. Read of Denis (Q7), only if it arrives before the pull request.
 
 ## Cases to cover (for Adam's test design)
@@ -96,6 +96,21 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** David approves this plan; then step 1, the view and the interface in `common`.
+- **Next step:** step 4 (versions, rule 9) once the Coordinator confirms them and the merge order; Adam writes the
+  tests; then the pull request. Step 6 only if Denis sends his read in time.
 - **Open questions:** Design (Marcos): Q3 (audit). Denis: Q7. Coordinator: Q8 (versions and merge order).
-- **Last update:** 04/12/2026, David
+- **Last update:** 04/12/2026, David (steps 1, 2, 3 and 5 done)
+
+## State for Adam
+- **Date:** 04/12/2026. **Commits:** step 1 `5145e50`, step 2 `818971b`, step 3 `91bb1c2`.
+- **Build:** `mvn -B -ntp -Pmaintenance clean verify -pl common,server/c4-orders -am -Djacoco.skip=true`: BUILD
+  SUCCESS; `common` 101 and `server/c4-orders` 206 tests, no failures, errors or skipped; 0 CPD, 0 PMD and 0 SpotBugs
+  findings in both modules. The new reads have no tests yet.
+- **No existing test changes:** `InMemoryClinicalOrderRepository` is the only implementer of
+  `IClinicalOrderRepository`, so no test double needs the new method; the constructors of `ClinicalOrderService` do
+  not change.
+- **Notes for the tests:** the permissions `CONSULT_OWN_METRICS` and `GENERATE_REPORTS` are created by the patch of C1
+  #346; the service only compares the code, so a fake `IRoleManagementService` that says yes to it is enough. A denial
+  registers `ORDER_ACCESS_DENIED` on `orders`; a success registers nothing (Q3, proposed). The messages are "The
+  period is required.", "The end date cannot be before the start date." and "The scheduling needs are required".
+  Cases to cover: see *Cases to cover*.
