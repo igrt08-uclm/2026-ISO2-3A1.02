@@ -10,9 +10,13 @@ import es.uclm.esi.iso2.common.appointments.domain.WaitlistEntry;
 import es.uclm.esi.iso2.common.orders.contracts.IClinicalOrderService;
 import es.uclm.esi.iso2.common.orders.domain.SchedulingNeed;
 import es.uclm.esi.iso2.common.patients.contracts.DuplicatePatientException;
+import es.uclm.esi.iso2.common.patients.contracts.IPatientContactReader;
 import es.uclm.esi.iso2.common.patients.contracts.IPatientService;
+import es.uclm.esi.iso2.common.patients.contracts.IPatientStatisticsReadService;
 import es.uclm.esi.iso2.common.patients.domain.DischargeResult;
 import es.uclm.esi.iso2.common.patients.domain.Patient;
+import es.uclm.esi.iso2.common.patients.domain.PatientContact;
+import es.uclm.esi.iso2.common.patients.domain.PatientCounts;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import es.uclm.esi.iso2.server.patients.persistence.IPatientRepository;
 import es.uclm.esi.iso2.server.patients.persistence.InMemoryPatientRepository;
@@ -30,14 +34,18 @@ import java.util.regex.Pattern;
  * before deactivating the patient record ({@code active = false}). The search and the read of a patient also accept
  * an active user with {@code ORDER_PROCEDURES} (UC06 and UC07) or {@code MANAGE_APPOINTMENTS} (UC13, UC15 and UC14);
  * the read of a patient also accepts {@code RECORD_EXECUTIONS} (UC10) and {@code WRITE_REPORTS} (UC09). The server
- * gives each patient its id ({@code P-0001}, {@code P-0002}...).
+ * gives each patient its id ({@code P-0001}, {@code P-0002}...). Two reads for other components are the exception:
+ * {@code getPatientContact} needs no permission and writes no audit entry (internal read of the reminder timer, D93),
+ * and {@code countPatients} needs {@code GENERATE_STATISTICS}, audits a denial and writes nothing on success.
  */
-public final class PatientService implements IPatientService {
+public final class PatientService
+        implements IPatientService, IPatientContactReader, IPatientStatisticsReadService {
     private static final String MANAGE_PATIENTS = "MANAGE_PATIENTS";
     private static final String ORDER_PROCEDURES = "ORDER_PROCEDURES";
     private static final String MANAGE_APPOINTMENTS = "MANAGE_APPOINTMENTS";
     private static final String RECORD_EXECUTIONS = "RECORD_EXECUTIONS";
     private static final String WRITE_REPORTS = "WRITE_REPORTS";
+    private static final String GENERATE_STATISTICS = "GENERATE_STATISTICS";
     private static final String ACCESSED = "PATIENT_ACCESSED";
     private static final String REGISTERED = "PATIENT_REGISTERED";
     private static final String MODIFIED = "PATIENT_MODIFIED";
@@ -301,6 +309,27 @@ public final class PatientService implements IPatientService {
     /** The identifier as it is compared: without case, spaces or {@code -}, so {@code HC 1} and {@code hc-1} match. */
     private static String identifierKey(String identifier) {
         return clean(identifier).replaceAll("[\\s-]", "").toLowerCase(Locale.ROOT);
+    }
+
+    @Override
+    public PatientContact getPatientContact(String patientId) {
+        Patient patient = patientId == null || patientId.isBlank() ? null : patients.findById(patientId);
+        if (patient == null) {
+            return null;
+        }
+        return new PatientContact(patient.getPatientId(), patient.getFullName(), patient.getEmail(),
+                patient.getPhone(), patient.isActive());
+    }
+
+    @Override
+    public PatientCounts countPatients(String requester) throws AccessDeniedException {
+        if (!roleManagementService.hasPermission(requester, GENERATE_STATISTICS)) {
+            auditRecorder.register(requester, ACCESS_DENIED, PATIENTS);
+            throw new AccessDeniedException(requester);
+        }
+        List<Patient> all = patients.findAll();
+        int active = (int) all.stream().filter(Patient::isActive).count();
+        return new PatientCounts(active, all.size() - active);
     }
 
     /** The requester must exist, be active and have MANAGE_PATIENTS; if not, it is registered and denied. */
