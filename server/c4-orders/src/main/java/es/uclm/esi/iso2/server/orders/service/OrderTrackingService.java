@@ -4,6 +4,7 @@ import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.access.contracts.IAuditRecorder;
 import es.uclm.esi.iso2.common.access.contracts.IRoleManagementService;
 import es.uclm.esi.iso2.common.appointments.contracts.IAppointmentReadService;
+import es.uclm.esi.iso2.common.appointments.contracts.IAppointmentService;
 import es.uclm.esi.iso2.common.appointments.domain.Appointment;
 import es.uclm.esi.iso2.common.appointments.domain.AppointmentStatus;
 import es.uclm.esi.iso2.common.appointments.domain.TimeSlot;
@@ -22,6 +23,8 @@ import es.uclm.esi.iso2.common.reports.domain.ReportStatus;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import es.uclm.esi.iso2.server.orders.persistence.IClinicalOrderRepository;
 import es.uclm.esi.iso2.server.orders.persistence.ISchedulingNeedRepository;
+import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -36,6 +39,8 @@ public class OrderTrackingService implements IOrderTrackingService {
     private static final String ORDER_PROCEDURES = "ORDER_PROCEDURES";
     private static final String DENIED = "ORDER_ACCESS_DENIED";
     private static final String OWN_ORDERS_ACCESSED = "OWN_ORDERS_ACCESSED";
+    private static final String EXECUTION_SCHEDULES_ACCESSED = "EXECUTION_SCHEDULES_ACCESSED";
+    private static final int SCHEDULE_DAYS = 30;
 
     private final IClinicalOrderRepository orders;
     private final ISchedulingNeedRepository needs;
@@ -43,8 +48,10 @@ public class OrderTrackingService implements IOrderTrackingService {
     private final IExecutionStatusReadService reports;
     private final IPatientService patients;
     private final ISystemParameterService parameters;
+    private final IAppointmentService schedules;
     private final IRoleManagementService roleManagementService;
     private final IAuditRecorder auditRecorder;
+    private final Clock clock;
 
     /**
      * Creates the service.
@@ -56,20 +63,25 @@ public class OrderTrackingService implements IOrderTrackingService {
      * @param patients the C3 service, for the patient name
      * @param parameters the C2 service, for the test type name
      * @param roleManagementService the C1 service, for the permission check
+     * @param schedules the C5 service, for the free slots of the next 30 days
+     * @param roleManagementService the C1 service, for the permission check
      * @param auditRecorder the audit log
+     * @param clock the clock, for today's date
      */
     public OrderTrackingService(IClinicalOrderRepository orders, ISchedulingNeedRepository needs,
             IAppointmentReadService appointments, IExecutionStatusReadService reports, IPatientService patients,
-            ISystemParameterService parameters, IRoleManagementService roleManagementService,
-            IAuditRecorder auditRecorder) {
+            ISystemParameterService parameters, IAppointmentService schedules,
+            IRoleManagementService roleManagementService, IAuditRecorder auditRecorder, Clock clock) {
         this.orders = orders;
         this.needs = needs;
         this.appointments = appointments;
         this.reports = reports;
         this.patients = patients;
         this.parameters = parameters;
+        this.schedules = schedules;
         this.roleManagementService = roleManagementService;
         this.auditRecorder = auditRecorder;
+        this.clock = clock;
     }
 
     @Override
@@ -89,8 +101,27 @@ public class OrderTrackingService implements IOrderTrackingService {
     @Override
     public List<TimeSlot> getExecutionSchedules(String requester, String orderId)
             throws AccessDeniedException, ValidationException {
-        // Step 6 of doc/plans/UC08.md is pending: C5 getFreeSlots needs MANAGE_APPOINTMENTS (question Q3).
-        throw new UnsupportedOperationException("Pending step 6 of UC08 (question Q3)");
+        checkPermission(requester);
+        ClinicalOrder order = orderOfRequester(requester, orderId);
+        TestType testType = parameters.getTestType(requester, order.getTestTypeId());
+        if (!testType.isActive()) {
+            throw new ValidationException(List.of(
+                    "This test type is no longer active; no execution schedules are available."));
+        }
+        LocalDate today = LocalDate.now(clock);
+        List<TimeSlot> slots = schedules.getFreeSlots(requester, order.getTestTypeId(), today,
+                today.plusDays(SCHEDULE_DAYS));
+        auditRecorder.register(requester, EXECUTION_SCHEDULES_ACCESSED, orderId);
+        return slots;
+    }
+
+    private ClinicalOrder orderOfRequester(String requester, String orderId) throws ValidationException {
+        ClinicalOrder order = orderId == null || orderId.isBlank() ? null : orders.findById(orderId);
+        if (order == null || !requester.equals(order.getRequester())) {
+            // The same message for a missing and a foreign order, so that nothing is disclosed.
+            throw new ValidationException(List.of("Order not found."));
+        }
+        return order;
     }
 
     private List<OrderTrackingEntry> entriesOf(String requester, ClinicalOrder order)
