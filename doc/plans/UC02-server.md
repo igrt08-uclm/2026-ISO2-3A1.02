@@ -103,7 +103,7 @@ Each step ends with `mvn -B verify` green (rule 5). The test cases of each step 
 - [x] 2. Common types and `INotificationService`. **Check:** `mvn -B verify` green for `common`; Javadoc in English on every public type.
 - [x] 3. `INotificationRepository` and `InMemoryNotificationRepository` (`save`, `findById`, `findReminderOf`, `findReportNoticeOf`, `findByPatient`, `findAll`). **Check:** repository test table green.
 - [x] 4. `IMessagingGateway` and `MessagingGatewaySimulator` (`send` returns `true` by default; `setAvailable(false)` returns `false`). **Check:** simulator test table green.
-- [ ] 5. Notification texts (reminder with and without preparation; report notice). **Check:** exact texts from C8-design.md, tested as strings.
+- [x] 5. Notification texts (reminder with and without preparation; report notice). **Check:** exact texts from C8-design.md, tested as strings.
 - [ ] 6. `checkNotifications()`, reminder path: window of 24 h, skip existing `SENT`/`NOT_DELIVERED`, skip unknown or inactive patient, channel e-mail then SMS, `NOT_DELIVERED`, `FAILED` retried. **Check:** reminder test table green, audit events checked.
 - [ ] 7. `checkNotifications()`, report-notice path (same rules; one failing item never stops the check). **Check:** report test table green.
 - [ ] 8. `getMyNotifications(requester)`: `USE_PATIENT_PORTAL` check, `ACCESS_DENIED` audit, linked patient, newest first, `NOTIFICATIONS_ACCESSED` audit, empty list. **Check:** access test table green.
