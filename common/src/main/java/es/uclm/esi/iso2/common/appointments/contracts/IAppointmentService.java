@@ -39,7 +39,7 @@ public interface IAppointmentService {
      * @param fromDate the first day of the range, included
      * @param toDate the last day of the range, included
      * @return the free slots, in chronological order
-     * @throws AccessDeniedException if the requester does not have {@code MANAGE_APPOINTMENTS}
+     * @throws AccessDeniedException if the requester has neither {@code MANAGE_APPOINTMENTS} nor {@code ORDER_PROCEDURES}
      * @throws ValidationException if the range is not valid, the test type does not exist or is not active
      */
     List<TimeSlot> getFreeSlots(String requester, String testTypeId, LocalDate fromDate, LocalDate toDate)

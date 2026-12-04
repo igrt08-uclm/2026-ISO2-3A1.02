@@ -3,6 +3,8 @@ package es.uclm.esi.iso2.server.appointments.service;
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.access.contracts.IAuditRecorder;
 import es.uclm.esi.iso2.common.access.contracts.IRoleManagementService;
+import es.uclm.esi.iso2.common.appointments.contracts.IAppointmentReadService;
+import es.uclm.esi.iso2.common.appointments.contracts.IReminderAppointmentReader;
 import es.uclm.esi.iso2.common.appointments.contracts.IAppointmentService;
 import es.uclm.esi.iso2.common.appointments.domain.Appointment;
 import es.uclm.esi.iso2.common.appointments.domain.AppointmentStatus;
@@ -31,7 +33,14 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -45,13 +54,20 @@ import java.util.concurrent.atomic.AtomicInteger;
  * {@code APPOINTMENT_BOOKED}, {@code APPOINTMENT_RESCHEDULED}, {@code APPOINTMENT_CONFIRMED},
  * {@code APPOINTMENT_CANCELLED} and {@code APPOINTMENT_EXECUTED}. The free slots come from the schedule of the room of
  * the test type and from the appointments that are not cancelled (so {@code EXECUTED} keeps its slot). Appointments are
- * never deleted (D-022).
+ * never deleted (D-022). It also reads the appointments for UC08, UC11, UC16 and UC21 without changing them: the free slots
+ * and the current appointment of a need need {@code ORDER_PROCEDURES} or {@code MANAGE_APPOINTMENTS}, those of some
+ * needs need {@code CONSULT_OWN_METRICS}, those of a period need {@code GENERATE_REPORTS} and the count by status of
+ * a period needs {@code GENERATE_STATISTICS} (UC21).
  */
-public class AppointmentService implements IAppointmentService {
+public class AppointmentService implements IAppointmentService, IAppointmentReadService, IReminderAppointmentReader {
     private static final String MANAGE_APPOINTMENTS = "MANAGE_APPOINTMENTS";
     private static final String USE_PATIENT_PORTAL = "USE_PATIENT_PORTAL";
     private static final String RECORD_EXECUTIONS = "RECORD_EXECUTIONS";
     private static final String MANAGE_PATIENTS = "MANAGE_PATIENTS";
+    private static final String ORDER_PROCEDURES = "ORDER_PROCEDURES";
+    private static final String CONSULT_OWN_METRICS = "CONSULT_OWN_METRICS";
+    private static final String GENERATE_REPORTS = "GENERATE_REPORTS";
+    private static final String GENERATE_STATISTICS = "GENERATE_STATISTICS";
     private static final String DENIED = "APPOINTMENT_ACCESS_DENIED";
     private static final String ACCESSED = "APPOINTMENT_ACCESSED";
     private static final String BOOKED = "APPOINTMENT_BOOKED";
@@ -176,7 +192,7 @@ public class AppointmentService implements IAppointmentService {
     @Override
     public List<TimeSlot> getFreeSlots(String requester, String testTypeId, LocalDate fromDate, LocalDate toDate)
             throws AccessDeniedException, ValidationException {
-        checkPermission(requester, APPOINTMENTS);
+        checkAnyPermission(requester, APPOINTMENTS, MANAGE_APPOINTMENTS, ORDER_PROCEDURES);
         TestType testType = readActiveTestType(requester, testTypeId);
         List<String> errors = new ArrayList<>();
         if (fromDate == null || toDate == null) {
@@ -444,6 +460,113 @@ public class AppointmentService implements IAppointmentService {
         for (WaitlistEntry entry : cancellation.getRemovedEntries()) {
             waitlist.save(entry);
         }
+    }
+
+    @Override
+    public Optional<Appointment> findActiveAppointmentByNeed(String requester, String needId)
+            throws AccessDeniedException, ValidationException {
+        checkAnyPermission(requester, APPOINTMENTS, ORDER_PROCEDURES, MANAGE_APPOINTMENTS);
+        if (blank(needId)) {
+            throw new ValidationException(List.of("The scheduling need is required"));
+        }
+        boolean manager = roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS);
+        return appointments.findByNeedId(needId).stream()
+                .filter(appointment -> appointment.getStatus() != AppointmentStatus.CANCELLED)
+                .filter(appointment -> manager || requester.equals(appointment.getPhysician()))
+                .findFirst();
+    }
+
+    @Override
+    public List<Appointment> findAppointmentsByNeedIds(String requester, Collection<String> needIds)
+            throws AccessDeniedException, ValidationException {
+        checkAnyPermission(requester, APPOINTMENTS, CONSULT_OWN_METRICS);
+        if (needIds == null) {
+            throw new ValidationException(List.of("The scheduling needs are required"));
+        }
+        List<Appointment> found = new ArrayList<>();
+        for (String needId : new LinkedHashSet<>(needIds)) {
+            for (Appointment appointment : appointments.findByNeedId(needId)) {
+                if (appointment.getStatus() != AppointmentStatus.CANCELLED
+                        && requester.equals(appointment.getPhysician())) {
+                    found.add(appointment);
+                }
+            }
+        }
+        return byStartAndId(found);
+    }
+
+    @Override
+    public List<Appointment> findAppointmentsInPeriod(String requester, LocalDate fromDate, LocalDate toDate,
+            String testTypeId, String room) throws AccessDeniedException, ValidationException {
+        checkAnyPermission(requester, APPOINTMENTS, GENERATE_REPORTS);
+        checkPeriod(fromDate, toDate);
+        List<Appointment> found = appointments.findAll().stream()
+                .filter(appointment -> !appointment.getStart().toLocalDate().isBefore(fromDate)
+                        && !appointment.getStart().toLocalDate().isAfter(toDate))
+                .filter(appointment -> blank(testTypeId) || Objects.equals(appointment.getTestTypeId(), testTypeId))
+                .filter(appointment -> blank(room) || Objects.equals(appointment.getRoom(), room))
+                .toList();
+        return byStartAndId(found);
+    }
+
+    @Override
+    public Map<AppointmentStatus, Integer> countAppointmentsByStatus(String requester, LocalDate fromDate,
+            LocalDate toDate) throws AccessDeniedException, ValidationException {
+        checkAnyPermission(requester, APPOINTMENTS, GENERATE_STATISTICS);
+        checkPeriod(fromDate, toDate);
+        Map<AppointmentStatus, Integer> counts = new EnumMap<>(AppointmentStatus.class);
+        for (AppointmentStatus status : AppointmentStatus.values()) {
+            counts.put(status, 0);
+        }
+        for (Appointment appointment : appointments.findAll()) {
+            LocalDate day = appointment.getStart().toLocalDate();
+            if (!day.isBefore(fromDate) && !day.isAfter(toDate)) {
+                counts.merge(appointment.getStatus(), 1, Integer::sum);
+            }
+        }
+        return counts;
+    }
+
+    /** Both dates are required and the last one cannot be before the first. */
+    private static void checkPeriod(LocalDate fromDate, LocalDate toDate) throws ValidationException {
+        if (fromDate == null || toDate == null) {
+            throw new ValidationException(List.of("The period is required."));
+        }
+        if (toDate.isBefore(fromDate)) {
+            throw new ValidationException(List.of("The end date cannot be before the start date."));
+        }
+    }
+
+    @Override
+    public List<Appointment> findAppointmentsStartingBetween(LocalDateTime from, LocalDateTime to) {
+        if (from == null || to == null) {
+            return List.of();
+        }
+        List<Appointment> found = appointments.findAll().stream()
+                .filter(appointment -> appointment.getStatus() == AppointmentStatus.BOOKED
+                        || appointment.getStatus() == AppointmentStatus.RESCHEDULED)
+                .filter(appointment -> !appointment.getStart().isBefore(from) && appointment.getStart().isBefore(to))
+                .toList();
+        return byStartAndId(found);
+    }
+
+    /** The appointments by start and then by id, so that the result is the same every time. */
+    private static List<Appointment> byStartAndId(List<Appointment> found) {
+        return found.stream()
+                .sorted(Comparator.comparing(Appointment::getStart).thenComparing(Appointment::getAppointmentId))
+                .toList();
+    }
+
+    /** The requester must have one of the given permissions; if not, the attempt is registered and denied. */
+    private void checkAnyPermission(String requester, String resource, String... permissions)
+            throws AccessDeniedException {
+        for (String permission : permissions) {
+            if (roleManagementService.hasPermission(requester, permission)) {
+                return;
+            }
+        }
+        auditRecorder.register(requester, DENIED, resource);
+        throw new AccessDeniedException(requester);
     }
 
     /** The requester must have MANAGE_APPOINTMENTS; if not, the attempt is registered and denied. */
