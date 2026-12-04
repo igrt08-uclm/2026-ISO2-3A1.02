@@ -31,7 +31,7 @@
   `IDiagnosticReportService` and `IExecutionStatusReadService`. It already holds `reports`, `executions`,
   `roleManagementService` and `auditRecorder` and the constant `ACCESS_DENIED`, so its constructors do not change.
   Its class Javadoc says "every operation needs `WRITE_REPORTS`": it is updated for the new read.
-- **Q2 – Audit.** The design only says that a denial is registered. **A (proposed, as in #350, to be confirmed by
+- **Q2 – Audit.** The design only says that a denial is registered. **A (proposed, as in #350, confirmed by Marcos on 04/12/2026; was: to be confirmed by
   Design):** a success registers nothing, because the caller (UC08 in C4) registers its own event
   (`OWN_ORDERS_ACCESSED`).
 - **Q3 – Order of the checks.** **A (proposed):** (1) permission, with the denial registered; (2) `appointmentId` null
@@ -40,8 +40,10 @@
 - **Q4 – Ownership.** The contract does not check that the appointment belongs to an order of the requester: any user
   with `ORDER_PROCEDURES` can ask the status of any appointment. **A:** UC08 in C4 reads only the appointments of the
   own orders before it calls this (AN-C4 D85, D86; `doc/plans/C4-design-it9.md`), and the answer is only a state
-  (draft or validated), with no patient data. It stays as designed; it is written in the Javadoc. Design may decide
-  otherwise (the same point was raised for C5 in the comment on PR #361).
+  (draft or validated), with no patient data. **Marcos (#351, 04/12/2026): add the check as
+  defence in depth.** The service returns empty if `requester` is not `execution.getPhysician()` (step 6). This
+  works because UC10 only lets the physician of the appointment, who is the one that ordered it (D44), record the
+  execution (`ProcedureExecutionService`); if that rule changes, this check has to be reviewed.
 - **Q5 – Execution without a report, or a report of a procedure not performed.** **A:** an execution with no report
   gives empty; a report gives its state. The `performed = false` case follows the same rule: if there is a report
   its state is given (AN-C4 D83 shows it as *executed*).
@@ -69,7 +71,10 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 - [x] 2. `DiagnosticReportService` implements it (`544edcc`).
 - [x] 3. Versions of the poms (rule 9, confirmed by the Coordinator on 04/12/2026: server-c7-reports 1.1.2-SNAPSHOT, common 1.28.0-SNAPSHOT) (`95c468e`).
 - [x] 4. Hand over to Adam: state, notes for the tests and the cases below (*State for Adam*).
-- [ ] 5. Reads of Denis (Q6), only if they arrive before the pull request.
+- [ ] 5. Reads of Denis (Q6), only if they arrive before the pull request. Denis listed on 04/12/2026 (#346):
+  `IReportNoticeReader.findValidatedReports` (UC02) and `getExecutionStatistics` (UC21); they wait for his C8 design
+  (PR #367) and the UC21 design.
+- [x] 6. Ownership check of Q4 (`d6fc037`).
 
 ## Cases to cover (for Adam's test design)
 - Allowed: `ORDER_PROCEDURES` only; a user with `WRITE_REPORTS` but not `ORDER_PROCEDURES` is denied.
@@ -94,7 +99,7 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
   if another patch merges before (order: #346, #347, #349, #350, #351) and open the pull request.
 - **Open questions:** Design (Marcos): Q2 (audit) and Q4 (ownership). Denis: Q6. Coordinator: Q7 (versions and merge
   order).
-- **Last update:** 04/12/2026, David (steps 1, 2 and 4 done)
+- **Last update:** 04/12/2026, David (steps 1, 2, 4 and 6 done)
 
 ## State for Adam
 - **Date:** 04/12/2026. **Commits:** step 1 `3567689`, step 2 `544edcc`.
@@ -108,3 +113,6 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
   `ORDER_PROCEDURES`; a success registers nothing (Q2, proposed). The message of the validation is "The appointment
   is required". To make a report, save a draft or validate with the existing operations; to make an execution, use
   the repository of executions that the tests of UC09 already use. Cases to cover: see *Cases to cover*.
+- **Update 04/12/2026 (step 6 `d6fc037`):** `getReportStatusByAppointment` gives empty for an execution recorded by another
+  physician. `common` 101 and `server/c7-reports` 138 tests pass, 0 findings. New case for Adam: own appointment gives
+  the state; the appointment of another physician gives empty. No existing test changed.
