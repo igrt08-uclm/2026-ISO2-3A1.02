@@ -100,6 +100,26 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
   is checked before the dates.
 - The result order (Q5) and that nothing is registered on success (Q3).
 
+## Extension: reads of UC02 and UC21 (to approve)
+Design sources: C8 design, PR #367, and C9 design, PR #368, approved by Requirements on 04/12/2026.
+
+- **E-Q1 – UC02, new interface.** **A:** `IReminderAppointmentReader.findAppointmentsStartingBetween(from, to) :
+  List<Appointment>` in `common.appointments.contracts`, realized by `AppointmentService`. Internal reader for the Timer
+  of C8 (D93): no requester, no permission, no audit, wired only into C8. It returns the appointments `BOOKED` or
+  `RESCHEDULED` with `from <= start < to`; `null` arguments give an empty list. Sorted by start, then id (Q5).
+- **E-Q2 – UC21, new method.** **A:** `countAppointmentsByStatus(requester, fromDate, toDate) :
+  Map<AppointmentStatus, Integer>` in `IAppointmentReadService`. It needs `GENERATE_STATISTICS`, counts by start date
+  (both dates included) and has every status, zero included. Denial as `APPOINTMENT_ACCESS_DENIED`; success registers
+  nothing. Period validation as `findAppointmentsInPeriod`.
+- **E-Q3 – Order of merge.** The UC21 method needs #346.
+
+- [ ] E1. Interface `IReminderAppointmentReader` and the method `countAppointmentsByStatus` in `common`.
+- [ ] E2. `AppointmentService` implements both.
+
+**Cases for Adam:** reader: only `BOOKED` and `RESCHEDULED`; lower bound included and upper bound excluded; `null`
+gives empty; no permission is asked. Count: every status present with 0; dates included; permission before period;
+only `GENERATE_STATISTICS` allowed; reversed or missing period rejected.
+
 ## Verification
 - [ ] Every acceptance criterion of #350 checked: the reads of UC08, UC11 and UC16 exist and work for the permissions
   of the design; the reads of UC02 and UC21 are either added (Denis) or moved to a later patch; design agreed before
@@ -109,8 +129,7 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** Adam writes the tests; then `mvn -B verify`, update the branch with `develop` if it is behind, renumber `common`
-  if another patch merges before (order: #346, #347, #349, #350, #351) and open the pull request.
+- **Next step:** David approves the extension (E1 to E3 or E1 and E2); Adam writes the tests of the base patch meanwhile.
 - **Open questions:** Design (Marcos): Q2 (ownership in `findAppointmentsByNeedIds`) and Q3 (audit). Denis: Q7.
   Coordinator: Q8 (versions and merge order with #346 and the other patches).
 - **Last update:** 04/12/2026, David (steps 1, 2, 3, 5 and 7 done)
