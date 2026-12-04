@@ -133,9 +133,9 @@ Display one row per need. In enum order the status labels are **Pending scheduli
 
 ## Steps
 
-- [ ] 1. Document the approved design and proposed D-036 interfaces. Commit hash pending.
-- [ ] 2. Update the common, server and client diagrams, render both previews, and update the C4 context. Commit hash pending.
-- [ ] 3. Verify the design and hand off #350 and #351 for owner review. Commit hash pending.
+- [x] 1. Document the approved design and proposed D-036 interfaces. (`b8ce963`)
+- [x] 2. Update the common, server and client diagrams, render both previews, and update the C4 context. (`b8ce963`)
+- [x] 3. Verify the design and hand off #350 and #351 for owner review and Denis (UC02). (`b8ce963`)
 
 ## Verification
 
@@ -148,7 +148,7 @@ The checklist covers the Design discipline. Unit and integration test design rem
 
 ## Status
 
-- **In progress:** Nothing. Design files and verification are ready for parent review.
-- **Next step:** Review and commit the C4 design files and record the commit hash. Share the proposed `IAppointmentReadService` and `IExecutionStatusReadService` contracts with the C5 and C7 owners in #350 and #351.
+- **In progress:** Nothing.
+- **Next step:** Push `feature/c4-design-it9` and open the PR (`Refs #72, #73, #74`) once approved; share the proposed `IAppointmentReadService` and `IExecutionStatusReadService` contracts with the C5 and C7 owners in #350 and #351 and hand off UC02 (C8) to Denis.
 - **Open questions:** D-036 owner review for #350 and #351.
 - **Last update:** 04/12/2026, Marcos Loro.
