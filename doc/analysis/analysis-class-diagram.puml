@@ -18,6 +18,9 @@ class IU_OrderFollowUp <<boundary>>
 class IU_ManageAppointments <<boundary>>
 class IU_ManageWaitlist <<boundary>>
 class IU_DailySchedule <<boundary>>
+class IU_OwnMetrics <<boundary>>
+class IU_OperationalReports <<boundary>>
+class IU_GlobalStatistics <<boundary>>
 class IU_PatientAppointments <<boundary>>
 class IU_PatientFeedback <<boundary>>
 class IU_PatientProcedureHistory <<boundary>>
@@ -37,6 +40,9 @@ class Control_OrderFollowUp <<control>>
 class Control_ManageAppointments <<control>>
 class Control_ManageWaitlist <<control>>
 class Control_DailySchedule <<control>>
+class Control_OwnMetrics <<control>>
+class Control_OperationalReports <<control>>
+class Control_GlobalStatistics <<control>>
 class Control_PatientAppointments <<control>>
 class Control_PatientFeedback <<control>>
 class Control_PatientProcedureHistory <<control>>
@@ -210,6 +216,32 @@ Control_PatientFollowUps -- FollowUpOrder
 Control_PatientFollowUps -- SchedulingNeed
 Control_PatientFollowUps -- TestType
 Control_PatientFollowUps -- AuditLog
+
+' ==================== C9 Associations ====================
+IU_OwnMetrics -- Control_OwnMetrics
+Control_OwnMetrics -- UserAccount
+Control_OwnMetrics -- ClinicalOrder
+Control_OwnMetrics -- SchedulingNeed
+Control_OwnMetrics -- Appointment
+Control_OwnMetrics -- Schedule
+Control_OwnMetrics -- AuditLog
+
+IU_OperationalReports -- Control_OperationalReports
+Control_OperationalReports -- UserAccount
+Control_OperationalReports -- Appointment
+Control_OperationalReports -- SchedulingNeed
+Control_OperationalReports -- ClinicalOrder
+Control_OperationalReports -- Schedule
+Control_OperationalReports -- AuditLog
+
+IU_GlobalStatistics -- Control_GlobalStatistics
+Control_GlobalStatistics -- UserAccount
+Control_GlobalStatistics -- Patient
+Control_GlobalStatistics -- ClinicalOrder
+Control_GlobalStatistics -- Appointment
+Control_GlobalStatistics -- ProcedureExecution
+Control_GlobalStatistics -- DiagnosticReport
+Control_GlobalStatistics -- AuditLog
 
 ' ==================== C7 Associations ====================
 IU_RecordExecution -- Control_RecordExecution
