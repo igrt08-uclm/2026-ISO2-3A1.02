@@ -113,8 +113,8 @@ Design sources: C8 design, PR #367, and C9 design, PR #368, approved by Requirem
   nothing. Period validation as `findAppointmentsInPeriod`.
 - **E-Q3 – Order of merge.** The UC21 method needs #346.
 
-- [ ] E1. Interface `IReminderAppointmentReader` and the method `countAppointmentsByStatus` in `common`.
-- [ ] E2. `AppointmentService` implements both.
+- [x] E1. (`fc67659`) Interface `IReminderAppointmentReader` and the method `countAppointmentsByStatus` in `common`.
+- [x] E2. (`fc67659`) `AppointmentService` implements both.
 
 **Cases for Adam:** reader: only `BOOKED` and `RESCHEDULED`; lower bound included and upper bound excluded; `null`
 gives empty; no permission is asked. Count: every status present with 0; dates included; permission before period;
@@ -129,7 +129,8 @@ only `GENERATE_STATISTICS` allowed; reversed or missing period rejected.
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** David approves the extension (E1 to E3 or E1 and E2); Adam writes the tests of the base patch meanwhile.
+- **Next step:** Adam writes the tests; then `mvn -B verify`, update the branch with `develop` if it is behind, renumber `common`
+  if another patch merges before (order: #346, #347, #349, #350, #337, #351) and open the pull request.
 - **Open questions:** Design (Marcos): Q2 (ownership in `findAppointmentsByNeedIds`) and Q3 (audit). Denis: Q7.
   Coordinator: Q8 (versions and merge order with #346 and the other patches).
 - **Last update:** 04/12/2026, David (steps 1, 2, 3, 5 and 7 done)
@@ -149,3 +150,5 @@ only `GENERATE_STATISTICS` allowed; reversed or missing period rejected.
   start date.". Cases to cover: see *Cases to cover*.
 - **Update 04/12/2026 (step 7 `99e3720`):** the ownership filters are in; `common` 101 and `server/c5-appointments` 254 tests
   pass, 0 findings. The tests of Q2 are new for Adam; no existing test changed.
+- **Update 04/12/2026 (extension, `fc67659`):** `IReminderAppointmentReader` and `countAppointmentsByStatus` are in. `common` 101
+  and `server/c5-appointments` 254 tests pass, 0 findings. New cases for Adam in the plan; no existing test changed.
