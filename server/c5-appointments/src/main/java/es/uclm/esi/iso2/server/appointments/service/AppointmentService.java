@@ -4,6 +4,7 @@ import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.access.contracts.IAuditRecorder;
 import es.uclm.esi.iso2.common.access.contracts.IRoleManagementService;
 import es.uclm.esi.iso2.common.appointments.contracts.IAppointmentReadService;
+import es.uclm.esi.iso2.common.appointments.contracts.IReminderAppointmentReader;
 import es.uclm.esi.iso2.common.appointments.contracts.IAppointmentService;
 import es.uclm.esi.iso2.common.appointments.domain.Appointment;
 import es.uclm.esi.iso2.common.appointments.domain.AppointmentStatus;
@@ -34,8 +35,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -55,7 +58,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * and the current appointment of a need need {@code ORDER_PROCEDURES} or {@code MANAGE_APPOINTMENTS}, those of some
  * needs need {@code CONSULT_OWN_METRICS}, and those of a period need {@code GENERATE_REPORTS}.
  */
-public class AppointmentService implements IAppointmentService, IAppointmentReadService {
+public class AppointmentService implements IAppointmentService, IAppointmentReadService, IReminderAppointmentReader {
     private static final String MANAGE_APPOINTMENTS = "MANAGE_APPOINTMENTS";
     private static final String USE_PATIENT_PORTAL = "USE_PATIENT_PORTAL";
     private static final String RECORD_EXECUTIONS = "RECORD_EXECUTIONS";
@@ -63,6 +66,7 @@ public class AppointmentService implements IAppointmentService, IAppointmentRead
     private static final String ORDER_PROCEDURES = "ORDER_PROCEDURES";
     private static final String CONSULT_OWN_METRICS = "CONSULT_OWN_METRICS";
     private static final String GENERATE_REPORTS = "GENERATE_REPORTS";
+    private static final String GENERATE_STATISTICS = "GENERATE_STATISTICS";
     private static final String DENIED = "APPOINTMENT_ACCESS_DENIED";
     private static final String ACCESSED = "APPOINTMENT_ACCESSED";
     private static final String BOOKED = "APPOINTMENT_BOOKED";
@@ -505,6 +509,42 @@ public class AppointmentService implements IAppointmentService, IAppointmentRead
                         && !appointment.getStart().toLocalDate().isAfter(toDate))
                 .filter(appointment -> blank(testTypeId) || Objects.equals(appointment.getTestTypeId(), testTypeId))
                 .filter(appointment -> blank(room) || Objects.equals(appointment.getRoom(), room))
+                .toList();
+        return byStartAndId(found);
+    }
+
+    @Override
+    public Map<AppointmentStatus, Integer> countAppointmentsByStatus(String requester, LocalDate fromDate,
+            LocalDate toDate) throws AccessDeniedException, ValidationException {
+        checkAnyPermission(requester, APPOINTMENTS, GENERATE_STATISTICS);
+        if (fromDate == null || toDate == null) {
+            throw new ValidationException(List.of("The period is required."));
+        }
+        if (toDate.isBefore(fromDate)) {
+            throw new ValidationException(List.of("The end date cannot be before the start date."));
+        }
+        Map<AppointmentStatus, Integer> counts = new EnumMap<>(AppointmentStatus.class);
+        for (AppointmentStatus status : AppointmentStatus.values()) {
+            counts.put(status, 0);
+        }
+        for (Appointment appointment : appointments.findAll()) {
+            LocalDate day = appointment.getStart().toLocalDate();
+            if (!day.isBefore(fromDate) && !day.isAfter(toDate)) {
+                counts.merge(appointment.getStatus(), 1, Integer::sum);
+            }
+        }
+        return counts;
+    }
+
+    @Override
+    public List<Appointment> findAppointmentsStartingBetween(LocalDateTime from, LocalDateTime to) {
+        if (from == null || to == null) {
+            return List.of();
+        }
+        List<Appointment> found = appointments.findAll().stream()
+                .filter(appointment -> appointment.getStatus() == AppointmentStatus.BOOKED
+                        || appointment.getStatus() == AppointmentStatus.RESCHEDULED)
+                .filter(appointment -> !appointment.getStart().isBefore(from) && appointment.getStart().isBefore(to))
                 .toList();
         return byStartAndId(found);
     }

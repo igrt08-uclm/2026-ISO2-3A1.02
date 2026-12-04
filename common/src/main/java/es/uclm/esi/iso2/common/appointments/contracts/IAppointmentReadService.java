@@ -2,10 +2,12 @@ package es.uclm.esi.iso2.common.appointments.contracts;
 
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.appointments.domain.Appointment;
+import es.uclm.esi.iso2.common.appointments.domain.AppointmentStatus;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -58,4 +60,18 @@ public interface IAppointmentReadService {
      */
     List<Appointment> findAppointmentsInPeriod(String requester, LocalDate fromDate, LocalDate toDate,
             String testTypeId, String room) throws AccessDeniedException, ValidationException;
+
+    /**
+     * Counts the appointments of a period by state (UC21): those whose start is on a day between the two dates, both
+     * included.
+     *
+     * @param requester the username of who asks; it needs {@code GENERATE_STATISTICS}
+     * @param fromDate the first day of the period
+     * @param toDate the last day of the period
+     * @return the number of appointments of each state; every state is present, with 0 if there is none
+     * @throws AccessDeniedException if the requester does not have {@code GENERATE_STATISTICS}
+     * @throws ValidationException if a date is missing or {@code toDate} is before {@code fromDate}
+     */
+    Map<AppointmentStatus, Integer> countAppointmentsByStatus(String requester, LocalDate fromDate, LocalDate toDate)
+            throws AccessDeniedException, ValidationException;
 }
