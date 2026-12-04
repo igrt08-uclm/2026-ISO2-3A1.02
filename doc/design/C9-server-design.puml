@@ -10,10 +10,15 @@ package "common" {
     !includesub common/C9-common.puml!OwnMetricsReport
     !includesub common/C9-common.puml!RoomOccupancyEntry
     !includesub common/C9-common.puml!OperationalReport
+    !includesub common/C9-common.puml!GlobalStatisticsReport
+    !includesub common/C3-common.puml!PatientCounts
+    !includesub common/C7-common.puml!ExecutionStatistics
   }
   package "Contracts (interfaces)" {
     !includesub common/C9-common.puml!IOwnMetricsService
     !includesub common/C9-common.puml!IOperationalReportService
+    !includesub common/C9-common.puml!IGlobalStatisticsService
+    !includesub common/C3-common.puml!IPatientStatisticsReadService
     !includesub common/C2-common.puml!ISystemParameterService
     !includesub common/shared-contracts.puml!AccessDeniedException
     !includesub common/shared-contracts.puml!ValidationException
@@ -31,6 +36,9 @@ package "server" {
     class OperationalReportService <<control>> {
       +generateOperationalReport(requester : String, fromDate : LocalDate, toDate : LocalDate, testTypeId : String, room : String) : OperationalReport throws AccessDeniedException, ValidationException
     }
+    class GlobalStatisticsService <<control>> {
+      +generateGlobalStatistics(requester : String, fromDate : LocalDate, toDate : LocalDate) : GlobalStatisticsReport throws AccessDeniedException, ValidationException
+    }
     class StatisticsCalculator <<auxiliary>>
   }
 }
@@ -38,6 +46,7 @@ package "server" {
 interface IOrderStatisticsReadService <<C4 patch #349>> {
   +getOwnOrdersInPeriod(requester : String, fromDate : LocalDate, toDate : LocalDate, testTypeId : String) : List<OrderWithNeeds> throws AccessDeniedException, ValidationException
   +getOrdersByNeedIds(requester : String, needIds : Collection<String>) : Map<String, ClinicalOrder> throws AccessDeniedException, ValidationException
+  +countOrdersInPeriod(requester : String, fromDate : LocalDate, toDate : LocalDate) : int throws AccessDeniedException, ValidationException
 }
 class OrderWithNeeds <<view>> <<C4 patch #349>> {
   -order : ClinicalOrder
@@ -46,6 +55,18 @@ class OrderWithNeeds <<view>> <<C4 patch #349>> {
 interface IAppointmentReadService <<C5 patch #350>> {
   +findAppointmentsByNeedIds(requester : String, needIds : Collection<String>) : List<Appointment> throws AccessDeniedException, ValidationException
   +findAppointmentsInPeriod(requester : String, fromDate : LocalDate, toDate : LocalDate, testTypeId : String, room : String) : List<Appointment> throws AccessDeniedException, ValidationException
+  +countAppointmentsByStatus(requester : String, fromDate : LocalDate, toDate : LocalDate) : Map<AppointmentStatus, Integer> throws AccessDeniedException, ValidationException
+}
+interface IExecutionStatusReadService <<C7 patch #351>> {
+  +getExecutionStatistics(requester : String, fromDate : LocalDate, toDate : LocalDate) : ExecutionStatistics throws AccessDeniedException, ValidationException
+}
+interface IAuditStatisticsReadService <<C1 patch #346>> {
+  +getAuditEntriesForStatistics(requester : String, fromDate : LocalDate, toDate : LocalDate) : List<AuditActivitySummary> throws AccessDeniedException, ValidationException
+}
+class AuditActivitySummary <<view>> <<C1 patch #346>> {
+  -timestamp : LocalDateTime
+  -action : String
+  -authorRoles : List<String>
 }
 
 OwnMetricsService ..|> IOwnMetricsService
@@ -63,6 +84,20 @@ OperationalReportService ..> IAppointmentReadService
 OperationalReportService ..> ISystemParameterService
 OperationalReportService ..> StatisticsCalculator
 IOrderStatisticsReadService ..> OrderWithNeeds : returns
+GlobalStatisticsService ..|> IGlobalStatisticsService
+GlobalStatisticsService ..> IRoleManagementService
+GlobalStatisticsService ..> IAuditRecorder
+GlobalStatisticsService ..> IPatientStatisticsReadService
+GlobalStatisticsService ..> IOrderStatisticsReadService
+GlobalStatisticsService ..> IAppointmentReadService
+GlobalStatisticsService ..> IExecutionStatusReadService
+GlobalStatisticsService ..> IAuditStatisticsReadService
+IAuditStatisticsReadService ..> AuditActivitySummary : returns
+IExecutionStatusReadService ..> ExecutionStatistics : returns
+IPatientStatisticsReadService ..> PatientCounts : returns
+IGlobalStatisticsService ..> GlobalStatisticsReport : returns
+IGlobalStatisticsService ..> AccessDeniedException : throws
+IGlobalStatisticsService ..> ValidationException : throws
 StatisticsCalculator ..> WaitingTimeSummary : calculates
 
 note left of OwnMetricsService
@@ -78,6 +113,16 @@ note left of OperationalReportService
   Non-cancelled appointments contribute to occupancy
   and waiting time. Audit OPERATIONAL_REPORT_GENERATED,
   including empty results.
+end note
+
+note left of GlobalStatisticsService
+  UC21 · C9 1.2.0 · GENERATE_STATISTICS (#346)
+  Only totals, never personal data (D100, D101).
+  Patients: current active/inactive. Orders, appointments
+  by status, procedures and reports of the period.
+  Usage from the audit log: LOGIN_OK, LOGIN_FAILED,
+  actions per type and per role. Audit
+  GLOBAL_STATISTICS_GENERATED, also with no activity.
 end note
 
 note bottom of StatisticsCalculator
