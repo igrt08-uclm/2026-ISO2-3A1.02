@@ -30,7 +30,7 @@ public class IU_Welcome extends JPanel {
     private static final String RECORD_EXECUTIONS = "RECORD_EXECUTIONS";
     private static final String WRITE_REPORTS = "WRITE_REPORTS";
     private static final String USE_PATIENT_PORTAL = "USE_PATIENT_PORTAL";
-    private static final int COLUMNS = 15;
+    private static final int COLUMNS = 16;
 
     /**
      * Creates the welcome screen with the button <em>Log out</em>. It passes no action and an empty list of
@@ -404,13 +404,16 @@ public class IU_Welcome extends JPanel {
      * @param onDiagnosticReports is run when the user presses <em>Diagnostic reports</em>; the button is only shown to
      *                            a user with the permission {@code WRITE_REPORTS}, and not at all if this is
      *                            {@code null}
+     * @param onOrderTracking is run when the user presses <em>My Orders &amp; Schedules</em> of UC08; the button is only
+     *                        shown to a user with the permission {@code ORDER_PROCEDURES}, and not at all if this is
+     *                        {@code null}
      */
     public IU_Welcome(UserAccount user, Runnable onLogout, Runnable onViewAudit, List<Permission> permissions,
             Runnable onManageRoles, Runnable onConfigureSystem, Runnable onConfigureIntegrations,
             Runnable onManagePatients, Runnable onOrderProcedure, Runnable onOrderFollowUp,
             Runnable onManageAppointments, Runnable onManageWaitlist, Runnable onDailySchedule,
             Runnable onRecordExecution, Runnable onPatientAppointments,
-            Runnable onPatientFeedback, Runnable onDiagnosticReports) {
+            Runnable onPatientFeedback, Runnable onDiagnosticReports, Runnable onOrderTracking) {
         super(new GridBagLayout());
         setBorder(BorderFactory.createEmptyBorder(24, 32, 24, 32));
 
@@ -508,7 +511,29 @@ public class IU_Welcome extends JPanel {
             btnPatientFeedback.addActionListener(event -> onPatientFeedback.run());
             addButton(btnPatientFeedback, 13);
         }
-        addButton(btnLogout, 14);
+        if (onOrderTracking != null && hasPermission(permissions, ORDER_PROCEDURES)) {
+            JButton btnOrderTracking = new JButton("My Orders & Schedules");
+            btnOrderTracking.setMnemonic('T');
+            btnOrderTracking.addActionListener(event -> onOrderTracking.run());
+            addButton(btnOrderTracking, 14);
+        }
+        addButton(btnLogout, 15);
+    }
+
+    /**
+     * Creates the welcome screen without the button <em>My Orders &amp; Schedules</em> of UC08 (see the other
+     * constructor).
+     */
+    public IU_Welcome(UserAccount user, Runnable onLogout, Runnable onViewAudit, List<Permission> permissions,
+            Runnable onManageRoles, Runnable onConfigureSystem, Runnable onConfigureIntegrations,
+            Runnable onManagePatients, Runnable onOrderProcedure, Runnable onOrderFollowUp,
+            Runnable onManageAppointments, Runnable onManageWaitlist, Runnable onDailySchedule,
+            Runnable onRecordExecution, Runnable onPatientAppointments,
+            Runnable onPatientFeedback, Runnable onDiagnosticReports) {
+        this(user, onLogout, onViewAudit, permissions, onManageRoles, onConfigureSystem, onConfigureIntegrations,
+                onManagePatients, onOrderProcedure, onOrderFollowUp, onManageAppointments, onManageWaitlist,
+                onDailySchedule, onRecordExecution, onPatientAppointments, onPatientFeedback, onDiagnosticReports,
+                null);
     }
 
     private static boolean hasPermission(List<Permission> permissions, String code) {
