@@ -120,3 +120,9 @@ class PatientCancellation <<entity>> {
   -removedEntries : List<WaitlistEntry>
 }
 !endsub
+
+!startsub IReminderAppointmentReader
+interface IReminderAppointmentReader {
+  +findAppointmentsStartingBetween(from : LocalDateTime, to : LocalDateTime) : List<Appointment>
+}
+!endsub

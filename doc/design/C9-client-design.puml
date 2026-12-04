@@ -10,10 +10,12 @@ package "common" {
     !includesub common/C9-common.puml!OwnMetricsReport
     !includesub common/C9-common.puml!RoomOccupancyEntry
     !includesub common/C9-common.puml!OperationalReport
+    !includesub common/C9-common.puml!GlobalStatisticsReport
   }
   package "Contracts (interfaces)" {
     !includesub common/C9-common.puml!IOwnMetricsService
     !includesub common/C9-common.puml!IOperationalReportService
+    !includesub common/C9-common.puml!IGlobalStatisticsService
     !includesub common/C2-common.puml!ISystemParameterService
     !includesub common/shared-contracts.puml!AccessDeniedException
     !includesub common/shared-contracts.puml!ValidationException
@@ -31,18 +33,31 @@ package "Presentation" {
     +loadFilters() : void
     +onGenerateReport() : void
   }
+  class IU_GlobalStatistics <<boundary>> {
+    +IU_GlobalStatistics(globalStatisticsService : IGlobalStatisticsService, requester : String, onBack : Runnable)
+    +onGenerateStatistics() : void
+  }
 }
 
 IU_OwnMetrics ..> IOwnMetricsService
 IU_OwnMetrics ..> ISystemParameterService : test types
 IU_OperationalReports ..> IOperationalReportService
 IU_OperationalReports ..> ISystemParameterService : test types and rooms
+IU_GlobalStatistics ..> IGlobalStatisticsService
+IGlobalStatisticsService ..> GlobalStatisticsReport : returns
 
 note left of IU_OwnMetrics
   UC11 · C9 1.0.0 · My Order Metrics
   From and To dates, optional test type.
   Calculate displays the read-only metrics table.
   Back returns through onBack.
+end note
+
+note left of IU_GlobalStatistics
+  UC21 · C9 1.2.0 · Global Statistics
+  From and To dates. Generate statistics displays the
+  summary, appointments by status, actions by role and
+  actions by type. Back returns through onBack.
 end note
 
 note left of IU_OperationalReports

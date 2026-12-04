@@ -1,0 +1,44 @@
+' Shared common definitions: C8-common.puml (D-046)
+' C8 Notifications (UC02). Included via !includesub common/C8-common.puml!<TypeName>.
+
+!startsub NotificationType
+enum NotificationType {
+  REMINDER
+  REPORT_AVAILABLE
+}
+!endsub
+
+!startsub NotificationStatus
+enum NotificationStatus {
+  SENT
+  FAILED
+  NOT_DELIVERED
+}
+!endsub
+
+!startsub NotificationChannel
+enum NotificationChannel {
+  EMAIL
+  SMS
+}
+!endsub
+
+!startsub Notification
+class Notification <<entity>> {
+  -notificationId : String
+  -patientId : String
+  -type : NotificationType
+  -appointmentId : String
+  -reportId : String
+  -text : String
+  -channel : NotificationChannel
+  -date : LocalDateTime
+  -status : NotificationStatus
+}
+!endsub
+
+!startsub INotificationService
+interface INotificationService {
+  +getMyNotifications(requester : String) : List<Notification> throws AccessDeniedException, ValidationException
+}
+!endsub
