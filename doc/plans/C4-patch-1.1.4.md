@@ -72,7 +72,7 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 - [x] 1. The view and the interface in `common` (`5145e50`).
 - [x] 2. `findByRequester` in the repository (`818971b`).
 - [x] 3. `ClinicalOrderService`: the two reads (`91bb1c2`).
-- [ ] 4. Versions of the poms (after the Coordinator confirms them).
+- [x] 4. Versions of the poms (rule 9, confirmed by the Coordinator on 04/12/2026: server-c4-orders 1.1.4-SNAPSHOT, common 1.26.0-SNAPSHOT) (`f84b10b`).
 - [x] 5. Hand over to Adam: state, notes for the tests and the cases below (*State for Adam*).
 - [ ] 6. Read of Denis (Q7), only if it arrives before the pull request.
 
@@ -96,8 +96,8 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** step 4 (versions, rule 9) once the Coordinator confirms them and the merge order; Adam writes the
-  tests; then the pull request. Step 6 only if Denis sends his read in time.
+- **Next step:** Adam writes the tests; then `mvn -B verify`, update the branch with `develop` if it is behind, renumber `common`
+  if another patch merges before (order: #346, #347, #349, #350, #351) and open the pull request.
 - **Open questions:** Design (Marcos): Q3 (audit). Denis: Q7. Coordinator: Q8 (versions and merge order).
 - **Last update:** 04/12/2026, David (steps 1, 2, 3 and 5 done)
 
