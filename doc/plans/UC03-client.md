@@ -47,7 +47,7 @@ Solo plan. Nada de código hasta el sí de David.
 | Informe validado y RIS/PACS caído | "Images are currently unavailable." con el informe visible |
 
 ## Pasos (uno a la vez, cada uno con `mvn -B verify` en verde)
-1. ✔ (`3669faa`) **Versiones (regla 9):** `client-c6-portal` y `client-c1-access` según Q2. *Necesita el sí de David.*
+1. ✔ (`3669faa`) **Versión (regla 9):** `client-c6-portal` a 1.4.0-SNAPSHOT (pom del módulo y entrada del pom raíz). `client-c1-access` se cambia en el paso 4, cuando se añada el botón.
 2. **Lista:** `IU_PatientProcedureHistory` con la tabla y el estado vacío. Comprobación: verify verde.
 3. **Detalle:** hallazgos, impresión, adendas e imágenes, con los estados de arriba. Comprobación: verify verde.
 4. **Navegación:** botón en `IU_Welcome` (Q6, copiando UC05) y Atrás. Comprobación: verify verde.
