@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
+import es.uclm.esi.iso2.common.configuration.contracts.IValidatedReportImagingReader;
 import es.uclm.esi.iso2.common.configuration.domain.ConnectionTestResult;
 import es.uclm.esi.iso2.common.configuration.domain.HospitalSystemType;
 import es.uclm.esi.iso2.common.configuration.domain.ImagingStudy;
@@ -21,6 +22,7 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -209,6 +211,286 @@ class IntegrationManagementServiceTest {
                 repository.save(new IntegrationConfiguration(HospitalSystemType.RIS_PACS, "", Map.of(), true,
                         IntegrationMode.SIMULATED, status));
             }
+        }
+
+        private void assertNoGatewayCalls() {
+            assertAll(
+                    () -> assertEquals(0, totalPings()),
+                    () -> assertTrue(List.of(sso, ehr, admissions, risPacs).stream()
+                            .allMatch(gateway -> gateway.studyRequests().isEmpty())));
+        }
+    }
+
+    /** Validated-report imaging reader cases of the C2 1.1.5 patch (#338). */
+    @Nested
+    @DisplayName("Validated-report imaging reader (C2 1.1.5)")
+    class ValidatedReportImagingReaderTests {
+        private static final String PATIENT = "patient";
+        private static final String STUDY_ID = "S-100";
+        private static final String STUDY_ACCESSED = "STUDY_ACCESSED";
+        private static final String STUDY_REQUIRED = "The study is required";
+
+        @Test
+        @DisplayName("TC20S-69: a patient without WRITE_REPORTS reads the study for a validated report and audits it")
+        void patientReadsStudyForValidatedReportAndAuditsAccess() throws Exception {
+            // Arrange
+            seedRisPacs(IntegrationStatus.ACTIVE);
+            IValidatedReportImagingReader reader = service;
+            List<IntegrationConfiguration> before = repository.findAll();
+            int auditSize = audit.entries().size();
+
+            // Act
+            Optional<ImagingStudy> result = reader.readStudyForValidatedReport(PATIENT, STUDY_ID);
+
+            // Assert
+            assertAll(
+                    () -> assertTrue(result.isPresent()),
+                    () -> assertEquals(List.of(STUDY_ID), risPacs.studyRequests()),
+                    () -> assertEquals(STUDY_ID, result.orElseThrow().getStudyId()),
+                    () -> assertEquals("CT", result.orElseThrow().getModality()),
+                    () -> assertEquals(LocalDate.of(2026, 11, 29), result.orElseThrow().getStudyDate()),
+                    () -> assertEquals(List.of("A", "B", "C"), result.orElseThrow().getImageReferences()),
+                    () -> assertEquals(List.of(new AuditEntry(PATIENT, STUDY_ACCESSED, "STUDY:S-100")),
+                            audit.entries().subList(auditSize, audit.entries().size())),
+                    () -> assertEquals(before, repository.findAll()));
+        }
+
+        @Test
+        @DisplayName("TC20S-70: a requester without permissions reads the study without a C2 permission check")
+        void requesterWithoutPermissionsReadsStudyForValidatedReport() throws Exception {
+            // Arrange
+            seedRisPacs(IntegrationStatus.ACTIVE);
+            int auditSize = audit.entries().size();
+
+            // Act
+            Optional<ImagingStudy> result = service.readStudyForValidatedReport(UNKNOWN, STUDY_ID);
+
+            // Assert
+            assertAll(
+                    () -> assertTrue(result.isPresent()),
+                    () -> assertEquals(STUDY_ID, result.orElseThrow().getStudyId()),
+                    () -> assertEquals(List.of(STUDY_ID), risPacs.studyRequests()),
+                    () -> assertEquals(List.of(new AuditEntry(UNKNOWN, STUDY_ACCESSED, "STUDY:S-100")),
+                            audit.entries().subList(auditSize, audit.entries().size())));
+        }
+
+        @Test
+        @DisplayName("TC20S-71: the three-argument constructor with seed data reads a simulated study and audits it")
+        void threeArgConstructorWithSeedDataReadsSimulatedStudy() throws Exception {
+            // Arrange
+            RecordingAuditRecorder localAudit = new RecordingAuditRecorder();
+            IntegrationManagementService seededService = new IntegrationManagementService(
+                    new FakeRoleManagementService(), localAudit, new FakeHospitalSystem(true));
+            seededService.loadSeedData();
+            IValidatedReportImagingReader reader = seededService;
+
+            // Act
+            Optional<ImagingStudy> result = reader.readStudyForValidatedReport(PATIENT, STUDY_ID);
+
+            // Assert
+            assertAll(
+                    () -> assertTrue(result.isPresent()),
+                    () -> assertEquals(STUDY_ID, result.orElseThrow().getStudyId()),
+                    () -> assertEquals("SIMULATED", result.orElseThrow().getModality()),
+                    () -> assertEquals(List.of("S-100-IMG-1", "S-100-IMG-2", "S-100-IMG-3"),
+                            result.orElseThrow().getImageReferences()),
+                    () -> assertEquals(List.of(new AuditEntry(PATIENT, STUDY_ACCESSED, "STUDY:S-100")),
+                            localAudit.entries()));
+        }
+
+        @Test
+        @DisplayName("TC20S-72: a null study ID is rejected with ValidationException and no audit or gateway call")
+        void readStudyForValidatedReportRejectsNullStudyId() {
+            // Arrange
+            seedRisPacs(IntegrationStatus.ACTIVE);
+            int auditSize = audit.entries().size();
+
+            // Act
+            ValidationException failure = assertThrows(ValidationException.class,
+                    () -> service.readStudyForValidatedReport(PATIENT, null));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of(STUDY_REQUIRED), failure.getErrors()),
+                    this::assertNoGatewayCalls,
+                    () -> assertEquals(auditSize, audit.entries().size()));
+        }
+
+        @Test
+        @DisplayName("TC20S-73: an empty study ID is rejected with ValidationException and no audit or gateway call")
+        void readStudyForValidatedReportRejectsEmptyStudyId() {
+            // Arrange
+            seedRisPacs(IntegrationStatus.ACTIVE);
+            int auditSize = audit.entries().size();
+
+            // Act
+            ValidationException failure = assertThrows(ValidationException.class,
+                    () -> service.readStudyForValidatedReport(PATIENT, ""));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of(STUDY_REQUIRED), failure.getErrors()),
+                    this::assertNoGatewayCalls,
+                    () -> assertEquals(auditSize, audit.entries().size()));
+        }
+
+        @Test
+        @DisplayName("TC20S-74: a blank study ID is rejected with ValidationException and no audit or gateway call")
+        void readStudyForValidatedReportRejectsBlankStudyId() {
+            // Arrange
+            seedRisPacs(IntegrationStatus.ACTIVE);
+            int auditSize = audit.entries().size();
+
+            // Act
+            ValidationException failure = assertThrows(ValidationException.class,
+                    () -> service.readStudyForValidatedReport(PATIENT, "   "));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of(STUDY_REQUIRED), failure.getErrors()),
+                    this::assertNoGatewayCalls,
+                    () -> assertEquals(auditSize, audit.entries().size()));
+        }
+
+        @Test
+        @DisplayName("TC20S-75: a blank study ID throws ValidationException even when RIS/PACS is unavailable")
+        void readStudyForValidatedReportValidatesBlankIdBeforeAvailability() {
+            // Arrange: repository has no RIS/PACS configuration
+            int auditSize = audit.entries().size();
+
+            // Act
+            ValidationException failure = assertThrows(ValidationException.class,
+                    () -> service.readStudyForValidatedReport(PATIENT, "   "));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of(STUDY_REQUIRED), failure.getErrors()),
+                    this::assertNoGatewayCalls,
+                    () -> assertEquals(auditSize, audit.entries().size()));
+        }
+
+        @Test
+        @DisplayName("TC20S-76: missing RIS/PACS configuration returns empty without calling the gateway or auditing")
+        void readStudyForValidatedReportReturnsEmptyWhenRisPacsMissing() throws Exception {
+            // Arrange: repository has no RIS/PACS configuration
+            int auditSize = audit.entries().size();
+
+            // Act
+            Optional<ImagingStudy> result = service.readStudyForValidatedReport(PATIENT, STUDY_ID);
+
+            // Assert
+            assertAll(
+                    () -> assertTrue(result.isEmpty()),
+                    this::assertNoGatewayCalls,
+                    () -> assertEquals(auditSize, audit.entries().size()));
+        }
+
+        @Test
+        @DisplayName("TC20S-77: INACTIVE RIS/PACS configuration returns empty without calling the gateway or auditing")
+        void readStudyForValidatedReportReturnsEmptyWhenRisPacsInactive() throws Exception {
+            // Arrange
+            service.configureIntegration(ADMIN, simulated(HospitalSystemType.RIS_PACS, false));
+            int auditSize = audit.entries().size();
+
+            // Act
+            Optional<ImagingStudy> result = service.readStudyForValidatedReport(PATIENT, STUDY_ID);
+
+            // Assert
+            assertAll(
+                    () -> assertTrue(result.isEmpty()),
+                    this::assertNoGatewayCalls,
+                    () -> assertEquals(auditSize, audit.entries().size()));
+        }
+
+        @Test
+        @DisplayName("TC20S-78: ERROR RIS/PACS configuration returns empty without calling the gateway or auditing")
+        void readStudyForValidatedReportReturnsEmptyWhenRisPacsInError() throws Exception {
+            // Arrange
+            seedRisPacs(IntegrationStatus.ERROR);
+            int auditSize = audit.entries().size();
+
+            // Act
+            Optional<ImagingStudy> result = service.readStudyForValidatedReport(PATIENT, STUDY_ID);
+
+            // Assert
+            assertAll(
+                    () -> assertTrue(result.isEmpty()),
+                    this::assertNoGatewayCalls,
+                    () -> assertEquals(auditSize, audit.entries().size()));
+        }
+
+        @Test
+        @DisplayName("TC20S-79: a gateway RuntimeException returns empty without auditing")
+        void readStudyForValidatedReportReturnsEmptyWhenGatewayThrows() throws Exception {
+            // Arrange
+            FakeHospitalSystem throwingGateway = new FakeHospitalSystem(true) {
+                @Override
+                public ImagingStudy getStudy(String studyId) {
+                    super.getStudy(studyId);
+                    throw new IllegalStateException("RIS/PACS down");
+                }
+            };
+            createService(new FakeHospitalSystem(true), new FakeHospitalSystem(true), new FakeHospitalSystem(true),
+                    throwingGateway);
+            seedRisPacs(IntegrationStatus.ACTIVE);
+            int auditSize = audit.entries().size();
+
+            // Act
+            Optional<ImagingStudy> result = service.readStudyForValidatedReport(PATIENT, STUDY_ID);
+
+            // Assert
+            assertAll(
+                    () -> assertTrue(result.isEmpty()),
+                    () -> assertEquals(List.of(STUDY_ID), risPacs.studyRequests()),
+                    () -> assertEquals(auditSize, audit.entries().size()));
+        }
+
+        @Test
+        @DisplayName("TC20S-80: a null study from the gateway returns empty without auditing")
+        void readStudyForValidatedReportReturnsEmptyWhenGatewayReturnsNull() throws Exception {
+            // Arrange
+            FakeHospitalSystem nullGateway = new FakeHospitalSystem(true) {
+                @Override
+                public ImagingStudy getStudy(String studyId) {
+                    super.getStudy(studyId);
+                    return null;
+                }
+            };
+            createService(new FakeHospitalSystem(true), new FakeHospitalSystem(true), new FakeHospitalSystem(true),
+                    nullGateway);
+            seedRisPacs(IntegrationStatus.ACTIVE);
+            int auditSize = audit.entries().size();
+
+            // Act
+            Optional<ImagingStudy> result = service.readStudyForValidatedReport(PATIENT, STUDY_ID);
+
+            // Assert
+            assertAll(
+                    () -> assertTrue(result.isEmpty()),
+                    () -> assertEquals(List.of(STUDY_ID), risPacs.studyRequests()),
+                    () -> assertEquals(auditSize, audit.entries().size()));
+        }
+
+        @Test
+        @DisplayName("TC20S-81: getStudy still denies a patient without WRITE_REPORTS and audits the denial")
+        void getStudyStillRequiresWriteReportsForPatient() {
+            // Arrange
+            seedRisPacs(IntegrationStatus.ACTIVE);
+            int auditSize = audit.entries().size();
+
+            // Act
+            assertThrows(AccessDeniedException.class, () -> service.getStudy(PATIENT, STUDY_ID));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(List.of(new AuditEntry(PATIENT, DENIED, "INTEGRATION")),
+                            audit.entries().subList(auditSize, audit.entries().size())),
+                    this::assertNoGatewayCalls);
+        }
+
+        private void seedRisPacs(IntegrationStatus status) {
+            repository.save(new IntegrationConfiguration(HospitalSystemType.RIS_PACS, "", Map.of(), true,
+                    IntegrationMode.SIMULATED, status));
         }
 
         private void assertNoGatewayCalls() {

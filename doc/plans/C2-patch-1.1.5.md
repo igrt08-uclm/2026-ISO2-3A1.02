@@ -167,10 +167,10 @@ flowchart LR
   propagate (step 2); `getStudy` keeps `WRITE_REPORTS` (unchanged, Q8); design agreed before the code (Marcos confirms
   Q1, Q3–Q7); tests (Adam); versions (step 3); `agents/components.md` in a later `docs/` pull request (rule 23);
   `mvn -B verify` green; pull request approved by the owner of C2.
-- [ ] After Adam's tests are committed: `mvn -B -ntp clean verify` is green across the whole reactor, with all JaCoCo
-  checks passing.
-- [ ] Before the pull request: `mvn -B -ntp -Pmaintenance clean verify` adds no CPD, PMD or SpotBugs finding in
-  `common` and `server-c2-configuration` (rule 24), or each one is explained.
+- [x] After Adam's tests are committed: `mvn -B -ntp clean verify` is green across the whole reactor, with all JaCoCo
+  checks passing (2235 tests, 250 in `server/c2-configuration`, 0 failures/errors/skipped).
+- [x] Before the pull request: `mvn -B -ntp -Pmaintenance clean verify` adds no CPD, PMD or SpotBugs finding in
+  `common` and `server-c2-configuration` (rule 24) — 0 findings in all six reports.
 - [ ] The pull request asks Marcos (owner of C2, D-036) to approve it, to confirm Q1 and Q3–Q7 and to update
   `C2-common.puml`, `C2-server-design.puml` and their PNG; asks the Coordinator to confirm the versions and the merge
   order with #337; and says that `agents/components.md` is updated later (rule 23).
@@ -203,9 +203,10 @@ Adam designs the table (rule 17); the cases that the decisions of this plan defi
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** Adam writes the tests of `IntegrationManagementService.readStudyForValidatedReport` (*State for
-  Adam* and *Cases to cover*), after Javier says to push the branch.
+- **Next step:** push `feature/C2-patch-1.1.5` and open the pull request to `develop` (asking Marcos to approve D-036,
+  confirm Q1 and Q3–Q7 and update C2 diagrams, and Ignacio to confirm versions and merge order with #337).
 - **Open questions:** Marcos (Design, owner of C2) confirms Q1 and Q3–Q7, approves the contract (D-036) and updates
   the C2 diagrams; the Coordinator confirms `common` `1.24.0-SNAPSHOT`, `server-c2-configuration` `1.1.5-SNAPSHOT` and
   the merge order with #337.
-- **Last update:** 04/12/2026, Javier (step 4 done, not pushed).
+- **Last update:** 04/12/2026, Adam (T.04 test design `doc/testing/test-cases/C2-patch-1.1.5-test-design.md` and 13
+  JUnit 6 tests `TC20S-69`–`TC20S-81` added; `clean verify` and `-Pmaintenance` green with 2235 tests and 0 findings).
