@@ -60,7 +60,7 @@ Tick each step with the hash of its commit (green `mvn -B -Pmaintenance clean ve
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** Adam writes the tests; then `mvn -B verify`, renumber `common` if another patch merges first (this
+- **Next step:** the tests are written (see the test design; to be confirmed by Testing, Adam); then `mvn -B verify`, renumber `common` if another patch merges first (this
   one has to merge before #351) and open the pull request.
 - **Open questions:** none. Marcos accepted Q5 on 04/12/2026 ("Fine for me"); the Coordinator confirmed the numbers and the order on 04/12/2026 (16:01, WhatsApp).
 - **Last update:** 04/12/2026, David (steps 1 to 4 done)

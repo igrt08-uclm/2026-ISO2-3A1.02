@@ -1,6 +1,6 @@
 # Test design · C7 server 1.1.1 · Patient read of performed procedures, validated reports and studies (#337)
 
-**Designed by Testing (Adam Gouram) from the rules of the `PatientProcedureReadService` implementation.** Sources: [#337](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/337), [`doc/plans/C7-patch-1.1.1.md`](../../plans/C7-patch-1.1.1.md) (Q1–Q5, *Cases to cover*), and `IPatientProcedureReadService` (`common/reports/contracts`).
+Written by Requirements (David) at the request of the team, from the plan and the contract and not from the code, following lesson T.04 and rule 17 (the tests are written from this table; the implementer does not change them). To be confirmed by Testing (Adam Gouram). Sources: [#337](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/337), [`doc/plans/C7-patch-1.1.1.md`](../../plans/C7-patch-1.1.1.md) (Q1–Q5, *Cases to cover*), and `IPatientProcedureReadService` (`common/reports/contracts`).
 
 ## 1. Parameters and testing values
 
