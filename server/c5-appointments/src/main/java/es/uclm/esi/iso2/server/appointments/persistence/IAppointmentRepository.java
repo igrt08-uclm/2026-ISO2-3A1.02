@@ -30,6 +30,14 @@ public interface IAppointmentRepository {
     List<Appointment> findByPatient(String patientId);
 
     /**
+     * Returns the appointments of a scheduling need.
+     *
+     * @param needId the id of the scheduling need
+     * @return the appointments of that need, cancelled ones included, in the order they were saved
+     */
+    List<Appointment> findByNeedId(String needId);
+
+    /**
      * Returns the appointments of a room between two dates, both included.
      *
      * @param room the room
