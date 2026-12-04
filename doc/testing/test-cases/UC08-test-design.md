@@ -27,7 +27,7 @@ Table of cases for `OrderTrackingService` (`server/c4-orders`) and `IU_TrackOrde
 | TC08S-08 | `getOwnOrders` | appointment EXECUTED, report VALIDATED (O3) | status `REPORT_VALIDATED` |
 | TC08S-09 | `getOwnOrders` | O5 cancelled | status `CANCELLED` |
 | TC08S-10 | `getOwnOrders` | `doc1` without `ORDER_PROCEDURES` | access denied; audit `ORDER_ACCESS_DENIED`; no repository read |
-| TC08S-11 | `getOwnOrders` | `null` and blank requester | validation error |
+| TC08S-11 | `getOwnOrders` | `null` and blank requester | access denied (the permission check comes before the validation); audit `ORDER_ACCESS_DENIED` |
 | TC08S-12 | `getOwnOrders` | success | audit `OWN_ORDERS_ACCESSED` once; the entry does not hold clinical text |
 | TC08S-13 | `getExecutionSchedules` | own order O1, 3 free slots | the 3 slots; call to `getFreeSlots` with `testTypeId` of O1, from today to today + 30 days |
 | TC08S-14 | `getExecutionSchedules` | own order, no free slots | empty list; audit `EXECUTION_SCHEDULES_ACCESSED` |
