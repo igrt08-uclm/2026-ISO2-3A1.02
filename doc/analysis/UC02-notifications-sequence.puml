@@ -1,0 +1,96 @@
+@startuml UC02_Notifications_Sequence
+!include ../design/common/_style.puml
+
+title UC02 – Receive automatic notifications and reminders about appointments (Analysis Sequence Diagram)
+
+actor "Timer" as Timer
+actor "Patient" as PatientActor
+boundary "IU_Notifications" as IU
+control "Control_Notifications" as Ctrl
+entity "UserAccount" as UserAcc
+entity "Appointment" as Appt
+entity "DiagnosticReport" as Report
+entity "Patient" as Patient
+entity "TestType" as TestType
+entity "Notification" as Notif
+entity "AuditLog" as Audit
+boundary "IU_MessagingSystem" as MsgIU
+actor "Messaging service\n(simulated)" as Messaging
+
+== Hourly check: appointment reminders ==
+Timer -> Ctrl : 1: checkNotifications()
+note right : every hour, fixed value of C8 (D89)
+Ctrl -> Appt : 2: getAppointmentsStarting(now, now + 24 h)
+note right : BOOKED or RESCHEDULED only;\ncancelled or EXECUTED get no reminder
+loop for each appointment
+  Ctrl -> Notif : 3: getReminder(appointmentId)
+  opt no reminder yet, or the last attempt FAILED (D91)
+    Ctrl -> Patient : 4: getPatient(patientId)
+    opt patient active (D-024)
+      Ctrl -> TestType : 5: getTestType(testTypeId)
+      note right : preparation instructions\n(AN-C2-C3 D14)
+      alt the patient has a phone or an e-mail
+        Ctrl -> MsgIU : 6: send(contact, reminder)
+        note right : date, time, room, test type\nand preparation instructions (D92)
+        MsgIU -> Messaging : 7: deliver(message)
+        alt sent
+          Ctrl -> Notif : 8: save(patientId, REMINDER, appointmentId, SENT)
+          Ctrl -> Audit : 9: register(system, NOTIFICATION_SENT, patientId)
+        else channel not available
+          Ctrl -> Notif : 8a: save(patientId, REMINDER, appointmentId, FAILED)
+          Ctrl -> Audit : 9a: register(system, NOTIFICATION_FAILED, patientId)
+        end
+      else no phone and no e-mail
+        Ctrl -> Notif : 6a: save(patientId, REMINDER, appointmentId, NOT_DELIVERED)
+        Ctrl -> Audit : 6b: register(system, NOTIFICATION_NOT_DELIVERED, patientId)
+      end
+    end
+  end
+end
+
+== Hourly check: report available ==
+Ctrl -> Report : 10: getValidatedReports()
+note right : validated reports with their patient,\nwithout content (D92)
+loop for each validated report
+  Ctrl -> Notif : 11: getReportNotice(reportId)
+  opt no notice yet, or the last attempt FAILED (D91)
+    Ctrl -> Patient : 12: getPatient(patientId)
+    opt patient active (D-024)
+      alt the patient has a phone or an e-mail
+        Ctrl -> MsgIU : 13: send(contact, reportNotice)
+        MsgIU -> Messaging : 14: deliver(message)
+        alt sent
+          Ctrl -> Notif : 15: save(patientId, REPORT_AVAILABLE, reportId, SENT)
+          Ctrl -> Audit : 16: register(system, NOTIFICATION_SENT, patientId)
+        else channel not available
+          Ctrl -> Notif : 15a: save(patientId, REPORT_AVAILABLE, reportId, FAILED)
+          Ctrl -> Audit : 16a: register(system, NOTIFICATION_FAILED, patientId)
+        end
+      else no phone and no e-mail
+        Ctrl -> Notif : 13a: save(patientId, REPORT_AVAILABLE, reportId, NOT_DELIVERED)
+        Ctrl -> Audit : 13b: register(system, NOTIFICATION_NOT_DELIVERED, patientId)
+      end
+    end
+  end
+end
+
+== The patient reads their notifications ==
+PatientActor -> IU : 17: openNotifications()
+IU -> Ctrl : 18: obtainNotifications()
+Ctrl -> UserAcc : 19: hasPermission(patient, USE_PATIENT_PORTAL)
+alt permission granted
+  Ctrl -> UserAcc : 20: getLinkedPatient(patient)
+  Ctrl -> Notif : 21: getNotifications(patientId)
+  Ctrl -> Audit : 22: register(patient, NOTIFICATIONS_ACCESSED, patientId)
+  alt there are notifications
+    Ctrl --> IU : 23: showNotifications(notifications)
+    note right of IU : newest first (D93)
+  else no notifications
+    Ctrl --> IU : 23a: showNoNotifications()
+  end
+else no permission
+  Ctrl -> Audit : 19a: register(patient, ACCESS_DENIED, USE_PATIENT_PORTAL)
+  Ctrl --> IU : 19b: showError(accessDenied)
+end
+
+@enduml
