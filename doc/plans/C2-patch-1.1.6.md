@@ -55,7 +55,7 @@
 ## Steps
 Tick each step with the hash of its commit (green `mvn -B verify`, tests aside while Adam adapts them).
 - [x] 1. `SystemParameterService`: the read permission (Q1) (`cda9d93`).
-- [ ] 2. Version of the pom (after the Coordinator confirms it).
+- [x] 2. Versions of the poms (rule 9, confirmed by the Coordinator on 04/12/2026: server-c2-configuration 1.1.6-SNAPSHOT) (`83983fe`).
 - [x] 3. Hand over to Adam: state, notes for the tests and the cases below (*State for Adam*).
 
 ## Cases to cover (for Adam's test design)
@@ -76,8 +76,8 @@ Tick each step with the hash of its commit (green `mvn -B verify`, tests aside w
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** step 2 (version, rule 9) once the Coordinator confirms it; Marcos answers Q7 (keep or close); Adam
-  writes the tests; then the pull request.
+- **Next step:** Adam writes the tests; then `mvn -B verify`, update the branch with `develop` if it is behind, renumber `common`
+  if another patch merges before (order: #346, #347, #349, #350, #351) and open the pull request.
 - **Open questions:** Design (Marcos): Q7 (keep or close). Coordinator: Q5 (version).
 - **Last update:** 04/12/2026, David (steps 1 and 3 done)
 
