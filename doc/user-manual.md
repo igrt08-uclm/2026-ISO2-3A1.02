@@ -40,7 +40,7 @@ Every access to clinical data and every denied attempt is registered in the audi
 | **View audit log** | UC19 | Consult the activity of the system, newest first |
 | **Configure system** | UC17 | Maintain the exam catalogue (test types, rooms, schedules) and the other parameters |
 | **Configure integrations** | UC20 | Configure the connections with the other hospital systems (RIS/PACS and others) |
-| **Global statistics** | UC21 | See totals for a period: patients, orders, appointments by state, executed procedures, validated reports, logins and actions by role and type |
+| **Global Statistics** | UC21 | See totals for a period: patients, orders, appointments by state, executed procedures, validated reports, logins and actions by role and type |
 
 ### 3.2 Admissions staff
 | Button | Use case | What you do |
@@ -67,7 +67,7 @@ Every access to clinical data and every denied attempt is registered in the audi
 | **My appointments** | UC01 | See your own appointments, confirm them, request a reschedule or cancel them (the admissions staff move the appointment) |
 | **Incidents & surveys** | UC04 | Send an incident report and answer a satisfaction survey |
 | **My Follow-ups** | UC05 | See your follow-up plans and pending scheduling needs |
-| **Procedure history** | UC03 | See the history of your own diagnostic procedures |
+| **My Procedure History** | UC03 | See the history of your own diagnostic procedures |
 | **My notifications** | UC02 | Read the notifications and reminders sent to you |
 
 A patient only sees their own data, and the account must be linked to a patient record.
