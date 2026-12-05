@@ -4,24 +4,30 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
+import es.uclm.esi.iso2.common.configuration.contracts.ITestTypeReader;
 import es.uclm.esi.iso2.common.configuration.domain.AppointmentPolicy;
 import es.uclm.esi.iso2.common.configuration.domain.Priority;
 import es.uclm.esi.iso2.common.configuration.domain.Protocol;
 import es.uclm.esi.iso2.common.configuration.domain.Schedule;
 import es.uclm.esi.iso2.common.configuration.domain.TestType;
 import es.uclm.esi.iso2.common.shared.ValidationException;
+import es.uclm.esi.iso2.server.configuration.persistence.InMemoryConfigurationRepository;
 import es.uclm.esi.iso2.server.configuration.service.RecordingAuditRecorder.AuditEntry;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
@@ -945,6 +951,633 @@ class SystemParameterServiceTest {
         private List<List<?>> parameterContents() throws AccessDeniedException {
             return List.of(service.getTestTypes(ADMIN), service.getProtocols(ADMIN), service.getSchedules(ADMIN),
                     service.getAppointmentPolicies(ADMIN), service.getPriorities(ADMIN));
+        }
+    }
+
+    @Nested
+    @DisplayName("Clinical guidelines (C2 1.1.4)")
+    class ClinicalGuidelineTests {
+        private static final String PATIENT = "patient";
+        private static final String PORTAL_ONLY = "portal";
+        private static final String PATIENT_NO_PORTAL = "patientNoPortal";
+        private static final String INACTIVE_PATIENT = "patientOff";
+        private static final String CT_HEAD = "CT-HEAD";
+        private static final String ACCESSED = "GUIDELINES_ACCESSED";
+        private static final String DENIED = "PARAMETER_ACCESS_DENIED";
+        private static final String UPDATED = "PARAMETER_UPDATED";
+
+        private void seedHeadCt() throws Exception {
+            saveUrgentPriority();
+            service.createTestType(ADMIN, headCt());
+        }
+
+        private void assertGuidelineDenied(String requester, Executable call) {
+            int before = audit.entries().size();
+            assertThrows(AccessDeniedException.class, call);
+            assertEquals(List.of(new AuditEntry(requester, DENIED, "TEST_TYPE")),
+                    audit.entries().subList(before, audit.entries().size()));
+        }
+
+        private void assertValidationError(String expectedError, Executable call) {
+            int before = audit.entries().size();
+            ValidationException error = assertThrows(ValidationException.class, call);
+            assertAll(
+                    () -> assertEquals(List.of(expectedError), error.getErrors()),
+                    () -> assertEquals(before, audit.entries().size()));
+        }
+
+        @Test
+        @DisplayName("TC17S-47: active patient reads stored clinical guideline and audits GUIDELINES_ACCESSED")
+        void patientReadsStoredClinicalGuidelineAndAudits() throws Exception {
+            // Arrange
+            seedHeadCt();
+            service.saveClinicalGuideline(ADMIN, CT_HEAD, "Follow-up in 6 months.");
+            int before = audit.entries().size();
+
+            // Act
+            Optional<String> actual = service.getClinicalGuidelines(PATIENT, CT_HEAD);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(Optional.of("Follow-up in 6 months."), actual),
+                    () -> assertEquals(List.of(new AuditEntry(PATIENT, ACCESSED, "TEST_TYPE:CT-HEAD")),
+                            audit.entries().subList(before, audit.entries().size())));
+        }
+
+        @Test
+        @DisplayName("TC17S-48: active patient reads absent clinical guideline and still audits GUIDELINES_ACCESSED")
+        void patientReadsAbsentClinicalGuidelineAndAudits() throws Exception {
+            // Arrange
+            seedHeadCt();
+            int before = audit.entries().size();
+
+            // Act
+            Optional<String> actual = service.getClinicalGuidelines(PATIENT, CT_HEAD);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(Optional.empty(), actual),
+                    () -> assertEquals(List.of(new AuditEntry(PATIENT, ACCESSED, "TEST_TYPE:CT-HEAD")),
+                            audit.entries().subList(before, audit.entries().size())));
+        }
+
+        @Test
+        @DisplayName("TC17S-49: active patient reads clinical guideline of a deactivated test type and audits")
+        void patientReadsClinicalGuidelineOfDeactivatedTestType() throws Exception {
+            // Arrange
+            seedHeadCt();
+            service.saveClinicalGuideline(ADMIN, CT_HEAD, "Deactivated guideline");
+            service.deactivateTestType(ADMIN, CT_HEAD);
+            int before = audit.entries().size();
+
+            // Act
+            Optional<String> actual = service.getClinicalGuidelines(PATIENT, CT_HEAD);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(Optional.of("Deactivated guideline"), actual),
+                    () -> assertEquals(List.of(new AuditEntry(PATIENT, ACCESSED, "TEST_TYPE:CT-HEAD")),
+                            audit.entries().subList(before, audit.entries().size())));
+        }
+
+        @Test
+        @DisplayName("TC17S-50: user with USE_PATIENT_PORTAL but no PATIENT role is denied guidelines")
+        void portalPermissionWithoutPatientRoleIsDeniedGuidelines() throws Exception {
+            // Arrange
+            seedHeadCt();
+            service.saveClinicalGuideline(ADMIN, CT_HEAD, "Guideline");
+
+            // Act & Assert
+            assertGuidelineDenied(PORTAL_ONLY, () -> service.getClinicalGuidelines(PORTAL_ONLY, CT_HEAD));
+        }
+
+        @Test
+        @DisplayName("TC17S-51: user with PATIENT role but no USE_PATIENT_PORTAL is denied guidelines")
+        void patientRoleWithoutPortalPermissionIsDeniedGuidelines() throws Exception {
+            // Arrange
+            seedHeadCt();
+            service.saveClinicalGuideline(ADMIN, CT_HEAD, "Guideline");
+
+            // Act & Assert
+            assertGuidelineDenied(PATIENT_NO_PORTAL, () -> service.getClinicalGuidelines(PATIENT_NO_PORTAL, CT_HEAD));
+        }
+
+        @Test
+        @DisplayName("TC17S-52: inactive patient with role and permission is denied guidelines")
+        void inactivePatientIsDeniedGuidelines() throws Exception {
+            // Arrange
+            seedHeadCt();
+            service.saveClinicalGuideline(ADMIN, CT_HEAD, "Guideline");
+
+            // Act & Assert
+            assertGuidelineDenied(INACTIVE_PATIENT, () -> service.getClinicalGuidelines(INACTIVE_PATIENT, CT_HEAD));
+        }
+
+        @Test
+        @DisplayName("TC17S-53: unknown requester is denied guidelines and audited")
+        void unknownRequesterIsDeniedGuidelines() throws Exception {
+            // Arrange
+            seedHeadCt();
+
+            // Act & Assert
+            assertGuidelineDenied(UNKNOWN, () -> service.getClinicalGuidelines(UNKNOWN, CT_HEAD));
+        }
+
+        @Test
+        @DisplayName("TC17S-54: null requester is denied guidelines before validation and audited")
+        void nullRequesterIsDeniedGuidelinesBeforeValidation() {
+            // Act & Assert
+            assertGuidelineDenied(null, () -> service.getClinicalGuidelines(null, ""));
+        }
+
+        @Test
+        @DisplayName("TC17S-55: patient guideline read rejects null testTypeId without audit")
+        void patientGuidelineReadRejectsNullTestTypeId() throws Exception {
+            // Arrange
+            seedHeadCt();
+
+            // Act & Assert
+            assertValidationError("The test type is required", () -> service.getClinicalGuidelines(PATIENT, null));
+        }
+
+        @Test
+        @DisplayName("TC17S-56: patient guideline read rejects blank testTypeId without audit")
+        void patientGuidelineReadRejectsBlankTestTypeId() throws Exception {
+            // Arrange
+            seedHeadCt();
+
+            // Act & Assert
+            assertValidationError("The test type is required", () -> service.getClinicalGuidelines(PATIENT, "   "));
+        }
+
+        @Test
+        @DisplayName("TC17S-57: patient guideline read rejects unknown testTypeId without audit")
+        void patientGuidelineReadRejectsUnknownTestTypeId() throws Exception {
+            // Arrange
+            seedHeadCt();
+
+            // Act & Assert
+            assertValidationError("There is no test type with the id NOPE",
+                    () -> service.getClinicalGuidelines(PATIENT, "NOPE"));
+        }
+
+        @Test
+        @DisplayName("TC17S-58: administrator reads stored clinical guideline without audit")
+        void adminReadsStoredClinicalGuidelineWithoutAudit() throws Exception {
+            // Arrange
+            seedHeadCt();
+            service.saveClinicalGuideline(ADMIN, CT_HEAD, "Admin text");
+            int before = audit.entries().size();
+
+            // Act
+            Optional<String> actual = service.getClinicalGuidelineForAdmin(ADMIN, CT_HEAD);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(Optional.of("Admin text"), actual),
+                    () -> assertEquals(before, audit.entries().size()));
+        }
+
+        @Test
+        @DisplayName("TC17S-59: administrator reads absent clinical guideline as empty without audit")
+        void adminReadsAbsentClinicalGuidelineWithoutAudit() throws Exception {
+            // Arrange
+            seedHeadCt();
+            int before = audit.entries().size();
+
+            // Act
+            Optional<String> actual = service.getClinicalGuidelineForAdmin(ADMIN, CT_HEAD);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(Optional.empty(), actual),
+                    () -> assertEquals(before, audit.entries().size()));
+        }
+
+        @Test
+        @DisplayName("TC17S-60: administrator reads clinical guideline of deactivated test type without audit")
+        void adminReadsClinicalGuidelineOfDeactivatedTestType() throws Exception {
+            // Arrange
+            seedHeadCt();
+            service.saveClinicalGuideline(ADMIN, CT_HEAD, "Still readable");
+            service.deactivateTestType(ADMIN, CT_HEAD);
+            int before = audit.entries().size();
+
+            // Act
+            Optional<String> actual = service.getClinicalGuidelineForAdmin(ADMIN, CT_HEAD);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(Optional.of("Still readable"), actual),
+                    () -> assertEquals(before, audit.entries().size()));
+        }
+
+        @Test
+        @DisplayName("TC17S-61: requester without CONFIGURE_SYSTEM is denied admin guideline read")
+        void nonAdminIsDeniedAdminGuidelineRead() throws Exception {
+            // Arrange
+            seedHeadCt();
+            service.saveClinicalGuideline(ADMIN, CT_HEAD, "Admin text");
+
+            // Act & Assert
+            assertGuidelineDenied(PATIENT, () -> service.getClinicalGuidelineForAdmin(PATIENT, CT_HEAD));
+        }
+
+        @Test
+        @DisplayName("TC17S-62: admin guideline read rejects blank testTypeId without audit")
+        void adminGuidelineReadRejectsBlankTestTypeId() throws Exception {
+            // Arrange
+            seedHeadCt();
+
+            // Act & Assert
+            assertValidationError("The test type is required", () -> service.getClinicalGuidelineForAdmin(ADMIN, ""));
+        }
+
+        @Test
+        @DisplayName("TC17S-63: admin guideline read rejects unknown testTypeId without audit")
+        void adminGuidelineReadRejectsUnknownTestTypeId() throws Exception {
+            // Arrange
+            seedHeadCt();
+
+            // Act & Assert
+            assertValidationError("There is no test type with the id NOPE",
+                    () -> service.getClinicalGuidelineForAdmin(ADMIN, "NOPE"));
+        }
+
+        @Test
+        @DisplayName("TC17S-64: admin saves clinical guideline stripped and audits PARAMETER_UPDATED")
+        void adminSavesClinicalGuidelineStrippedAndAudited() throws Exception {
+            // Arrange
+            seedHeadCt();
+            int before = audit.entries().size();
+
+            // Act
+            Optional<String> saved = service.saveClinicalGuideline(ADMIN, CT_HEAD, "  Repeat in 6 months.  ");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(Optional.of("Repeat in 6 months."), saved),
+                    () -> assertEquals(Optional.of("Repeat in 6 months."),
+                            service.getClinicalGuidelineForAdmin(ADMIN, CT_HEAD)),
+                    () -> assertEquals(List.of(new AuditEntry(ADMIN, UPDATED, "TEST_TYPE:CT-HEAD")),
+                            audit.entries().subList(before, audit.entries().size())));
+        }
+
+        @Test
+        @DisplayName("TC17S-65: admin clears clinical guideline with null and audits PARAMETER_UPDATED")
+        void adminClearsClinicalGuidelineWithNull() throws Exception {
+            // Arrange
+            seedHeadCt();
+            service.saveClinicalGuideline(ADMIN, CT_HEAD, "Initial");
+            int before = audit.entries().size();
+
+            // Act
+            Optional<String> saved = service.saveClinicalGuideline(ADMIN, CT_HEAD, null);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(Optional.empty(), saved),
+                    () -> assertEquals(Optional.empty(), service.getClinicalGuidelineForAdmin(ADMIN, CT_HEAD)),
+                    () -> assertEquals(List.of(new AuditEntry(ADMIN, UPDATED, "TEST_TYPE:CT-HEAD")),
+                            audit.entries().subList(before, audit.entries().size())));
+        }
+
+        @Test
+        @DisplayName("TC17S-66: admin clears clinical guideline with blank text and audits PARAMETER_UPDATED")
+        void adminClearsClinicalGuidelineWithBlankText() throws Exception {
+            // Arrange
+            seedHeadCt();
+            service.saveClinicalGuideline(ADMIN, CT_HEAD, "Initial");
+            int before = audit.entries().size();
+
+            // Act
+            Optional<String> saved = service.saveClinicalGuideline(ADMIN, CT_HEAD, "   ");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(Optional.empty(), saved),
+                    () -> assertEquals(Optional.empty(), service.getClinicalGuidelineForAdmin(ADMIN, CT_HEAD)),
+                    () -> assertEquals(List.of(new AuditEntry(ADMIN, UPDATED, "TEST_TYPE:CT-HEAD")),
+                            audit.entries().subList(before, audit.entries().size())));
+        }
+
+        @Test
+        @DisplayName("TC17S-67: saving the same clinical guideline twice audits PARAMETER_UPDATED both times")
+        void adminSavingSameClinicalGuidelineTwiceAuditsBoth() throws Exception {
+            // Arrange
+            seedHeadCt();
+            int before = audit.entries().size();
+
+            // Act
+            Optional<String> first = service.saveClinicalGuideline(ADMIN, CT_HEAD, "Same text");
+            Optional<String> second = service.saveClinicalGuideline(ADMIN, CT_HEAD, "Same text");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(Optional.of("Same text"), first),
+                    () -> assertEquals(Optional.of("Same text"), second),
+                    () -> assertEquals(List.of(
+                            new AuditEntry(ADMIN, UPDATED, "TEST_TYPE:CT-HEAD"),
+                            new AuditEntry(ADMIN, UPDATED, "TEST_TYPE:CT-HEAD")),
+                            audit.entries().subList(before, audit.entries().size())));
+        }
+
+        @Test
+        @DisplayName("TC17S-68: admin saves clinical guideline on a deactivated test type")
+        void adminSavesClinicalGuidelineOnDeactivatedTestType() throws Exception {
+            // Arrange
+            seedHeadCt();
+            service.deactivateTestType(ADMIN, CT_HEAD);
+            int before = audit.entries().size();
+
+            // Act
+            Optional<String> saved = service.saveClinicalGuideline(ADMIN, CT_HEAD, "Updated while inactive");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(Optional.of("Updated while inactive"), saved),
+                    () -> assertEquals(List.of(new AuditEntry(ADMIN, UPDATED, "TEST_TYPE:CT-HEAD")),
+                            audit.entries().subList(before, audit.entries().size())));
+        }
+
+        @Test
+        @DisplayName("TC17S-69: requester without CONFIGURE_SYSTEM cannot save clinical guideline")
+        void nonAdminIsDeniedSavingClinicalGuideline() throws Exception {
+            // Arrange
+            seedHeadCt();
+            service.saveClinicalGuideline(ADMIN, CT_HEAD, "Original");
+
+            // Act & Assert
+            assertGuidelineDenied(PHYSICIAN, () -> service.saveClinicalGuideline(PHYSICIAN, CT_HEAD, "Changed"));
+            assertEquals(Optional.of("Original"), service.getClinicalGuidelineForAdmin(ADMIN, CT_HEAD));
+        }
+
+        @Test
+        @DisplayName("TC17S-70: admin guideline save rejects null testTypeId without audit")
+        void adminGuidelineSaveRejectsNullTestTypeId() throws Exception {
+            // Arrange
+            seedHeadCt();
+
+            // Act & Assert
+            assertValidationError("The test type is required",
+                    () -> service.saveClinicalGuideline(ADMIN, null, "Text"));
+        }
+
+        @Test
+        @DisplayName("TC17S-71: admin guideline save rejects unknown testTypeId without audit")
+        void adminGuidelineSaveRejectsUnknownTestTypeId() throws Exception {
+            // Arrange
+            seedHeadCt();
+
+            // Act & Assert
+            assertValidationError("There is no test type with the id NOPE",
+                    () -> service.saveClinicalGuideline(ADMIN, "NOPE", "Text"));
+        }
+
+        @Test
+        @DisplayName("TC17S-72: updateTestType and deactivateTestType preserve the stored clinical guideline")
+        void updatingAndDeactivatingTestTypeKeepClinicalGuideline() throws Exception {
+            // Arrange
+            seedHeadCt();
+            service.saveClinicalGuideline(ADMIN, CT_HEAD, "Keep me");
+
+            // Act
+            service.updateTestType(ADMIN, CT_HEAD, testType(CT_HEAD, 35));
+            service.deactivateTestType(ADMIN, CT_HEAD);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(35, service.getTestType(ADMIN, CT_HEAD).getDurationMinutes()),
+                    () -> assertFalse(service.getTestType(ADMIN, CT_HEAD).isActive()),
+                    () -> assertEquals(1, service.getTestTypes(ADMIN).size()),
+                    () -> assertEquals(Optional.of("Keep me"), service.getClinicalGuidelineForAdmin(ADMIN, CT_HEAD)));
+        }
+
+        @Test
+        @DisplayName("TC17S-73: eight-argument constructor uses the supplied guideline map directly")
+        void eightArgumentConstructorUsesGivenGuidelineMapDirectly() throws Exception {
+            // Arrange
+            Map<String, String> guidelines = new HashMap<>();
+            guidelines.put(CT_HEAD, "Initial");
+            guidelines.put("MR-KNEE", "   ");
+            SystemParameterService customService = new SystemParameterService(
+                    new InMemoryConfigurationRepository<>(TestType::getId),
+                    new InMemoryConfigurationRepository<>(Protocol::getId),
+                    new InMemoryConfigurationRepository<>(Schedule::getResource),
+                    new InMemoryConfigurationRepository<>(AppointmentPolicy::getId),
+                    new InMemoryConfigurationRepository<>(Priority::getId),
+                    new FakeRoleManagementService(), audit, guidelines);
+            customService.savePriority(ADMIN, new Priority("URGENT", "Urgent", "Hours", true));
+            customService.createTestType(ADMIN, headCt());
+            customService.createTestType(ADMIN, testType("MR-KNEE", 30));
+
+            // Act
+            Optional<String> ctGuideline = customService.getClinicalGuidelineForAdmin(ADMIN, CT_HEAD);
+            Optional<String> blankGuideline = customService.getClinicalGuidelineForAdmin(ADMIN, "MR-KNEE");
+            customService.saveClinicalGuideline(ADMIN, CT_HEAD, "Mutated");
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(Optional.of("Initial"), ctGuideline),
+                    () -> assertEquals(Optional.empty(), blankGuideline),
+                    () -> assertEquals("Mutated", guidelines.get(CT_HEAD)));
+        }
+    }
+
+    @Nested
+    @DisplayName("Reads for CONSULT_OWN_METRICS and GENERATE_REPORTS (patch 1.1.6)")
+    class ConsultOwnMetricsReadTests {
+        private static final String METRICS = "metrics";
+        private static final String REPORTS = "reports";
+        private static final String METRICS_OFF = "metricsOff";
+        private static final String DENIED = "PARAMETER_ACCESS_DENIED";
+
+        /** Saves one test type and one schedule as the administrator. */
+        private void saveTestTypeAndSchedule() throws Exception {
+            saveUrgentPriority();
+            service.createTestType(ADMIN, headCt());
+            service.saveSchedule(ADMIN, schedule(LocalTime.of(8, 0), LocalTime.of(15, 0)));
+        }
+
+        /** Checks that the reads of the test types and schedules of {@code requester} are those of the administrator. */
+        private void assertReadsAsTheAdministrator(String requester) throws Exception {
+            assertAll(
+                    () -> assertEquals(service.getTestTypes(ADMIN), service.getTestTypes(requester)),
+                    () -> assertSame(service.getTestType(ADMIN, "CT-HEAD"), service.getTestType(requester, "CT-HEAD")),
+                    () -> assertEquals(service.getSchedules(ADMIN), service.getSchedules(requester)),
+                    () -> assertEquals(1, service.getTestTypes(requester).size()),
+                    () -> assertEquals(1, service.getSchedules(requester).size()));
+        }
+
+        @Test
+        @DisplayName("TC-C2P6-01: CONSULT_OWN_METRICS reads the test types and the schedules, not audited")
+        void metricsUserReadsTestTypesAndSchedulesWithoutAudit() throws Exception {
+            // Arrange
+            saveTestTypeAndSchedule();
+            List<AuditEntry> before = List.copyOf(audit.entries());
+
+            // Act and assert
+            assertReadsAsTheAdministrator(METRICS);
+            assertEquals(before, audit.entries());
+        }
+
+        @Test
+        @DisplayName("TC-C2P6-02: GENERATE_REPORTS reads the test types and the schedules, not audited")
+        void reportsUserReadsTestTypesAndSchedulesWithoutAudit() throws Exception {
+            // Arrange
+            saveTestTypeAndSchedule();
+            List<AuditEntry> before = List.copyOf(audit.entries());
+
+            // Act and assert
+            assertReadsAsTheAdministrator(REPORTS);
+            assertEquals(before, audit.entries());
+        }
+
+        @ParameterizedTest(name = "requester {0}")
+        @ValueSource(strings = {METRICS, REPORTS})
+        @DisplayName("TC-C2P6-03: the new permissions cannot read the policies or the priorities, audited")
+        void newPermissionsCannotReadPoliciesOrPriorities(String requester) throws Exception {
+            // Arrange
+            saveUrgentPriority();
+            service.saveAppointmentPolicy(ADMIN, new AppointmentPolicy("A1", "Policy", "Rule", true));
+            int before = audit.entries().size();
+
+            // Act
+            assertThrows(AccessDeniedException.class, () -> service.getAppointmentPolicies(requester));
+            assertThrows(AccessDeniedException.class, () -> service.getPriorities(requester));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(before + 2, audit.entries().size()),
+                    () -> assertEquals(new AuditEntry(requester, DENIED, "APPOINTMENT_POLICY"),
+                            audit.entries().get(before)),
+                    () -> assertEquals(new AuditEntry(requester, DENIED, "PRIORITY"), audit.entries().get(before + 1)));
+        }
+
+        @Test
+        @DisplayName("TC-C2P6-04: an inactive user with CONSULT_OWN_METRICS is denied on test types and schedules")
+        void inactiveMetricsUserIsDeniedAndAudited() throws Exception {
+            // Arrange
+            saveTestTypeAndSchedule();
+            int before = audit.entries().size();
+
+            // Act
+            assertThrows(AccessDeniedException.class, () -> service.getTestTypes(METRICS_OFF));
+            assertThrows(AccessDeniedException.class, () -> service.getSchedules(METRICS_OFF));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(before + 2, audit.entries().size()),
+                    () -> assertEquals(new AuditEntry(METRICS_OFF, DENIED, "TEST_TYPE"), audit.entries().get(before)),
+                    () -> assertEquals(new AuditEntry(METRICS_OFF, DENIED, "SCHEDULE"),
+                            audit.entries().get(before + 1)));
+        }
+
+        @ParameterizedTest(name = "requester {0}")
+        @ValueSource(strings = {METRICS, REPORTS})
+        @DisplayName("TC-C2P6-05: the new permissions cannot write, audited, and nothing changes")
+        void newPermissionsCannotWrite(String requester) throws Exception {
+            // Arrange
+            saveTestTypeAndSchedule();
+            List<TestType> testTypesBefore = service.getTestTypes(ADMIN);
+            List<Schedule> schedulesBefore = service.getSchedules(ADMIN);
+            int before = audit.entries().size();
+            List<Executable> writes = List.of(
+                    () -> service.createTestType(requester, testType("CT-NECK", 15)),
+                    () -> service.deactivateTestType(requester, "CT-HEAD"),
+                    () -> service.saveSchedule(requester, schedule(LocalTime.of(9, 0), LocalTime.of(10, 0))),
+                    () -> service.deactivateSchedule(requester, "Room CT-1"));
+
+            // Act and assert
+            for (Executable write : writes) {
+                assertThrows(AccessDeniedException.class, write);
+            }
+            assertAll(
+                    () -> assertEquals(before + writes.size(), audit.entries().size()),
+                    () -> assertEquals(testTypesBefore, service.getTestTypes(ADMIN)),
+                    () -> assertTrue(service.getTestTypes(ADMIN).get(0).isActive()),
+                    () -> assertEquals(schedulesBefore, service.getSchedules(ADMIN)),
+                    () -> assertTrue(service.getSchedules(ADMIN).get(0).isActive()));
+        }
+
+        @Test
+        @DisplayName("TC-C2P6-06: a user with no permission is still denied on test types, test type and schedules")
+        void unknownUserStillDeniedOnTestTypesAndSchedules() throws Exception {
+            // Arrange
+            saveTestTypeAndSchedule();
+            int before = audit.entries().size();
+
+            // Act
+            assertThrows(AccessDeniedException.class, () -> service.getTestTypes(UNKNOWN));
+            assertThrows(AccessDeniedException.class, () -> service.getTestType(UNKNOWN, "CT-HEAD"));
+            assertThrows(AccessDeniedException.class, () -> service.getSchedules(UNKNOWN));
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(before + 3, audit.entries().size()),
+                    () -> assertEquals(new AuditEntry(UNKNOWN, DENIED, "TEST_TYPE"), audit.entries().get(before)),
+                    () -> assertEquals(new AuditEntry(UNKNOWN, DENIED, "TEST_TYPE"), audit.entries().get(before + 1)),
+                    () -> assertEquals(new AuditEntry(UNKNOWN, DENIED, "SCHEDULE"), audit.entries().get(before + 2)));
+        }
+    }
+
+    @Nested
+    @DisplayName("Internal reader of the test types for the Timer of C8 (patch 1.1.6)")
+    class TestTypeNotificationReaderTests {
+        @Test
+        @DisplayName("TC-C2P6-07: the reader gives the saved test type, the same one the administrator reads")
+        void readerGivesSavedTestType() throws Exception {
+            // Arrange
+            saveUrgentPriority();
+            service.createTestType(ADMIN, headCt());
+            ITestTypeReader reader = service;
+
+            // Act and assert
+            assertSame(service.getTestType(ADMIN, "CT-HEAD"), reader.getTestTypeForNotifications("CT-HEAD"));
+        }
+
+        @Test
+        @DisplayName("TC-C2P6-08: the reader gives null for an id that does not exist")
+        void readerGivesNullForUnknownId() throws Exception {
+            // Arrange
+            saveUrgentPriority();
+            service.createTestType(ADMIN, headCt());
+            ITestTypeReader reader = service;
+
+            // Act and assert
+            assertNull(reader.getTestTypeForNotifications("MR-KNEE"));
+        }
+
+        @ParameterizedTest(name = "id [{0}]")
+        @NullSource
+        @ValueSource(strings = {"", "   "})
+        @DisplayName("TC-C2P6-09: the reader gives null for a null or blank id, without an exception")
+        void readerGivesNullForBlankId(String testTypeId) throws Exception {
+            // Arrange
+            saveUrgentPriority();
+            service.createTestType(ADMIN, headCt());
+            ITestTypeReader reader = service;
+
+            // Act and assert
+            assertNull(reader.getTestTypeForNotifications(testTypeId));
+        }
+
+        @Test
+        @DisplayName("TC-C2P6-10: the reader registers nothing in the audit log, for a known, unknown or blank id")
+        void readerRegistersNothingInAudit() throws Exception {
+            // Arrange
+            saveUrgentPriority();
+            service.createTestType(ADMIN, headCt());
+            ITestTypeReader reader = service;
+            List<AuditEntry> before = List.copyOf(audit.entries());
+
+            // Act
+            reader.getTestTypeForNotifications("CT-HEAD");
+            reader.getTestTypeForNotifications("MR-KNEE");
+            reader.getTestTypeForNotifications(" ");
+
+            // Assert
+            assertEquals(before, audit.entries());
         }
     }
 }

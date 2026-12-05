@@ -4,12 +4,17 @@ Radiodiagnostics and Medical Imaging Management System (SESCAM)
 Iteration 6 (Milestone 4) – Analysis discipline
 - C6 Patient portal ([#186](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/186)): UC01 ([#187](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/187)) and UC04 ([#190](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/190))
 
+Iteration 8 (Milestone 5) – Analysis discipline
+- C6 Patient portal ([#186](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/186)): UC03 ([#274](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/274)) and UC05 ([#277](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/277)), sections D and E (D68–D75)
+
 Each entry records the context, the decision and the rationale. The numbering continues from [AN-C5-DECISIONS.md](../AN-C5-DECISIONS.md); the rules of [AN-IT1-DECISIONS.md](../AN-IT1-DECISIONS.md), [AN-C2-C3-DECISIONS.md](../AN-C2-C3-DECISIONS.md), [AN-C4-DECISIONS.md](../AN-C4-DECISIONS.md) and [AN-C5-DECISIONS.md](../AN-C5-DECISIONS.md) still apply (BCE pattern D07, naming D08, `AuditLog` written by every use case D10, permission check shown explicitly D16). The decisions of the team are written `D-0xx`; the decisions of the analysis, `Dxx`.
 Status: **Agreed** = decided by the team · **To confirm** = proposed, pending team approval.
 
 Artefacts of this iteration (PlantUML, the official version since D-046):
 - [`UC01-patient-appointments-sequence.puml`](UC01-patient-appointments-sequence.puml)
 - [`UC04-patient-feedback-sequence.puml`](UC04-patient-feedback-sequence.puml)
+- [`UC03-procedure-history-sequence.puml`](UC03-procedure-history-sequence.puml) (Iteration 8)
+- [`UC05-follow-up-guidelines-sequence.puml`](UC05-follow-up-guidelines-sequence.puml) (Iteration 8)
 
 The alternative scenarios are drawn in the diagrams as `alt`/`else` fragments. The messages of the main flow keep consecutive numbers; the messages of an alternative scenario take the number of the step where it starts plus a letter (`3a`, `3b`…).
 
@@ -139,3 +144,89 @@ The messages of each sequence diagram are traced to these steps (AN-IT1 D06).
   - A survey is only for a **past** appointment, one per appointment (msgs 22–23). "Past" means that its date and time are before now, not that it was executed, so that C6 does not depend on C7 (#186 §9).
   - Reports and surveys are not changed or deleted once sent: UC04 has no messages for that.
 - **Rationale:** #186 §9 says that no use case of this version manages them; they are counted later in C9.
+
+---
+
+## D. Iteration 8: scope and use case flows
+
+### D68 – Iteration 8 covers UC03 and UC05
+- **Status:** Agreed ([#186](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/186), [#274](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/274), [#277](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/277))
+- **Context:** D45 deferred UC03 and UC05 to Iteration 8 (Milestone 5, due on 06/12/2026). Their requirements were agreed on 30/11/2026 in #274 and #277.
+- **Decision:** Sections D and E analyse UC03 and UC05. The rules of sections A–C still apply (D46–D49 in particular). UC03 needs C7 (UC09, UC10) and UC05 needs C4 (UC07) and C2 (UC17), as `agents/components.md` says.
+- **Rationale:** D-011: each iteration only models its own use cases.
+
+### UC03 – Consult the history of own completed diagnostic procedures
+**Main flow (history)**
+1. The patient opens their history of procedures. → msgs 1–2
+2. The system checks the permission and finds the linked patient (D48). → msgs 3–4
+3. The system reads the performed executions of the patient, with the date, test type and physician of each one, and which of them have a validated report (D71), registers the access and shows them, the newest first. → msgs 5–10
+
+**Main flow (open a procedure)**
+4. The patient selects a procedure. → msgs 11–12
+5. The system checks the permission, that the procedure is the patient's own and was performed, reads its validated report, registers the access, reads the addenda and the images of the study (D72) and shows them. → msgs 13–21
+
+**Alternative flows**
+- 3a / 13a. No permission: the attempt is registered in the audit log and access is denied (D47).
+- 10a. The patient has no completed procedures: the screen says so.
+- 21a. RIS/PACS is not available: the report and its addenda are shown without images, with a message.
+- 21b. The procedure has no validated report yet: the screen says that the report is not available yet.
+- 21c. The procedure does not exist, is not the patient's own or was not performed: the reason is shown.
+
+### UC05 – Consult clinical guidelines and scheduling information for follow-ups
+**Main flow (follow-ups)**
+1. The patient opens their follow-ups. → msgs 1–2
+2. The system checks the permission and finds the linked patient (D48). → msgs 3–4
+3. The system reads the follow-up orders of the patient (UC07), their upcoming and overdue pending scheduling needs and the test type of each order (D73), registers the access and shows them. → msgs 5–9
+
+**Main flow (clinical guidelines)**
+4. The patient selects the test type of a follow-up. → msgs 10–11
+5. The system checks the permission, reads the clinical guidelines of the test type (D74), registers the access and shows them. → msgs 12–15
+
+**Alternative flows**
+- 3a / 12a. No permission: the attempt is registered in the audit log and access is denied (D47).
+- 9a. The patient has no follow-ups: the screen says so.
+- 15a. The test type has no guidelines: the screen says that there are none.
+- 15b. The test type does not exist: the reason is shown.
+
+---
+
+## E. Analysis model of Iteration 8
+
+### D69 – Permission and audit of UC03 and UC05
+- **Status:** Agreed for the rule (#274 step 4, #277 answer 3) · To confirm for the names (as D46)
+- **Decision:** UC03 and UC05 use the same permission as UC01 and UC04, `USE_PATIENT_PORTAL` (D46), so the patch of C1 does not grow. As in D47, the denied attempts are registered (`ACCESS_DENIED`) and so is every consultation: `PROCEDURE_HISTORY_ACCESSED` (UC03 msg 9), `PROCEDURE_ACCESSED` (UC03 msg 17, also when the report is not available yet), `FOLLOW_UPS_ACCESSED` (UC05 msg 8) and `GUIDELINES_ACCESSED` (UC05 msg 14).
+- **Rationale:** #186 says that every operation of C6 needs the Patient role and that every access of the portal is audited (UC19).
+
+### D70 – C6 uses the entities of C2, C4 and C7 directly in the analysis
+- **Status:** Agreed for the rule (D-023, D49) · To confirm for the patches (D-036)
+- **Decision:** As in D49, the controls of UC03 and UC05 talk directly to `ProcedureExecution`, `DiagnosticReport` and `Addendum` (C7), `FollowUpOrder` and `SchedulingNeed` (C4), `Appointment` (C5) and `TestType` (C2). In design they become interfaces of each component. The operations that C6 needs and those components do not offer yet are patches: C7 (the performed executions of a patient and their validated reports and addenda), C4 (the follow-ups of a patient and their needs) and C2 (the guidelines, #300).
+- **Rationale:** Each component owns its data (D-023); changes in finished components go in D-036 patches.
+
+### D71 – What UC03 lists
+- **Status:** Agreed (#274: requirements and answers 1–2; the physician and the "completed" rule confirmed by the team on 30/11/2026)
+- **Decision:** A completed procedure is a `ProcedureExecution` of the patient with `performed` = true (AN-C7 D62): a procedure that was not done is not in the history. Each one is listed with its date (`ProcedureExecution.date`), its test type (through its `Appointment`, msgs 6–7), the physician who recorded the execution (AN-C7 D61) and whether its report is available, the newest first. Only **VALIDATED** reports count as available (`getValidatedReports`, msg 8); a DRAFT is never shown to the patient.
+- **Alternatives:** The physician shown is the author of the report (AN-C7 D64) instead of the one who did the procedure.
+- **Rationale:** #274 asks for date, test type, physician and report state, and only validated reports for the patient.
+
+### D72 – Report, addenda and images in UC03
+- **Status:** Agreed (#274; the images without a report confirmed by the team on 30/11/2026)
+- **Decision:** When the patient opens one of their procedures (`belongsTo`, msg 15), the system reads its validated report (msg 16) with its addenda (AN-C7 D66, msg 18) and the images of its study through `IU_HospitalSystem` (`getStudy`, msgs 19–20), as UC09 does (AN-C7 D67). If RIS/PACS is not available, the report is shown without images (21a). If there is no validated report yet, nothing else is read: the images are not shown either (21b).
+- **Alternatives:** Show the images even without a validated report.
+- **Rationale:** #274 shows "its report and its images" together; images without the radiologist's report could be misread by the patient.
+
+### D73 – What UC05 lists
+- **Status:** Agreed (#277 step 2; the needs listed confirmed by the team on 30/11/2026)
+- **Decision:** The follow-ups are the `FollowUpOrder`s of the patient (UC07 msg 6, `getFollowUpByPatient`), with their test type and recurrence interval. For each order, the system shows its scheduling needs with a due date from today on and the overdue ones that are still PENDING (`getOpenNeeds`, msg 6), and whether each one is already booked: a need BOOKED has an appointment, a PENDING one does not (AN-C4 D33). The appointment itself is consulted in UC01.
+- **Alternatives:** Also read the `Appointment` of each booked need to show its exact date (one more dependency on C5).
+- **Rationale:** #277 asks for "the date or interval foreseen and whether an appointment is already booked"; the need already has the due date and the booked state.
+
+### D74 – Clinical guidelines of a test type
+- **Status:** Agreed (#277 answers 1–2, #300) · To confirm for the storage and the access rule
+- **Decision:** `TestType` gets its own attribute `clinicalGuidelines` (text, optional), separate from the preparation instructions (AN-C2-C3 D14). The administrator writes it with the examination catalogue of UC17; the diagram of UC17 does not change, because it already saves any field of an entry (`saveEntry`, msgs 7–10). UC05 reads it with `getClinicalGuidelines(testTypeId)` (msg 13, the operation of #186 §6). The guidelines are general information, not data of the patient, so the control does not check that the test type belongs to a follow-up of the patient; it does not need the linked patient either.
+- **Alternatives:** A separate entity `ClinicalGuideline` (`*` — `1` `TestType`), only needed if a test type has several guidelines or versions.
+- **Rationale:** #277 answer 2 leaves the storage to Analysis and Design; one text per test type is the smallest model that meets it.
+
+### D75 – New classes of the analysis model
+- **Status:** To confirm (in this pull request)
+- **Decision:** The analysis class diagram gets `IU_PatientProcedureHistory` and `Control_PatientProcedureHistory` (UC03), and `IU_PatientFollowUps` and `Control_PatientFollowUps` (UC05), with their associations to the entities of D70. No new entity is needed: `clinicalGuidelines` is an attribute (D74).
+- **Rationale:** One boundary and one control per use case (AN-IT1 D07, D08).

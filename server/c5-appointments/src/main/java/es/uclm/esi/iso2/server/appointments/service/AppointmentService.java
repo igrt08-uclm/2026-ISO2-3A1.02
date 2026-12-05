@@ -3,11 +3,16 @@ package es.uclm.esi.iso2.server.appointments.service;
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.access.contracts.IAuditRecorder;
 import es.uclm.esi.iso2.common.access.contracts.IRoleManagementService;
+import es.uclm.esi.iso2.common.appointments.contracts.IAppointmentReadService;
+import es.uclm.esi.iso2.common.appointments.contracts.IReminderAppointmentReader;
 import es.uclm.esi.iso2.common.appointments.contracts.IAppointmentService;
 import es.uclm.esi.iso2.common.appointments.domain.Appointment;
 import es.uclm.esi.iso2.common.appointments.domain.AppointmentStatus;
+import es.uclm.esi.iso2.common.appointments.domain.PatientCancellation;
 import es.uclm.esi.iso2.common.appointments.domain.PendingNeedView;
 import es.uclm.esi.iso2.common.appointments.domain.TimeSlot;
+import es.uclm.esi.iso2.common.appointments.domain.WaitlistEntry;
+import es.uclm.esi.iso2.common.appointments.domain.WaitlistStatus;
 import es.uclm.esi.iso2.common.configuration.contracts.ISystemParameterService;
 import es.uclm.esi.iso2.common.configuration.domain.Schedule;
 import es.uclm.esi.iso2.common.configuration.domain.TestType;
@@ -19,30 +24,50 @@ import es.uclm.esi.iso2.common.patients.contracts.IPatientService;
 import es.uclm.esi.iso2.common.patients.domain.Patient;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import es.uclm.esi.iso2.server.appointments.persistence.IAppointmentRepository;
+import es.uclm.esi.iso2.server.appointments.persistence.IWaitlistRepository;
 import es.uclm.esi.iso2.server.appointments.persistence.InMemoryAppointmentRepository;
+import es.uclm.esi.iso2.server.appointments.persistence.InMemoryWaitlistRepository;
 import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Books, moves, confirms, executes and cancels the appointments of the patients (UC13, Control_ManageAppointments).
  * Admissions staff use {@code MANAGE_APPOINTMENTS}; patients with {@code USE_PATIENT_PORTAL} can read, confirm and
  * cancel only the appointments of their linked patient (D48, D51, D53); staff with {@code RECORD_EXECUTIONS} can read
- * an appointment and mark it as {@code EXECUTED} (D62). Denied attempts are registered as
- * {@code APPOINTMENT_ACCESS_DENIED}, and state changes as {@code APPOINTMENT_BOOKED}, {@code APPOINTMENT_RESCHEDULED},
- * {@code APPOINTMENT_CONFIRMED}, {@code APPOINTMENT_CANCELLED} and {@code APPOINTMENT_EXECUTED}. The free slots come
- * from the schedule of the room of the test type and from the appointments that are not cancelled (so {@code EXECUTED}
- * keeps its slot). Appointments are never deleted (D-022).
+ * an appointment and mark it as {@code EXECUTED} (D62). The discharge of a patient (UC12) accepts only
+ * {@code MANAGE_PATIENTS}: it cancels the {@code BOOKED} and {@code RESCHEDULED} appointments and removes the
+ * {@code WAITING} entries of the shared waitlist, all or nothing, and can be undone; its success is registered by C3,
+ * not here (D77, D78). Denied attempts are registered as {@code APPOINTMENT_ACCESS_DENIED}, and state changes as
+ * {@code APPOINTMENT_BOOKED}, {@code APPOINTMENT_RESCHEDULED}, {@code APPOINTMENT_CONFIRMED},
+ * {@code APPOINTMENT_CANCELLED} and {@code APPOINTMENT_EXECUTED}. The free slots come from the schedule of the room of
+ * the test type and from the appointments that are not cancelled (so {@code EXECUTED} keeps its slot). Appointments are
+ * never deleted (D-022). It also reads the appointments for UC08, UC11, UC16 and UC21 without changing them: the free slots
+ * and the current appointment of a need need {@code ORDER_PROCEDURES} or {@code MANAGE_APPOINTMENTS}, those of some
+ * needs need {@code CONSULT_OWN_METRICS}, those of a period need {@code GENERATE_REPORTS} and the count by status of
+ * a period needs {@code GENERATE_STATISTICS} (UC21).
  */
-public class AppointmentService implements IAppointmentService {
+public class AppointmentService implements IAppointmentService, IAppointmentReadService, IReminderAppointmentReader {
     private static final String MANAGE_APPOINTMENTS = "MANAGE_APPOINTMENTS";
     private static final String USE_PATIENT_PORTAL = "USE_PATIENT_PORTAL";
     private static final String RECORD_EXECUTIONS = "RECORD_EXECUTIONS";
+    private static final String MANAGE_PATIENTS = "MANAGE_PATIENTS";
+    private static final String ORDER_PROCEDURES = "ORDER_PROCEDURES";
+    private static final String CONSULT_OWN_METRICS = "CONSULT_OWN_METRICS";
+    private static final String GENERATE_REPORTS = "GENERATE_REPORTS";
+    private static final String GENERATE_STATISTICS = "GENERATE_STATISTICS";
     private static final String DENIED = "APPOINTMENT_ACCESS_DENIED";
     private static final String ACCESSED = "APPOINTMENT_ACCESSED";
     private static final String BOOKED = "APPOINTMENT_BOOKED";
@@ -52,10 +77,12 @@ public class AppointmentService implements IAppointmentService {
     private static final String EXECUTED = "APPOINTMENT_EXECUTED";
     private static final String APPOINTMENTS = "appointments";
     private static final String APPOINTMENT = "APPOINTMENT:";
+    private static final String PATIENT = "PATIENT:";
     private static final DateTimeFormatter MOMENT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final int MAX_RANGE_DAYS = 31;
 
     private final IAppointmentRepository appointments;
+    private final IWaitlistRepository waitlist;
     private final IClinicalOrderService orderService;
     private final IPatientService patientService;
     private final ISystemParameterService systemParameterService;
@@ -65,7 +92,34 @@ public class AppointmentService implements IAppointmentService {
     private final AtomicInteger lastAppointmentNumber = new AtomicInteger();
 
     /**
-     * Creates the service with the given repository and clock.
+     * Creates the service with the given repositories and clock. The waitlist repository must be the same one that
+     * {@code WaitlistService} uses, so that the discharge of a patient removes their entries (UC12).
+     *
+     * @param appointments where the appointments are kept
+     * @param waitlist where the waitlist entries are kept (shared with WaitlistService)
+     * @param orderService the contract of C4, to read the needs and their orders and to mark them
+     * @param patientService the contract of C3, to read the patient
+     * @param systemParameterService the contract of C2, to read the test types and the schedules
+     * @param roleManagementService used to know the permissions of the requester (contract of C1)
+     * @param auditRecorder where the accesses, the bookings and the denied attempts are registered (contract of C1)
+     * @param clock gives the current moment, to reject the slots of the past
+     */
+    public AppointmentService(IAppointmentRepository appointments, IWaitlistRepository waitlist,
+            IClinicalOrderService orderService, IPatientService patientService,
+            ISystemParameterService systemParameterService, IRoleManagementService roleManagementService,
+            IAuditRecorder auditRecorder, Clock clock) {
+        this.appointments = appointments;
+        this.waitlist = waitlist;
+        this.orderService = orderService;
+        this.patientService = patientService;
+        this.systemParameterService = systemParameterService;
+        this.roleManagementService = roleManagementService;
+        this.auditRecorder = auditRecorder;
+        this.clock = clock;
+    }
+
+    /**
+     * Creates the service with the given repository and clock and its own empty in-memory waitlist (D-030).
      *
      * @param appointments where the appointments are kept
      * @param orderService the contract of C4, to read the needs and their orders and to mark them
@@ -78,13 +132,8 @@ public class AppointmentService implements IAppointmentService {
     public AppointmentService(IAppointmentRepository appointments, IClinicalOrderService orderService,
             IPatientService patientService, ISystemParameterService systemParameterService,
             IRoleManagementService roleManagementService, IAuditRecorder auditRecorder, Clock clock) {
-        this.appointments = appointments;
-        this.orderService = orderService;
-        this.patientService = patientService;
-        this.systemParameterService = systemParameterService;
-        this.roleManagementService = roleManagementService;
-        this.auditRecorder = auditRecorder;
-        this.clock = clock;
+        this(appointments, new InMemoryWaitlistRepository(), orderService, patientService, systemParameterService,
+                roleManagementService, auditRecorder, clock);
     }
 
     /**
@@ -143,7 +192,7 @@ public class AppointmentService implements IAppointmentService {
     @Override
     public List<TimeSlot> getFreeSlots(String requester, String testTypeId, LocalDate fromDate, LocalDate toDate)
             throws AccessDeniedException, ValidationException {
-        checkPermission(requester, APPOINTMENTS);
+        checkAnyPermission(requester, APPOINTMENTS, MANAGE_APPOINTMENTS, ORDER_PROCEDURES);
         TestType testType = readActiveTestType(requester, testTypeId);
         List<String> errors = new ArrayList<>();
         if (fromDate == null || toDate == null) {
@@ -359,6 +408,167 @@ public class AppointmentService implements IAppointmentService {
         return executed;
     }
 
+    @Override
+    public PatientCancellation cancelAppointmentsOfPatient(String requester, String patientId)
+            throws AccessDeniedException, ValidationException {
+        checkDischargePermission(requester, PATIENT + patientId);
+        if (blank(patientId)) {
+            throw new ValidationException(List.of("The patient is required"));
+        }
+        List<Appointment> scheduled = new ArrayList<>();
+        for (Appointment appointment : appointments.findByPatient(patientId)) {
+            if (appointment.getStatus() == AppointmentStatus.BOOKED
+                    || appointment.getStatus() == AppointmentStatus.RESCHEDULED) {
+                scheduled.add(appointment);
+            }
+        }
+        List<WaitlistEntry> waiting = new ArrayList<>();
+        for (WaitlistEntry entry : waitlist.findAll()) {
+            if (patientId.equals(entry.getPatientId()) && entry.getStatus() == WaitlistStatus.WAITING) {
+                waiting.add(entry);
+            }
+        }
+        List<Appointment> done = new ArrayList<>();
+        try {
+            for (Appointment current : scheduled) {
+                releaseNeed(requester, current.getNeedId(), true);
+                appointments.save(new Appointment(current.getAppointmentId(), current.getNeedId(),
+                        current.getPatientId(), current.getTestTypeId(), current.getRoom(), current.getPhysician(),
+                        current.getStart(), current.getEnd(), AppointmentStatus.CANCELLED));
+                done.add(current);
+            }
+        } catch (AccessDeniedException | ValidationException e) {
+            putBack(requester, done);
+            throw e;
+        }
+        for (WaitlistEntry entry : waiting) {
+            waitlist.save(new WaitlistEntry(entry.getEntryId(), entry.getNeedId(), entry.getPatientId(),
+                    entry.getTestTypeId(), entry.getPriorityId(), entry.getAddedAt(), WaitlistStatus.REMOVED));
+        }
+        return new PatientCancellation(patientId, scheduled, waiting);
+    }
+
+    @Override
+    public void restorePatientCancellation(String requester, PatientCancellation cancellation)
+            throws AccessDeniedException, ValidationException {
+        checkDischargePermission(requester, cancellation == null ? APPOINTMENTS
+                : PATIENT + cancellation.getPatientId());
+        if (cancellation == null) {
+            throw new ValidationException(List.of("The cancellation is required"));
+        }
+        putBack(requester, cancellation.getCancelledAppointments());
+        for (WaitlistEntry entry : cancellation.getRemovedEntries()) {
+            waitlist.save(entry);
+        }
+    }
+
+    @Override
+    public Optional<Appointment> findActiveAppointmentByNeed(String requester, String needId)
+            throws AccessDeniedException, ValidationException {
+        checkAnyPermission(requester, APPOINTMENTS, ORDER_PROCEDURES, MANAGE_APPOINTMENTS);
+        if (blank(needId)) {
+            throw new ValidationException(List.of("The scheduling need is required"));
+        }
+        boolean manager = roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS);
+        return appointments.findByNeedId(needId).stream()
+                .filter(appointment -> appointment.getStatus() != AppointmentStatus.CANCELLED)
+                .filter(appointment -> manager || requester.equals(appointment.getPhysician()))
+                .findFirst();
+    }
+
+    @Override
+    public List<Appointment> findAppointmentsByNeedIds(String requester, Collection<String> needIds)
+            throws AccessDeniedException, ValidationException {
+        checkAnyPermission(requester, APPOINTMENTS, CONSULT_OWN_METRICS);
+        if (needIds == null) {
+            throw new ValidationException(List.of("The scheduling needs are required"));
+        }
+        List<Appointment> found = new ArrayList<>();
+        for (String needId : new LinkedHashSet<>(needIds)) {
+            for (Appointment appointment : appointments.findByNeedId(needId)) {
+                if (appointment.getStatus() != AppointmentStatus.CANCELLED
+                        && requester.equals(appointment.getPhysician())) {
+                    found.add(appointment);
+                }
+            }
+        }
+        return byStartAndId(found);
+    }
+
+    @Override
+    public List<Appointment> findAppointmentsInPeriod(String requester, LocalDate fromDate, LocalDate toDate,
+            String testTypeId, String room) throws AccessDeniedException, ValidationException {
+        checkAnyPermission(requester, APPOINTMENTS, GENERATE_REPORTS);
+        checkPeriod(fromDate, toDate);
+        List<Appointment> found = appointments.findAll().stream()
+                .filter(appointment -> !appointment.getStart().toLocalDate().isBefore(fromDate)
+                        && !appointment.getStart().toLocalDate().isAfter(toDate))
+                .filter(appointment -> blank(testTypeId) || Objects.equals(appointment.getTestTypeId(), testTypeId))
+                .filter(appointment -> blank(room) || Objects.equals(appointment.getRoom(), room))
+                .toList();
+        return byStartAndId(found);
+    }
+
+    @Override
+    public Map<AppointmentStatus, Integer> countAppointmentsByStatus(String requester, LocalDate fromDate,
+            LocalDate toDate) throws AccessDeniedException, ValidationException {
+        checkAnyPermission(requester, APPOINTMENTS, GENERATE_STATISTICS);
+        checkPeriod(fromDate, toDate);
+        Map<AppointmentStatus, Integer> counts = new EnumMap<>(AppointmentStatus.class);
+        for (AppointmentStatus status : AppointmentStatus.values()) {
+            counts.put(status, 0);
+        }
+        for (Appointment appointment : appointments.findAll()) {
+            LocalDate day = appointment.getStart().toLocalDate();
+            if (!day.isBefore(fromDate) && !day.isAfter(toDate)) {
+                counts.merge(appointment.getStatus(), 1, Integer::sum);
+            }
+        }
+        return counts;
+    }
+
+    /** Both dates are required and the last one cannot be before the first. */
+    private static void checkPeriod(LocalDate fromDate, LocalDate toDate) throws ValidationException {
+        if (fromDate == null || toDate == null) {
+            throw new ValidationException(List.of("The period is required."));
+        }
+        if (toDate.isBefore(fromDate)) {
+            throw new ValidationException(List.of("The end date cannot be before the start date."));
+        }
+    }
+
+    @Override
+    public List<Appointment> findAppointmentsStartingBetween(LocalDateTime from, LocalDateTime to) {
+        if (from == null || to == null) {
+            return List.of();
+        }
+        List<Appointment> found = appointments.findAll().stream()
+                .filter(appointment -> appointment.getStatus() == AppointmentStatus.BOOKED
+                        || appointment.getStatus() == AppointmentStatus.RESCHEDULED)
+                .filter(appointment -> !appointment.getStart().isBefore(from) && appointment.getStart().isBefore(to))
+                .toList();
+        return byStartAndId(found);
+    }
+
+    /** The appointments by start and then by id, so that the result is the same every time. */
+    private static List<Appointment> byStartAndId(List<Appointment> found) {
+        return found.stream()
+                .sorted(Comparator.comparing(Appointment::getStart).thenComparing(Appointment::getAppointmentId))
+                .toList();
+    }
+
+    /** The requester must have one of the given permissions; if not, the attempt is registered and denied. */
+    private void checkAnyPermission(String requester, String resource, String... permissions)
+            throws AccessDeniedException {
+        for (String permission : permissions) {
+            if (roleManagementService.hasPermission(requester, permission)) {
+                return;
+            }
+        }
+        auditRecorder.register(requester, DENIED, resource);
+        throw new AccessDeniedException(requester);
+    }
+
     /** The requester must have MANAGE_APPOINTMENTS; if not, the attempt is registered and denied. */
     private void checkPermission(String requester, String resource) throws AccessDeniedException {
         if (!roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS)) {
@@ -383,6 +593,18 @@ public class AppointmentService implements IAppointmentService {
     private void checkExecutionOrStaffPermission(String requester, String resource) throws AccessDeniedException {
         if (!roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS)
                 && !roleManagementService.hasPermission(requester, RECORD_EXECUTIONS)) {
+            auditRecorder.register(requester, DENIED, resource);
+            throw new AccessDeniedException(requester);
+        }
+    }
+
+    /**
+     * Checks the discharge of a patient (UC12): the requester must have MANAGE_PATIENTS, the admissions staff (D77).
+     * MANAGE_APPOINTMENTS, USE_PATIENT_PORTAL and RECORD_EXECUTIONS are not enough. If not, it is registered and
+     * denied.
+     */
+    private void checkDischargePermission(String requester, String resource) throws AccessDeniedException {
+        if (!roleManagementService.hasPermission(requester, MANAGE_PATIENTS)) {
             auditRecorder.register(requester, DENIED, resource);
             throw new AccessDeniedException(requester);
         }
@@ -524,6 +746,25 @@ public class AppointmentService implements IAppointmentService {
             id = String.format("APT-%04d", lastAppointmentNumber.incrementAndGet());
         } while (appointments.findById(id) != null);
         return id;
+    }
+
+    /**
+     * Saves each appointment again as it was before being cancelled and marks its need as booked in C4 (UC12, D78).
+     * First every appointment is saved, then every need is marked, in the same order.
+     *
+     * @param requester the admissions staff member who discharges the patient
+     * @param originals the appointments as they were before the cancellation
+     * @throws AccessDeniedException when C4 denies the requester
+     * @throws ValidationException when C4 rejects the change of a need
+     */
+    private void putBack(String requester, List<Appointment> originals)
+            throws AccessDeniedException, ValidationException {
+        for (Appointment original : originals) {
+            appointments.save(original);
+        }
+        for (Appointment original : originals) {
+            orderService.markSchedulingNeedBooked(requester, original.getNeedId());
+        }
     }
 
     /**

@@ -30,11 +30,50 @@ interface IPatientService {
   +getPatient(requester : String, patientId : String) : Patient throws AccessDeniedException, ValidationException
   +registerPatient(requester : String, patient : Patient) : Patient throws AccessDeniedException, ValidationException, DuplicatePatientException
   +modifyPatient(requester : String, patientId : String, patient : Patient) : Patient throws AccessDeniedException, ValidationException
+  +dischargePatient(requester : String, patientId : String) : DischargeResult throws AccessDeniedException, ValidationException
+}
+!endsub
+
+!startsub PatientCounts
+class PatientCounts <<view>> {
+  -active : int
+  -inactive : int
+}
+!endsub
+
+!startsub IPatientStatisticsReadService
+interface IPatientStatisticsReadService {
+  +countPatients(requester : String) : PatientCounts throws AccessDeniedException
 }
 !endsub
 
 !startsub DuplicatePatientException
 class DuplicatePatientException <<Exception>> {
   -existingPatient : Patient
+}
+!endsub
+
+!startsub DischargeResult
+class DischargeResult <<entity>> {
+  -patient : Patient
+  -cancelledAppointmentIds : List<String>
+  -removedWaitlistEntryIds : List<String>
+  -cancelledNeedIds : List<String>
+}
+!endsub
+
+!startsub PatientContact
+class PatientContact <<view>> {
+  -patientId : String
+  -fullName : String
+  -email : String
+  -phone : String
+  -active : boolean
+}
+!endsub
+
+!startsub IPatientContactReader
+interface IPatientContactReader {
+  +getPatientContact(patientId : String) : PatientContact
 }
 !endsub

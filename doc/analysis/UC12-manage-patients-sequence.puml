@@ -8,6 +8,9 @@ boundary "IU_ManagePatients" as IU
 control "Control_ManagePatients" as Ctrl
 entity "UserAccount" as UserAcc
 entity "Patient" as Patient
+entity "Appointment" as Appt
+entity "SchedulingNeed" as Need
+entity "WaitlistEntry" as Entry
 entity "AuditLog" as Audit
 
 == Search patients ==
@@ -46,6 +49,52 @@ alt permission granted
 else no permission
   Ctrl -> Audit : 9a: register(staff, ACCESS_DENIED, MANAGE_PATIENTS)
   Ctrl --> IU : 9b: showError(accessDenied)
+end
+
+== Discharge patient (Iteration 8) ==
+Staff -> IU : 15: dischargePatient(patientId)
+IU --> Staff : 15a: askConfirmation()
+alt staff confirms
+  IU -> Ctrl : 16: discharge(patientId)
+  Ctrl -> UserAcc : 17: hasPermission(staff, MANAGE_PATIENTS)
+  alt permission granted
+    Ctrl -> Patient : 18: findById(patientId)
+    alt active patient
+      Ctrl -> Appt : 19: getScheduledAppointments(patientId)
+      note right : BOOKED or RESCHEDULED;\nEXECUTED ones do not change (D78)
+      loop for each scheduled appointment
+        Ctrl -> Appt : 20: cancel(appointmentId)
+        Ctrl -> Need : 21: markPending(needId)
+        note right : as UC13 msg 32 (AN-C5 D41)
+      end
+      Ctrl -> Entry : 22: getWaitingEntries(patientId)
+      loop for each waiting entry
+        Ctrl -> Entry : 23: markRemoved(entryId)
+      end
+      Ctrl -> Need : 24: cancelPendingNeeds(patientId)
+      alt every cancellation done
+        Ctrl -> Patient : 25: deactivate(patientId)
+        Ctrl -> Audit : 26: register(staff, APPOINTMENT_CANCELLED, appointmentIds)
+        Ctrl -> Audit : 27: register(staff, WAITLIST_REMOVED, entryIds)
+        Ctrl -> Audit : 28: register(staff, SCHEDULING_NEED_CANCELLED, needIds)
+        Ctrl -> Audit : 29: register(staff, PATIENT_DISCHARGED, patientId)
+        Ctrl --> IU : 30: showConfirmation(patient, cancelledAppointments)
+      else a cancellation fails
+        Ctrl --> IU : 25a: showError(cancellationFailed)
+        note right of Ctrl : nothing changes: the patient stays\nactive and nothing is cancelled (D78)
+      end
+    else patient already inactive
+      Ctrl --> IU : 18a: showError(alreadyInactive)
+    else patient not found
+      Ctrl --> IU : 18b: showError(notFound)
+    end
+  else no permission
+    Ctrl -> Audit : 17a: register(staff, ACCESS_DENIED, MANAGE_PATIENTS)
+    Ctrl --> IU : 17b: showError(accessDenied)
+  end
+else staff does not confirm
+  Staff -> IU : 15b: declineDischarge()
+  note right of IU : nothing is sent, nothing changes
 end
 
 @enduml

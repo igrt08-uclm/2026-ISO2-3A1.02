@@ -38,6 +38,46 @@ class SchedulingNeed <<entity>> {
 enum SchedulingNeedStatus {
   PENDING
   BOOKED
+  CANCELLED
+}
+!endsub
+
+!startsub OpenFollowUpSchedule
+class OpenFollowUpSchedule <<view>> {
+  -order : FollowUpOrder
+  -openNeeds : List<SchedulingNeed>
+}
+!endsub
+
+!startsub OrderFulfilmentStatus
+enum OrderFulfilmentStatus {
+  PENDING_SCHEDULING
+  BOOKED
+  EXECUTED
+  REPORT_VALIDATED
+  CANCELLED
+}
+!endsub
+
+!startsub OrderTrackingEntry
+class OrderTrackingEntry <<view>> {
+  -orderId : String
+  -needId : String
+  -patientId : String
+  -patientName : String
+  -testTypeId : String
+  -testTypeName : String
+  -creationDate : LocalDate
+  -dueDate : LocalDate
+  -status : OrderFulfilmentStatus
+  -appointmentStart : LocalDateTime [0..1]
+}
+!endsub
+
+!startsub IOrderTrackingService
+interface IOrderTrackingService {
+  +getOwnOrders(requester : String) : List<OrderTrackingEntry> throws AccessDeniedException, ValidationException
+  +getExecutionSchedules(requester : String, orderId : String) : List<TimeSlot> throws AccessDeniedException, ValidationException
 }
 !endsub
 
@@ -50,5 +90,12 @@ interface IClinicalOrderService {
   +markSchedulingNeedBooked(requester : String, needId : String) : void throws AccessDeniedException, ValidationException
   +getOrder(requester : String, orderId : String) : ClinicalOrder throws AccessDeniedException, ValidationException
   +markSchedulingNeedPending(requester : String, needId : String) : void throws AccessDeniedException, ValidationException
+  +cancelPendingNeedsOfPatient(requester : String, patientId : String) : List<SchedulingNeed> throws AccessDeniedException, ValidationException
+}
+!endsub
+
+!startsub IPatientFollowUpReadService
+interface IPatientFollowUpReadService {
+  +getOpenFollowUpSchedules(requester : String) : List<OpenFollowUpSchedule> throws AccessDeniedException, ValidationException
 }
 !endsub

@@ -1,0 +1,43 @@
+@startuml UC11_OwnMetrics_Sequence
+!include ../design/common/_style.puml
+
+title UC11 – Consult operational metrics about own orders (Analysis Sequence Diagram)
+
+actor "Physician" as Physician
+boundary "IU_OwnMetrics" as IU
+control "Control_OwnMetrics" as Ctrl
+entity "UserAccount" as UserAcc
+entity "ClinicalOrder" as Order
+entity "SchedulingNeed" as Need
+entity "Appointment" as Appt
+entity "Schedule" as Schedule
+entity "AuditLog" as Audit
+
+Physician -> IU : 1: consultOwnMetrics(from, to, [testTypeId])
+note right : by default the last 30 days
+IU -> Ctrl : 2: calculateOwnMetrics(from, to, [testTypeId])
+Ctrl -> UserAcc : 3: hasPermission(physician, CONSULT_OWN_METRICS)
+alt permission granted
+  alt valid period
+    Ctrl -> Order : 4: getOrdersByRequester(physicianId, from, to, [testTypeId])
+    note right : only the orders that the physician asked\nfor, created in the period (D98)
+    Ctrl -> Need : 5: getSchedulingNeeds(orderIds)
+    Ctrl -> Appt : 6: getAppointments(needIds)
+    Ctrl -> Schedule : 7: getSchedules(rooms, from, to)
+    note right : waiting time, resource utilisation\nand follow-up adherence (D97)
+    Ctrl -> Audit : 8: register(physician, OWN_METRICS_CONSULTED, physicianId)
+    alt there are orders in the period
+      Ctrl --> IU : 9: showMetrics(metrics)
+      note right of IU : a table; a metric that cannot be\ncalculated is "not available" (D97)
+    else no orders in the period
+      Ctrl --> IU : 9a: showNoOrders()
+    end
+  else the end of the period is before the start
+    Ctrl --> IU : 4a: showError(invalidPeriod)
+  end
+else no permission
+  Ctrl -> Audit : 3a: register(physician, ACCESS_DENIED, CONSULT_OWN_METRICS)
+  Ctrl --> IU : 3b: showError(accessDenied)
+end
+
+@enduml

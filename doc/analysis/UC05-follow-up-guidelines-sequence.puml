@@ -1,0 +1,58 @@
+@startuml UC05_FollowUpGuidelines_Sequence
+!include ../design/common/_style.puml
+
+title UC05 – Consult clinical guidelines and scheduling information for follow-ups (Analysis Sequence Diagram)
+
+actor "Patient" as Patient
+boundary "IU_PatientFollowUps" as IU
+control "Control_PatientFollowUps" as Ctrl
+entity "UserAccount" as UserAcc
+entity "FollowUpOrder" as Order
+entity "SchedulingNeed" as Need
+entity "TestType" as TestType
+entity "AuditLog" as Audit
+
+== Own follow-ups ==
+Patient -> IU : 1: openMyFollowUps()
+IU -> Ctrl : 2: obtainMyFollowUps()
+Ctrl -> UserAcc : 3: hasPermission(patient, USE_PATIENT_PORTAL)
+alt permission granted
+  Ctrl -> UserAcc : 4: getLinkedPatient(patient)
+  Ctrl -> Order : 5: getFollowUpByPatient(patientId)
+  Ctrl -> Need : 6: getOpenNeeds(orderIds)
+  note right : due date from today on (PENDING or BOOKED)\nor overdue and still PENDING (D73)
+  loop for each follow-up order
+    Ctrl -> TestType : 7: getTestType(testTypeId)
+  end
+  Ctrl -> Audit : 8: register(patient, FOLLOW_UPS_ACCESSED, patientId)
+  alt there are follow-ups
+    Ctrl --> IU : 9: showFollowUps(followUps)
+    note right of IU : test type, interval, due dates\nand whether each one is booked
+  else no follow-ups
+    Ctrl --> IU : 9a: showNoFollowUps()
+  end
+else no permission
+  Ctrl -> Audit : 3a: register(patient, ACCESS_DENIED, USE_PATIENT_PORTAL)
+  Ctrl --> IU : 3b: showError(accessDenied)
+end
+
+== Clinical guidelines of a test type ==
+Patient -> IU : 10: selectTestType(testTypeId)
+IU -> Ctrl : 11: obtainClinicalGuidelines(testTypeId)
+Ctrl -> UserAcc : 12: hasPermission(patient, USE_PATIENT_PORTAL)
+alt permission granted
+  Ctrl -> TestType : 13: getClinicalGuidelines(testTypeId)
+  Ctrl -> Audit : 14: register(patient, GUIDELINES_ACCESSED, testTypeId)
+  alt the test type has guidelines
+    Ctrl --> IU : 15: showGuidelines(testType, guidelines)
+  else the test type has no guidelines
+    Ctrl --> IU : 15a: showNoGuidelines(testType)
+  else test type not found
+    Ctrl --> IU : 15b: showError(reason)
+  end
+else no permission
+  Ctrl -> Audit : 12a: register(patient, ACCESS_DENIED, USE_PATIENT_PORTAL)
+  Ctrl --> IU : 12b: showError(accessDenied)
+end
+
+@enduml

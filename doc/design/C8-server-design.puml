@@ -1,0 +1,151 @@
+@startuml C8-server-design
+!include common/_style.puml
+left to right direction
+
+title C8 – Notifications (Server Design)
+
+package "common" {
+  package "Domain (entities)" {
+    !includesub common/C8-common.puml!NotificationType
+    !includesub common/C8-common.puml!NotificationStatus
+    !includesub common/C8-common.puml!NotificationChannel
+    !includesub common/C8-common.puml!Notification
+    !includesub common/C5-common.puml!Appointment
+    !includesub common/C2-common.puml!TestType
+    !includesub common/C3-common.puml!PatientContact
+    !includesub common/C7-common.puml!ValidatedReportRef
+  }
+
+  package "Contracts (interfaces)" {
+    !includesub common/shared-contracts.puml!AccessDeniedException
+    !includesub common/shared-contracts.puml!ValidationException
+    !includesub common/shared-contracts.puml!IAuditRecorder
+    !includesub common/C1-common.puml!IRoleManagementService
+    !includesub common/C8-common.puml!INotificationService
+    !includesub common/C5-common.puml!IReminderAppointmentReader
+    !includesub common/C7-common.puml!IReportNoticeReader
+    !includesub common/C3-common.puml!IPatientContactReader
+    !includesub common/C2-common.puml!ITestTypeReader
+  }
+
+}
+
+package "server" {
+  package "Service (control)" {
+    class NotificationService <<control>> {
+      +getMyNotifications(requester : String) : List<Notification> throws AccessDeniedException, ValidationException
+      +checkNotifications() : void
+    }
+
+    class NotificationTimer <<control>> {
+      +NotificationTimer(notificationService : NotificationService)
+      +start() : void
+      +stop() : void
+    }
+
+  }
+
+  package "Integration (external systems)" {
+    interface IMessagingGateway {
+      +send(channel : NotificationChannel, address : String, text : String) : boolean
+    }
+
+    class MessagingGatewaySimulator <<boundary>> {
+      -available : boolean
+      +send(channel : NotificationChannel, address : String, text : String) : boolean
+      +setAvailable(available : boolean) : void
+    }
+
+  }
+
+  package "Persistence" {
+    interface INotificationRepository {
+      +findById(notificationId : String) : Notification
+      +findReminderOf(appointmentId : String) : Notification
+      +findReportNoticeOf(reportId : String) : Notification
+      +findByPatient(patientId : String) : List<Notification>
+      +findAll() : List<Notification>
+      +save(notification : Notification) : void
+    }
+
+    class InMemoryNotificationRepository {
+      -notifications : Map<String, Notification>
+      +findById(notificationId : String) : Notification
+      +findReminderOf(appointmentId : String) : Notification
+      +findReportNoticeOf(reportId : String) : Notification
+      +findByPatient(patientId : String) : List<Notification>
+      +findAll() : List<Notification>
+      +save(notification : Notification) : void
+    }
+
+  }
+
+}
+
+' ==================== Relationships ====================
+Notification "*" -- "1" NotificationType : type
+Notification "*" -- "1" NotificationStatus : status
+Notification "*" -- "0..1" NotificationChannel : channel
+Notification "*" -- "1" PatientContact : patientId
+Notification "*" -- "0..1" Appointment : appointmentId
+Notification "*" -- "0..1" ValidatedReportRef : reportId
+NotificationService ..|> INotificationService
+InMemoryNotificationRepository ..|> INotificationRepository
+MessagingGatewaySimulator ..|> IMessagingGateway
+NotificationTimer ..> NotificationService : <<use>>
+NotificationService ..> INotificationRepository : <<use>>
+NotificationService ..> IMessagingGateway : <<use>>
+NotificationService ..> IReminderAppointmentReader : <<use>>
+NotificationService ..> IReportNoticeReader : <<use>>
+NotificationService ..> IPatientContactReader : <<use>>
+NotificationService ..> ITestTypeReader : <<use>>
+NotificationService ..> IRoleManagementService : <<use>>
+NotificationService ..> IAuditRecorder : <<use>>
+NotificationService ..> AccessDeniedException : <<throw>>
+NotificationService ..> ValidationException : <<throw>>
+
+' ==================== Notes ====================
+note as N1
+  One reminder per appointment and one notice per report
+  (D91). A FAILED one is updated and tried again in the
+  next check; SENT and NOT_DELIVERED are never sent again.
+  ID NOT-0001. The text is kept for the list (D90).
+end note
+N1 .. Notification
+
+note as N2
+  Realizes Control_Notifications (UC02, C8 1.0.0).
+  checkNotifications (Timer, user "system", no permission,
+  D93): reminders for appointments that start in the next
+  24 hours, then notices for validated reports (D89).
+  getMyNotifications: USE_PATIENT_PORTAL, linked patient
+  (getLinkedPatientId, AN-C6 D48), newest first.
+  Audit: NOTIFICATION_SENT, NOTIFICATION_FAILED,
+  NOTIFICATION_NOT_DELIVERED, NOTIFICATIONS_ACCESSED,
+  ACCESS_DENIED. Uses Clock.
+end note
+N2 .. NotificationService
+
+note as N3
+  Calls checkNotifications every hour with a
+  ScheduledExecutorService (D89); started and
+  stopped by Main.
+end note
+N3 .. NotificationTimer
+
+note as N4
+  IU_MessagingSystem of the analysis (D92). Simulated:
+  no real message leaves the system (D-016). false =
+  service not available (the notification is FAILED).
+end note
+N4 .. MessagingGatewaySimulator
+
+note as N5
+  Internal readers of the D-036 patches (C2 #347,
+  C3 #348, C5 #350, C7 #351): no requester and no
+  permission, because the caller is the Timer (D93).
+  Wired only into NotificationService in Main.
+end note
+N5 .. IReminderAppointmentReader
+
+@enduml

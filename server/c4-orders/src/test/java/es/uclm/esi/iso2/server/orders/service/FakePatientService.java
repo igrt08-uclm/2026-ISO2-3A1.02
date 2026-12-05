@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.server.orders.service;
 
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.patients.contracts.IPatientService;
+import es.uclm.esi.iso2.common.patients.domain.DischargeResult;
 import es.uclm.esi.iso2.common.patients.domain.Patient;
 import es.uclm.esi.iso2.common.patients.domain.Sex;
 import es.uclm.esi.iso2.common.shared.ValidationException;
@@ -52,6 +53,11 @@ class FakePatientService implements IPatientService {
     @Override
     public Patient modifyPatient(String requester, String patientId, Patient patient)
             throws AccessDeniedException, ValidationException {
+        throw new UnsupportedOperationException("Not used by C4");
+    }
+
+    @Override
+    public DischargeResult dischargePatient(String requester, String patientId) {
         throw new UnsupportedOperationException("Not used by C4");
     }
 

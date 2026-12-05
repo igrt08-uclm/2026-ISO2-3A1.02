@@ -7,6 +7,7 @@ package "common" {
   package "Domain (entities)" {
     !includesub common/C3-common.puml!Patient
     !includesub common/C3-common.puml!Sex
+    !includesub common/C3-common.puml!DischargeResult
   }
 
   package "Contracts (interfaces)" {
@@ -22,6 +23,7 @@ package "Presentation" {
   class IU_ManagePatients <<boundary>> {
     +IU_ManagePatients(service : IPatientService, requester : String, confirm : Predicate<String>, onBack : Runnable)
     +onSearch(filters : String) : void
+    +onDischarge(patientId : String) : void
     +displayPatients(found : List<Patient>) : void
     +showValidationErrors(errors : List<String>) : void
     +showExistingPatient(existing : Patient) : void
@@ -35,6 +37,7 @@ package "Presentation" {
 Patient "*" -- "1" Sex : sex
 DuplicatePatientException "*" -- "1" Patient : existingPatient
 IPatientService ..> Patient : <<use>> «use»
+DischargeResult "0..*" -- "1" Patient : patient
 IU_ManagePatients ..> IPatientService : <<use>>
 IU_ManagePatients ..> DuplicatePatientException : <<throw>>
 IU_ManagePatients ..> ValidationException : <<throw>>
@@ -45,5 +48,13 @@ note as N1
   realizes IU_ManagePatients (UC12)
 end note
 N1 .. IU_ManagePatients
+
+
+note as N2
+  Discharge (UC12 It8): button enabled only for a selected
+  active patient; asks confirmation via confirm; shows the
+  cancelled appointments; nothing is sent if declined.
+end note
+N2 .. IU_ManagePatients
 
 @enduml

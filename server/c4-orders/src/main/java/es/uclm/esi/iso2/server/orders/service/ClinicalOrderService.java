@@ -7,9 +7,11 @@ import es.uclm.esi.iso2.common.configuration.contracts.ISystemParameterService;
 import es.uclm.esi.iso2.common.configuration.domain.Priority;
 import es.uclm.esi.iso2.common.configuration.domain.TestType;
 import es.uclm.esi.iso2.common.orders.contracts.IClinicalOrderService;
+import es.uclm.esi.iso2.common.orders.contracts.IOrderStatisticsReadService;
 import es.uclm.esi.iso2.common.orders.domain.ClinicalOrder;
 import es.uclm.esi.iso2.common.orders.domain.DiagnosticOrder;
 import es.uclm.esi.iso2.common.orders.domain.FollowUpOrder;
+import es.uclm.esi.iso2.common.orders.domain.OrderWithNeeds;
 import es.uclm.esi.iso2.common.orders.domain.SchedulingNeed;
 import es.uclm.esi.iso2.common.orders.domain.SchedulingNeedStatus;
 import es.uclm.esi.iso2.common.patients.contracts.IPatientService;
@@ -22,8 +24,14 @@ import es.uclm.esi.iso2.server.orders.persistence.InMemorySchedulingNeedReposito
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -34,20 +42,31 @@ import java.util.concurrent.atomic.AtomicInteger;
  * needs {@code ORDER_PROCEDURES}; the operations that C5 uses (the pending needs, one order, and marking a need as
  * booked or pending again) accept {@code ORDER_PROCEDURES} or {@code MANAGE_APPOINTMENTS} (D-037, D-041), and they are
  * not audited; only marking a need as pending again also accepts {@code USE_PATIENT_PORTAL}, so that a patient can
- * cancel an appointment (D53). Each created order gets one pending
+ * cancel an appointment (D53). Cancelling the pending needs of a discharged patient accepts only
+ * {@code MANAGE_PATIENTS} (UC12, D77); the needs become {@code CANCELLED}, are never deleted, and the success is
+ * registered by C3, not here (D78, D79). Each created order gets one pending
  * scheduling need, due on the day the order is created. A denied attempt is registered as
  * {@code ORDER_ACCESS_DENIED} (D30) and a created order as {@code ORDER_CREATED}. The server gives the ids
- * ({@code ORD-0001}, {@code NEED-0001}...). Orders are never edited, cancelled or deleted (D-039, D-022).
+ * ({@code ORD-0001}, {@code NEED-0001}...). Orders are never edited, cancelled or deleted (D-039, D-022). It also reads
+ * the orders for the metrics and the reports of C9, without changing them: the own orders of a period need
+ * {@code CONSULT_OWN_METRICS} (UC11), the order of each need needs {@code GENERATE_REPORTS} (UC16) and the count of the
+ * orders of a period needs {@code GENERATE_STATISTICS} (UC21); a denied attempt is registered like the others and a
+ * success registers nothing.
  */
-public class ClinicalOrderService implements IClinicalOrderService {
+public class ClinicalOrderService implements IClinicalOrderService, IOrderStatisticsReadService {
     private static final String ORDER_PROCEDURES = "ORDER_PROCEDURES";
     private static final String MANAGE_APPOINTMENTS = "MANAGE_APPOINTMENTS";
     private static final String USE_PATIENT_PORTAL = "USE_PATIENT_PORTAL";
+    private static final String MANAGE_PATIENTS = "MANAGE_PATIENTS";
+    private static final String CONSULT_OWN_METRICS = "CONSULT_OWN_METRICS";
+    private static final String GENERATE_REPORTS = "GENERATE_REPORTS";
+    private static final String GENERATE_STATISTICS = "GENERATE_STATISTICS";
     private static final String CREATED = "ORDER_CREATED";
     private static final String FOLLOW_UP_CREATED = "FOLLOW_UP_ORDER_CREATED";
     private static final String ACCESS_DENIED = "ORDER_ACCESS_DENIED";
     private static final String ORDERS = "orders";
     private static final String ORDER = "ORDER:";
+    private static final String PATIENT = "PATIENT:";
     private static final String SCHEDULING_NEED = "SCHEDULING_NEED:";
     private static final int MAX_RECURRENCE_INTERVAL_MONTHS = 12;
 
@@ -199,6 +218,99 @@ public class ClinicalOrderService implements IClinicalOrderService {
         changeStatus(needId, SchedulingNeedStatus.PENDING);
     }
 
+    @Override
+    public List<SchedulingNeed> cancelPendingNeedsOfPatient(String requester, String patientId)
+            throws AccessDeniedException, ValidationException {
+        checkDischargePermission(requester, PATIENT + patientId);
+        if (blank(patientId)) {
+            throw new ValidationException(List.of("The patient is required"));
+        }
+        List<SchedulingNeed> pending = new ArrayList<>();
+        for (ClinicalOrder order : orders.findByPatient(patientId)) {
+            for (SchedulingNeed need : needs.findByOrderId(order.getOrderId())) {
+                if (need.getStatus() == SchedulingNeedStatus.PENDING) {
+                    pending.add(need);
+                }
+            }
+        }
+        List<SchedulingNeed> cancelled = new ArrayList<>();
+        for (SchedulingNeed need : pending) {
+            SchedulingNeed changed = new SchedulingNeed(need.getNeedId(), need.getOrderId(), need.getDueDate(),
+                    SchedulingNeedStatus.CANCELLED);
+            needs.save(changed);
+            cancelled.add(changed);
+        }
+        return List.copyOf(cancelled);
+    }
+
+
+    @Override
+    public List<OrderWithNeeds> getOwnOrdersInPeriod(String requester, LocalDate fromDate, LocalDate toDate,
+            String testTypeId) throws AccessDeniedException, ValidationException {
+        checkSpecificPermission(requester, CONSULT_OWN_METRICS);
+        checkPeriod(fromDate, toDate);
+        return orders.findByRequester(requester).stream()
+                .filter(order -> !order.getCreationDate().isBefore(fromDate)
+                        && !order.getCreationDate().isAfter(toDate))
+                .filter(order -> blank(testTypeId) || Objects.equals(order.getTestTypeId(), testTypeId))
+                .sorted(Comparator.comparing(ClinicalOrder::getCreationDate).thenComparing(ClinicalOrder::getOrderId))
+                .map(order -> new OrderWithNeeds(order, needsOf(order)))
+                .toList();
+    }
+
+    @Override
+    public Map<String, ClinicalOrder> getOrdersByNeedIds(String requester, Collection<String> needIds)
+            throws AccessDeniedException, ValidationException {
+        checkSpecificPermission(requester, GENERATE_REPORTS);
+        if (needIds == null) {
+            throw new ValidationException(List.of("The scheduling needs are required"));
+        }
+        Map<String, ClinicalOrder> found = new LinkedHashMap<>();
+        for (String needId : new LinkedHashSet<>(needIds)) {
+            SchedulingNeed need = needs.findById(needId);
+            ClinicalOrder order = need == null ? null : orders.findById(need.getOrderId());
+            if (order != null) {
+                found.put(needId, order);
+            }
+        }
+        return found;
+    }
+
+    @Override
+    public int countOrdersInPeriod(String requester, LocalDate fromDate, LocalDate toDate)
+            throws AccessDeniedException, ValidationException {
+        checkSpecificPermission(requester, GENERATE_STATISTICS);
+        checkPeriod(fromDate, toDate);
+        return (int) orders.findAll().stream()
+                .filter(order -> !order.getCreationDate().isBefore(fromDate)
+                        && !order.getCreationDate().isAfter(toDate))
+                .count();
+    }
+
+    /** The needs of an order by due date and then by id, so that the result is the same every time. */
+    private List<SchedulingNeed> needsOf(ClinicalOrder order) {
+        return needs.findByOrderId(order.getOrderId()).stream()
+                .sorted(Comparator.comparing(SchedulingNeed::getDueDate).thenComparing(SchedulingNeed::getNeedId))
+                .toList();
+    }
+
+    /** The requester must have the given permission; if not, the attempt is registered and denied. */
+    private void checkSpecificPermission(String requester, String permission) throws AccessDeniedException {
+        if (!roleManagementService.hasPermission(requester, permission)) {
+            deny(requester, ORDERS);
+        }
+    }
+
+    /** Both dates are required and the last one cannot be before the first. */
+    private static void checkPeriod(LocalDate fromDate, LocalDate toDate) throws ValidationException {
+        if (fromDate == null || toDate == null) {
+            throw new ValidationException(List.of("The period is required."));
+        }
+        if (toDate.isBefore(fromDate)) {
+            throw new ValidationException(List.of("The end date cannot be before the start date."));
+        }
+    }
+
     /** The requester must be an active user with ORDER_PROCEDURES; if not, it is registered and denied. */
     private void checkPermission(String requester, String resource) throws AccessDeniedException {
         if (!roleManagementService.hasPermission(requester, ORDER_PROCEDURES)) {
@@ -226,6 +338,17 @@ public class ClinicalOrderService implements IClinicalOrderService {
         if (!roleManagementService.hasPermission(requester, ORDER_PROCEDURES)
                 && !roleManagementService.hasPermission(requester, MANAGE_APPOINTMENTS)
                 && !roleManagementService.hasPermission(requester, USE_PATIENT_PORTAL)) {
+            deny(requester, resource);
+        }
+    }
+
+    /**
+     * Checks the discharge of a patient (UC12): the requester must be an active user with MANAGE_PATIENTS, the
+     * admissions staff (D77). ORDER_PROCEDURES and MANAGE_APPOINTMENTS are not enough. If not, it is registered
+     * and denied.
+     */
+    private void checkDischargePermission(String requester, String resource) throws AccessDeniedException {
+        if (!roleManagementService.hasPermission(requester, MANAGE_PATIENTS)) {
             deny(requester, resource);
         }
     }
@@ -380,13 +503,16 @@ public class ClinicalOrderService implements IClinicalOrderService {
     }
 
     /**
-     * Saves the need with the new status, replacing the old one (the need has no setters). The need must exist
-     * and not have that status already.
+     * Saves the need with the new status, replacing the old one (the need has no setters). The need must exist, must
+     * not be cancelled (D79) and must not have that status already.
      */
     private void changeStatus(String needId, SchedulingNeedStatus status) throws ValidationException {
         SchedulingNeed need = needs.findById(needId);
         if (need == null) {
             throw new ValidationException(List.of("There is no scheduling need with the id " + needId));
+        }
+        if (need.getStatus() == SchedulingNeedStatus.CANCELLED) {
+            throw new ValidationException(List.of("The scheduling need " + needId + " is cancelled"));
         }
         if (need.getStatus() == status) {
             throw new ValidationException(List.of("The scheduling need " + needId + " is already "

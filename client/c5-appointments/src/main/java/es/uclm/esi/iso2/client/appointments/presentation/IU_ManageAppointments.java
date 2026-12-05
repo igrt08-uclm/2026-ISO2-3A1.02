@@ -7,7 +7,6 @@ import es.uclm.esi.iso2.common.appointments.domain.PendingNeedView;
 import es.uclm.esi.iso2.common.appointments.domain.TimeSlot;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -35,17 +34,14 @@ import javax.swing.table.DefaultTableModel;
  * appointments. It only talks to the contract {@link IAppointmentService} of {@code common}, never to the server
  * classes.
  */
-public class IU_ManageAppointments extends JPanel {
+public final class IU_ManageAppointments extends JPanel {
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter MOMENT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-    private static final Color OK_COLOR = new Color(0, 128, 0);
-    private static final Color ERROR_COLOR = new Color(180, 0, 0);
     private static final String DENIED_MESSAGE = "You do not have permission to manage appointments.";
 
     private final transient IAppointmentService service;
     private final String requester;
     private final transient Predicate<String> confirm;
-    private final transient Runnable onBack;
     private final transient Clock clock;
 
     private final DefaultTableModel needModel = new DefaultTableModel(
@@ -58,7 +54,7 @@ public class IU_ManageAppointments extends JPanel {
         }
     };
     private final JTable needTable = new JTable(needModel);
-    private final List<PendingNeedView> needs = new ArrayList<>();
+    private final transient List<PendingNeedView> needs = new ArrayList<>();
 
     private final JTextField txtDate = new JTextField(10);
     private final DefaultTableModel slotModel = new DefaultTableModel(
@@ -71,7 +67,7 @@ public class IU_ManageAppointments extends JPanel {
         }
     };
     private final JTable slotTable = new JTable(slotModel);
-    private final List<TimeSlot> slots = new ArrayList<>();
+    private final transient List<TimeSlot> slots = new ArrayList<>();
 
     private final DefaultTableModel appointmentModel = new DefaultTableModel(
             new Object[] { "Appointment", "Patient", "Test type", "Start", "Status" }, 0) {
@@ -83,14 +79,13 @@ public class IU_ManageAppointments extends JPanel {
         }
     };
     private final JTable appointmentTable = new JTable(appointmentModel);
-    private final List<Appointment> appointments = new ArrayList<>();
+    private final transient List<Appointment> appointments = new ArrayList<>();
 
     private final JButton btnShowSlots = new JButton("Find slots");
     private final JButton btnBook = new JButton("Book");
     private final JButton btnReschedule = new JButton("Move");
     private final JButton btnCancel = new JButton("Cancel appointment");
-    private final JLabel lblStatus = new JLabel(" ");
-    private final Color textColor = lblStatus.getForeground();
+    private final transient AppointmentScreenSupport support = new AppointmentScreenSupport(DENIED_MESSAGE);
 
     /**
      * Creates the screen using the system clock for the default day.
@@ -119,14 +114,13 @@ public class IU_ManageAppointments extends JPanel {
         this.service = service;
         this.requester = requester;
         this.confirm = confirm;
-        this.onBack = onBack;
         this.clock = clock;
         setLayout(new BorderLayout(8, 8));
         JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         header.add(new JLabel("Manage appointments"));
         add(header, BorderLayout.NORTH);
         add(buildBody(), BorderLayout.CENTER);
-        add(buildFooter(), BorderLayout.SOUTH);
+        add(support.buildFooter(onBack), BorderLayout.SOUTH);
         loadData();
     }
 
@@ -198,18 +192,6 @@ public class IU_ManageAppointments extends JPanel {
         return split;
     }
 
-    private JPanel buildFooter() {
-        JPanel footer = new JPanel(new BorderLayout(4, 4));
-        footer.add(lblStatus, BorderLayout.CENTER);
-        JPanel back = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 2));
-        JButton btnBack = new JButton("Back");
-        btnBack.setMnemonic('K');
-        btnBack.addActionListener(event -> onBack.run());
-        back.add(btnBack);
-        footer.add(back, BorderLayout.EAST);
-        return footer;
-    }
-
     /**
      * Loads the pending needs and the appointments. Returns {@code true} when the data was read and displayed, and
      * {@code false} when it could not be read (the status already shows the reason).
@@ -248,7 +230,7 @@ public class IU_ManageAppointments extends JPanel {
         appointments.clear();
         appointments.addAll(readAppointments);
         displayAppointments();
-        showInformation(" ");
+        support.showInformation(" ");
         return true;
     }
 
@@ -295,7 +277,7 @@ public class IU_ManageAppointments extends JPanel {
             if (slots.isEmpty()) {
                 showErrors(List.of("There are no free slots on that day for that test type."));
             } else {
-                showInformation(slots.size() == 1 ? "1 free slot." : slots.size() + " free slots.");
+                support.showInformation(slots.size() == 1 ? "1 free slot." : slots.size() + " free slots.");
             }
         } catch (AccessDeniedException deniedException) {
             clearSlots();
@@ -426,37 +408,18 @@ public class IU_ManageAppointments extends JPanel {
     }
 
     /**
-     * Shows a message of information (a count) in the default colour of the screen, so that an error before it does not
-     * leave its colour.
-     *
-     * @param message the message
-     */
-    private void showInformation(String message) {
-        lblStatus.setForeground(textColor);
-        lblStatus.setText(message);
-    }
-
-    /**
      * Shows every error, together and in red.
      *
      * @param errors the messages to show
      */
     public void showErrors(List<String> errors) {
-        lblStatus.setForeground(ERROR_COLOR);
-        lblStatus.setText(errors.size() == 1 ? "⚠ " + errors.get(0) : "⚠ " + String.join(" ", errors));
+        support.showErrors(errors);
     }
 
     /** Explains that the user does not have the permission and disables the actions. */
     public void showAccessDenied() {
-        btnShowSlots.setEnabled(false);
-        btnBook.setEnabled(false);
-        btnReschedule.setEnabled(false);
-        btnCancel.setEnabled(false);
-        needTable.setEnabled(false);
-        slotTable.setEnabled(false);
-        appointmentTable.setEnabled(false);
-        lblStatus.setForeground(ERROR_COLOR);
-        lblStatus.setText("⚠ " + DENIED_MESSAGE);
+        support.showAccessDenied(btnShowSlots, btnBook, btnReschedule, btnCancel, needTable, slotTable,
+                appointmentTable);
     }
 
     /**
@@ -465,8 +428,7 @@ public class IU_ManageAppointments extends JPanel {
      * @param message the message
      */
     public void showConfirmation(String message) {
-        lblStatus.setForeground(OK_COLOR);
-        lblStatus.setText(message);
+        support.showConfirmation(message);
     }
 
     private PendingNeedView selectedNeed() {
@@ -501,6 +463,6 @@ public class IU_ManageAppointments extends JPanel {
 
     /** The text of the message area (for the tests). */
     public String getStatusMessage() {
-        return lblStatus.getText();
+        return support.getStatusMessage();
     }
 }

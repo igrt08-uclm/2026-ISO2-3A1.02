@@ -2,7 +2,7 @@
 !include ../design/common/_style.puml
 hide members
 
-title Analysis Class Diagram (C1–C7)
+title Analysis Class Diagram (C1–C9)
 
 ' ==================== Boundaries ====================
 class IU_Login <<boundary>>
@@ -15,13 +15,21 @@ class IU_HospitalSystem <<boundary>>
 class IU_ManagePatients <<boundary>>
 class IU_OrderProcedure <<boundary>>
 class IU_OrderFollowUp <<boundary>>
+class IU_TrackOrders <<boundary>>
 class IU_ManageAppointments <<boundary>>
 class IU_ManageWaitlist <<boundary>>
 class IU_DailySchedule <<boundary>>
+class IU_OwnMetrics <<boundary>>
+class IU_OperationalReports <<boundary>>
+class IU_GlobalStatistics <<boundary>>
 class IU_PatientAppointments <<boundary>>
 class IU_PatientFeedback <<boundary>>
+class IU_PatientProcedureHistory <<boundary>>
+class IU_PatientFollowUps <<boundary>>
 class IU_RecordExecution <<boundary>>
 class IU_DiagnosticReports <<boundary>>
+class IU_Notifications <<boundary>>
+class IU_MessagingSystem <<boundary>>
 
 ' ==================== Controls ====================
 class Control_Login <<control>>
@@ -32,13 +40,20 @@ class Control_ManageIntegrations <<control>>
 class Control_ManagePatients <<control>>
 class Control_OrderProcedure <<control>>
 class Control_OrderFollowUp <<control>>
+class Control_TrackOrders <<control>>
 class Control_ManageAppointments <<control>>
 class Control_ManageWaitlist <<control>>
 class Control_DailySchedule <<control>>
+class Control_OwnMetrics <<control>>
+class Control_OperationalReports <<control>>
+class Control_GlobalStatistics <<control>>
 class Control_PatientAppointments <<control>>
 class Control_PatientFeedback <<control>>
+class Control_PatientProcedureHistory <<control>>
+class Control_PatientFollowUps <<control>>
 class Control_RecordExecution <<control>>
 class Control_DiagnosticReports <<control>>
+class Control_Notifications <<control>>
 
 ' ==================== Entities ====================
 class UserAccount <<entity>>
@@ -63,6 +78,7 @@ class SatisfactionSurvey <<entity>>
 class ProcedureExecution <<entity>>
 class DiagnosticReport <<entity>>
 class Addendum <<entity>>
+class Notification <<entity>>
 
 ' ==================== Generalizations ====================
 TestType --|> SystemParameter
@@ -73,7 +89,7 @@ Schedule --|> SystemParameter
 AuditLog -- Patient
 Patient -- ClinicalOrder
 TestType -- ClinicalOrder
-UserAccount -- ClinicalOrder
+UserAccount "1" -- "*" ClinicalOrder : asks for
 DiagnosticOrder -- Priority
 SchedulingNeed -- ClinicalOrder
 Appointment -- SchedulingNeed
@@ -93,6 +109,9 @@ DiagnosticReport -- UserAccount : author
 DiagnosticReport -- UserAccount : validator
 Addendum -- DiagnosticReport
 Addendum -- UserAccount
+Notification "*" -- "1" Patient
+Notification "*" -- "0..1" Appointment : reminder
+Notification "*" -- "0..1" DiagnosticReport : report notice
 
 ' ==================== C1 Associations ====================
 Control_Login -- IU_Login
@@ -128,6 +147,9 @@ IU_ManagePatients -- Control_ManagePatients
 Control_ManagePatients -- Patient
 Control_ManagePatients -- UserAccount
 Control_ManagePatients -- AuditLog
+Control_ManagePatients -- Appointment
+Control_ManagePatients -- WaitlistEntry
+Control_ManagePatients -- SchedulingNeed
 
 ' ==================== C4 Associations ====================
 IU_OrderProcedure -- Control_OrderProcedure
@@ -146,6 +168,18 @@ Control_OrderFollowUp -- TestType
 Control_OrderFollowUp -- FollowUpOrder
 Control_OrderFollowUp -- SchedulingNeed
 Control_OrderFollowUp -- AuditLog
+
+IU_TrackOrders -- Control_TrackOrders
+Control_TrackOrders -- UserAccount
+Control_TrackOrders -- ClinicalOrder
+Control_TrackOrders -- Patient
+Control_TrackOrders -- TestType
+Control_TrackOrders -- SchedulingNeed
+Control_TrackOrders -- Appointment
+Control_TrackOrders -- ProcedureExecution
+Control_TrackOrders -- DiagnosticReport
+Control_TrackOrders -- Schedule
+Control_TrackOrders -- AuditLog
 
 ' ==================== C5 Associations ====================
 IU_ManageAppointments -- Control_ManageAppointments
@@ -187,6 +221,49 @@ Control_PatientFeedback -- IncidentReport
 Control_PatientFeedback -- SatisfactionSurvey
 Control_PatientFeedback -- AuditLog
 
+IU_PatientProcedureHistory -- Control_PatientProcedureHistory
+Control_PatientProcedureHistory -- IU_HospitalSystem
+Control_PatientProcedureHistory -- UserAccount
+Control_PatientProcedureHistory -- ProcedureExecution
+Control_PatientProcedureHistory -- Appointment
+Control_PatientProcedureHistory -- TestType
+Control_PatientProcedureHistory -- DiagnosticReport
+Control_PatientProcedureHistory -- Addendum
+Control_PatientProcedureHistory -- AuditLog
+
+IU_PatientFollowUps -- Control_PatientFollowUps
+Control_PatientFollowUps -- UserAccount
+Control_PatientFollowUps -- FollowUpOrder
+Control_PatientFollowUps -- SchedulingNeed
+Control_PatientFollowUps -- TestType
+Control_PatientFollowUps -- AuditLog
+
+' ==================== C9 Associations ====================
+IU_OwnMetrics -- Control_OwnMetrics
+Control_OwnMetrics -- UserAccount
+Control_OwnMetrics -- ClinicalOrder
+Control_OwnMetrics -- SchedulingNeed
+Control_OwnMetrics -- Appointment
+Control_OwnMetrics -- Schedule
+Control_OwnMetrics -- AuditLog
+
+IU_OperationalReports -- Control_OperationalReports
+Control_OperationalReports -- UserAccount
+Control_OperationalReports -- Appointment
+Control_OperationalReports -- SchedulingNeed
+Control_OperationalReports -- ClinicalOrder
+Control_OperationalReports -- Schedule
+Control_OperationalReports -- AuditLog
+
+IU_GlobalStatistics -- Control_GlobalStatistics
+Control_GlobalStatistics -- UserAccount
+Control_GlobalStatistics -- Patient
+Control_GlobalStatistics -- ClinicalOrder
+Control_GlobalStatistics -- Appointment
+Control_GlobalStatistics -- ProcedureExecution
+Control_GlobalStatistics -- DiagnosticReport
+Control_GlobalStatistics -- AuditLog
+
 ' ==================== C7 Associations ====================
 IU_RecordExecution -- Control_RecordExecution
 Control_RecordExecution -- UserAccount
@@ -204,5 +281,16 @@ Control_DiagnosticReports -- ProcedureExecution
 Control_DiagnosticReports -- DiagnosticReport
 Control_DiagnosticReports -- Addendum
 Control_DiagnosticReports -- AuditLog
+
+' ==================== C8 Associations ====================
+IU_Notifications -- Control_Notifications
+Control_Notifications -- IU_MessagingSystem
+Control_Notifications -- UserAccount
+Control_Notifications -- Appointment
+Control_Notifications -- DiagnosticReport
+Control_Notifications -- Patient
+Control_Notifications -- TestType
+Control_Notifications -- Notification
+Control_Notifications -- AuditLog
 
 @enduml

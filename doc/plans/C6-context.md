@@ -7,8 +7,8 @@
 | | |
 |---|---|
 | **Component** | C6 Patient portal · module `c6-portal` · UC01 → 1.0.0, UC04 → 1.1.0, UC03 → 1.2.0 and UC05 → 1.3.0 in It8 ([agents/components.md](../../agents/components.md)) |
-| **Iteration** | It6 · Milestone 4 · component issue #186 |
-| **Last update** | 30/11/2026, status of the sub-issues after #257, #264, #270 and #271; v0.6.0 released |
+| **Iteration** | It6 · Milestone 4 (UC01 and UC04); It8 · Milestone 5 (UC03 and UC05, AN-C6 D68) · component issue #186 |
+| **Last update** | 30/11/2026, Iteration 8 UC03 and UC05 design ([C6-design.md](C6-design.md), #274 and #277) |
 
 ## Decisions that apply
 - D-011, AN-C6 D45 – It6 covers UC01 and UC04 only; UC03 and UC05 are deferred to It8 (#186).
@@ -32,7 +32,8 @@
 | `getMyAppointments(requester)` | UC04: all own appointments (past, upcoming, cancelled) as `PatientAppointmentView`; `USE_PATIENT_PORTAL`; audited. |
 | `submitIncidentReport(requester, appointmentId, description)` | UC04: validates & stores immutable `IncidentReport` for any own appointment; `USE_PATIENT_PORTAL`; audited. |
 | `submitSatisfactionSurvey(requester, appointmentId, ratings, comments)` | UC04: validates & stores immutable `SatisfactionSurvey` (past non-cancelled own appointment, 1 per appointment, 4 `SurveyAspect` ratings 1..5); `USE_PATIENT_PORTAL`; audited. |
-| `getCompletedProcedureHistory`, `getClinicalGuidelines` | UC03 and UC05, deferred to It8 (D-011, D45). |
+| `getCompletedProcedureHistory(requester)`, `openProcedure(requester, executionId)` | UC03: own performed procedures newest first; validated report and addenda; image references when RIS/PACS is available. See D69–D72 and [C6 design](C6-design.md). |
+| `getMyFollowUps(requester)`, `getClinicalGuidelines(requester, testTypeId)` | UC05: own follow-up orders, with due dates on or after today or overdue needs still pending (D73); general, optional clinical guideline text (D74, #277, #300). See [C6 design](C6-design.md). |
 | Uses `IRoleManagementService`, `IAuditRecorder`, `ISystemParameterService`, `IAppointmentService` | Provided by C1, C2 and C5 (D-023; D-036 patches tracked in [C6-design.md](C6-design.md)). |
 
 ## Approved design (`doc/design/`)
@@ -43,6 +44,15 @@
 | client | `IU_PatientAppointments`, `IU_PatientFeedback` | `C6-client-design.puml` |
 
 ## Sub-issues
+
+Iteration 8 design (pending review):
+
+| Use case | common | server | client | D-036 dependencies |
+|---|---|---|---|---|
+| UC03 #274 (D70–D72) | `IPatientProcedureHistoryService` and its views | `PatientProcedureHistoryService` | `IU_PatientProcedureHistory` | C7 patient reads and C2 server-side imaging |
+| UC05 #277 (D70, D73–D74) | `IPatientFollowUpService` and its views | `PatientFollowUpService` | `IU_PatientFollowUps` | C4 follow-up reads and C2 guidelines (#300) |
+
+The types are defined in `common/C6-common.puml`, `C6-server-design.puml`, and `C6-client-design.puml`. Both UC03 and UC05 require the PATIENT role and USE_PATIENT_PORTAL (#186 §6). C2 audits guideline consultations through the dedicated UC05 read; shared catalogue responses omit guideline text. The proposed external contracts await owner review in PR #317. See [C6 design](C6-design.md).
 Status: *open* · *PR #n open* · *merged in #n* · *deferred (Itn)*.
 | Issue | Branch | Status |
 |---|---|---|
@@ -50,7 +60,10 @@ Status: *open* · *PR #n open* · *merged in #n* · *deferred (Itn)*.
 | #188 UC01 – Client (C6 v1.0.0) | `feature/UC01-client` | merged in #264 |
 | #192 UC04 – Server (C6 v1.1.0) | `feature/UC04-server` | merged in #270 |
 | #191 UC04 – Client (C6 v1.1.0) | `feature/UC04-client` | merged in #271 |
-| UC03, UC05 (C6 v1.2.0, v1.3.0) | — | deferred (It8, Milestone 5) |
+| #275 UC03 – Client (C6 v1.2.0) | — | open in It8; design under #274 |
+| #276 UC03 – Server (C6 1.4.0) | `feature/UC03-server` | service, contracts and tests done; #337 merged in #375; PR pending |
+| #278 UC05 – Client (C6 v1.3.0) | `feature/UC05-client` | merged in #378 |
+| #279 UC05 – Server (C6 v1.3.0) | `feature/UC05-server` | implemented and tested; ready for PR |
 
 v0.6.0 was tagged on 30/11/2026 from `b7ef516` ([PR #303](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/303));
 it publishes C6 1.1.0. C7 is in progress in the same branch (UC10 and the UC09 server).

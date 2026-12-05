@@ -35,4 +35,11 @@ public interface IPatientRepository {
      * @param patient the patient to save
      */
     void save(Patient patient);
+
+    /**
+     * Finds all the patients, active and inactive.
+     *
+     * @return every patient
+     */
+    List<Patient> findAll();
 }

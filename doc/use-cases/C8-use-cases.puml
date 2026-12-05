@@ -1,0 +1,30 @@
+@startuml Component_8
+!include ../design/common/_style.puml
+left to right direction
+
+title Component 8 – Notifications (Client & Server Use Cases)
+
+!includesub _actors.puml!User
+!includesub _actors.puml!Patient
+!includesub _actors.puml!Timer
+!includesub _actors.puml!Client
+!includesub _actors.puml!Server
+
+Patient --|> User
+
+package "C8 Client" {
+  usecase "Receive automatic notifications and reminders about appointments (Client)" as UC02_C
+}
+
+package "C8 Server" {
+  usecase "Receive automatic notifications and reminders about appointments (Server)" as UC02_S
+}
+
+Patient -- UC02_C
+
+UC02_C -- ServerActor
+
+ClientActor -- UC02_S
+Timer -- UC02_S
+
+@enduml

@@ -11,12 +11,9 @@ import es.uclm.esi.iso2.common.reports.domain.ReportableExecutionView;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +38,7 @@ import javax.swing.table.DefaultTableModel;
  * validate the drafts of other physicians. The domain rules are checked by the server: the screen only shows its
  * errors. It only talks to the contract {@link IDiagnosticReportService} of {@code common}.
  */
-public class IU_DiagnosticReports extends JPanel {
+public final class IU_DiagnosticReports extends JPanel {
     private static final long serialVersionUID = 1L;
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final Color ERROR_COLOR = new Color(180, 0, 0);
@@ -167,57 +164,26 @@ public class IU_DiagnosticReports extends JPanel {
         JScrollPane addenda = new JScrollPane(addendaList);
         addenda.setPreferredSize(new Dimension(450, 50));
 
-        addField(workspace, 0, "Study images", images, imagesPanel).setDisplayedMnemonic('U');
-        addField(workspace, 1, "Findings", new JScrollPane(txtFindings), txtFindings).setDisplayedMnemonic('F');
-        addField(workspace, 2, "Impression", new JScrollPane(txtImpression), txtImpression)
+        ReportScreenSupport.addField(workspace, 0, "Study images", images, imagesPanel).setDisplayedMnemonic('U');
+        ReportScreenSupport.addField(workspace, 1, "Findings", new JScrollPane(txtFindings), txtFindings)
+                .setDisplayedMnemonic('F');
+        ReportScreenSupport.addField(workspace, 2, "Impression", new JScrollPane(txtImpression), txtImpression)
                 .setDisplayedMnemonic('I');
-        addField(workspace, 3, "Addenda", addenda, addendaList).setDisplayedMnemonic('D');
-        addField(workspace, 4, "New addendum", new JScrollPane(txtAddendum), txtAddendum).setDisplayedMnemonic('N');
+        ReportScreenSupport.addField(workspace, 3, "Addenda", addenda, addendaList).setDisplayedMnemonic('D');
+        ReportScreenSupport.addField(workspace, 4, "New addendum", new JScrollPane(txtAddendum), txtAddendum)
+                .setDisplayedMnemonic('N');
         return workspace;
     }
 
-    private static JLabel addField(JPanel form, int row, String text, Component component, Component target) {
-        JLabel label = new JLabel(text);
-        label.setLabelFor(target);
-        form.add(label, constraints(0, row));
-        form.add(component, constraints(1, row));
-        return label;
-    }
-
-    private static GridBagConstraints constraints(int column, int row) {
-        GridBagConstraints constraints = new GridBagConstraints();
-        constraints.gridx = column;
-        constraints.gridy = row;
-        constraints.anchor = GridBagConstraints.LINE_START;
-        constraints.fill = GridBagConstraints.HORIZONTAL;
-        constraints.insets = new Insets(2, 4, 2, 4);
-        return constraints;
-    }
-
     private JPanel buildFooter() {
-        JPanel footer = new JPanel(new BorderLayout(4, 4));
-        txtStatus.setEditable(false);
-        txtStatus.setOpaque(false);
-        txtStatus.setLineWrap(true);
-        txtStatus.setWrapStyleWord(true);
-        footer.add(txtStatus, BorderLayout.CENTER);
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 2));
         btnSave.setMnemonic('S');
         btnSave.addActionListener(event -> onSavePressed());
-        buttons.add(btnSave);
         btnValidate.setMnemonic('V');
         btnValidate.addActionListener(event -> onValidateReport(currentWorkspace.getReport().getReportId()));
-        buttons.add(btnValidate);
         btnAddendum.setMnemonic('A');
         btnAddendum.addActionListener(
                 event -> onAddAddendum(currentWorkspace.getReport().getReportId(), txtAddendum.getText()));
-        buttons.add(btnAddendum);
-        JButton btnBack = new JButton("Back");
-        btnBack.setMnemonic('K');
-        btnBack.addActionListener(event -> onBack.run());
-        buttons.add(btnBack);
-        footer.add(buttons, BorderLayout.SOUTH);
-        return footer;
+        return ReportScreenSupport.buildFooter(txtStatus, onBack, btnSave, btnValidate, btnAddendum);
     }
 
     private void onSavePressed() {

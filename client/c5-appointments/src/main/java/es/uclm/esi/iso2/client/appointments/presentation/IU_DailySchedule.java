@@ -43,7 +43,6 @@ public class IU_DailySchedule extends JPanel {
     private final transient IDailyScheduleService service;
     private final String requester;
     private final transient Runnable onBack;
-    private final transient Clock clock;
 
     private final JTextField txtDay = new JTextField(10);
     private final JTextField txtRoom = new JTextField(14);
@@ -88,7 +87,6 @@ public class IU_DailySchedule extends JPanel {
         this.service = service;
         this.requester = requester;
         this.onBack = onBack;
-        this.clock = clock;
         setLayout(new BorderLayout(8, 8));
         JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         header.add(new JLabel("Daily schedule"));

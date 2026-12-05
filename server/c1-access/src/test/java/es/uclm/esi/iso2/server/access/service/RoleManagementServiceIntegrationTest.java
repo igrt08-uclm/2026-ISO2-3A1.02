@@ -145,7 +145,8 @@ class RoleManagementServiceIntegrationTest {
         // Assert
         assertAll(
                 () -> assertTrue(roles.findAll().stream().noneMatch(role -> hasConsultAudit(role.getId()))),
-                () -> assertEquals(List.of("MANAGE_ROLES", "CONFIGURE_SYSTEM", "CONFIGURE_INTEGRATIONS"),
+                () -> assertEquals(List.of("MANAGE_ROLES", "CONFIGURE_SYSTEM", "CONFIGURE_INTEGRATIONS",
+                        "GENERATE_STATISTICS"),
                         roles.findById("SYSTEM_ADMINISTRATOR").getPermissions().stream().map(Permission::getCode)
                                 .toList()),
                 () -> assertEquals(2, auditLog.find("action=PERMISSION_REVOKED").size()),

@@ -21,6 +21,7 @@ import es.uclm.esi.iso2.common.orders.domain.FollowUpOrder;
 import es.uclm.esi.iso2.common.orders.domain.SchedulingNeed;
 import es.uclm.esi.iso2.common.orders.domain.SchedulingNeedStatus;
 import es.uclm.esi.iso2.common.patients.contracts.IPatientService;
+import es.uclm.esi.iso2.common.patients.domain.DischargeResult;
 import es.uclm.esi.iso2.common.patients.domain.Patient;
 import es.uclm.esi.iso2.common.patients.domain.Sex;
 import es.uclm.esi.iso2.common.shared.ValidationException;
@@ -218,6 +219,11 @@ final class TestDoubles {
                 throws AccessDeniedException, ValidationException {
             throw new UnsupportedOperationException("Not used by C5");
         }
+
+        @Override
+        public DischargeResult dischargePatient(String requester, String patientId) {
+            throw new UnsupportedOperationException("Not used by C5");
+        }
     }
 
     /**
@@ -398,10 +404,26 @@ final class TestDoubles {
         private final Map<String, ClinicalOrder> orders = new LinkedHashMap<>();
         private final List<PendingRelease> pendingReleases = new ArrayList<>();
         private int pendingCalls;
+        private int pendingFailureFromCall = 1;
         private ValidationException pendingRejection;
+        private AccessDeniedException pendingDenial;
 
         void rejectPendingWith(ValidationException rejection) {
+            pendingFailureFromCall = 1;
             pendingRejection = rejection;
+            pendingDenial = null;
+        }
+
+        void rejectPendingFromCall(int callNumber, ValidationException rejection) {
+            pendingFailureFromCall = callNumber;
+            pendingRejection = rejection;
+            pendingDenial = null;
+        }
+
+        void denyPendingFromCall(int callNumber, AccessDeniedException denial) {
+            pendingFailureFromCall = callNumber;
+            pendingDenial = denial;
+            pendingRejection = null;
         }
 
         void addNeed(SchedulingNeed need) {
@@ -465,8 +487,13 @@ final class TestDoubles {
         public void markSchedulingNeedPending(String requester, String needId)
                 throws AccessDeniedException, ValidationException {
             pendingReleases.add(new PendingRelease(requester, needId));
-            if (pendingRejection != null) {
-                throw pendingRejection;
+            if (pendingReleases.size() >= pendingFailureFromCall) {
+                if (pendingDenial != null) {
+                    throw pendingDenial;
+                }
+                if (pendingRejection != null) {
+                    throw pendingRejection;
+                }
             }
             changeStatus(needId, SchedulingNeedStatus.PENDING, "pending");
         }
@@ -497,6 +524,12 @@ final class TestDoubles {
 
         @Override
         public List<ClinicalOrder> getOrdersOfPatient(String requester, String patientId)
+                throws AccessDeniedException, ValidationException {
+            throw new UnsupportedOperationException("Not used by C5");
+        }
+
+        @Override
+        public List<SchedulingNeed> cancelPendingNeedsOfPatient(String requester, String patientId)
                 throws AccessDeniedException, ValidationException {
             throw new UnsupportedOperationException("Not used by C5");
         }

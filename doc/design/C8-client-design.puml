@@ -1,0 +1,55 @@
+@startuml C8-client-design
+!include common/_style.puml
+left to right direction
+
+title C8 – Notifications (Client Design)
+
+package "common" {
+  package "Domain (entities)" {
+    !includesub common/C8-common.puml!NotificationType
+    !includesub common/C8-common.puml!NotificationStatus
+    !includesub common/C8-common.puml!NotificationChannel
+    !includesub common/C8-common.puml!Notification
+  }
+
+  package "Contracts (interfaces)" {
+    !includesub common/shared-contracts.puml!AccessDeniedException
+    !includesub common/shared-contracts.puml!ValidationException
+    !includesub common/C8-common.puml!INotificationService
+  }
+
+}
+
+package "Presentation" {
+  class IU_Notifications <<boundary>> {
+    +IU_Notifications(notificationService : INotificationService, requester : String, onBack : Runnable)
+    +loadNotifications() : void
+    +showNotifications(notifications : List<Notification>) : void
+    +showEmpty() : void
+    +showErrors(errors : List<String>) : void
+    +showAccessDenied() : void
+  }
+
+}
+
+' ==================== Relationships ====================
+Notification "*" -- "1" NotificationType : type
+Notification "*" -- "1" NotificationStatus : status
+Notification "*" -- "0..1" NotificationChannel : channel
+INotificationService ..> AccessDeniedException : <<throw>>
+INotificationService ..> ValidationException : <<throw>>
+IU_Notifications ..> INotificationService : <<use>>
+IU_Notifications ..> AccessDeniedException : <<use>>
+IU_Notifications ..> ValidationException : <<use>>
+
+' ==================== Notes ====================
+note as N1
+  Realizes IU_Notifications (UC02, C8 1.0.0).
+  Read-only list of the patient's notifications, newest
+  first, with type, date, status and text (D93).
+  Opened from the welcome screen with USE_PATIENT_PORTAL.
+  Access denied: list empty, only Back enabled.
+end note
+N1 .. IU_Notifications
+
+@enduml
