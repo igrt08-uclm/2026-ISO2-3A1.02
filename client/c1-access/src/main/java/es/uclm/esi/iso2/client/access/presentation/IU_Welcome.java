@@ -577,7 +577,7 @@ public class IU_Welcome extends JPanel {
      * @param onPatientFollowUps see the other constructors
      * @param onOrderTracking is run when the user presses <em>My Orders &amp; Schedules</em>; shown only with {@code ORDER_PROCEDURES} and not at all if this is {@code null}
      * @param onNotifications is run when the user presses <em>My notifications</em>; shown only with {@code USE_PATIENT_PORTAL} and not at all if this is {@code null}
-     * @param onProcedureHistory is run when the user presses <em>Procedure history</em>; shown only with {@code USE_PATIENT_PORTAL} and not at all if this is {@code null}
+     * @param onProcedureHistory is run when the user presses <em>My Procedure History</em>; shown only with {@code USE_PATIENT_PORTAL} and not at all if this is {@code null}
      * @param onOwnMetrics opens <em>My Order Metrics</em> for a user with {@code CONSULT_OWN_METRICS}
      * @param onOperationalReports opens <em>Operational Reports</em> for a user with {@code GENERATE_REPORTS}
      * @param onGlobalStatistics opens <em>Global statistics</em> for a user with {@code GENERATE_STATISTICS}
@@ -706,7 +706,7 @@ public class IU_Welcome extends JPanel {
             addButton(btnNotifications, 16);
         }
         if (onProcedureHistory != null && hasPermission(permissions, USE_PATIENT_PORTAL)) {
-            JButton btnProcedureHistory = new JButton("Procedure history");
+            JButton btnProcedureHistory = new JButton("My Procedure History");
             btnProcedureHistory.setMnemonic('H');
             btnProcedureHistory.addActionListener(event -> onProcedureHistory.run());
             addButton(btnProcedureHistory, 17);

@@ -36,6 +36,11 @@
     <Bug pattern="EI_EXPOSE_REP"/>
   </Match>
   <Match>
+    <Class name="es.uclm.esi.iso2.client.portal.presentation.IU_PatientProcedureHistory"/>
+    <Method name="getHistoryTable"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
     <Class name="es.uclm.esi.iso2.client.orders.presentation.IU_OrderFollowUp"/>
     <Or>
       <Method name="getIntervalSpinner"/>
