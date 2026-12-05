@@ -10,6 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.access.contracts.IAuditRecorder;
 import es.uclm.esi.iso2.common.access.contracts.IRoleManagementService;
+import es.uclm.esi.iso2.common.access.domain.Permission;
+import es.uclm.esi.iso2.common.access.domain.Role;
+import es.uclm.esi.iso2.common.access.domain.UserAccount;
 import es.uclm.esi.iso2.common.appointments.contracts.IReminderAppointmentReader;
 import es.uclm.esi.iso2.common.appointments.domain.Appointment;
 import es.uclm.esi.iso2.common.appointments.domain.AppointmentStatus;
@@ -83,17 +86,7 @@ class NotificationServiceTest {
         IReportNoticeReader reportReader = () -> List.copyOf(reports);
         IPatientContactReader contactReader = contacts::get;
         ITestTypeReader testTypeReader = testTypes::get;
-        IRoleManagementService roles = new IRoleManagementService() {
-            @Override
-            public boolean hasPermission(String username, String permissionCode) {
-                return permissions.contains(username + ":" + permissionCode);
-            }
-
-            @Override
-            public String getLinkedPatientId(String username) {
-                return linkedPatients.get(username);
-            }
-        };
+        IRoleManagementService roles = new FakeRoles(permissions, linkedPatients);
         IAuditRecorder auditRecorder = (author, action, target) -> audit.add(new String[] {author, action, target});
         service = new NotificationService(repository, gateway, appointmentReader, reportReader, contactReader,
                 testTypeReader, roles, auditRecorder, CLOCK);
@@ -633,6 +626,72 @@ class NotificationServiceTest {
                 throw exception;
             }
             return next == null || (Boolean) next;
+        }
+    }
+
+    /** Roles of C1: permissions as "user:CODE" and the linked patient of each user; the rest is not used here. */
+    private static final class FakeRoles implements IRoleManagementService {
+        private final Set<String> permissions;
+        private final Map<String, String> linkedPatients;
+
+        FakeRoles(Set<String> permissions, Map<String, String> linkedPatients) {
+            this.permissions = permissions;
+            this.linkedPatients = linkedPatients;
+        }
+
+        @Override
+        public boolean hasPermission(String username, String permissionCode) {
+            return permissions.contains(username + ":" + permissionCode);
+        }
+
+        @Override
+        public String getLinkedPatientId(String username) {
+            return linkedPatients.get(username);
+        }
+
+        @Override
+        public List<Role> getRoles(String username) {
+            return List.of();
+        }
+
+        @Override
+        public List<Permission> getPermissions(String username) {
+            return List.of();
+        }
+
+        @Override
+        public List<Permission> getAvailablePermissions() {
+            return List.of();
+        }
+
+        @Override
+        public List<UserAccount> getUsers() {
+            return List.of();
+        }
+
+        @Override
+        public List<Role> getAvailableRoles() {
+            return List.of();
+        }
+
+        @Override
+        public void assignRole(String requester, Role role, UserAccount user) {
+            // not used by C8
+        }
+
+        @Override
+        public void revokeRole(String requester, Role role, UserAccount user) {
+            // not used by C8
+        }
+
+        @Override
+        public void assignPermission(String requester, Role role, Permission permission) {
+            // not used by C8
+        }
+
+        @Override
+        public void revokePermission(String requester, Role role, Permission permission) {
+            // not used by C8
         }
     }
 }

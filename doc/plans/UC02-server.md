@@ -6,7 +6,7 @@
 | **Module** | `server/c8-notifications` (artifactId `server-c8-notifications`), package `es.uclm.esi.iso2.server.notifications.{service,integration,persistence}` · new module, version `1.0.0` |
 | **Branch** | `feature/UC02-server` (rule 7: created on GitHub by a member from #286; not created by the agent) |
 | **Design sources** | [C8-design.md](C8-design.md) (rules, texts, Q1–Q7), [C8-context.md](C8-context.md), [C8-server-design.puml](../design/C8-server-design.puml), [C8-common.puml](../design/common/C8-common.puml), [AN-C8-DECISIONS.md](../analysis/AN-C8-DECISIONS.md) D88–D95, [UC02-notifications-sequence.puml](../analysis/UC02-notifications-sequence.puml) |
-| **Test design** | Not written yet. Rule 17: the table of cases (S.04.01) comes from Testing; this plan does not invent expected values. |
+| **Test design** | [UC02-server-test-design.md](../testing/test-cases/UC02-server-test-design.md) (TC02S-01 to 60), written by Requirements, to be confirmed by Testing. The JUnit tests were written from it before the code (rule 17). |
 
 > **Status of this plan: APPROVED by David on 04/12/2026** (in the chat, with the answers below). Steps start one at a time (AGENTS.md, step 4).
 
@@ -90,7 +90,7 @@ Other patches in the list, and whether C8 needs them (open question 2 and 3):
 | `server/c8-notifications/.../integration/*` | create | 4 |
 | `server/c8-notifications/.../service/NotificationService.java` | create | 5–8 |
 | `server/c8-notifications/.../service/NotificationTimer.java` | create | 9 |
-| `Main` (server) | wiring only | 10 |
+| `Main` of the **client** (decision of Javier: no server `Main`) | wiring only | 10 |
 | `doc/plans/UC02-server.md` | update lines of each step (tick + commit hash) | every step |
 
 ---
@@ -104,11 +104,11 @@ Each step ends with `mvn -B verify` green (rule 5). The test cases of each step 
 - [x] 3. `INotificationRepository` and `InMemoryNotificationRepository` (`save`, `findById`, `findReminderOf`, `findReportNoticeOf`, `findByPatient`, `findAll`). **Check:** repository test table green.
 - [x] 4. `IMessagingGateway` and `MessagingGatewaySimulator` (`send` returns `true` by default; `setAvailable(false)` returns `false`). **Check:** simulator test table green.
 - [x] 5. Notification texts (reminder with and without preparation; report notice). **Check:** exact texts from C8-design.md, tested as strings.
-- [ ] 6. `checkNotifications()`, reminder path: window of 24 h, skip existing `SENT`/`NOT_DELIVERED`, skip unknown or inactive patient, channel e-mail then SMS, `NOT_DELIVERED`, `FAILED` retried. **Check:** reminder test table green, audit events checked.
-- [ ] 7. `checkNotifications()`, report-notice path (same rules; one failing item never stops the check). **Check:** report test table green.
-- [ ] 8. `getMyNotifications(requester)`: `USE_PATIENT_PORTAL` check, `ACCESS_DENIED` audit, linked patient, newest first, `NOTIFICATIONS_ACCESSED` audit, empty list. **Check:** access test table green.
-- [ ] 9. `NotificationTimer`: start, hourly run, stop. **Check:** test with a short interval or a fake scheduler; no real one-hour wait.
-- [ ] 10. Wiring in `Main` (readers only in `NotificationService`). **Check:** the server starts; the timer is started and stopped.
+- [x] 6. `checkNotifications()`, reminder path: window of 24 h, skip existing `SENT`/`NOT_DELIVERED`, skip unknown or inactive patient, channel e-mail then SMS, `NOT_DELIVERED`, `FAILED` retried. **Check:** reminder test table green, audit events checked.
+- [x] 7. `checkNotifications()`, report-notice path (same rules; one failing item never stops the check). **Check:** report test table green.
+- [x] 8. `getMyNotifications(requester)`: `USE_PATIENT_PORTAL` check, `ACCESS_DENIED` audit, linked patient, newest first, `NOTIFICATIONS_ACCESSED` audit, empty list. **Check:** access test table green.
+- [x] 9. `NotificationTimer`: start, hourly run, stop. **Check:** test with a short interval or a fake scheduler; no real one-hour wait.
+- [ ] 10. Wiring in the **client** `Main` (decision of Javier, 05/12/2026: `architecture.md` says only the client `Main` creates the server services; no server `Main`). The readers go only into `NotificationService`. **Check:** the server starts; the timer is started and stopped.
 - [ ] 11. Maintenance check on the changed modules: `mvn -B -Pmaintenance clean verify`; no new CPD, PMD or SpotBugs findings (AGENTS.md, rule 24). Coverage ≥ 80 % lines, ≥ 70 % branches (D-033).
 - [ ] 12. Stacking clean-up after the patches are merged (see below). **Check:** the module builds on `develop` with no local patch commits left.
 
@@ -175,6 +175,8 @@ After the patches are merged, `feature/UC02-server` is updated with a merge of `
 ## Status
 
 - **In progress:** nothing
-- **Next step:** step 1 (module skeleton).
+- **Done:** steps 1 to 9. `NotificationService` (`checkNotifications`, `getMyNotifications`) and `NotificationTimer` with their JUnit tests; `mvn -B verify` and `mvn -B -Pmaintenance verify` green for the module.
+- **Next step:** step 10 (wiring in the client `Main`, together with C9 and the merge of `develop`).
+- **Decisions while implementing:** `NotificationTimer(Runnable check)` takes what to run and, optionally, the interval (answer 11); a failing reader skips that item and the check goes on (TC02S-32 proposal).
 - **Plan approved by:** David, 04/12/2026
-- **Last update:** 2026-12-04, agent draft (based on C8-design.md dated 04/12/2026)
+- **Last update:** 2026-12-05
