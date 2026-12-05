@@ -21,7 +21,7 @@ Table of cases for `IU_PatientProcedureHistory` (`client/c6-portal`). Written by
 | TC03C-05 | load | unexpected exception | generic error text; no stack trace on screen |
 | TC03C-06 | load | reload after rows and a selected detail | previous rows and detail are cleared |
 | TC03C-07 | load | denied after a successful load | rows and detail disappear |
-| TC03C-08 | select | H1 (validated) | detail shows findings, impression, addendum and the 2 image references |
+| TC03C-08 | select | H1 (validated) | detail shows findings, impression, the addendum with its author and date (as "Addendum: text (author, dd/MM/yyyy HH:mm)") and the 2 image references |
 | TC03C-09 | select | H2 (report not available) | detail shows "The report is not available yet." |
 | TC03C-10 | select | service answers "Procedure unavailable." | that text is shown; detail fields empty |
 | TC03C-11 | select | validated report, images unavailable | report visible plus "Images are currently unavailable." |

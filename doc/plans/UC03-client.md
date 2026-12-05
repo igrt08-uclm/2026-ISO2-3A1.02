@@ -15,7 +15,7 @@ Solo plan. Nada de código hasta el sí de David.
 - **Q1 – ¿Un plan o dos?** **A (David, vía su asistente):** dos, uno por sub-issue.
 - **Q3 – ¿Cuándo empieza?** **A:** después de #337 y de la rama del servidor (el contrato está en `common`).
 - **Q6 – ¿Dónde está el botón?** **A (propuesta, pendiente de David):** copiar el patrón de UC05: un botón nuevo en `IU_Welcome` (`client/c1-access`) que abre la pantalla. Antes de implementar hay que mirar cómo lo hizo `feature/UC05-client`.
-- **Q5 – ¿Nombres de las vistas?** **A (propuesta):** `PatientProcedureHistoryEntry` y `PatientProcedureDetail`, las del servidor.
+- **Q5 – ¿Nombres de las vistas?** **A (propuesta):** `PatientProcedureSummary`, `PatientProcedureDetail` y `PatientReportAddendum`, las del servidor.
 - **Q8 – ¿Asignación?** **A:** #275 está asignado a **Adam y Javier**, no a David. Riesgo abierto: David debe acordarlo con ellos (D-041).
 
 ## Alcance
@@ -27,7 +27,7 @@ Solo plan. Nada de código hasta el sí de David.
 
 ## Contratos que usa
 - `IPatientProcedureHistoryService` (contrato de `common`, creado en la rama del servidor).
-- Las vistas `PatientProcedureHistoryEntry` y `PatientProcedureDetail` (mismo origen).
+- Las vistas `PatientProcedureSummary` y `PatientProcedureDetail` (mismo origen).
 
 ## Clases
 | Fichero | Acción | Qué | Paso |

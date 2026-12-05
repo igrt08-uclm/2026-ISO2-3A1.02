@@ -7,7 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.portal.contracts.IPatientProcedureHistoryService;
 import es.uclm.esi.iso2.common.portal.domain.PatientProcedureDetail;
-import es.uclm.esi.iso2.common.portal.domain.PatientProcedureHistoryEntry;
+import es.uclm.esi.iso2.common.portal.domain.PatientProcedureSummary;
+import es.uclm.esi.iso2.common.portal.domain.PatientReportAddendum;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import java.awt.Component;
 import java.awt.Container;
@@ -35,14 +36,15 @@ class IU_PatientProcedureHistoryTest {
     private static final String IMAGES_UNAVAILABLE = "Images are currently unavailable.";
 
     /** Fixture H1: report validated, newest entry comes second in the list. */
-    private static final PatientProcedureHistoryEntry H1 = new PatientProcedureHistoryEntry("EX-1",
+    private static final PatientProcedureSummary H1 = new PatientProcedureSummary("EX-1",
             LocalDateTime.of(2026, 11, 20, 9, 30), "Chest X-Ray", "Dr. A", true);
     /** Fixture H2: report not validated yet. */
-    private static final PatientProcedureHistoryEntry H2 = new PatientProcedureHistoryEntry("EX-2",
+    private static final PatientProcedureSummary H2 = new PatientProcedureSummary("EX-2",
             LocalDateTime.of(2026, 11, 25, 10, 0), "MRI Brain", "Dr. B", false);
     /** Detail D1: findings, impression, 1 addendum and 2 image references. */
     private static final PatientProcedureDetail D1 = new PatientProcedureDetail("EX-1", "Clear lungs", "Normal",
-            List.of("Follow-up advised"), List.of("img-001", "img-002"), false);
+            List.of(new PatientReportAddendum(LocalDateTime.of(2026, 11, 21, 8, 15), "dr.a", "Follow-up advised")),
+            List.of("img-001", "img-002"), false);
 
     private final FakeProcedureHistoryService service = new FakeProcedureHistoryService();
     private int backs;
@@ -190,7 +192,7 @@ class IU_PatientProcedureHistoryTest {
             String detail = detailText(screen);
             assertTrue(detail.contains("Findings: Clear lungs"));
             assertTrue(detail.contains("Impression: Normal"));
-            assertTrue(detail.contains("Addendum: Follow-up advised"));
+            assertTrue(detail.contains("Addendum: Follow-up advised (dr.a, 21/11/2026 08:15)"));
             assertTrue(detail.contains("Image: img-001"));
             assertTrue(detail.contains("Image: img-002"));
         });
@@ -415,11 +417,11 @@ class IU_PatientProcedureHistoryTest {
         private final List<String> calls = new ArrayList<>();
         private final Map<String, Optional<PatientProcedureDetail>> details = new HashMap<>();
         private final Map<String, Exception> detailErrors = new HashMap<>();
-        private List<PatientProcedureHistoryEntry> history = List.of();
+        private List<PatientProcedureSummary> history = List.of();
         private Exception loadError;
 
         @Override
-        public List<PatientProcedureHistoryEntry> getCompletedProcedureHistory(String requester)
+        public List<PatientProcedureSummary> getCompletedProcedureHistory(String requester)
                 throws AccessDeniedException, ValidationException {
             calls.add("getCompletedProcedureHistory:" + requester);
             if (loadError instanceof AccessDeniedException denied) {

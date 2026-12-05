@@ -3,7 +3,8 @@ package es.uclm.esi.iso2.client.portal.presentation;
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.portal.contracts.IPatientProcedureHistoryService;
 import es.uclm.esi.iso2.common.portal.domain.PatientProcedureDetail;
-import es.uclm.esi.iso2.common.portal.domain.PatientProcedureHistoryEntry;
+import es.uclm.esi.iso2.common.portal.domain.PatientReportAddendum;
+import es.uclm.esi.iso2.common.portal.domain.PatientProcedureSummary;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -51,7 +52,7 @@ public final class IU_PatientProcedureHistory extends JPanel {
         }
     };
     private final JTable table = new JTable(model);
-    private final transient List<PatientProcedureHistoryEntry> entries = new ArrayList<>();
+    private final transient List<PatientProcedureSummary> entries = new ArrayList<>();
     private final JLabel lblStatus = new JLabel(" ");
     private final JTextArea txtDetail = new JTextArea(8, 40);
 
@@ -152,7 +153,7 @@ public final class IU_PatientProcedureHistory extends JPanel {
     /** Reads the procedure history of the patient and shows it, or the reason why it cannot be shown. */
     public void loadData() {
         try {
-            List<PatientProcedureHistoryEntry> history = service.getCompletedProcedureHistory(requester);
+            List<PatientProcedureSummary> history = service.getCompletedProcedureHistory(requester);
             if (history == null || history.isEmpty()) {
                 showNoProcedures();
             } else {
@@ -172,12 +173,12 @@ public final class IU_PatientProcedureHistory extends JPanel {
      *
      * @param history the rows of the history
      */
-    public void showEntries(List<PatientProcedureHistoryEntry> history) {
+    public void showEntries(List<PatientProcedureSummary> history) {
         clearDetail();
         entries.clear();
         entries.addAll(history);
         model.setRowCount(0);
-        for (PatientProcedureHistoryEntry entry : history) {
+        for (PatientProcedureSummary entry : history) {
             model.addRow(new Object[] {
                 entry.getExecutedAt().format(MOMENT),
                 entry.getTestTypeName(),
