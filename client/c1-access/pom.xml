@@ -7,12 +7,12 @@
   <parent>
     <groupId>es.uclm.esi.iso2</groupId>
     <artifactId>radiodiagnostics</artifactId>
-    <version>0.9.0</version>
+    <version>0.10.0</version>
     <relativePath>../../pom.xml</relativePath>
   </parent>
 
   <artifactId>client-c1-access</artifactId>
-  <version>1.2.17-SNAPSHOT</version>
+  <version>1.2.22-SNAPSHOT</version>
 
   <dependencies>
     <dependency>
@@ -80,13 +80,23 @@
       <artifactId>client-c8-notifications</artifactId>
     </dependency>
     <dependency>
+      <groupId>es.uclm.esi.iso2</groupId>
+      <artifactId>server-c9-statistics</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>es.uclm.esi.iso2</groupId>
+      <artifactId>client-c9-statistics</artifactId>
+    </dependency>
+    <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
       <scope>test</scope>
     </dependency>
   </dependencies>
+
   <build>
     <plugins>
+      <!-- Main only builds the window and wires the services, so the coverage check does not measure it (David, 2026-12-05) -->
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
