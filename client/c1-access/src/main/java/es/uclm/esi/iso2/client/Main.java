@@ -9,6 +9,7 @@ import es.uclm.esi.iso2.client.appointments.presentation.IU_ManageAppointments;
 import es.uclm.esi.iso2.client.appointments.presentation.IU_ManageWaitlist;
 import es.uclm.esi.iso2.client.configuration.presentation.IU_ConfigureParameters;
 import es.uclm.esi.iso2.client.configuration.presentation.IU_ManageIntegrations;
+import es.uclm.esi.iso2.client.notifications.presentation.IU_Notifications;
 import es.uclm.esi.iso2.client.orders.presentation.IU_OrderFollowUp;
 import es.uclm.esi.iso2.client.orders.presentation.IU_OrderProcedure;
 import es.uclm.esi.iso2.client.patients.presentation.IU_ManagePatients;
@@ -182,7 +183,7 @@ public final class Main {
                 () -> showOrderProcedure(user), () -> showOrderFollowUp(user), () -> showManageAppointments(user),
                 () -> showManageWaitlist(user), () -> showDailySchedule(user), () -> showRecordExecution(user),
                 () -> showPatientAppointments(user), () -> showPatientFeedback(user),
-                () -> showDiagnosticReports(user), () -> showPatientFollowUps(user)));
+                () -> showDiagnosticReports(user), () -> showPatientFollowUps(user), () -> showNotifications(user)));
     }
 
     private void showManageRoles(UserAccount user) {
@@ -264,6 +265,14 @@ public final class Main {
         window.setTitle(APPLICATION_TITLE + " - My Follow-ups");
         show(new IU_PatientFollowUps(patientFollowUpService, user.getUsername(),
                 () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
+    }
+
+    private void showNotifications(UserAccount user) {
+        window.setTitle(APPLICATION_TITLE + " - My notifications");
+        IU_Notifications screen = new IU_Notifications(notificationService, user.getUsername(),
+                () -> showWelcome(userAccountRepository.findByUsername(user.getUsername())));
+        screen.loadNotifications();
+        show(screen);
     }
 
     private void showManageIntegrations(UserAccount user) {

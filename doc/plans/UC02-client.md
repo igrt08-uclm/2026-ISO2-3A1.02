@@ -44,8 +44,8 @@
 - [x] 2. JUnit tests of `IU_Notifications` and of the welcome button, written from the table before the code (rule 17).
 - [x] 3. `IU_Notifications`. **Check:** TC02C-01 to 12 green.
 - [x] 4. Button `My notifications` in `IU_Welcome` (mnemonic `N`, free in the class). **Check:** TC02C-13 to 16 green; the existing `IU_Welcome*Test` classes compile unchanged.
-- [ ] 5. Wiring in `Main`. **Check:** the screen opens from the welcome screen; title as above.
-- [ ] 6. Maintenance: `mvn -B -Pmaintenance verify`, 0 new findings; coverage 80 % lines and 70 % branches (the module and `client-c1-access`).
+- [x] 5. Wiring in `Main`. **Check:** the screen opens from the welcome screen; title as above.
+- [x] 6. Maintenance: `mvn -B -Pmaintenance verify`, 0 new findings; coverage 80 % lines and 70 % branches (the module and `client-c1-access`).
 
 ## Questions for David
 
@@ -56,6 +56,7 @@
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 5 (wiring in `Main`: `showNotifications`, which creates the screen and calls `loadNotifications()`)
+- **Done:** steps 1 to 6; `mvn -B verify` and `mvn -B -Pmaintenance verify` green for the module and `client-c1-access`.
+- **Next step:** open the pull request (`Refs #285`) when #382 is merged; then merge `develop` into the branch (versions of `client-c1-access` and `IU_Welcome`).
 - **Plan approved by:** David, 05/12/2026
 - **Last update:** 2026-12-05
