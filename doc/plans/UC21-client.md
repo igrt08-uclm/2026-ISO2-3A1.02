@@ -17,7 +17,7 @@ Client of UC21 (`GENERATE_STATISTICS`): the screen `IU_GlobalStatistics` in the 
 | 2 | This plan and the [table of cases](../testing/test-cases/UC21-client-test-design.md) | yes |
 | 3 | JUnit tests from the table (before the screen) | yes |
 | 4 | `IU_GlobalStatistics` | yes |
-| 5 | Wiring of `GlobalStatisticsService` in `Main` and welcome button | In progress |
+| 5 | Wiring of `GlobalStatisticsService` in `Main` and welcome button | yes (`cd3d3cb`) |
 | 6 | `mvn verify` and maintenance profile green | yes (findings of the maintenance report to be discussed: see the pull request) |
 
 ## Step 5 welcome integration (approved by David)
