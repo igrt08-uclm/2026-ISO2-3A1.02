@@ -30,7 +30,7 @@ public class IU_Welcome extends JPanel {
     private static final String RECORD_EXECUTIONS = "RECORD_EXECUTIONS";
     private static final String WRITE_REPORTS = "WRITE_REPORTS";
     private static final String USE_PATIENT_PORTAL = "USE_PATIENT_PORTAL";
-    private static final int COLUMNS = 16;
+    private static final int COLUMNS = 17;
 
     /**
      * Creates the welcome screen with the button <em>Log out</em>. It passes no action and an empty list of
@@ -458,6 +458,44 @@ public class IU_Welcome extends JPanel {
             Runnable onRecordExecution, Runnable onPatientAppointments,
             Runnable onPatientFeedback, Runnable onDiagnosticReports,
             Runnable onPatientFollowUps) {
+        this(user, onLogout, onViewAudit, permissions, onManageRoles, onConfigureSystem, onConfigureIntegrations,
+                onManagePatients, onOrderProcedure, onOrderFollowUp, onManageAppointments, onManageWaitlist,
+                onDailySchedule, onRecordExecution, onPatientAppointments, onPatientFeedback, onDiagnosticReports,
+                onPatientFollowUps, null);
+    }
+
+    /**
+     * Creates the welcome panel with the button of the notifications (UC02, C8 1.0.0).
+     *
+     * @param user the user who has logged in
+     * @param onLogout is run when the user presses <em>Log out</em>
+     * @param onViewAudit is run when the user presses <em>View audit log</em> (see the other constructors)
+     * @param permissions the permissions of the user
+     * @param onManageRoles see the other constructors
+     * @param onConfigureSystem see the other constructors
+     * @param onConfigureIntegrations see the other constructors
+     * @param onManagePatients see the other constructors
+     * @param onOrderProcedure see the other constructors
+     * @param onOrderFollowUp see the other constructors
+     * @param onManageAppointments see the other constructors
+     * @param onManageWaitlist see the other constructors
+     * @param onDailySchedule see the other constructors
+     * @param onRecordExecution see the other constructors
+     * @param onPatientAppointments see the other constructors
+     * @param onPatientFeedback see the other constructors
+     * @param onDiagnosticReports see the other constructors
+     * @param onPatientFollowUps see the other constructors
+     * @param onNotifications is run when the user presses <em>My notifications</em>; the button is only shown to a
+     *                        user with the permission {@code USE_PATIENT_PORTAL}, and not at all if this is
+     *                        {@code null}
+     */
+    public IU_Welcome(UserAccount user, Runnable onLogout, Runnable onViewAudit, List<Permission> permissions,
+            Runnable onManageRoles, Runnable onConfigureSystem, Runnable onConfigureIntegrations,
+            Runnable onManagePatients, Runnable onOrderProcedure, Runnable onOrderFollowUp,
+            Runnable onManageAppointments, Runnable onManageWaitlist, Runnable onDailySchedule,
+            Runnable onRecordExecution, Runnable onPatientAppointments,
+            Runnable onPatientFeedback, Runnable onDiagnosticReports,
+            Runnable onPatientFollowUps, Runnable onNotifications) {
         super(new GridBagLayout());
         setBorder(BorderFactory.createEmptyBorder(24, 32, 24, 32));
 
@@ -561,7 +599,13 @@ public class IU_Welcome extends JPanel {
             btnPatientFollowUps.addActionListener(event -> onPatientFollowUps.run());
             addButton(btnPatientFollowUps, 14);
         }
-        addButton(btnLogout, 15);
+        if (onNotifications != null && hasPermission(permissions, USE_PATIENT_PORTAL)) {
+            JButton btnNotifications = new JButton("My notifications");
+            btnNotifications.setMnemonic('N');
+            btnNotifications.addActionListener(event -> onNotifications.run());
+            addButton(btnNotifications, 15);
+        }
+        addButton(btnLogout, 16);
     }
 
     private static boolean hasPermission(List<Permission> permissions, String code) {
