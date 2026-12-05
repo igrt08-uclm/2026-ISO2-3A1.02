@@ -7,7 +7,6 @@ import es.uclm.esi.iso2.common.appointments.contracts.IAppointmentService;
 import es.uclm.esi.iso2.common.appointments.domain.Appointment;
 import es.uclm.esi.iso2.common.appointments.domain.AppointmentStatus;
 import es.uclm.esi.iso2.common.configuration.contracts.ISystemParameterService;
-import es.uclm.esi.iso2.common.configuration.domain.TestType;
 import es.uclm.esi.iso2.common.portal.contracts.IPatientAppointmentService;
 import es.uclm.esi.iso2.common.portal.domain.PatientAppointmentView;
 import es.uclm.esi.iso2.common.portal.domain.RescheduleRequest;
@@ -104,17 +103,8 @@ public class PatientAppointmentService implements IPatientAppointmentService {
                 .toList();
         List<PatientAppointmentView> views = new ArrayList<>();
         for (Appointment appointment : upcoming) {
-            String name = "";
-            String preparation = "";
-            try {
-                TestType testType = systemParameterService.getTestType(requester, appointment.getTestTypeId());
-                name = testType.getName();
-                preparation = testType.getPreparation();
-            } catch (AccessDeniedException | ValidationException e) {
-                // The appointment is listed anyway, with an empty name and preparation.
-            }
             boolean pending = requests.findPendingByAppointment(appointment.getAppointmentId()) != null;
-            views.add(new PatientAppointmentView(appointment, name, preparation, pending));
+            views.add(PatientAppointmentViews.of(systemParameterService, requester, appointment, pending));
         }
         auditRecorder.register(requester, ACCESSED, PATIENT + patientId);
         return views;
