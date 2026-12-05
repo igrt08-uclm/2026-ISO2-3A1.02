@@ -28,6 +28,14 @@
     <Bug pattern="EI_EXPOSE_REP"/>
   </Match>
   <Match>
+    <Class name="es.uclm.esi.iso2.client.portal.presentation.IU_PatientFollowUps"/>
+    <Or>
+      <Method name="getFollowUpsTable"/>
+      <Method name="getNeedsTable"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
     <Class name="es.uclm.esi.iso2.client.orders.presentation.IU_OrderFollowUp"/>
     <Or>
       <Method name="getIntervalSpinner"/>
