@@ -31,7 +31,7 @@ The product version on `develop` is `0.10.0` (`pom.xml`).
 
 | Component | Submodule folder | Use case → component version |
 |---|---|---|
-| C1 Access and security | `c1-access` | UC22 → 1.0.0, UC19 → 1.1.0, UC18 → 1.2.0. The client is at `1.2.23-SNAPSHOT` on `develop` (UC08 #380, UC02 #382 and #387, UC03 #386). |
+| C1 Access and security | `c1-access` | UC22 → 1.0.0, UC19 → 1.1.0, UC18 → 1.2.0. The client is at `1.2.25-SNAPSHOT` on `develop` (UC08 #380, UC02 #382 and #387, UC03 #386, fixes #399 and #400). |
 | Common | `common` | UC06 → 1.6.0, UC07 → 1.8.0, UC13 → 1.8.0 (no MINOR raised), UC15 → 1.9.0, UC14 → 1.10.0 (v0.5.0), patches C1 1.2.5, C5 1.2.1 and C2 1.1.3 → 1.11.0 to 1.13.0, UC10 → 1.14.0, UC01 → 1.15.0, UC09 → 1.16.0, UC04 → 1.17.0 (v0.6.0 and v0.7.0). On `develop`, `common` is at `1.39.0-SNAPSHOT` (`1.37.0` UC08 #380, `1.38.0` UC02 #382, `1.39.0` UC03 #379). |
 | C2 Configuration and integrations | `c2-configuration` | UC17 → 1.0.0, UC20 → 1.1.0 (v0.6.0 publishes 1.1.3 in the server and 1.1.2 in the client; the server patch is #246; on `develop`: server `1.1.6-SNAPSHOT` after patches #300/#342 and #347, and client `1.1.3-SNAPSHOT`) |
 | C3 Patients | `c3-patients` | UC12 register and modify → 1.0.0 (v0.6.0 publishes 1.0.2 in the server and 1.0.0 in the client; the server patch is #247), UC12 discharge → 1.1.0 (It8; on `develop`: server `1.1.1-SNAPSHOT` after #339 and patch #348, and client `1.1.0-SNAPSHOT` after #340) |
@@ -56,7 +56,7 @@ The product version on `develop` is `0.10.0` (`pom.xml`).
 - **Patches of a finished component (D-036).** When a component needs a change in a finished one, the finished
   component raises PATCH, in its own branch and pull request approved by its owner, and `common` raises MINOR if
   contracts are added to it. On `develop`, the module POMs give these versions:
-  - C1 is at `1.2.6-SNAPSHOT` on the server and `1.2.23-SNAPSHOT` on the client.
+  - C1 is at `1.2.6-SNAPSHOT` on the server and `1.2.25-SNAPSHOT` on the client.
   - C2 is at `1.1.6-SNAPSHOT` on the server and `1.1.3-SNAPSHOT` on the client.
   - C3 is at `1.1.1-SNAPSHOT` on the server and `1.1.0-SNAPSHOT` on the client.
   - C4 is at `1.2.0-SNAPSHOT` on both sides.
