@@ -11,6 +11,7 @@ import es.uclm.esi.iso2.client.configuration.presentation.IU_ConfigureParameters
 import es.uclm.esi.iso2.client.configuration.presentation.IU_ManageIntegrations;
 import es.uclm.esi.iso2.client.orders.presentation.IU_OrderFollowUp;
 import es.uclm.esi.iso2.client.orders.presentation.IU_OrderProcedure;
+import es.uclm.esi.iso2.client.orders.presentation.IU_TrackOrders;
 import es.uclm.esi.iso2.client.patients.presentation.IU_ManagePatients;
 import es.uclm.esi.iso2.client.portal.presentation.IU_PatientAppointments;
 import es.uclm.esi.iso2.client.portal.presentation.IU_PatientFeedback;
@@ -41,6 +42,7 @@ import es.uclm.esi.iso2.server.configuration.service.SystemParameterService;
 import es.uclm.esi.iso2.server.orders.persistence.InMemoryClinicalOrderRepository;
 import es.uclm.esi.iso2.server.orders.persistence.InMemorySchedulingNeedRepository;
 import es.uclm.esi.iso2.server.orders.service.ClinicalOrderService;
+import es.uclm.esi.iso2.server.orders.service.OrderTrackingService;
 import es.uclm.esi.iso2.server.orders.service.PatientFollowUpReadService;
 import es.uclm.esi.iso2.server.patients.service.PatientService;
 import es.uclm.esi.iso2.server.portal.service.PatientAppointmentService;
@@ -124,6 +126,11 @@ public final class Main {
             roleManagementService, auditService, Clock.systemDefaultZone());
     private final DiagnosticReportService diagnosticReportService = new DiagnosticReportService(executionRepository,
             patientService, systemParameterService, integrationManagementService, roleManagementService, auditService);
+    /** Opened by the screen of own orders and execution schedules (UC08, client). */
+    private final OrderTrackingService orderTrackingService = new OrderTrackingService(orderRepository,
+            schedulingNeedRepository, appointmentService, diagnosticReportService, patientService,
+            systemParameterService, appointmentService, roleManagementService, auditService,
+            Clock.systemDefaultZone());
 
     /**
      * Starts the application in the event dispatch thread of Swing: it loads the initial data of the components and
@@ -170,7 +177,8 @@ public final class Main {
                 () -> showOrderProcedure(user), () -> showOrderFollowUp(user), () -> showManageAppointments(user),
                 () -> showManageWaitlist(user), () -> showDailySchedule(user), () -> showRecordExecution(user),
                 () -> showPatientAppointments(user), () -> showPatientFeedback(user),
-                () -> showDiagnosticReports(user), () -> showPatientFollowUps(user)));
+                () -> showDiagnosticReports(user), () -> showPatientFollowUps(user),
+                () -> showTrackOrders(user)));
     }
 
     private void showManageRoles(UserAccount user) {
@@ -251,6 +259,12 @@ public final class Main {
     private void showPatientFollowUps(UserAccount user) {
         window.setTitle(APPLICATION_TITLE + " - My Follow-ups");
         show(new IU_PatientFollowUps(patientFollowUpService, user.getUsername(),
+                () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
+    }
+
+    private void showTrackOrders(UserAccount user) {
+        window.setTitle(APPLICATION_TITLE + " - My Orders & Schedules");
+        show(new IU_TrackOrders(orderTrackingService, user.getUsername(),
                 () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
     }
 

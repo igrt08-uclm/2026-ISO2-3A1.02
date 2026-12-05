@@ -53,6 +53,7 @@ Table of cases for `OrderTrackingService` (`server/c4-orders`) and `IU_TrackOrde
 | TC08C-10 | refresh | button pressed | orders reloaded from the service; selection and slots cleared |
 | TC08C-11 | read only | screen | no control to book, move, cancel or edit (D-039) |
 | TC08C-12 | back | button pressed | `onBack` called once |
+| TC08C-13 | welcome | physician with `ORDER_PROCEDURES` | button *My Orders & Schedules* opens the screen; absent without the permission or with a `null` callback |
 
 ## Not covered here
-The button in `IU_Welcome` and the wiring in `Main` (they wait for UC05 client), and the internals of #349, #350 and #351 (their own test designs).
+The wiring in `Main` (a plain composition, not unit-testable) and the internals of #349, #350 and #351 (their own test designs).

@@ -30,7 +30,7 @@ public class IU_Welcome extends JPanel {
     private static final String RECORD_EXECUTIONS = "RECORD_EXECUTIONS";
     private static final String WRITE_REPORTS = "WRITE_REPORTS";
     private static final String USE_PATIENT_PORTAL = "USE_PATIENT_PORTAL";
-    private static final int COLUMNS = 16;
+    private static final int COLUMNS = 17;
 
     /**
      * Creates the welcome screen with the button <em>Log out</em>. It passes no action and an empty list of
@@ -405,16 +405,97 @@ public class IU_Welcome extends JPanel {
      * @param onDiagnosticReports is run when the user presses <em>Diagnostic reports</em>; the button is only shown to
      *                            a user with the permission {@code WRITE_REPORTS}, and not at all if this is
      *                            {@code null}
-     * @param onOrderTracking is run when the user presses <em>My Orders &amp; Schedules</em> of UC08; the button is only
-     *                        shown to a user with the permission {@code ORDER_PROCEDURES}, and not at all if this is
-     *                        {@code null}
      */
     public IU_Welcome(UserAccount user, Runnable onLogout, Runnable onViewAudit, List<Permission> permissions,
             Runnable onManageRoles, Runnable onConfigureSystem, Runnable onConfigureIntegrations,
             Runnable onManagePatients, Runnable onOrderProcedure, Runnable onOrderFollowUp,
             Runnable onManageAppointments, Runnable onManageWaitlist, Runnable onDailySchedule,
             Runnable onRecordExecution, Runnable onPatientAppointments,
-            Runnable onPatientFeedback, Runnable onDiagnosticReports, Runnable onOrderTracking) {
+            Runnable onPatientFeedback, Runnable onDiagnosticReports) {
+        this(user, onLogout, onViewAudit, permissions, onManageRoles, onConfigureSystem, onConfigureIntegrations,
+                onManagePatients, onOrderProcedure, onOrderFollowUp, onManageAppointments, onManageWaitlist,
+                onDailySchedule, onRecordExecution, onPatientAppointments, onPatientFeedback,
+                onDiagnosticReports, null);
+    }
+
+    /**
+     * Creates the welcome screen with the button <em>My Follow-ups</em> of UC05.
+     *
+     * @param user the logged user
+     * @param onLogout is run when the user presses <em>Log out</em>
+     * @param onViewAudit is run when the user presses <em>View audit log</em> (see the other constructors)
+     * @param permissions the permissions of the user, read from the server, because the roles of the logged user do not
+     *                    carry them
+     * @param onManageRoles is run when the user presses <em>Manage roles</em> (see the other constructors)
+     * @param onConfigureSystem is run when the user presses <em>Configure system</em> (see the other constructors)
+     * @param onConfigureIntegrations is run when the user presses <em>Configure integrations</em> (see the other
+     *                                constructors)
+     * @param onManagePatients is run when the user presses <em>Manage patients</em> (see the other constructors)
+     * @param onOrderProcedure is run when the user presses <em>Order procedure</em> (see the other constructors)
+     * @param onOrderFollowUp is run when the user presses <em>Order follow-up</em> (see the other constructor)
+     * @param onManageAppointments is run when the user presses <em>Manage appointments</em> (see the other
+     *                             constructors)
+     * @param onManageWaitlist is run when the user presses <em>Manage waitlist</em> (see the other constructor)
+     * @param onDailySchedule is run when the user presses <em>Daily schedule</em> (see the other constructor)
+     * @param onRecordExecution is run when the user presses <em>Record execution</em> (see the other constructor)
+     * @param onPatientAppointments is run when the user presses <em>My appointments</em>; the button is only shown to a
+     *                              user with the permission {@code USE_PATIENT_PORTAL}, and not at all if this is
+     *                              {@code null}
+     * @param onPatientFeedback is run when the user presses <em>Incidents &amp; surveys</em>; the button is only shown
+     *                          to a user with the permission {@code USE_PATIENT_PORTAL}, and not at all if this is
+     *                          {@code null}
+     * @param onDiagnosticReports is run when the user presses <em>Diagnostic reports</em>; the button is only shown to
+     *                            a user with the permission {@code WRITE_REPORTS}, and not at all if this is
+     *                            {@code null}
+     * @param onPatientFollowUps is run when the user presses <em>My Follow-ups</em>; the button is only shown to a
+     *                           user with the permission {@code USE_PATIENT_PORTAL}, and not at all if this is
+     *                           {@code null}
+     */
+    public IU_Welcome(UserAccount user, Runnable onLogout, Runnable onViewAudit, List<Permission> permissions,
+            Runnable onManageRoles, Runnable onConfigureSystem, Runnable onConfigureIntegrations,
+            Runnable onManagePatients, Runnable onOrderProcedure, Runnable onOrderFollowUp,
+            Runnable onManageAppointments, Runnable onManageWaitlist, Runnable onDailySchedule,
+            Runnable onRecordExecution, Runnable onPatientAppointments,
+            Runnable onPatientFeedback, Runnable onDiagnosticReports,
+            Runnable onPatientFollowUps) {
+        this(user, onLogout, onViewAudit, permissions, onManageRoles, onConfigureSystem, onConfigureIntegrations,
+                onManagePatients, onOrderProcedure, onOrderFollowUp, onManageAppointments, onManageWaitlist,
+                onDailySchedule, onRecordExecution, onPatientAppointments, onPatientFeedback, onDiagnosticReports,
+                onPatientFollowUps, null);
+    }
+
+    /**
+     * Creates the welcome screen with the button <em>My Orders &amp; Schedules</em> of UC08 (the other parameters are
+     * described in the other constructors).
+     *
+     * @param user the logged user
+     * @param onLogout is run when the user presses <em>Log out</em>
+     * @param onViewAudit is run when the user presses <em>View audit log</em>
+     * @param permissions the permissions of the user, read from the server
+     * @param onManageRoles is run when the user presses <em>Manage roles</em>
+     * @param onConfigureSystem is run when the user presses <em>Configure system</em>
+     * @param onConfigureIntegrations is run when the user presses <em>Configure integrations</em>
+     * @param onManagePatients is run when the user presses <em>Manage patients</em>
+     * @param onOrderProcedure is run when the user presses <em>Order procedure</em>
+     * @param onOrderFollowUp is run when the user presses <em>Order follow-up</em>
+     * @param onManageAppointments is run when the user presses <em>Manage appointments</em>
+     * @param onManageWaitlist is run when the user presses <em>Manage waitlist</em>
+     * @param onDailySchedule is run when the user presses <em>Daily schedule</em>
+     * @param onRecordExecution is run when the user presses <em>Record execution</em>
+     * @param onPatientAppointments is run when the user presses <em>My appointments</em>
+     * @param onPatientFeedback is run when the user presses <em>Incidents &amp; surveys</em>
+     * @param onDiagnosticReports is run when the user presses <em>Diagnostic reports</em>
+     * @param onPatientFollowUps is run when the user presses <em>My Follow-ups</em>
+     * @param onOrderTracking is run when the user presses <em>My Orders &amp; Schedules</em>; the button is only shown
+     *                        to a user with the permission {@code ORDER_PROCEDURES}, and not at all if this is
+     *                        {@code null}
+     */
+    public IU_Welcome(UserAccount user, Runnable onLogout, Runnable onViewAudit, List<Permission> permissions,
+            Runnable onManageRoles, Runnable onConfigureSystem, Runnable onConfigureIntegrations,
+            Runnable onManagePatients, Runnable onOrderProcedure, Runnable onOrderFollowUp,
+            Runnable onManageAppointments, Runnable onManageWaitlist, Runnable onDailySchedule,
+            Runnable onRecordExecution, Runnable onPatientAppointments, Runnable onPatientFeedback,
+            Runnable onDiagnosticReports, Runnable onPatientFollowUps, Runnable onOrderTracking) {
         super(new GridBagLayout());
         setBorder(BorderFactory.createEmptyBorder(24, 32, 24, 32));
 
@@ -512,29 +593,19 @@ public class IU_Welcome extends JPanel {
             btnPatientFeedback.addActionListener(event -> onPatientFeedback.run());
             addButton(btnPatientFeedback, 13);
         }
+        if (onPatientFollowUps != null && hasPermission(permissions, USE_PATIENT_PORTAL)) {
+            JButton btnPatientFollowUps = new JButton("My Follow-ups");
+            btnPatientFollowUps.setMnemonic('U');
+            btnPatientFollowUps.addActionListener(event -> onPatientFollowUps.run());
+            addButton(btnPatientFollowUps, 14);
+        }
         if (onOrderTracking != null && hasPermission(permissions, ORDER_PROCEDURES)) {
             JButton btnOrderTracking = new JButton("My Orders & Schedules");
             btnOrderTracking.setMnemonic('T');
             btnOrderTracking.addActionListener(event -> onOrderTracking.run());
-            addButton(btnOrderTracking, 14);
+            addButton(btnOrderTracking, 15);
         }
-        addButton(btnLogout, 15);
-    }
-
-    /**
-     * Creates the welcome screen without the button <em>My Orders &amp; Schedules</em> of UC08 (see the other
-     * constructor).
-     */
-    public IU_Welcome(UserAccount user, Runnable onLogout, Runnable onViewAudit, List<Permission> permissions,
-            Runnable onManageRoles, Runnable onConfigureSystem, Runnable onConfigureIntegrations,
-            Runnable onManagePatients, Runnable onOrderProcedure, Runnable onOrderFollowUp,
-            Runnable onManageAppointments, Runnable onManageWaitlist, Runnable onDailySchedule,
-            Runnable onRecordExecution, Runnable onPatientAppointments,
-            Runnable onPatientFeedback, Runnable onDiagnosticReports) {
-        this(user, onLogout, onViewAudit, permissions, onManageRoles, onConfigureSystem, onConfigureIntegrations,
-                onManagePatients, onOrderProcedure, onOrderFollowUp, onManageAppointments, onManageWaitlist,
-                onDailySchedule, onRecordExecution, onPatientAppointments, onPatientFeedback, onDiagnosticReports,
-                null);
+        addButton(btnLogout, 16);
     }
 
     private static boolean hasPermission(List<Permission> permissions, String code) {
