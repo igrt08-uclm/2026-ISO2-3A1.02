@@ -28,6 +28,14 @@
     <Bug pattern="EI_EXPOSE_REP"/>
   </Match>
   <Match>
+    <Class name="es.uclm.esi.iso2.client.portal.presentation.IU_PatientFollowUps"/>
+    <Or>
+      <Method name="getFollowUpsTable"/>
+      <Method name="getNeedsTable"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
     <Class name="es.uclm.esi.iso2.client.orders.presentation.IU_OrderFollowUp"/>
     <Or>
       <Method name="getIntervalSpinner"/>
@@ -88,6 +96,16 @@
     <Method name="getRatings"/>
     <Bug pattern="EI_EXPOSE_REP"/>
   </Match>
+  <!-- The maps are unmodifiable copies made in the constructor -->
+  <Match>
+    <Class name="es.uclm.esi.iso2.common.statistics.domain.GlobalStatisticsReport"/>
+    <Or>
+      <Method name="getAppointmentsByStatus"/>
+      <Method name="getActionsByRole"/>
+      <Method name="getActionsByType"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
   <!-- The screen receives its service in the constructor and must use that same object -->
   <Match>
     <Class name="es.uclm.esi.iso2.client.appointments.presentation.IU_ManageWaitlist"/>
@@ -104,5 +122,39 @@
     <Class name="es.uclm.esi.iso2.server.configuration.service.SystemParameterService"/>
     <Method name="&lt;init&gt;"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="es.uclm.esi.iso2.client.statistics.presentation.IU_OwnMetrics"/>
+    <Or>
+      <Method name="getFromField"/>
+      <Method name="getToField"/>
+      <Method name="getMetricsTable"/>
+      <Method name="getTestTypeCombo"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="es.uclm.esi.iso2.client.statistics.presentation.IU_OperationalReports"/>
+    <Or>
+      <Method name="getFromField"/>
+      <Method name="getToField"/>
+      <Method name="getSummaryTable"/>
+      <Method name="getRoomTable"/>
+      <Method name="getTestTypeCombo"/>
+      <Method name="getRoomCombo"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="es.uclm.esi.iso2.client.statistics.presentation.IU_GlobalStatistics"/>
+    <Or>
+      <Method name="getFromField"/>
+      <Method name="getToField"/>
+      <Method name="getMetricsTable"/>
+      <Method name="getStatusTable"/>
+      <Method name="getRoleTable"/>
+      <Method name="getTypeTable"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP"/>
   </Match>
 </FindBugsFilter>
