@@ -1,6 +1,6 @@
 # Test design · UC03 – Server (C6 v1.4.0) · #276 – Procedure history
 
-Table of cases for `PatientProcedureHistoryService` (`server/c6-portal`) with the contract `IPatientProcedureHistoryService` and the views `PatientProcedureHistoryEntry` and `PatientProcedureDetail` (`common`). Written by Requirements from the plan `doc/plans/UC03-server.md` (rules D69–D75) and the criteria of #276; the JUnit tests are written by Testing (rule 17). Fakes: roles/permissions (C1), audit recorder (C2), `IPatientProcedureReadService` (#337, scripted lists/reports/exceptions), patient link of the requester.
+Table of cases for `PatientProcedureHistoryService` (`server/c6-portal`) with the contract `IPatientProcedureHistoryService` and the views `PatientProcedureSummary` and `PatientProcedureDetail` (`common`). Written by Requirements from the plan `doc/plans/UC03-server.md` (rules D69–D75) and the criteria of #276; the JUnit tests are written by Testing (rule 17). Fakes: roles/permissions (C1), audit recorder (C2), `IPatientProcedureReadService` (#337, scripted lists/reports/exceptions), patient link of the requester.
 
 **Fixtures:** patient `patient1` linked to `PAT-1`, with role `PATIENT` and permission `USE_PATIENT_PORTAL`. Executions E1 (2026-11-20 10:00, validated report with 1 addendum and 2 image references), E2 (2026-11-25 09:00, report not validated) and E3 (2026-10-02 08:30, no report yet).
 
@@ -25,7 +25,7 @@ Table of cases for `PatientProcedureHistoryService` (`server/c6-portal`) with th
 | TC03S-06 | history | `null` and blank requester | access denied (the permission check comes before the validation, as in the other components); no read of C7 |
 | TC03S-07 | history | user not linked to a patient | validation error; no audit of access |
 | TC03S-08 | history | C7 read fails with an unexpected exception | the exception is not hidden as an empty list |
-| TC03S-09 | detail | E1 (validated) | findings, impression, 1 addendum and 2 image references; `imagesUnavailable = false`; audit `PROCEDURE_ACCESSED` with target `E1` |
+| TC03S-09 | detail | E1 (validated) | findings, impression, 1 addendum (with its date, author and text, as `PatientReportAddendum`) and 2 image references; `imagesUnavailable = false`; audit `PROCEDURE_ACCESSED` with target `E1` |
 | TC03S-10 | detail | E1 validated with 0 addenda | addenda list is empty, not `null` |
 | TC03S-11 | detail | E2 (report not validated) | `Optional.empty()` (no report to show); no image request to C7; audit `PROCEDURE_ACCESSED` |
 | TC03S-12 | detail | E3 (no report yet) | same as TC03S-11 |

@@ -16,7 +16,7 @@ Solo plan. Nada de código hasta el sí de David.
 - **Q2 – ¿Qué versión?** **A (propuesta, pendiente del sí):** `server-c6-portal` **1.4.0-SNAPSHOT**. Comprobado en `develop`: `server/c6-portal` está en `1.3.0-SNAPSHOT`, así que UC03 sería el siguiente MINOR. `agents/components.md` está desfasado (dice UC03 → 1.2.0). Regla 9: hace falta el sí de David antes de tocar el pom.
 - **Q3 – ¿Cuándo empieza?** **A:** el servidor espera a que #337 esté fusionado (orden: #346, #347, #349, #350, #337, #351). Mientras tanto, solo plan y contrato.
 - **Q4 – ¿Dónde va el contrato?** **A (propuesta):** `common/src/main/java/es/uclm/esi/iso2/common/portal/contracts/`, junto a `IPatientFollowUpService` (patrón de UC04/UC05). Lo crea esta rama; la del cliente se apila sobre ella.
-- **Q5 – ¿Nombres de las vistas?** **A (propuesta, David las revisa):** `PatientProcedureHistoryEntry` (fila del historial) y `PatientProcedureDetail` (detalle), con el mismo estilo que `PerformedProcedureSummary` y `ValidatedProcedureReport` de #337.
+- **Q5 – ¿Nombres de las vistas?** **A (propuesta, David las revisa):** `PatientProcedureSummary` (fila del historial) y `PatientProcedureDetail` (detalle), con el mismo estilo que `PerformedProcedureSummary` y `ValidatedProcedureReport` de #337.
 - **Q7 – ¿Quién escribe los casos?** **A:** el asistente de David prepara la tabla de casos desde el diseño y los criterios del issue. Adam escribe los JUnit (regla 17). Este plan no la escribe.
 - **Q8 – ¿Asignación?** **A:** #275 y #276 están asignados a **Adam y Javier** (comprobado en GitHub), no a David. Riesgo abierto: David debe acordarlo con ellos (D-041) antes de tocar nada.
 
@@ -42,7 +42,7 @@ C6 no llama a `IValidatedReportImagingReader`: eso es interno de C7 (#338).
 | Fichero | Acción | Qué | Paso |
 |---|---|---|---|
 | `common/src/main/java/es/uclm/esi/iso2/common/portal/contracts/IPatientProcedureHistoryService.java` | crear | `getCompletedProcedureHistory(requester)` y `openProcedure(requester, executionId)` | 2 |
-| `common/…/portal/…` vistas `PatientProcedureHistoryEntry` y `PatientProcedureDetail` (propuesta, Q5) | crear | vistas sin setters | 2 |
+| `common/…/portal/…` vistas `PatientProcedureSummary` y `PatientProcedureDetail` (propuesta, Q5) | crear | vistas sin setters | 2 |
 | `server/c6-portal/src/main/java/es/uclm/esi/iso2/server/portal/service/PatientProcedureHistoryService.java` | crear | implementa el contrato | 3, 4 |
 | `pom.xml` de `server/c6-portal` y del root (si aplica) | cambiar | versión 1.4.0-SNAPSHOT (Q2, regla 9) | 1 |
 | `doc/plans/C6-context.md` | cambiar | línea #276 | 6 |
@@ -95,4 +95,6 @@ C6 no llama a `IValidatedReportImagingReader`: eso es interno de C7 (#338).
 - Historial: denegado sin permiso `USE_PATIENT_PORTAL` o sin rol `PATIENT` (audita `ACCESS_DENIED`); sin paciente vinculado, error de validación; lista vacía (audita `PROCEDURE_HISTORY_ACCESSED`); orden descendente por fecha.
 - Detalle: ejecución ajena, inexistente o no realizada, mensaje "Procedure unavailable." (lo da C7); informe no validado devuelve vacío y no pide imágenes; validado devuelve hallazgos, impresión, adendas y referencias; RIS/PACS caído da `imagesUnavailable = true`.
 - Audita `PROCEDURE_ACCESSED` con el ID de ejecución como objetivo, también en el caso pendiente.
-- Tests: los escribió el agente a petición de David, a partir de la tabla `doc/testing/test-cases/UC03-server-test-design.md` (clase `PatientProcedureHistoryServiceTest`). Cubren TC03S-01 a TC03S-20 (un método por caso). Desactivados con `@Disabled` por desajuste entre tabla y código, sin adaptar el test al código: TC03S-06 (requester `null` o vacío: C1 responde `false` y el servicio lanza `AccessDeniedException`, la tabla espera `ValidationException`), TC03S-11 y TC03S-12 (informe no validado o sin informe: el servicio devuelve `Optional.empty()`, la tabla espera un detalle vacío).
+- Tests: written by the agent at David's request from `doc/testing/test-cases/UC03-server-test-design.md` (class `PatientProcedureHistoryServiceTest`), one method per case, TC03S-01 to TC03S-20. No test is `@Disabled`: the table was aligned with the code where it differed (null or blank requester is access denied; an unvalidated report gives an empty `Optional`).
+
+**Review of Javier on #379 (05/12/2026):** the views follow the C6 design: `PatientProcedureSummary` (the history row) and `PatientReportAddendum` (`createdAt`, `author`, `text`) in `PatientProcedureDetail`, so the date and the author of each addendum are kept; TC03S-14 now expects "Procedure unavailable." and its fake of C7 gives that text, as the real C7 does (#337); `@return` added to the getters of the views; the Javadoc of `openProcedure` mentions the account without a linked patient.
