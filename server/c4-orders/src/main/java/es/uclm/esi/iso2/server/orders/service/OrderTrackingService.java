@@ -64,7 +64,6 @@ public class OrderTrackingService implements IOrderTrackingService {
      * @param parameters the C2 service, for the test type name
      * @param roleManagementService the C1 service, for the permission check
      * @param schedules the C5 service, for the free slots of the next 30 days
-     * @param roleManagementService the C1 service, for the permission check
      * @param auditRecorder the audit log
      * @param clock the clock, for today's date
      */
@@ -87,14 +86,14 @@ public class OrderTrackingService implements IOrderTrackingService {
     @Override
     public List<OrderTrackingEntry> getOwnOrders(String requester) throws AccessDeniedException, ValidationException {
         checkPermission(requester);
-        List<ClinicalOrder> ownOrders = orders.findByRequester(requester).stream()
-                .sorted(Comparator.comparing(ClinicalOrder::getCreationDate).reversed())
-                .toList();
         List<OrderTrackingEntry> entries = new ArrayList<>();
-        for (ClinicalOrder order : ownOrders) {
+        for (ClinicalOrder order : orders.findByRequester(requester)) {
             entries.addAll(entriesOf(requester, order));
         }
-        auditRecorder.register(requester, OWN_ORDERS_ACCESSED, requester);
+        // newest order first, then the nearest due date; the sort is stable, so ties keep the repository order
+        entries.sort(Comparator.comparing(OrderTrackingEntry::getCreationDate, Comparator.reverseOrder())
+                .thenComparing(OrderTrackingEntry::getDueDate));
+        auditRecorder.register(requester, OWN_ORDERS_ACCESSED, "USER:" + requester);
         return entries;
     }
 
@@ -111,7 +110,7 @@ public class OrderTrackingService implements IOrderTrackingService {
         LocalDate today = LocalDate.now(clock);
         List<TimeSlot> slots = schedules.getFreeSlots(requester, order.getTestTypeId(), today,
                 today.plusDays(SCHEDULE_DAYS));
-        auditRecorder.register(requester, EXECUTION_SCHEDULES_ACCESSED, orderId);
+        auditRecorder.register(requester, EXECUTION_SCHEDULES_ACCESSED, "ORDER:" + orderId);
         return slots;
     }
 

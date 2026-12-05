@@ -11,6 +11,7 @@ import java.awt.FlowLayout;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -37,6 +38,7 @@ public final class IU_TrackOrders extends JPanel {
     private final JTable ordersTable = new JTable(ordersModel);
     private final JTable slotsTable = new JTable(slotsModel);
     private final JLabel message = new JLabel(" ");
+    private final JButton refresh = new JButton("Refresh");
     private final List<OrderTrackingEntry> shownOrders = new ArrayList<>();
 
     /**
@@ -57,13 +59,16 @@ public final class IU_TrackOrders extends JPanel {
         });
 
         setLayout(new BorderLayout());
-        add(new JScrollPane(ordersTable), BorderLayout.NORTH);
-        add(new JScrollPane(slotsTable), BorderLayout.CENTER);
+        JScrollPane ordersPane = new JScrollPane(ordersTable);
+        ordersPane.setBorder(BorderFactory.createTitledBorder("Own orders"));
+        JScrollPane slotsPane = new JScrollPane(slotsTable);
+        slotsPane.setBorder(BorderFactory.createTitledBorder("Available execution schedules \u2013 next 30 days"));
+        add(ordersPane, BorderLayout.NORTH);
+        add(slotsPane, BorderLayout.CENTER);
 
         JPanel bottom = new JPanel(new BorderLayout());
         bottom.add(message, BorderLayout.NORTH);
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton refresh = new JButton("Refresh");
         refresh.addActionListener(event -> loadData());
         JButton back = new JButton("Back");
         back.addActionListener(event -> onBack.run());
@@ -77,6 +82,10 @@ public final class IU_TrackOrders extends JPanel {
 
     /** Loads the own orders again and clears the schedules. */
     public void loadData() {
+        show(" ");
+        ordersTable.setEnabled(true);
+        slotsTable.setEnabled(true);
+        refresh.setEnabled(true);
         ordersModel.setRowCount(0);
         slotsModel.setRowCount(0);
         shownOrders.clear();
@@ -93,7 +102,7 @@ public final class IU_TrackOrders extends JPanel {
                     entry.getAppointmentStart() == null ? "" : DATE_TIME.format(entry.getAppointmentStart())});
             }
         } catch (AccessDeniedException e) {
-            show("You do not have permission to track orders.");
+            denyAccess();
         } catch (ValidationException e) {
             show(String.join(" ", e.getErrors()));
         } catch (RuntimeException e) {
@@ -103,6 +112,7 @@ public final class IU_TrackOrders extends JPanel {
 
     /** Loads the free execution slots of the order in the given row of the orders table. */
     void onSelectOrder(int row) {
+        show(" ");
         slotsModel.setRowCount(0);
         String orderId = shownOrders.get(row).getOrderId();
         try {
@@ -115,12 +125,20 @@ public final class IU_TrackOrders extends JPanel {
                     TIME.format(slot.getStart()), TIME.format(slot.getEnd())});
             }
         } catch (AccessDeniedException e) {
-            show("You do not have permission to track orders.");
+            denyAccess();
         } catch (ValidationException e) {
             show(String.join(" ", e.getErrors()));
         } catch (RuntimeException e) {
             show("The execution schedules could not be loaded.");
         }
+    }
+
+    /** On access denial the tables and Refresh are disabled; Back stays enabled. */
+    private void denyAccess() {
+        show("You do not have permission to track orders.");
+        ordersTable.setEnabled(false);
+        slotsTable.setEnabled(false);
+        refresh.setEnabled(false);
     }
 
     private void show(String text) {

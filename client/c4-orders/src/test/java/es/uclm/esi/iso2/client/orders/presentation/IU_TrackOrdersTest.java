@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import es.uclm.esi.iso2.common.appointments.domain.TimeSlot;
 import es.uclm.esi.iso2.common.orders.domain.OrderFulfilmentStatus;
@@ -15,7 +16,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import javax.swing.JLabel;
+import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.border.TitledBorder;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,7 +27,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Tests of the screen {@link IU_TrackOrders} (UC08, C4 1.2.0, {@code doc/testing/test-cases/UC08-test-design.md},
- * TC08C-01..TC08C-12). The screen is built and used on the Event Dispatch Thread, so the tests need no shown window.
+ * TC08C-01..TC08C-16). The screen is built and used on the Event Dispatch Thread, so the tests need no shown window.
  */
 @DisplayName("IU_TrackOrders")
 class IU_TrackOrdersTest {
@@ -209,6 +213,54 @@ class IU_TrackOrdersTest {
         onEdt(() -> Screen.button(screen, BACK).doClick());
 
         assertEquals(1, backCalls.get());
+    }
+
+    @Test
+    @DisplayName("TC08C-14 a message is cleared when another order is selected or Refresh is pressed")
+    void tc08c14_messageIsCleared() throws Exception {
+        service.setOrders(fiveOrders());
+        service.setSlots("ORD-1", threeSlots());
+        IU_TrackOrders screen = openScreen();
+
+        select(screen, 1);
+        assertNotNull(Screen.label(screen, NO_SLOTS));
+        select(screen, 0);
+        assertFalse(showsLabel(screen, NO_SLOTS));
+        select(screen, 1);
+        onEdt(() -> Screen.button(screen, REFRESH).doClick());
+
+        assertFalse(showsLabel(screen, NO_SLOTS));
+    }
+
+    @Test
+    @DisplayName("TC08C-15 on access denial the tables and Refresh are disabled and Back stays enabled")
+    void tc08c15_denialDisablesControls() throws Exception {
+        service.denyOrders();
+
+        IU_TrackOrders screen = openScreen();
+
+        assertAll(
+                () -> assertNotNull(Screen.label(screen, DENIED)),
+                () -> assertFalse(ordersTable(screen).isEnabled()),
+                () -> assertFalse(slotsTable(screen).isEnabled()),
+                () -> assertFalse(Screen.button(screen, REFRESH).isEnabled()),
+                () -> assertTrue(Screen.button(screen, BACK).isEnabled()));
+    }
+
+    @Test
+    @DisplayName("TC08C-16 the two tables have their titles")
+    void tc08c16_tablesHaveTitles() throws Exception {
+        IU_TrackOrders screen = openScreen();
+
+        List<String> titles = Screen.all(screen, JScrollPane.class).stream()
+                .map(pane -> pane.getBorder() instanceof TitledBorder border ? border.getTitle() : "")
+                .toList();
+
+        assertEquals(List.of("Own orders", "Available execution schedules \u2013 next 30 days"), titles);
+    }
+
+    private static boolean showsLabel(IU_TrackOrders screen, String text) {
+        return Screen.all(screen, JLabel.class).stream().anyMatch(label -> text.equals(label.getText()));
     }
 
     /** Builds the screen on the Event Dispatch Thread, as Swing expects. */

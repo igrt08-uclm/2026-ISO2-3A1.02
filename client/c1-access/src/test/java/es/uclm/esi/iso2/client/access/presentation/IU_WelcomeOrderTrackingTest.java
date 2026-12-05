@@ -38,7 +38,7 @@ class IU_WelcomeOrderTrackingTest {
             assertNotNull(tracking);
             tracking.doClick(0);
 
-            assertEquals(KeyEvent.VK_T, tracking.getMnemonic());
+            assertEquals(KeyEvent.VK_E, tracking.getMnemonic());
             assertEquals(1, opened[0]);
             List<String> labels = buttons(welcome).stream().map(JButton::getText).toList();
             assertEquals("Log out", labels.get(labels.size() - 1));

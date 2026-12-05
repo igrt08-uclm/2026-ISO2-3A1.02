@@ -28,15 +28,16 @@ Table of cases for `OrderTrackingService` (`server/c4-orders`) and `IU_TrackOrde
 | TC08S-09 | `getOwnOrders` | O5 cancelled | status `CANCELLED` |
 | TC08S-10 | `getOwnOrders` | `doc1` without `ORDER_PROCEDURES` | access denied; audit `ORDER_ACCESS_DENIED`; no repository read |
 | TC08S-11 | `getOwnOrders` | `null` and blank requester | access denied (the permission check comes before the validation); audit `ORDER_ACCESS_DENIED` |
-| TC08S-12 | `getOwnOrders` | success | audit `OWN_ORDERS_ACCESSED` once; the entry does not hold clinical text |
+| TC08S-12 | `getOwnOrders` | success | audit `OWN_ORDERS_ACCESSED` once with target `USER:<requester>`; the entry does not hold clinical text |
 | TC08S-13 | `getExecutionSchedules` | own order O1, 3 free slots | the 3 slots; call to `getFreeSlots` with `testTypeId` of O1, from today to today + 30 days |
 | TC08S-14 | `getExecutionSchedules` | own order, no free slots | empty list; audit `EXECUTION_SCHEDULES_ACCESSED` |
 | TC08S-15 | `getExecutionSchedules` | `null`, blank, missing `orderId` | "Order not found." |
 | TC08S-16 | `getExecutionSchedules` | order of `doc2` | "Order not found." (same text as TC08S-15) |
 | TC08S-17 | `getExecutionSchedules` | deactivated test type | the message of the deactivated type; no slots |
 | TC08S-18 | `getExecutionSchedules` | user without `ORDER_PROCEDURES` | access denied; audit `ORDER_ACCESS_DENIED`; no call to C5 |
-| TC08S-19 | `getExecutionSchedules` | success | audit `EXECUTION_SCHEDULES_ACCESSED` with the order id as target |
+| TC08S-19 | `getExecutionSchedules` | success | audit `EXECUTION_SCHEDULES_ACCESSED` with target `ORDER:<orderId>` |
 | TC08S-20 | `getExecutionSchedules` | C5 denies the free slots read | access denied is not shown as an empty list |
+| TC08S-21 | `getOwnOrders` | two entries with the same creation date and different due dates | the nearest due date first (the design sorts by creation date descending, then due date ascending; review of #380) |
 
 ## Client cases (`IU_TrackOrders`, headless Swing)
 | ID | Action | Precondition / input | Expected result |
@@ -53,7 +54,10 @@ Table of cases for `OrderTrackingService` (`server/c4-orders`) and `IU_TrackOrde
 | TC08C-10 | refresh | button pressed | orders reloaded from the service; selection and slots cleared |
 | TC08C-11 | read only | screen | no control to book, move, cancel or edit (D-039) |
 | TC08C-12 | back | button pressed | `onBack` called once |
-| TC08C-13 | welcome | physician with `ORDER_PROCEDURES` | button *My Orders & Schedules* opens the screen; absent without the permission or with a `null` callback |
+| TC08C-14 | message | after "No free execution slots..." another order is selected, or Refresh is pressed | the old message is cleared (review of #380) |
+| TC08C-15 | load | access denied | the two tables and Refresh are disabled; Back stays enabled |
+| TC08C-16 | titles | screen | the tables are titled "Own orders" and "Available execution schedules \u2013 next 30 days" |
+| TC08C-13 | welcome | physician with `ORDER_PROCEDURES` | button *My Orders & Schedules* (mnemonic E) opens the screen; absent without the permission or with a `null` callback |
 
 ## Not covered here
 The wiring in `Main` (a plain composition, not unit-testable) and the internals of #349, #350 and #351 (their own test designs).

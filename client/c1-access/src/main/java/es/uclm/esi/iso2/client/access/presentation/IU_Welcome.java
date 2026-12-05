@@ -601,7 +601,7 @@ public class IU_Welcome extends JPanel {
         }
         if (onOrderTracking != null && hasPermission(permissions, ORDER_PROCEDURES)) {
             JButton btnOrderTracking = new JButton("My Orders & Schedules");
-            btnOrderTracking.setMnemonic('T');
+            btnOrderTracking.setMnemonic('E');
             btnOrderTracking.addActionListener(event -> onOrderTracking.run());
             addButton(btnOrderTracking, 15);
         }

@@ -34,7 +34,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Tests of {@link OrderTrackingService} (UC08, C4 1.2.0, {@code doc/testing/test-cases/UC08-test-design.md},
- * TC08S-01..TC08S-20).
+ * TC08S-01..TC08S-21).
  */
 @DisplayName("OrderTrackingService")
 class OrderTrackingServiceTest {
@@ -93,7 +93,7 @@ class OrderTrackingServiceTest {
         List<OrderTrackingEntry> entries = service.getOwnOrders(DOC1);
 
         assertTrue(entries.isEmpty());
-        assertTrue(audit.entries().contains(new AuditEntry(DOC1, OWN_ORDERS_ACCESSED, DOC1)));
+        assertTrue(audit.entries().contains(new AuditEntry(DOC1, OWN_ORDERS_ACCESSED, "USER:" + DOC1)));
     }
 
     @Test
@@ -192,7 +192,7 @@ class OrderTrackingServiceTest {
 
         service.getOwnOrders(DOC1);
 
-        assertEquals(List.of(new AuditEntry(DOC1, OWN_ORDERS_ACCESSED, DOC1)), audit.entries());
+        assertEquals(List.of(new AuditEntry(DOC1, OWN_ORDERS_ACCESSED, "USER:" + DOC1)), audit.entries());
     }
 
     @Test
@@ -221,7 +221,7 @@ class OrderTrackingServiceTest {
         assertAll(
                 () -> assertTrue(result.isEmpty()),
                 () -> assertTrue(audit.entries().contains(
-                        new AuditEntry(DOC1, EXECUTION_SCHEDULES_ACCESSED, "ORD-1"))));
+                        new AuditEntry(DOC1, EXECUTION_SCHEDULES_ACCESSED, "ORDER:ORD-1"))));
     }
 
     @Test
@@ -283,7 +283,7 @@ class OrderTrackingServiceTest {
 
         service.getExecutionSchedules(DOC1, "ORD-1");
 
-        assertEquals(List.of(new AuditEntry(DOC1, EXECUTION_SCHEDULES_ACCESSED, "ORD-1")), audit.entries());
+        assertEquals(List.of(new AuditEntry(DOC1, EXECUTION_SCHEDULES_ACCESSED, "ORDER:ORD-1")), audit.entries());
     }
 
     @Test
@@ -293,6 +293,19 @@ class OrderTrackingServiceTest {
         schedules.deny(new AccessDeniedException(DOC1));
 
         assertThrows(AccessDeniedException.class, () -> service.getExecutionSchedules(DOC1, "ORD-1"));
+    }
+
+    @Test
+    @DisplayName("TC08S-21 entries of the same date come with the nearest due date first")
+    void tc08s21_sameDateOrdersByDueDate() throws Exception {
+        addOrder("ORD-9", "P-0001", "TT-01", DOC1, LocalDate.of(2026, 11, 28), "NEED-9",
+                SchedulingNeedStatus.PENDING);
+        needs.save(new SchedulingNeed("NEED-9B", "ORD-9", LocalDate.of(2026, 12, 5), SchedulingNeedStatus.PENDING));
+
+        List<OrderTrackingEntry> entries = service.getOwnOrders(DOC1);
+
+        assertEquals(List.of(LocalDate.of(2026, 12, 5), LocalDate.of(2026, 12, 28)),
+                entries.stream().map(OrderTrackingEntry::getDueDate).toList());
     }
 
     /** Seeds the orders O1..O5 of the physician DOC1 (table of the UC08 test design). */
