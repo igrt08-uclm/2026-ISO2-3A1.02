@@ -33,7 +33,7 @@ public class IU_Welcome extends JPanel {
     private static final String CONSULT_OWN_METRICS = "CONSULT_OWN_METRICS";
     private static final String GENERATE_REPORTS = "GENERATE_REPORTS";
     private static final String GENERATE_STATISTICS = "GENERATE_STATISTICS";
-    private static final int COLUMNS = 21;
+    private static final int COLUMNS = 22;
 
     /**
      * Creates the welcome screen with the button <em>Log out</em>. It passes no action and an empty list of
@@ -492,7 +492,7 @@ public class IU_Welcome extends JPanel {
      */
     public IU_Welcome(UserAccount user, Runnable onLogout, Runnable onViewAudit, List<Permission> permissions,
             Runnable onManageRoles, Runnable onConfigureSystem, Runnable onConfigureIntegrations, Runnable onManagePatients, Runnable onOrderProcedure, Runnable onOrderFollowUp, Runnable onManageAppointments, Runnable onManageWaitlist, Runnable onDailySchedule, Runnable onRecordExecution, Runnable onPatientAppointments, Runnable onPatientFeedback, Runnable onDiagnosticReports, Runnable onPatientFollowUps, Runnable onOrderTracking) {
-        this(user, onLogout, onViewAudit, permissions, onManageRoles, onConfigureSystem, onConfigureIntegrations, onManagePatients, onOrderProcedure, onOrderFollowUp, onManageAppointments, onManageWaitlist, onDailySchedule, onRecordExecution, onPatientAppointments, onPatientFeedback, onDiagnosticReports, onPatientFollowUps, onOrderTracking, null, null, null, null);
+        this(user, onLogout, onViewAudit, permissions, onManageRoles, onConfigureSystem, onConfigureIntegrations, onManagePatients, onOrderProcedure, onOrderFollowUp, onManageAppointments, onManageWaitlist, onDailySchedule, onRecordExecution, onPatientAppointments, onPatientFeedback, onDiagnosticReports, onPatientFollowUps, onOrderTracking, null, null, null, null, null);
     }
 
     /**
@@ -521,7 +521,7 @@ public class IU_Welcome extends JPanel {
      */
     public IU_Welcome(UserAccount user, Runnable onLogout, Runnable onViewAudit, List<Permission> permissions,
             Runnable onManageRoles, Runnable onConfigureSystem, Runnable onConfigureIntegrations, Runnable onManagePatients, Runnable onOrderProcedure, Runnable onOrderFollowUp, Runnable onManageAppointments, Runnable onManageWaitlist, Runnable onDailySchedule, Runnable onRecordExecution, Runnable onPatientAppointments, Runnable onPatientFeedback, Runnable onDiagnosticReports, Runnable onPatientFollowUps, Runnable onOrderTracking, Runnable onNotifications) {
-        this(user, onLogout, onViewAudit, permissions, onManageRoles, onConfigureSystem, onConfigureIntegrations, onManagePatients, onOrderProcedure, onOrderFollowUp, onManageAppointments, onManageWaitlist, onDailySchedule, onRecordExecution, onPatientAppointments, onPatientFeedback, onDiagnosticReports, onPatientFollowUps, onOrderTracking, onNotifications, null, null, null);
+        this(user, onLogout, onViewAudit, permissions, onManageRoles, onConfigureSystem, onConfigureIntegrations, onManagePatients, onOrderProcedure, onOrderFollowUp, onManageAppointments, onManageWaitlist, onDailySchedule, onRecordExecution, onPatientAppointments, onPatientFeedback, onDiagnosticReports, onPatientFollowUps, onOrderTracking, onNotifications, null, null, null, null);
     }
 
     /**
@@ -551,7 +551,7 @@ public class IU_Welcome extends JPanel {
      */
     public IU_Welcome(UserAccount user, Runnable onLogout, Runnable onViewAudit, List<Permission> permissions,
             Runnable onManageRoles, Runnable onConfigureSystem, Runnable onConfigureIntegrations, Runnable onManagePatients, Runnable onOrderProcedure, Runnable onOrderFollowUp, Runnable onManageAppointments, Runnable onManageWaitlist, Runnable onDailySchedule, Runnable onRecordExecution, Runnable onPatientAppointments, Runnable onPatientFeedback, Runnable onDiagnosticReports, Runnable onPatientFollowUps, Runnable onOwnMetrics, Runnable onOperationalReports, Runnable onGlobalStatistics) {
-        this(user, onLogout, onViewAudit, permissions, onManageRoles, onConfigureSystem, onConfigureIntegrations, onManagePatients, onOrderProcedure, onOrderFollowUp, onManageAppointments, onManageWaitlist, onDailySchedule, onRecordExecution, onPatientAppointments, onPatientFeedback, onDiagnosticReports, onPatientFollowUps, null, null, onOwnMetrics, onOperationalReports, onGlobalStatistics);
+        this(user, onLogout, onViewAudit, permissions, onManageRoles, onConfigureSystem, onConfigureIntegrations, onManagePatients, onOrderProcedure, onOrderFollowUp, onManageAppointments, onManageWaitlist, onDailySchedule, onRecordExecution, onPatientAppointments, onPatientFeedback, onDiagnosticReports, onPatientFollowUps, null, null, null, onOwnMetrics, onOperationalReports, onGlobalStatistics);
     }
 
     /**
@@ -577,6 +577,7 @@ public class IU_Welcome extends JPanel {
      * @param onPatientFollowUps see the other constructors
      * @param onOrderTracking is run when the user presses <em>My Orders &amp; Schedules</em>; shown only with {@code ORDER_PROCEDURES} and not at all if this is {@code null}
      * @param onNotifications is run when the user presses <em>My notifications</em>; shown only with {@code USE_PATIENT_PORTAL} and not at all if this is {@code null}
+     * @param onProcedureHistory is run when the user presses <em>Procedure history</em>; shown only with {@code USE_PATIENT_PORTAL} and not at all if this is {@code null}
      * @param onOwnMetrics opens <em>My Order Metrics</em> for a user with {@code CONSULT_OWN_METRICS}
      * @param onOperationalReports opens <em>Operational Reports</em> for a user with {@code GENERATE_REPORTS}
      * @param onGlobalStatistics opens <em>Global statistics</em> for a user with {@code GENERATE_STATISTICS}
@@ -587,7 +588,7 @@ public class IU_Welcome extends JPanel {
             Runnable onManageAppointments, Runnable onManageWaitlist, Runnable onDailySchedule,
             Runnable onRecordExecution, Runnable onPatientAppointments, Runnable onPatientFeedback,
             Runnable onDiagnosticReports, Runnable onPatientFollowUps, Runnable onOrderTracking,
-            Runnable onNotifications, Runnable onOwnMetrics,
+            Runnable onNotifications, Runnable onProcedureHistory, Runnable onOwnMetrics,
             Runnable onOperationalReports, Runnable onGlobalStatistics) {
         super(new GridBagLayout());
         setBorder(BorderFactory.createEmptyBorder(24, 32, 24, 32));
@@ -704,9 +705,15 @@ public class IU_Welcome extends JPanel {
             btnNotifications.addActionListener(event -> onNotifications.run());
             addButton(btnNotifications, 16);
         }
-        addStatisticsButton(permissions, CONSULT_OWN_METRICS, onOwnMetrics, "My Order Metrics", 'K', 17);
-        addStatisticsButton(permissions, GENERATE_REPORTS, onOperationalReports, "Operational Reports", 'T', 18);
-        addStatisticsButton(permissions, GENERATE_STATISTICS, onGlobalStatistics, "Global statistics", 'B', 19);
+        if (onProcedureHistory != null && hasPermission(permissions, USE_PATIENT_PORTAL)) {
+            JButton btnProcedureHistory = new JButton("Procedure history");
+            btnProcedureHistory.setMnemonic('H');
+            btnProcedureHistory.addActionListener(event -> onProcedureHistory.run());
+            addButton(btnProcedureHistory, 17);
+        }
+        addStatisticsButton(permissions, CONSULT_OWN_METRICS, onOwnMetrics, "My Order Metrics", 'K', 18);
+        addStatisticsButton(permissions, GENERATE_REPORTS, onOperationalReports, "Operational Reports", 'T', 19);
+        addStatisticsButton(permissions, GENERATE_STATISTICS, onGlobalStatistics, "Global statistics", 'B', 20);
         addButton(btnLogout, COLUMNS - 1);
     }
 
