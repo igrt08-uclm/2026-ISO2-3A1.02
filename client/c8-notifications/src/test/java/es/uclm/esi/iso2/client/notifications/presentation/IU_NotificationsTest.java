@@ -240,7 +240,7 @@ class IU_NotificationsTest {
 
     private static void collectEnabledButtons(Container root, List<String> enabled) {
         for (Component child : root.getComponents()) {
-            if (child instanceof JButton button && button.isEnabled()) {
+            if (child instanceof JButton button && button.isEnabled() && !button.getText().isEmpty()) {
                 enabled.add(button.getText());
             }
             if (child instanceof Container container) {
