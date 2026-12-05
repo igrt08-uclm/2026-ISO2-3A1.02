@@ -5,7 +5,7 @@
 | **Sub-issues** | #290 *UC11 – Server (C9 v1.0.0)*, #293 *UC16 – Server (C9 v1.1.0)*, #296 *UC21 – Server (C9 v1.2.0)* · use cases #288, #291, #294 · component #287 |
 | **Module** | `server/c9-statistics` (artifactId `server-c9-statistics`), package `es.uclm.esi.iso2.server.statistics.service` · new module; `1.0.0` with UC11, `1.1.0` with UC16, `1.2.0` with UC21 |
 | **Design sources** | [C9-design.md](C9-design.md) (shared rules, UC11, UC16, UC21, patch contracts), [C9-context.md](C9-context.md), [C9-server-design.puml](../design/C9-server-design.puml), [C9-common.puml](../design/common/C9-common.puml), [AN-C9-DECISIONS.md](../analysis/AN-C9-DECISIONS.md) D96–D104 |
-| **Test design** | Not written yet. Rule 17: the table of cases of each use case is written apart from the code and the tests come from it. |
+| **Test design** | [UC11](../testing/test-cases/UC11-server-test-design.md) (with the calculator), UC16 and UC21 (in their branches). Written by Requirements, to be confirmed by Testing; the JUnit tests are written from them (rule 17). |
 
 > **Status of this plan: APPROVED by David on 04/12/2026** (in the chat, with the proposals of the open questions as answers). Steps start one at a time (AGENTS.md, step 4).
 
