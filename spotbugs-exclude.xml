@@ -127,4 +127,16 @@
     </Or>
     <Bug pattern="EI_EXPOSE_REP"/>
   </Match>
+  <Match>
+    <Class name="es.uclm.esi.iso2.client.statistics.presentation.IU_GlobalStatistics"/>
+    <Or>
+      <Method name="getFromField"/>
+      <Method name="getToField"/>
+      <Method name="getMetricsTable"/>
+      <Method name="getStatusTable"/>
+      <Method name="getRoleTable"/>
+      <Method name="getTypeTable"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
 </FindBugsFilter>
