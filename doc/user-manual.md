@@ -64,7 +64,7 @@ Every access to clinical data and every denied attempt is registered in the audi
 ### 3.4 Patient
 | Button | Use case | What you do |
 |---|---|---|
-| **My appointments** | UC01 | See, move and cancel your own appointments |
+| **My appointments** | UC01 | See your own appointments, confirm them, request a reschedule or cancel them (the admissions staff move the appointment) |
 | **Incidents & surveys** | UC04 | Send an incident report and answer a satisfaction survey |
 | **My Follow-ups** | UC05 | See your follow-up plans and pending scheduling needs |
 | **Procedure history** | UC03 | See the history of your own diagnostic procedures |
@@ -80,10 +80,3 @@ A patient only sees their own data, and the account must be linked to a patient 
 - **A date is rejected on a statistics screen:** write dates as `dd/MM/yyyy`. A wrong format shows an error.
 - **A message says RIS/PACS is not available:** the integration is simulated and may be switched off by the
   administrator (UC20). The operation that needs it cannot finish; try again later.
-
-## 5. Not released yet
-UC05, UC11, UC16 and UC21 are already on `develop`. The following use cases will appear when their pull requests are merged:
-
-- UC03 (history of own diagnostic procedures), [#379](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/379) and [#386](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/386).
-- UC08 (track own orders), [#380](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/380).
-- UC02 (notifications and reminders), [#382](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/382) and [#387](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/387).
