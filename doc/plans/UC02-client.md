@@ -1,0 +1,60 @@
+# Plan – UC02 – Client (#285)
+
+| | |
+|---|---|
+| **Sub-issue** | #285 *UC02 – Client (C8 v1.0.0)* (`Refs #285`) · parent use case #284 · component #283 (C8) |
+| **Module** | `client/c8-notifications` (artifactId `client-c8-notifications`), package `es.uclm.esi.iso2.client.notifications.presentation` · new module, version `1.0.0` |
+| **Branch** | `feature/UC02-client`, on top of `feature/UC02-server` (PR #382); the pull request is opened when #382 is merged |
+| **Design sources** | [C8-design.md](C8-design.md) (`IU_Notifications`, texts), [C8-client-design.puml](../design/C8-client-design.puml), [UC02-server.md](UC02-server.md), [UC05-client.md](UC05-client.md) (style of a read-only list and of the welcome button) |
+| **Test design** | [UC02-client-test-design.md](../testing/test-cases/UC02-client-test-design.md), written by Requirements, to be confirmed by Testing. The tests are written from it before the code (rule 17). |
+
+> **Status of this plan: DRAFT, waiting for the "yes" of David** (plan first, then poms with a "yes", one step at a time: AGENTS.md).
+
+---
+
+## Decisions already taken (not changed here)
+
+- Screen `IU_Notifications(notificationService, requester, onBack)` with `loadNotifications()`, `showNotifications`, `showEmpty`, `showErrors`, `showAccessDenied` (C8-design.md, Q7).
+- Table columns `Date` (`dd/MM/yyyy HH:mm`), `Type` (`Reminder`, `Report available`), `Status` (`Sent`, `Failed`, `Not delivered`), `Message`; read-only, newest first (the server sorts; the client keeps the order).
+- Texts: empty `"You have no notifications."`; access denied `"You do not have permission to consult notifications."` (table empty, only `Back` enabled); not linked: the text of the `ValidationException`; unexpected error `"The notifications could not be loaded."`.
+- Window title `Radiodiagnostics System - My notifications`; welcome button `My notifications`, only with `USE_PATIENT_PORTAL`.
+- The wiring (`showNotifications`) goes in the client `Main` (decision of Javier).
+
+## Versions and structure (need David's "yes", rule 9)
+
+- New module `client/c8-notifications` `1.0.0`: a `<module>` line in `client/pom.xml`, a new `pom.xml` (depends on `common`), and an entry in the root `dependencyManagement`.
+- `client-c1-access`: new dependency on `client-c8-notifications` and the next free version after UC03, UC08 and C8 server (they take `1.2.16-SNAPSHOT` in their own pull requests; the number is fixed when this one is opened), because `IU_Welcome` and `Main` change.
+- No change of `common` (the contract and the types exist since #382).
+
+## Files
+
+| File | Action | Step |
+|---|---|---|
+| `client/pom.xml`, `client/c8-notifications/pom.xml`, root `pom.xml`, `client/c1-access/pom.xml` | module and dependency | 1 (after "yes") |
+| `client/c8-notifications/.../presentation/IU_Notifications.java` | create | 3 |
+| `client/c8-notifications/.../presentation/IU_NotificationsTest.java` | create (from the table) | 2 |
+| `client/c1-access/.../IU_Welcome.java` | new constructor with one more `Runnable` (the previous constructor delegates with `null`); `COLUMNS` +1; logout in the last column | 4 |
+| `client/c1-access/.../IU_WelcomeNotificationsTest.java` | create (from the table) | 4 |
+| `client/c1-access/.../Main.java` | `showNotifications` and the new constructor | 5 |
+| `doc/plans/UC02-client.md` | tick each step with the commit | every step |
+
+## Steps
+
+- [ ] 1. Module skeleton and poms. **Check:** `mvn -B verify` green. *(needs "yes" on rule 9 files)*
+- [ ] 2. JUnit tests of `IU_Notifications` and of the welcome button, written from the table before the code (rule 17).
+- [ ] 3. `IU_Notifications`. **Check:** TC02C-01 to 12 green.
+- [ ] 4. Button `My notifications` in `IU_Welcome` (free mnemonic checked in the class). **Check:** TC02C-13 to 16 green; the existing `IU_Welcome*Test` classes compile unchanged.
+- [ ] 5. Wiring in `Main`. **Check:** the screen opens from the welcome screen; title as above.
+- [ ] 6. Maintenance: `mvn -B -Pmaintenance verify`, 0 new findings; coverage 80 % lines and 70 % branches (the module and `client-c1-access`).
+
+## Questions for David
+
+1. Do you approve this plan (steps 1-6)? Nothing starts without your "yes".
+2. Rule 9: do you approve the new module `client-c8-notifications 1.0.0` and the changes in `client/pom.xml`, the root `pom.xml` and `client/c1-access/pom.xml`?
+3. #285 is assigned to Adam and Javier. Do you take it while Javier is not available (as with UC03 client), and who writes the tests (rule 17)?
+4. Does `IU_Notifications` load the list when it is opened (in the constructor) or only when `loadNotifications()` is called? The design only lists the method; the table assumes the second and `Main` calls it.
+
+## Status
+- **In progress:** nothing (plan draft)
+- **Next step:** answer of David, then step 1
+- **Last update:** 2026-12-05
