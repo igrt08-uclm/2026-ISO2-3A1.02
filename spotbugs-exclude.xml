@@ -105,4 +105,14 @@
     <Method name="&lt;init&gt;"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
+  <Match>
+    <Class name="es.uclm.esi.iso2.client.statistics.presentation.IU_OwnMetrics"/>
+    <Or>
+      <Method name="getFromField"/>
+      <Method name="getToField"/>
+      <Method name="getMetricsTable"/>
+      <Method name="getTestTypeCombo"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
 </FindBugsFilter>
