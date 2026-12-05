@@ -17,7 +17,7 @@ import javax.swing.JPanel;
 
 /**
  * Displays the welcome screen with the options available for the logged user. Each button is only shown to a user
- * with its permission; for example, View audit log only to a user with {@code CONSULT_AUDIT}.
+ * with its permission and when its callback is supplied.
  */
 public class IU_Welcome extends JPanel {
     private static final String CONSULT_AUDIT = "CONSULT_AUDIT";
@@ -30,7 +30,10 @@ public class IU_Welcome extends JPanel {
     private static final String RECORD_EXECUTIONS = "RECORD_EXECUTIONS";
     private static final String WRITE_REPORTS = "WRITE_REPORTS";
     private static final String USE_PATIENT_PORTAL = "USE_PATIENT_PORTAL";
-    private static final int COLUMNS = 17;
+    private static final String CONSULT_OWN_METRICS = "CONSULT_OWN_METRICS";
+    private static final String GENERATE_REPORTS = "GENERATE_REPORTS";
+    private static final String GENERATE_STATISTICS = "GENERATE_STATISTICS";
+    private static final int COLUMNS = 20;
 
     /**
      * Creates the welcome screen with the button <em>Log out</em>. It passes no action and an empty list of
@@ -465,37 +468,96 @@ public class IU_Welcome extends JPanel {
     }
 
     /**
-     * Creates the welcome screen with the button <em>My Orders &amp; Schedules</em> of UC08 (the other parameters are
-     * described in the other constructors).
+     * Creates the welcome screen with the button <em>My Orders &amp; Schedules</em> of UC08.
      *
      * @param user the logged user
-     * @param onLogout is run when the user presses <em>Log out</em>
-     * @param onViewAudit is run when the user presses <em>View audit log</em>
-     * @param permissions the permissions of the user, read from the server
-     * @param onManageRoles is run when the user presses <em>Manage roles</em>
-     * @param onConfigureSystem is run when the user presses <em>Configure system</em>
-     * @param onConfigureIntegrations is run when the user presses <em>Configure integrations</em>
-     * @param onManagePatients is run when the user presses <em>Manage patients</em>
-     * @param onOrderProcedure is run when the user presses <em>Order procedure</em>
-     * @param onOrderFollowUp is run when the user presses <em>Order follow-up</em>
-     * @param onManageAppointments is run when the user presses <em>Manage appointments</em>
-     * @param onManageWaitlist is run when the user presses <em>Manage waitlist</em>
-     * @param onDailySchedule is run when the user presses <em>Daily schedule</em>
-     * @param onRecordExecution is run when the user presses <em>Record execution</em>
-     * @param onPatientAppointments is run when the user presses <em>My appointments</em>
-     * @param onPatientFeedback is run when the user presses <em>Incidents &amp; surveys</em>
-     * @param onDiagnosticReports is run when the user presses <em>Diagnostic reports</em>
-     * @param onPatientFollowUps is run when the user presses <em>My Follow-ups</em>
-     * @param onOrderTracking is run when the user presses <em>My Orders &amp; Schedules</em>; the button is only shown
-     *                        to a user with the permission {@code ORDER_PROCEDURES}, and not at all if this is
-     *                        {@code null}
+     * @param onLogout see the other constructors
+     * @param onViewAudit see the other constructors
+     * @param permissions see the other constructors
+     * @param onManageRoles see the other constructors
+     * @param onConfigureSystem see the other constructors
+     * @param onConfigureIntegrations see the other constructors
+     * @param onManagePatients see the other constructors
+     * @param onOrderProcedure see the other constructors
+     * @param onOrderFollowUp see the other constructors
+     * @param onManageAppointments see the other constructors
+     * @param onManageWaitlist see the other constructors
+     * @param onDailySchedule see the other constructors
+     * @param onRecordExecution see the other constructors
+     * @param onPatientAppointments see the other constructors
+     * @param onPatientFeedback see the other constructors
+     * @param onDiagnosticReports see the other constructors
+     * @param onPatientFollowUps see the other constructors
+     * @param onOrderTracking is run when the user presses <em>My Orders &amp; Schedules</em>; shown only with {@code ORDER_PROCEDURES} and not at all if this is {@code null}
+     */
+    public IU_Welcome(UserAccount user, Runnable onLogout, Runnable onViewAudit, List<Permission> permissions,
+            Runnable onManageRoles, Runnable onConfigureSystem, Runnable onConfigureIntegrations, Runnable onManagePatients, Runnable onOrderProcedure, Runnable onOrderFollowUp, Runnable onManageAppointments, Runnable onManageWaitlist, Runnable onDailySchedule, Runnable onRecordExecution, Runnable onPatientAppointments, Runnable onPatientFeedback, Runnable onDiagnosticReports, Runnable onPatientFollowUps, Runnable onOrderTracking) {
+        this(user, onLogout, onViewAudit, permissions, onManageRoles, onConfigureSystem, onConfigureIntegrations, onManagePatients, onOrderProcedure, onOrderFollowUp, onManageAppointments, onManageWaitlist, onDailySchedule, onRecordExecution, onPatientAppointments, onPatientFeedback, onDiagnosticReports, onPatientFollowUps, onOrderTracking, null, null, null);
+    }
+
+    /**
+     * Creates the welcome screen with the statistics buttons of UC11, UC16 and UC21.
+     *
+     * @param user the logged user
+     * @param onLogout see the other constructors
+     * @param onViewAudit see the other constructors
+     * @param permissions see the other constructors
+     * @param onManageRoles see the other constructors
+     * @param onConfigureSystem see the other constructors
+     * @param onConfigureIntegrations see the other constructors
+     * @param onManagePatients see the other constructors
+     * @param onOrderProcedure see the other constructors
+     * @param onOrderFollowUp see the other constructors
+     * @param onManageAppointments see the other constructors
+     * @param onManageWaitlist see the other constructors
+     * @param onDailySchedule see the other constructors
+     * @param onRecordExecution see the other constructors
+     * @param onPatientAppointments see the other constructors
+     * @param onPatientFeedback see the other constructors
+     * @param onDiagnosticReports see the other constructors
+     * @param onPatientFollowUps see the other constructors
+     * @param onOwnMetrics opens <em>My Order Metrics</em> for a user with {@code CONSULT_OWN_METRICS}
+     * @param onOperationalReports opens <em>Operational Reports</em> for a user with {@code GENERATE_REPORTS}
+     * @param onGlobalStatistics opens <em>Global statistics</em> for a user with {@code GENERATE_STATISTICS}
+     */
+    public IU_Welcome(UserAccount user, Runnable onLogout, Runnable onViewAudit, List<Permission> permissions,
+            Runnable onManageRoles, Runnable onConfigureSystem, Runnable onConfigureIntegrations, Runnable onManagePatients, Runnable onOrderProcedure, Runnable onOrderFollowUp, Runnable onManageAppointments, Runnable onManageWaitlist, Runnable onDailySchedule, Runnable onRecordExecution, Runnable onPatientAppointments, Runnable onPatientFeedback, Runnable onDiagnosticReports, Runnable onPatientFollowUps, Runnable onOwnMetrics, Runnable onOperationalReports, Runnable onGlobalStatistics) {
+        this(user, onLogout, onViewAudit, permissions, onManageRoles, onConfigureSystem, onConfigureIntegrations, onManagePatients, onOrderProcedure, onOrderFollowUp, onManageAppointments, onManageWaitlist, onDailySchedule, onRecordExecution, onPatientAppointments, onPatientFeedback, onDiagnosticReports, onPatientFollowUps, null, onOwnMetrics, onOperationalReports, onGlobalStatistics);
+    }
+
+    /**
+     * Creates the welcome screen with every button.
+     *
+     * @param user the logged user
+     * @param onLogout see the other constructors
+     * @param onViewAudit see the other constructors
+     * @param permissions see the other constructors
+     * @param onManageRoles see the other constructors
+     * @param onConfigureSystem see the other constructors
+     * @param onConfigureIntegrations see the other constructors
+     * @param onManagePatients see the other constructors
+     * @param onOrderProcedure see the other constructors
+     * @param onOrderFollowUp see the other constructors
+     * @param onManageAppointments see the other constructors
+     * @param onManageWaitlist see the other constructors
+     * @param onDailySchedule see the other constructors
+     * @param onRecordExecution see the other constructors
+     * @param onPatientAppointments see the other constructors
+     * @param onPatientFeedback see the other constructors
+     * @param onDiagnosticReports see the other constructors
+     * @param onPatientFollowUps see the other constructors
+     * @param onOrderTracking is run when the user presses <em>My Orders &amp; Schedules</em>; shown only with {@code ORDER_PROCEDURES} and not at all if this is {@code null}
+     * @param onOwnMetrics opens <em>My Order Metrics</em> for a user with {@code CONSULT_OWN_METRICS}
+     * @param onOperationalReports opens <em>Operational Reports</em> for a user with {@code GENERATE_REPORTS}
+     * @param onGlobalStatistics opens <em>Global statistics</em> for a user with {@code GENERATE_STATISTICS}
      */
     public IU_Welcome(UserAccount user, Runnable onLogout, Runnable onViewAudit, List<Permission> permissions,
             Runnable onManageRoles, Runnable onConfigureSystem, Runnable onConfigureIntegrations,
             Runnable onManagePatients, Runnable onOrderProcedure, Runnable onOrderFollowUp,
             Runnable onManageAppointments, Runnable onManageWaitlist, Runnable onDailySchedule,
             Runnable onRecordExecution, Runnable onPatientAppointments, Runnable onPatientFeedback,
-            Runnable onDiagnosticReports, Runnable onPatientFollowUps, Runnable onOrderTracking) {
+            Runnable onDiagnosticReports, Runnable onPatientFollowUps, Runnable onOrderTracking, Runnable onOwnMetrics,
+            Runnable onOperationalReports, Runnable onGlobalStatistics) {
         super(new GridBagLayout());
         setBorder(BorderFactory.createEmptyBorder(24, 32, 24, 32));
 
@@ -605,7 +667,20 @@ public class IU_Welcome extends JPanel {
             btnOrderTracking.addActionListener(event -> onOrderTracking.run());
             addButton(btnOrderTracking, 15);
         }
-        addButton(btnLogout, 16);
+        addStatisticsButton(permissions, CONSULT_OWN_METRICS, onOwnMetrics, "My Order Metrics", 'K', 16);
+        addStatisticsButton(permissions, GENERATE_REPORTS, onOperationalReports, "Operational Reports", 'T', 17);
+        addStatisticsButton(permissions, GENERATE_STATISTICS, onGlobalStatistics, "Global statistics", 'B', 18);
+        addButton(btnLogout, COLUMNS - 1);
+    }
+
+    private void addStatisticsButton(List<Permission> permissions, String permission, Runnable onOpen,
+            String text, char mnemonic, int column) {
+        if (onOpen != null && hasPermission(permissions, permission)) {
+            JButton button = new JButton(text);
+            button.setMnemonic(mnemonic);
+            button.addActionListener(event -> onOpen.run());
+            addButton(button, column);
+        }
     }
 
     private static boolean hasPermission(List<Permission> permissions, String code) {
