@@ -9,12 +9,15 @@ import es.uclm.esi.iso2.client.appointments.presentation.IU_ManageAppointments;
 import es.uclm.esi.iso2.client.appointments.presentation.IU_ManageWaitlist;
 import es.uclm.esi.iso2.client.configuration.presentation.IU_ConfigureParameters;
 import es.uclm.esi.iso2.client.configuration.presentation.IU_ManageIntegrations;
+import es.uclm.esi.iso2.client.notifications.presentation.IU_Notifications;
 import es.uclm.esi.iso2.client.orders.presentation.IU_OrderFollowUp;
 import es.uclm.esi.iso2.client.orders.presentation.IU_OrderProcedure;
+import es.uclm.esi.iso2.client.orders.presentation.IU_TrackOrders;
 import es.uclm.esi.iso2.client.patients.presentation.IU_ManagePatients;
 import es.uclm.esi.iso2.client.portal.presentation.IU_PatientAppointments;
 import es.uclm.esi.iso2.client.portal.presentation.IU_PatientFeedback;
 import es.uclm.esi.iso2.client.portal.presentation.IU_PatientFollowUps;
+import es.uclm.esi.iso2.client.portal.presentation.IU_PatientProcedureHistory;
 import es.uclm.esi.iso2.client.reports.presentation.IU_DiagnosticReports;
 import es.uclm.esi.iso2.client.reports.presentation.IU_RecordExecution;
 import es.uclm.esi.iso2.client.statistics.presentation.IU_GlobalStatistics;
@@ -41,16 +44,25 @@ import es.uclm.esi.iso2.server.appointments.service.DailyScheduleService;
 import es.uclm.esi.iso2.server.appointments.service.WaitlistService;
 import es.uclm.esi.iso2.server.configuration.service.IntegrationManagementService;
 import es.uclm.esi.iso2.server.configuration.service.SystemParameterService;
+import es.uclm.esi.iso2.server.notifications.integration.MessagingGatewaySimulator;
+import es.uclm.esi.iso2.server.notifications.persistence.InMemoryNotificationRepository;
+import es.uclm.esi.iso2.server.notifications.service.NotificationService;
+import es.uclm.esi.iso2.server.notifications.service.NotificationTimer;
 import es.uclm.esi.iso2.server.orders.persistence.InMemoryClinicalOrderRepository;
 import es.uclm.esi.iso2.server.orders.persistence.InMemorySchedulingNeedRepository;
 import es.uclm.esi.iso2.server.orders.service.ClinicalOrderService;
+import es.uclm.esi.iso2.server.orders.service.OrderTrackingService;
 import es.uclm.esi.iso2.server.orders.service.PatientFollowUpReadService;
 import es.uclm.esi.iso2.server.patients.service.PatientService;
 import es.uclm.esi.iso2.server.portal.service.PatientAppointmentService;
 import es.uclm.esi.iso2.server.portal.service.PatientFeedbackService;
 import es.uclm.esi.iso2.server.portal.service.PatientFollowUpService;
+import es.uclm.esi.iso2.server.portal.service.PatientProcedureHistoryService;
+import es.uclm.esi.iso2.server.reports.persistence.InMemoryAddendumRepository;
+import es.uclm.esi.iso2.server.reports.persistence.InMemoryDiagnosticReportRepository;
 import es.uclm.esi.iso2.server.reports.persistence.InMemoryProcedureExecutionRepository;
 import es.uclm.esi.iso2.server.reports.service.DiagnosticReportService;
+import es.uclm.esi.iso2.server.reports.service.PatientProcedureReadService;
 import es.uclm.esi.iso2.server.reports.service.ProcedureExecutionService;
 import es.uclm.esi.iso2.server.statistics.service.GlobalStatisticsService;
 import es.uclm.esi.iso2.server.statistics.service.OperationalReportService;
@@ -128,8 +140,30 @@ public final class Main {
     private final ProcedureExecutionService procedureExecutionService = new ProcedureExecutionService(
             executionRepository, dailyScheduleService, appointmentService, patientService, systemParameterService,
             roleManagementService, auditService, Clock.systemDefaultZone());
-    private final DiagnosticReportService diagnosticReportService = new DiagnosticReportService(executionRepository,
-            patientService, systemParameterService, integrationManagementService, roleManagementService, auditService);
+    /** Shared by UC09, which writes the reports, and UC03, which lets the patient read the validated ones. */
+    private final InMemoryDiagnosticReportRepository reportRepository = new InMemoryDiagnosticReportRepository();
+    private final InMemoryAddendumRepository addendumRepository = new InMemoryAddendumRepository();
+    private final DiagnosticReportService diagnosticReportService = new DiagnosticReportService(reportRepository,
+            addendumRepository, executionRepository, patientService, systemParameterService,
+            integrationManagementService, roleManagementService, auditService, Clock.systemDefaultZone());
+    /** Opened by the procedure history screen of the patient portal (UC03, client #275). */
+    private final PatientProcedureHistoryService patientProcedureHistoryService = new PatientProcedureHistoryService(
+            new PatientProcedureReadService(executionRepository, reportRepository, addendumRepository,
+                    integrationManagementService, roleManagementService, auditService),
+            systemParameterService, roleManagementService, auditService);
+    /** C8: the four internal readers (C5, C7, C3, C2) are given only to this service (D93, decision of Javier). */
+    private final NotificationService notificationService = new NotificationService(
+            new InMemoryNotificationRepository(), new MessagingGatewaySimulator(), appointmentService,
+            diagnosticReportService, patientService, systemParameterService, roleManagementService, auditService,
+            Clock.systemDefaultZone());
+    /** The check runs on the event thread, so it never reads the in-memory data while a screen changes it. */
+    private final NotificationTimer notificationTimer = new NotificationTimer(
+            () -> SwingUtilities.invokeLater(notificationService::checkNotifications));
+    /** Opened by the screen of own orders and execution schedules (UC08, client). */
+    private final OrderTrackingService orderTrackingService = new OrderTrackingService(orderRepository,
+            schedulingNeedRepository, appointmentService, diagnosticReportService, patientService,
+            systemParameterService, appointmentService, roleManagementService, auditService,
+            Clock.systemDefaultZone());
     private final OwnMetricsService ownMetricsService = new OwnMetricsService(roleManagementService, auditService,
             clinicalOrderService, appointmentService, systemParameterService, Clock.systemDefaultZone());
     private final OperationalReportService operationalReportService = new OperationalReportService(
@@ -155,6 +189,8 @@ public final class Main {
         clinicalOrderService.loadSeedData();
         appointmentService.loadSeedData();
         waitlistService.loadSeedData();
+        notificationTimer.start();
+        Runtime.getRuntime().addShutdownHook(new Thread(notificationTimer::stop));
         useNativeLookAndFeel();
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         window.setResizable(false);
@@ -183,8 +219,10 @@ public final class Main {
                 () -> showOrderProcedure(user), () -> showOrderFollowUp(user), () -> showManageAppointments(user),
                 () -> showManageWaitlist(user), () -> showDailySchedule(user), () -> showRecordExecution(user),
                 () -> showPatientAppointments(user), () -> showPatientFeedback(user),
-                () -> showDiagnosticReports(user), () -> showPatientFollowUps(user), () -> showOwnMetrics(user),
-                () -> showOperationalReports(user), () -> showGlobalStatistics(user)));
+                () -> showDiagnosticReports(user), () -> showPatientFollowUps(user),
+                () -> showTrackOrders(user), () -> showNotifications(user), () -> showProcedureHistory(user),
+                () -> showOwnMetrics(user), () -> showOperationalReports(user),
+                () -> showGlobalStatistics(user)));
     }
 
     private void showManageRoles(UserAccount user) {
@@ -266,6 +304,26 @@ public final class Main {
         window.setTitle(APPLICATION_TITLE + " - My Follow-ups");
         show(new IU_PatientFollowUps(patientFollowUpService, user.getUsername(),
                 () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
+    }
+
+    private void showProcedureHistory(UserAccount user) {
+        window.setTitle(APPLICATION_TITLE + " - Procedure history");
+        show(new IU_PatientProcedureHistory(patientProcedureHistoryService, user.getUsername(),
+                () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
+    }
+
+    private void showTrackOrders(UserAccount user) {
+        window.setTitle(APPLICATION_TITLE + " - My Orders & Schedules");
+        show(new IU_TrackOrders(orderTrackingService, user.getUsername(),
+                () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
+    }
+
+    private void showNotifications(UserAccount user) {
+        window.setTitle(APPLICATION_TITLE + " - My notifications");
+        IU_Notifications screen = new IU_Notifications(notificationService, user.getUsername(),
+                () -> showWelcome(userAccountRepository.findByUsername(user.getUsername())));
+        screen.loadNotifications();
+        show(screen);
     }
 
     private void showManageIntegrations(UserAccount user) {
