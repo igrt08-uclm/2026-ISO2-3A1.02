@@ -12,7 +12,7 @@
   </parent>
 
   <artifactId>client-c5-appointments</artifactId>
-  <version>1.2.0</version>
+  <version>1.2.1-SNAPSHOT</version>
 
   <dependencies>
     <dependency>
