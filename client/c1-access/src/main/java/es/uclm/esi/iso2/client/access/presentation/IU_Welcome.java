@@ -547,7 +547,7 @@ public class IU_Welcome extends JPanel {
      * @param onPatientFollowUps see the other constructors
      * @param onOwnMetrics opens <em>My Order Metrics</em> for a user with {@code CONSULT_OWN_METRICS}
      * @param onOperationalReports opens <em>Operational Reports</em> for a user with {@code GENERATE_REPORTS}
-     * @param onGlobalStatistics opens <em>Global statistics</em> for a user with {@code GENERATE_STATISTICS}
+     * @param onGlobalStatistics opens <em>Global Statistics</em> for a user with {@code GENERATE_STATISTICS}
      */
     public IU_Welcome(UserAccount user, Runnable onLogout, Runnable onViewAudit, List<Permission> permissions,
             Runnable onManageRoles, Runnable onConfigureSystem, Runnable onConfigureIntegrations, Runnable onManagePatients, Runnable onOrderProcedure, Runnable onOrderFollowUp, Runnable onManageAppointments, Runnable onManageWaitlist, Runnable onDailySchedule, Runnable onRecordExecution, Runnable onPatientAppointments, Runnable onPatientFeedback, Runnable onDiagnosticReports, Runnable onPatientFollowUps, Runnable onOwnMetrics, Runnable onOperationalReports, Runnable onGlobalStatistics) {
@@ -577,10 +577,10 @@ public class IU_Welcome extends JPanel {
      * @param onPatientFollowUps see the other constructors
      * @param onOrderTracking is run when the user presses <em>My Orders &amp; Schedules</em>; shown only with {@code ORDER_PROCEDURES} and not at all if this is {@code null}
      * @param onNotifications is run when the user presses <em>My notifications</em>; shown only with {@code USE_PATIENT_PORTAL} and not at all if this is {@code null}
-     * @param onProcedureHistory is run when the user presses <em>Procedure history</em>; shown only with {@code USE_PATIENT_PORTAL} and not at all if this is {@code null}
+     * @param onProcedureHistory is run when the user presses <em>My Procedure History</em>; shown only with {@code USE_PATIENT_PORTAL} and not at all if this is {@code null}
      * @param onOwnMetrics opens <em>My Order Metrics</em> for a user with {@code CONSULT_OWN_METRICS}
      * @param onOperationalReports opens <em>Operational Reports</em> for a user with {@code GENERATE_REPORTS}
-     * @param onGlobalStatistics opens <em>Global statistics</em> for a user with {@code GENERATE_STATISTICS}
+     * @param onGlobalStatistics opens <em>Global Statistics</em> for a user with {@code GENERATE_STATISTICS}
      */
     public IU_Welcome(UserAccount user, Runnable onLogout, Runnable onViewAudit, List<Permission> permissions,
             Runnable onManageRoles, Runnable onConfigureSystem, Runnable onConfigureIntegrations,
@@ -706,14 +706,14 @@ public class IU_Welcome extends JPanel {
             addButton(btnNotifications, 16);
         }
         if (onProcedureHistory != null && hasPermission(permissions, USE_PATIENT_PORTAL)) {
-            JButton btnProcedureHistory = new JButton("Procedure history");
+            JButton btnProcedureHistory = new JButton("My Procedure History");
             btnProcedureHistory.setMnemonic('H');
             btnProcedureHistory.addActionListener(event -> onProcedureHistory.run());
             addButton(btnProcedureHistory, 17);
         }
         addStatisticsButton(permissions, CONSULT_OWN_METRICS, onOwnMetrics, "My Order Metrics", 'K', 18);
         addStatisticsButton(permissions, GENERATE_REPORTS, onOperationalReports, "Operational Reports", 'T', 19);
-        addStatisticsButton(permissions, GENERATE_STATISTICS, onGlobalStatistics, "Global statistics", 'B', 20);
+        addStatisticsButton(permissions, GENERATE_STATISTICS, onGlobalStatistics, "Global Statistics", 'B', 20);
         addButton(btnLogout, COLUMNS - 1);
     }
 

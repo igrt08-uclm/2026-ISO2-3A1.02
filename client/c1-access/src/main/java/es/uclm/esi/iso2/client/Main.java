@@ -307,7 +307,7 @@ public final class Main {
     }
 
     private void showProcedureHistory(UserAccount user) {
-        window.setTitle(APPLICATION_TITLE + " - Procedure history");
+        window.setTitle(APPLICATION_TITLE + " - My Procedure History");
         show(new IU_PatientProcedureHistory(patientProcedureHistoryService, user.getUsername(),
                 () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
     }
