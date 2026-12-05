@@ -8,7 +8,7 @@
 | **Design sources** | [C8-design.md](C8-design.md) (`IU_Notifications`, texts), [C8-client-design.puml](../design/C8-client-design.puml), [UC02-server.md](UC02-server.md), [UC05-client.md](UC05-client.md) (style of a read-only list and of the welcome button) |
 | **Test design** | [UC02-client-test-design.md](../testing/test-cases/UC02-client-test-design.md), written by Requirements, to be confirmed by Testing. The tests are written from it before the code (rule 17). |
 
-> **Status of this plan: APPROVED by David on 05/12/2026** (question 1). The poms of step 1 still need his "yes" (rule 9, question 2). One step at a time (AGENTS.md).
+> **Status of this plan: APPROVED by David on 05/12/2026** (question 1). The poms of step 1 were approved by him the same day (rule 9). One step at a time (AGENTS.md).
 
 ---
 
@@ -40,7 +40,7 @@
 
 ## Steps
 
-- [ ] 1. Module skeleton and poms. **Check:** `mvn -B verify` green. *(needs "yes" on rule 9 files)*
+- [x] 1. Module skeleton and poms (`client-c8-notifications 1.0.0`; `client-c1-access` `1.2.17-SNAPSHOT`, the next free after the three pull requests that take `1.2.16`). **Check:** `mvn -B verify` green. *(rule 9: "yes" of David, 05/12/2026)*
 - [ ] 2. JUnit tests of `IU_Notifications` and of the welcome button, written from the table before the code (rule 17).
 - [ ] 3. `IU_Notifications`. **Check:** TC02C-01 to 12 green.
 - [ ] 4. Button `My notifications` in `IU_Welcome` (free mnemonic checked in the class). **Check:** TC02C-13 to 16 green; the existing `IU_Welcome*Test` classes compile unchanged.
@@ -56,6 +56,6 @@
 
 ## Status
 - **In progress:** nothing
-- **Next step:** "yes" of David on the poms (question 2), then step 1
+- **Next step:** step 2 (JUnit tests from the table, before the screen)
 - **Plan approved by:** David, 05/12/2026
 - **Last update:** 2026-12-05

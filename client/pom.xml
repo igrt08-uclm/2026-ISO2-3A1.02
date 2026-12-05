@@ -21,5 +21,6 @@
     <module>c5-appointments</module>
     <module>c6-portal</module>
     <module>c7-reports</module>
+    <module>c8-notifications</module>
   </modules>
 </project>
