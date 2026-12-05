@@ -31,7 +31,7 @@ differ if a use case changes only one of them. `common` keeps one package per co
 | Component | Submodule folder | Use case → component version |
 |---|---|---|
 | C1 Access and security | `c1-access` | UC22 → 1.0.0, UC19 → 1.1.0, UC18 → 1.2.0 |
-| Common | `common` | UC06 → 1.6.0, UC07 → 1.8.0, UC13 → 1.8.0 (no MINOR raised), UC15 → 1.9.0, UC14 → 1.10.0 (v0.5.0), patches C1 1.2.5, C5 1.2.1 and C2 1.1.3 → 1.11.0 to 1.13.0, UC10 → 1.14.0, UC01 → 1.15.0, UC09 → 1.16.0, UC04 → 1.17.0 (v0.6.0; `1.17.0` in v0.7.0), patches C4 1.1.2 (#320), C4 1.1.3 (#301), C5 1.2.2 (#302) and UC12 discharge (#282) and C2 1.1.4 (#300) → `1.18.0` to `1.22.0-SNAPSHOT` on `develop` |
+| Common | `common` | UC06 → 1.6.0, UC07 → 1.8.0, UC13 → 1.8.0 (no MINOR raised), UC15 → 1.9.0, UC14 → 1.10.0 (v0.5.0), patches C1 1.2.5, C5 1.2.1 and C2 1.1.3 → 1.11.0 to 1.13.0, UC10 → 1.14.0, UC01 → 1.15.0, UC09 → 1.16.0, UC04 → 1.17.0 (v0.6.0; `1.17.0` in v0.7.0), patches C4 1.1.2 (#320), C4 1.1.3 (#301), C5 1.2.2 (#302) and UC12 discharge (#282) and C2 1.1.4 (#300) → `1.18.0` to `1.22.0-SNAPSHOT` on `develop`, then the patches of It9 and It10 up to `1.31.0-SNAPSHOT` (#348); planned in the plans of the pull requests: UC03 server → 1.32.0, UC08 → 1.33.0, UC02 server → 1.34.0, UC11 and UC16 → 1.35.0, UC21 → 1.36.0 |
 | C2 Configuration and integrations | `c2-configuration` | UC17 → 1.0.0, UC20 → 1.1.0 (v0.6.0 publishes 1.1.3 in the server and 1.1.2 in the client; the server patch is #246; on `develop`: server `1.1.4-SNAPSHOT` and client `1.1.3-SNAPSHOT` after patch #300/#342) |
 | C3 Patients | `c3-patients` | UC12 register and modify → 1.0.0 (v0.6.0 publishes 1.0.2 in the server and 1.0.0 in the client; the server patch is #247), UC12 discharge → 1.1.0 (It8; on `develop`: `1.1.0-SNAPSHOT` in both server #339 and client #340) |
 | C4 Clinical orders | `c4-orders` | UC06 → 1.0.0, UC07 → 1.1.0 (v0.6.0 publishes 1.1.1 in the server and 1.1.0 in the client; the server patch is #248; on `develop`: server `1.1.3-SNAPSHOT` after patches #320/#332 and #301/#334), UC08 → 1.2.0 (It9) |
@@ -54,10 +54,11 @@ differ if a use case changes only one of them. `common` keeps one package per co
   the old cumulative numbering of D-014, and the table above replaces it.
 - **Patches of a finished component (D-036).** When a component needs a change in a finished one, the finished
   component raises PATCH, in its own branch and pull request approved by its owner, and `common` raises MINOR if
-  contracts are added to it. On `develop`, C1 is at 1.2.5 in the server and 1.2.14 in the client (#109, #112, #116, #172, #173, #244,
-  UC12-client, UC06-client, UC07-client, UC13-client, UC15-client, UC14-client, UC10-client, UC01-client, UC04-client and UC09-client);
-  C3 is at `1.1.0-SNAPSHOT` on both sides (#339, #340); C4 server is at `1.1.3-SNAPSHOT` (#320/#332, #301/#334); C5 server is at
-  `1.2.2-SNAPSHOT` (#302/#335); C2 is at `1.1.4-SNAPSHOT` in the server and `1.1.3-SNAPSHOT` in the client (#300/#342); and `common` is at `1.22.0-SNAPSHOT`. `v0.6.0` published C1 1.2.5 (server) and 1.2.13 (client), `common` 1.17.0, C6 1.1.0, and C7
+  contracts are added to it. On `develop` (checked in the poms), C1 is at `1.2.6-SNAPSHOT` in the server (patch #346) and
+  `1.2.15-SNAPSHOT` in the client; C2 is at `1.1.6-SNAPSHOT` in the server (patch #347) and `1.1.3-SNAPSHOT` in the client;
+  C3 is at `1.1.1-SNAPSHOT` in the server (patch #348) and `1.1.0-SNAPSHOT` in the client; C4 server is at `1.1.4-SNAPSHOT`
+  (patch #349); C5 server is at `1.2.3-SNAPSHOT` (patch #350); C6 is at `1.3.0-SNAPSHOT` on both sides; C7 server is at
+  `1.1.2-SNAPSHOT` (patches #337 and #351); and `common` is at `1.31.0-SNAPSHOT`. `v0.6.0` published C1 1.2.5 (server) and 1.2.13 (client), `common` 1.17.0, C6 1.1.0, and C7
   server 1.1.0 / client 1.0.0 (C7 in progress). `v0.7.0` publishes C1 client 1.2.14 (UC09-client, #273) and C7 client
   1.1.1 (#265).
 - **The version of `common` (D-036).** UC06 raised it to `1.6.0` and UC07 to `1.8.0`: its two branches used
