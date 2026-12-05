@@ -23,7 +23,7 @@ Client of UC11 (`CONSULT_OWN_METRICS`): the screen `IU_OwnMetrics` in the new mo
 1. Record the [welcome test design](../testing/test-cases/C9-welcome-test-design.md) and add
    `IU_WelcomeOwnMetricsTest` in `client/c1-access/src/test` for `TC11W-01` through `TC11W-04`.
 2. Add the optional `onOwnMetrics` callback to `IU_Welcome`. Show **My Order Metrics** only when
-   it has a callback and the user has `CONSULT_OWN_METRICS`. The welcome mnemonic is Alt+E (rule 1).
+   it has a callback and the user has `CONSULT_OWN_METRICS`. The welcome mnemonic is Alt+K (rule 1; Alt+E is used by UC08).
 3. In `Main`, wire `OwnMetricsService` to the existing read services and open `IU_OwnMetrics`.
    Back returns to the welcome screen. Call `loadFilters()` when opening the screen.
 4. Run the full maintenance build, inspect the C1 access reports and record the implementation commit.

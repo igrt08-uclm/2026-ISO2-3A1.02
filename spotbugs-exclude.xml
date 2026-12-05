@@ -28,6 +28,14 @@
     <Bug pattern="EI_EXPOSE_REP"/>
   </Match>
   <Match>
+    <Class name="es.uclm.esi.iso2.client.portal.presentation.IU_PatientFollowUps"/>
+    <Or>
+      <Method name="getFollowUpsTable"/>
+      <Method name="getNeedsTable"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
     <Class name="es.uclm.esi.iso2.client.orders.presentation.IU_OrderFollowUp"/>
     <Or>
       <Method name="getIntervalSpinner"/>
@@ -86,6 +94,16 @@
   <Match>
     <Class name="es.uclm.esi.iso2.common.portal.domain.SatisfactionSurvey"/>
     <Method name="getRatings"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <!-- The maps are unmodifiable copies made in the constructor -->
+  <Match>
+    <Class name="es.uclm.esi.iso2.common.statistics.domain.GlobalStatisticsReport"/>
+    <Or>
+      <Method name="getAppointmentsByStatus"/>
+      <Method name="getActionsByRole"/>
+      <Method name="getActionsByType"/>
+    </Or>
     <Bug pattern="EI_EXPOSE_REP"/>
   </Match>
   <!-- The screen receives its service in the constructor and must use that same object -->

@@ -73,7 +73,7 @@ class IU_WelcomeNotificationsTest {
                     "Log out"), labels(welcome));
             int[] logouts = {0};
             IU_Welcome previous = new IU_Welcome(PATIENT, () -> logouts[0]++, null, List.of(PORTAL), null, null, null,
-                    null, null, null, null, null, null, null, () -> { }, () -> { }, null, () -> { });
+                    null, null, null, null, null, null, null, () -> { }, () -> { }, null, null, () -> { });
             buttons(previous).stream().filter(button -> "Log out".equals(button.getText()))
                     .findFirst().orElseThrow().doClick(0);
             assertNull(notificationsButton(previous));
@@ -83,7 +83,7 @@ class IU_WelcomeNotificationsTest {
 
     private static IU_Welcome welcome(List<Permission> permissions, Runnable openNotifications) {
         return new IU_Welcome(PATIENT, () -> { }, null, permissions, null, null, null, null, null, null, null, null,
-                null, null, () -> { }, () -> { }, null, () -> { }, openNotifications);
+                null, null, () -> { }, () -> { }, null, () -> { }, null, openNotifications);
     }
 
     private static List<JButton> buttons(IU_Welcome welcome) {

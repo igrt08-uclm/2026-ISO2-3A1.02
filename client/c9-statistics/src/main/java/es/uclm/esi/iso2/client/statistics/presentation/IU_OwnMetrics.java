@@ -10,9 +10,6 @@ import es.uclm.esi.iso2.common.statistics.domain.WaitingTimeSummary;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -32,19 +29,16 @@ import javax.swing.table.DefaultTableModel;
  */
 public final class IU_OwnMetrics extends JPanel {
     private static final long serialVersionUID = 1L;
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final Color ERROR_COLOR = new Color(180, 0, 0);
     private static final String ALL_TYPES = "All test types";
     private static final String NOT_AVAILABLE = "Not available";
     private static final String EMPTY_MESSAGE = "No orders found in the selected period.";
-    private static final String BAD_DATES = "Enter valid dates in dd/MM/yyyy format.";
     private static final String DENIED_MESSAGE = "You do not have permission to consult own order metrics.";
     private static final String FAILED_MESSAGE = "The metrics could not be loaded.";
 
     private final transient IOwnMetricsService metricsService;
     private final transient ISystemParameterService parameterService;
     private final String requester;
-    private final transient Runnable onBack;
 
     private final JComboBox<String> cmbTestType = new JComboBox<>(new String[] {ALL_TYPES});
     private final JTextField txtFrom = new JTextField(8);
@@ -76,11 +70,10 @@ public final class IU_OwnMetrics extends JPanel {
         this.metricsService = metricsService;
         this.parameterService = parameterService;
         this.requester = requester;
-        this.onBack = onBack;
         setLayout(new BorderLayout(8, 8));
         add(buildFilters(), BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
-        add(buildFooter(), BorderLayout.SOUTH);
+        add(ScreenSupport.footer(onBack, lblStatus), BorderLayout.SOUTH);
     }
 
     private JPanel buildFilters() {
@@ -98,23 +91,9 @@ public final class IU_OwnMetrics extends JPanel {
         return filters;
     }
 
-    private JPanel buildFooter() {
-        JPanel footer = new JPanel(new BorderLayout(4, 4));
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
-        JButton btnBack = new JButton("Back");
-        btnBack.setMnemonic('K');
-        btnBack.addActionListener(event -> onBack.run());
-        buttons.add(btnBack);
-        footer.add(buttons, BorderLayout.NORTH);
-        footer.add(lblStatus, BorderLayout.CENTER);
-        return footer;
-    }
-
     /** Fills the combo with the test types and sets the period to the last 30 days (UC11). */
     public void loadFilters() {
-        LocalDate today = LocalDate.now();
-        txtFrom.setText(today.minusDays(30).format(DATE));
-        txtTo.setText(today.format(DATE));
+        ScreenSupport.setLastThirtyDays(txtFrom, txtTo);
         try {
             List<TestType> types = parameterService.getTestTypes(requester);
             cmbTestType.removeAllItems();
@@ -134,18 +113,14 @@ public final class IU_OwnMetrics extends JPanel {
 
     /** Calculates the metrics of the period and the test type chosen and shows them (UC11). */
     public void onCalculateMetrics() {
-        LocalDate from;
-        LocalDate to;
-        try {
-            from = LocalDate.parse(txtFrom.getText().trim(), DATE);
-            to = LocalDate.parse(txtTo.getText().trim(), DATE);
-        } catch (DateTimeParseException exception) {
-            showError(BAD_DATES);
+        ScreenSupport.Period period = ScreenSupport.read(txtFrom, txtTo);
+        if (period == null) {
+            showError(ScreenSupport.BAD_DATES);
             return;
         }
         String testTypeId = selectedTestTypeId();
         try {
-            OwnMetricsReport report = metricsService.getOwnMetrics(requester, from, to, testTypeId);
+            OwnMetricsReport report = metricsService.getOwnMetrics(requester, period.from(), period.to(), testTypeId);
             if (report.getOrderCount() == 0) {
                 model.setRowCount(0);
                 showMessage(EMPTY_MESSAGE, textColor);

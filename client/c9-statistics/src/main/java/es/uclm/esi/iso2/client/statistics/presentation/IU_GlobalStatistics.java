@@ -9,9 +9,6 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.Locale;
 import java.util.Map;
 import javax.swing.JButton;
@@ -29,24 +26,21 @@ import javax.swing.table.DefaultTableModel;
  */
 public final class IU_GlobalStatistics extends JPanel {
     private static final long serialVersionUID = 1L;
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final Color ERROR_COLOR = new Color(180, 0, 0);
     private static final String NO_ACTIVITY = "No activity was recorded in the selected period.";
-    private static final String BAD_DATES = "Enter valid dates in dd/MM/yyyy format.";
     private static final String DENIED_MESSAGE = "You do not have permission to generate global statistics.";
     private static final String FAILED_MESSAGE = "The global statistics could not be generated.";
 
     private final transient IGlobalStatisticsService statisticsService;
     private final String requester;
-    private final transient Runnable onBack;
 
     private final JTextField txtFrom = new JTextField(8);
     private final JTextField txtTo = new JTextField(8);
     private final JButton btnGenerate = new JButton("Generate statistics");
-    private final DefaultTableModel metricsModel = readOnlyModel("Metric", "Value");
-    private final DefaultTableModel statusModel = readOnlyModel("Status", "Count");
-    private final DefaultTableModel roleModel = readOnlyModel("Role", "Actions");
-    private final DefaultTableModel typeModel = readOnlyModel("Action", "Count");
+    private final DefaultTableModel metricsModel = ScreenSupport.readOnlyModel("Metric", "Value");
+    private final DefaultTableModel statusModel = ScreenSupport.readOnlyModel("Status", "Count");
+    private final DefaultTableModel roleModel = ScreenSupport.readOnlyModel("Role", "Actions");
+    private final DefaultTableModel typeModel = ScreenSupport.readOnlyModel("Action", "Count");
     private final JTable metricsTable = new JTable(metricsModel);
     private final JTable statusTable = new JTable(statusModel);
     private final JTable roleTable = new JTable(roleModel);
@@ -65,10 +59,7 @@ public final class IU_GlobalStatistics extends JPanel {
     public IU_GlobalStatistics(IGlobalStatisticsService statisticsService, String requester, Runnable onBack) {
         this.statisticsService = statisticsService;
         this.requester = requester;
-        this.onBack = onBack;
-        LocalDate today = LocalDate.now();
-        txtFrom.setText(today.minusDays(30).format(DATE));
-        txtTo.setText(today.format(DATE));
+        ScreenSupport.setLastThirtyDays(txtFrom, txtTo);
         setLayout(new BorderLayout(8, 8));
         add(buildFilters(), BorderLayout.NORTH);
         JPanel results = new JPanel(new GridLayout(2, 2, 4, 4));
@@ -77,18 +68,7 @@ public final class IU_GlobalStatistics extends JPanel {
         results.add(new JScrollPane(roleTable));
         results.add(new JScrollPane(typeTable));
         add(results, BorderLayout.CENTER);
-        add(buildFooter(), BorderLayout.SOUTH);
-    }
-
-    private static DefaultTableModel readOnlyModel(String... columns) {
-        return new DefaultTableModel(columns, 0) {
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+        add(ScreenSupport.footer(onBack, lblStatus), BorderLayout.SOUTH);
     }
 
     private JPanel buildFilters() {
@@ -104,31 +84,15 @@ public final class IU_GlobalStatistics extends JPanel {
         return filters;
     }
 
-    private JPanel buildFooter() {
-        JPanel footer = new JPanel(new BorderLayout(4, 4));
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
-        JButton btnBack = new JButton("Back");
-        btnBack.setMnemonic('K');
-        btnBack.addActionListener(event -> onBack.run());
-        buttons.add(btnBack);
-        footer.add(buttons, BorderLayout.NORTH);
-        footer.add(lblStatus, BorderLayout.CENTER);
-        return footer;
-    }
-
     /** Generates the statistics of the period chosen and shows them (UC21). */
     public void onGenerateStatistics() {
-        LocalDate from;
-        LocalDate to;
-        try {
-            from = LocalDate.parse(txtFrom.getText().trim(), DATE);
-            to = LocalDate.parse(txtTo.getText().trim(), DATE);
-        } catch (DateTimeParseException exception) {
-            showError(BAD_DATES);
+        ScreenSupport.Period period = ScreenSupport.read(txtFrom, txtTo);
+        if (period == null) {
+            showError(ScreenSupport.BAD_DATES);
             return;
         }
         try {
-            showReport(statisticsService.generateGlobalStatistics(requester, from, to));
+            showReport(statisticsService.generateGlobalStatistics(requester, period.from(), period.to()));
         } catch (AccessDeniedException deniedException) {
             showAccessDenied();
         } catch (ValidationException validationException) {

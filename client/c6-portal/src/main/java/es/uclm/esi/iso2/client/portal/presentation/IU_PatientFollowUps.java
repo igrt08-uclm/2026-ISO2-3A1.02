@@ -6,7 +6,6 @@ import es.uclm.esi.iso2.common.portal.domain.PatientFollowUpNeedView;
 import es.uclm.esi.iso2.common.portal.domain.PatientFollowUpView;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
@@ -31,7 +30,6 @@ import javax.swing.table.DefaultTableModel;
 public final class IU_PatientFollowUps extends JPanel {
     private static final long serialVersionUID = 1L;
     private static final DateTimeFormatter DUE_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    private static final Color ERROR_COLOR = new Color(180, 0, 0);
     private static final String TITLE = "My Follow-ups";
     private static final String DENIED_MESSAGE = "Access denied: you do not have permission to use the patient portal.";
     private static final String NO_FOLLOW_UPS = "No follow-ups.";
@@ -68,8 +66,7 @@ public final class IU_PatientFollowUps extends JPanel {
     private final JTable followUpsTable = new JTable(followUpsModel);
     private final JTable needsTable = new JTable(needsModel);
     private final JLabel lblNeeds = new JLabel(" ");
-    private final JLabel lblStatus = new JLabel(" ");
-    private final Color textColor = lblStatus.getForeground();
+    private final transient StatusLine status = new StatusLine();
     private final JTextArea txtGuidelines = new JTextArea(6, 30);
 
     /**
@@ -128,7 +125,7 @@ public final class IU_PatientFollowUps extends JPanel {
         btnBack.addActionListener(event -> onBack.run());
         buttons.add(btnBack);
         footer.add(buttons, BorderLayout.NORTH);
-        footer.add(lblStatus, BorderLayout.CENTER);
+        footer.add(status.label(), BorderLayout.CENTER);
         return footer;
     }
 
@@ -178,12 +175,12 @@ public final class IU_PatientFollowUps extends JPanel {
         for (PatientFollowUpView view : views) {
             followUpsModel.addRow(new Object[] { view.getTestTypeName(), view.getRecurrenceIntervalMonths() });
         }
-        showInformation(" ");
+        status.information(" ");
     }
 
     private void showNoFollowUps() {
         clearRows();
-        showInformation(NO_FOLLOW_UPS);
+        status.information(NO_FOLLOW_UPS);
     }
 
     private void showNeeds(List<PatientFollowUpNeedView> needs) {
@@ -216,13 +213,7 @@ public final class IU_PatientFollowUps extends JPanel {
     }
 
     private void showErrors(List<String> errors) {
-        lblStatus.setForeground(ERROR_COLOR);
-        lblStatus.setText(errors.size() == 1 ? "⚠ " + errors.get(0) : "⚠ " + String.join(" ", errors));
-    }
-
-    private void showInformation(String message) {
-        lblStatus.setForeground(textColor);
-        lblStatus.setText(message);
+        status.errors(errors);
     }
 
     private void clearRows() {
@@ -274,6 +265,6 @@ public final class IU_PatientFollowUps extends JPanel {
      * @return the message currently shown in the status label
      */
     public String getStatusMessage() {
-        return lblStatus.getText();
+        return status.text();
     }
 }
