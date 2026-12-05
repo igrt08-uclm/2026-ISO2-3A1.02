@@ -11,8 +11,6 @@ import es.uclm.esi.iso2.common.shared.ValidationException;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -22,20 +20,15 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
-import javax.swing.JTable;
 import javax.swing.JTextArea;
-import javax.swing.ListSelectionModel;
-import javax.swing.table.DefaultTableModel;
 
 /**
  * Screen of UC04 (C6, {@code IU_PatientFeedback}): the patient sees all their appointments and sends an incident
  * report or a satisfaction survey about one of them. It only talks to the contract
  * {@link IPatientFeedbackService} of {@code common}, never to the server classes.
  */
-public final class IU_PatientFeedback extends JPanel {
-    private static final DateTimeFormatter MOMENT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+public final class IU_PatientFeedback extends AppointmentListScreen {
     private static final String TITLE = "Incident Reports & Satisfaction Surveys";
-    private static final String DENIED_MESSAGE = "Access denied: you do not have permission to use the patient portal.";
     private static final String NO_APPOINTMENTS = "You have no appointments available for feedback.";
     private static final String REFRESH_FAILED = "Feedback submitted, but the appointment list could not be refreshed.";
     private static final String[] RATINGS = { "", "1", "2", "3", "4", "5" };
@@ -44,25 +37,11 @@ public final class IU_PatientFeedback extends JPanel {
     private final String requester;
     private final transient Runnable onBack;
 
-    private final DefaultTableModel model = new DefaultTableModel(
-            new Object[] { "ID", "Date & Time", "Test Type", "Room", "Status" }, 0) {
-        private static final long serialVersionUID = 1L;
-
-        @Override
-        public boolean isCellEditable(int row, int column) {
-            return false;
-        }
-    };
-    private final JTable table = new JTable(model);
-    private final transient List<PatientAppointmentView> views = new ArrayList<>();
-
     private final JTextArea txtDescription = new JTextArea(5, 40);
     private final JTextArea txtComments = new JTextArea(4, 40);
     private final Map<SurveyAspect, JComboBox<String>> ratingCombos = new EnumMap<>(SurveyAspect.class);
     private final JButton btnIncident = new JButton("Submit incident report");
     private final JButton btnSurvey = new JButton("Submit satisfaction survey");
-    private final transient StatusLine status = new StatusLine();
-    private boolean denied;
 
     /**
      * Creates the screen and loads the appointments of the patient.
@@ -72,6 +51,8 @@ public final class IU_PatientFeedback extends JPanel {
      * @param onBack what to do when the user presses <em>Back</em>
      */
     public IU_PatientFeedback(IPatientFeedbackService patientFeedbackService, String requester, Runnable onBack) {
+        super(new Object[] { "ID", "Date & Time", "Test Type", "Room", "Status" },
+                NO_APPOINTMENTS);
         this.service = patientFeedbackService;
         this.requester = requester;
         this.onBack = onBack;
@@ -82,16 +63,10 @@ public final class IU_PatientFeedback extends JPanel {
         JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         header.add(new JLabel(TITLE));
         add(header, BorderLayout.NORTH);
-        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.getSelectionModel().addListSelectionListener(event -> {
-            if (!event.getValueIsAdjusting()) {
-                updateButtons();
-            }
-        });
         JPanel south = new JPanel(new BorderLayout(4, 4));
         south.add(buildTabs(), BorderLayout.CENTER);
         south.add(buildFooter(), BorderLayout.SOUTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        add(new JScrollPane(getAppointmentsTable()), BorderLayout.CENTER);
         add(south, BorderLayout.SOUTH);
         updateButtons();
         loadData();
@@ -159,7 +134,7 @@ public final class IU_PatientFeedback extends JPanel {
         btnBack.addActionListener(event -> onBack.run());
         buttons.add(btnBack);
         footer.add(buttons, BorderLayout.NORTH);
-        footer.add(status.label(), BorderLayout.CENTER);
+        footer.add(statusLabel(), BorderLayout.CENTER);
         return footer;
     }
 
@@ -258,93 +233,18 @@ public final class IU_PatientFeedback extends JPanel {
         }
     }
 
-    /**
-     * Shows the appointments in the table.
-     *
-     * @param appointments the appointments to show, in the order to display
-     */
-    public void showAppointments(List<PatientAppointmentView> appointments) {
-        denied = false;
-        views.clear();
-        views.addAll(appointments);
-        model.setRowCount(0);
-        for (PatientAppointmentView view : views) {
-            Appointment appointment = view.getAppointment();
-            model.addRow(new Object[] { appointment.getAppointmentId(), MOMENT.format(appointment.getStart()),
-                view.getTestTypeName(), appointment.getRoom(), appointment.getStatus() });
-        }
-        status.information(" ");
-        updateButtons();
+    @Override
+    Object[] appointmentRow(PatientAppointmentView view) {
+        Appointment appointment = view.getAppointment();
+        return new Object[] { appointment.getAppointmentId(), MOMENT.format(appointment.getStart()),
+                view.getTestTypeName(), appointment.getRoom(), appointment.getStatus() };
     }
 
-    /** Empties the table and says that the patient has no appointments. */
-    public void showNoAppointments() {
-        empty(false);
-        status.information(NO_APPOINTMENTS);
-        updateButtons();
-    }
-
-    /**
-     * Shows every error, together and in red.
-     *
-     * @param errors the messages to show
-     */
-    public void showErrors(List<String> errors) {
-        status.errors(errors);
-    }
-
-    /**
-     * Explains that the user does not have the permission, empties the table and disables the submit buttons,
-     * keeping <em>Back</em>.
-     */
-    public void showAccessDenied() {
-        empty(true);
-        updateButtons();
-        status.errors(List.of(DENIED_MESSAGE));
-    }
-
-    /**
-     * Shows a message of success in green.
-     *
-     * @param message the message
-     */
-    public void showConfirmation(String message) {
-        status.confirmation(message);
-    }
-
-    private void empty(boolean accessDenied) {
-        denied = accessDenied;
-        views.clear();
-        model.setRowCount(0);
-    }
-
-    private void updateButtons() {
-        boolean selected = selectedView() != null && !denied;
+    @Override
+    void updateButtons() {
+        boolean selected = selectedView() != null && !isAccessDenied();
         btnIncident.setEnabled(selected);
         btnSurvey.setEnabled(selected);
-    }
-
-    private PatientAppointmentView selectedView() {
-        int row = table.getSelectedRow();
-        return row < 0 || row >= views.size() ? null : views.get(row);
-    }
-
-    /**
-     * The table of appointments (for the tests).
-     *
-     * @return the table that lists the appointments of the patient
-     */
-    public JTable getAppointmentsTable() {
-        return table;
-    }
-
-    /**
-     * The text of the message area (for the tests).
-     *
-     * @return the message currently shown in the status label
-     */
-    public String getStatusMessage() {
-        return status.text();
     }
 
     /**
