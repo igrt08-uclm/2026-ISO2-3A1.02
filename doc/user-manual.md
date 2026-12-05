@@ -5,12 +5,13 @@ with the version on `develop` (5 December 2026). The use cases that are not merg
 added when they are released (v1.0.0, 15 December 2026).
 
 ## 1. Start the application
-1. Install Java 21 and Maven, and open a terminal in the folder of the project.
-2. Build and start it:
+1. Install Java 21 and get the file `radiodiagnostics-x.y.z.jar` (`x.y.z` is the version of the application). To build
+   it from the source code you also need Maven: run `mvn -B package` in the folder of the project, and the file is
+   created in `client/c1-access/target/`.
+2. Open a terminal in the folder of the file and start it:
 
    ```bash
-   mvn -B install -DskipTests
-   mvn -B -pl client/c1-access exec:java -Dexec.mainClass=es.uclm.esi.iso2.client.Main
+   java -jar radiodiagnostics-x.y.z.jar
    ```
 
 3. A desktop window opens. The data is kept in memory, so everything starts from zero each time the application is
