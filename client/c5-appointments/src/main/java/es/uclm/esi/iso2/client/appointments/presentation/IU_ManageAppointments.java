@@ -139,26 +139,7 @@ public final class IU_ManageAppointments extends JPanel {
         left.add(new JScrollPane(needTable), BorderLayout.CENTER);
 
         JPanel right = new JPanel(new BorderLayout(4, 4));
-        JPanel top = new JPanel(new GridBagLayout());
-        GridBagConstraints constraints = new GridBagConstraints();
-        constraints.insets = new Insets(3, 4, 3, 4);
-        constraints.gridx = 0;
-        constraints.gridy = 0;
-        JLabel lblDay = new JLabel("Day");
-        lblDay.setDisplayedMnemonic('D');
-        lblDay.setLabelFor(txtDate);
-        top.add(lblDay, constraints);
-        constraints.gridx = 1;
-        top.add(txtDate, constraints);
-        constraints.gridx = 2;
-        btnShowSlots.setMnemonic('F');
-        btnShowSlots.addActionListener(event -> onFindSlots());
-        top.add(btnShowSlots, constraints);
-        constraints.gridx = 3;
-        btnBook.setMnemonic('B');
-        btnBook.addActionListener(event -> onBookSlot());
-        top.add(btnBook, constraints);
-        right.add(top, BorderLayout.NORTH);
+        right.add(buildTopBar(), BorderLayout.NORTH);
 
         JPanel middle = new JPanel(new BorderLayout(4, 4));
         middle.add(new JLabel("Free slots of the test type of the selected need"), BorderLayout.NORTH);
@@ -190,6 +171,30 @@ public final class IU_ManageAppointments extends JPanel {
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, right);
         split.setResizeWeight(0.4);
         return split;
+    }
+
+    /** The row of controls above the free slots: the day, and the buttons to find and book a slot. */
+    private JPanel buildTopBar() {
+        JPanel top = new JPanel(new GridBagLayout());
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.insets = new Insets(3, 4, 3, 4);
+        constraints.gridx = 0;
+        constraints.gridy = 0;
+        JLabel lblDay = new JLabel("Day");
+        lblDay.setDisplayedMnemonic('D');
+        lblDay.setLabelFor(txtDate);
+        top.add(lblDay, constraints);
+        constraints.gridx = 1;
+        top.add(txtDate, constraints);
+        constraints.gridx = 2;
+        btnShowSlots.setMnemonic('F');
+        btnShowSlots.addActionListener(event -> onFindSlots());
+        top.add(btnShowSlots, constraints);
+        constraints.gridx = 3;
+        btnBook.setMnemonic('B');
+        btnBook.addActionListener(event -> onBookSlot());
+        top.add(btnBook, constraints);
+        return top;
     }
 
     /**

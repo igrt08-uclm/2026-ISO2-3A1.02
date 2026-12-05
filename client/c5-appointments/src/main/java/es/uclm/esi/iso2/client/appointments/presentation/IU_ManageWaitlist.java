@@ -160,6 +160,42 @@ public final class IU_ManageWaitlist extends JPanel {
         left.add(new JScrollPane(needTable), BorderLayout.CENTER);
 
         JPanel right = new JPanel(new BorderLayout(4, 4));
+        right.add(buildTopBar(), BorderLayout.NORTH);
+
+        JPanel middle = new JPanel(new BorderLayout(4, 4));
+        middle.add(new JLabel("Waitlist, by priority tier and date"), BorderLayout.NORTH);
+        entryTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        middle.add(new JScrollPane(entryTable), BorderLayout.CENTER);
+        right.add(middle, BorderLayout.CENTER);
+
+        JPanel bottom = new JPanel(new BorderLayout(4, 4));
+        JPanel dayPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
+        JLabel lblDay = new JLabel("Day");
+        lblDay.setDisplayedMnemonic('D');
+        lblDay.setLabelFor(txtDay);
+        dayPanel.add(lblDay);
+        dayPanel.add(txtDay);
+        btnFindOpenings.setMnemonic('F');
+        btnFindOpenings.addActionListener(event -> onFindOpenings());
+        dayPanel.add(btnFindOpenings);
+        btnPropose.setMnemonic('P');
+        btnPropose.addActionListener(event -> onPropose());
+        dayPanel.add(btnPropose);
+        btnFill.setMnemonic('I');
+        btnFill.addActionListener(event -> onFill());
+        dayPanel.add(btnFill);
+        bottom.add(dayPanel, BorderLayout.NORTH);
+        openingTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        bottom.add(new JScrollPane(openingTable), BorderLayout.CENTER);
+        right.add(bottom, BorderLayout.SOUTH);
+
+        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, right);
+        split.setResizeWeight(0.35);
+        return split;
+    }
+
+    /** The row of controls above the waitlist: test type, tier and the add, change and remove buttons. */
+    private JPanel buildTopBar() {
         JPanel top = new JPanel(new GridBagLayout());
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.insets = new Insets(3, 4, 3, 4);
@@ -195,38 +231,7 @@ public final class IU_ManageWaitlist extends JPanel {
         btnRemove.setMnemonic('R');
         btnRemove.addActionListener(event -> onRemove());
         top.add(btnRemove, constraints);
-        right.add(top, BorderLayout.NORTH);
-
-        JPanel middle = new JPanel(new BorderLayout(4, 4));
-        middle.add(new JLabel("Waitlist, by priority tier and date"), BorderLayout.NORTH);
-        entryTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        middle.add(new JScrollPane(entryTable), BorderLayout.CENTER);
-        right.add(middle, BorderLayout.CENTER);
-
-        JPanel bottom = new JPanel(new BorderLayout(4, 4));
-        JPanel dayPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
-        JLabel lblDay = new JLabel("Day");
-        lblDay.setDisplayedMnemonic('D');
-        lblDay.setLabelFor(txtDay);
-        dayPanel.add(lblDay);
-        dayPanel.add(txtDay);
-        btnFindOpenings.setMnemonic('F');
-        btnFindOpenings.addActionListener(event -> onFindOpenings());
-        dayPanel.add(btnFindOpenings);
-        btnPropose.setMnemonic('P');
-        btnPropose.addActionListener(event -> onPropose());
-        dayPanel.add(btnPropose);
-        btnFill.setMnemonic('I');
-        btnFill.addActionListener(event -> onFill());
-        dayPanel.add(btnFill);
-        bottom.add(dayPanel, BorderLayout.NORTH);
-        openingTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        bottom.add(new JScrollPane(openingTable), BorderLayout.CENTER);
-        right.add(bottom, BorderLayout.SOUTH);
-
-        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, right);
-        split.setResizeWeight(0.35);
-        return split;
+        return top;
     }
 
     /**

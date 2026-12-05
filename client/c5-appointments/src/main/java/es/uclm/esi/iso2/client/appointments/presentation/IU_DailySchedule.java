@@ -118,6 +118,12 @@ public class IU_DailySchedule extends JPanel {
         scheduleTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         body.add(new JScrollPane(scheduleTable), BorderLayout.CENTER);
 
+        body.add(buildRoomFilter(), BorderLayout.SOUTH);
+        return body;
+    }
+
+    /** The row of controls to filter the schedule by room and by physician. */
+    private JPanel buildRoomFilter() {
         JPanel bottom = new JPanel(new GridBagLayout());
         GridBagConstraints second = new GridBagConstraints();
         second.insets = new Insets(3, 4, 3, 4);
@@ -144,8 +150,7 @@ public class IU_DailySchedule extends JPanel {
         btnPhysician.setMnemonic('Y');
         btnPhysician.addActionListener(event -> onPhysicianPressed());
         bottom.add(btnPhysician, second);
-        body.add(bottom, BorderLayout.SOUTH);
-        return body;
+        return bottom;
     }
 
     private JPanel buildFooter() {
