@@ -4,9 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import es.uclm.esi.iso2.common.appointments.domain.AppointmentStatus;
 import es.uclm.esi.iso2.common.configuration.domain.Schedule;
+import es.uclm.esi.iso2.common.shared.ValidationException;
 import es.uclm.esi.iso2.common.statistics.domain.WaitingTimeSummary;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -135,5 +137,32 @@ class StatisticsCalculatorTest {
                         aMonday, aMonday)),
                 () -> assertEquals(0L, StatisticsCalculator.offeredMinutes(List.of(monday), List.of("R1"),
                         aTuesday, aTuesday)));
+    }
+
+    @Test
+    @DisplayName("TC11K-15 validatePeriod: a missing date or a reversed period are rejected, limits are valid")
+    void validatesThePeriod() throws Exception {
+        ValidationException noFrom = assertThrows(ValidationException.class,
+                () -> StatisticsCalculator.validatePeriod(null, TO));
+        ValidationException noTo = assertThrows(ValidationException.class,
+                () -> StatisticsCalculator.validatePeriod(FROM, null));
+        ValidationException reversed = assertThrows(ValidationException.class,
+                () -> StatisticsCalculator.validatePeriod(TO, FROM));
+        assertAll(
+                () -> assertEquals(List.of("The period is required."), noFrom.getErrors()),
+                () -> assertEquals(List.of("The period is required."), noTo.getErrors()),
+                () -> assertEquals(List.of("The end date cannot be before the start date."), reversed.getErrors()));
+        StatisticsCalculator.validatePeriod(FROM, FROM);
+        StatisticsCalculator.validatePeriod(FROM, TO);
+    }
+
+    @Test
+    @DisplayName("TC11K-16 blankToNull turns null and blank text into null and keeps other text")
+    void blankToNullNormalisesFilters() {
+        assertAll(
+                () -> assertNull(StatisticsCalculator.blankToNull(null)),
+                () -> assertNull(StatisticsCalculator.blankToNull("")),
+                () -> assertNull(StatisticsCalculator.blankToNull("  ")),
+                () -> assertEquals("X", StatisticsCalculator.blankToNull("X")));
     }
 }

@@ -66,7 +66,7 @@ Table of cases for `OwnMetricsService` and the package-private `StatisticsCalcul
 | TC11K-15 | `validatePeriod`: both dates, one `null`, reversed | as TC11S-05 and TC11S-06; both limits included |
 | TC11K-16 | `blankToNull`: `null`, `""`, `"  "`, `"X"` | `null`, `null`, `null`, `"X"` |
 
-TC11K-15 and TC11K-16 are written with the UC16 branch, where `validatePeriod` and `blankToNull` move into the calculator (in the UC11 branch the checks are still in `OwnMetricsService` and are covered by TC11S-05, TC11S-06 and TC11S-16).
+TC11K-15 and TC11K-16 are written in the UC16 branch, where `validatePeriod` and `blankToNull` move into the calculator.
 
 ## Doubts (to confirm before writing the tests)
 - Rounding of percentages: the plan says `numerator * 100.0 / denominator` with no rounding; the tests compare with a tolerance of 0.001.
