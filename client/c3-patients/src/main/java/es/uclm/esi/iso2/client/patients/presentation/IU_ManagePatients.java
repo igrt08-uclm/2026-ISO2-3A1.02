@@ -269,14 +269,22 @@ public class IU_ManagePatients extends JPanel {
     /** Tells whether the form differs from the patient that is shown, or, for a new patient, is not empty. */
     private boolean isDirty() {
         Patient shown = shownRow >= 0 && shownRow < patients.size() ? patients.get(shownRow) : null;
-        return !same(txtIdentifier, shown == null ? "" : shown.getIdentifier())
-                || !same(txtNationalId, shown == null ? "" : shown.getNationalId())
-                || !same(txtFullName, shown == null ? "" : shown.getFullName())
-                || !same(txtBirth, shown == null ? "" : shown.getDateOfBirth().format(DATE_FORMAT))
-                || cmbSex.getSelectedItem() != (shown == null ? null : shown.getSex())
-                || !same(txtAddress, shown == null ? "" : shown.getAddress())
-                || !same(txtPhone, shown == null ? "" : shown.getPhone())
-                || !same(txtEmail, shown == null ? "" : shown.getEmail());
+        JTextField[] fields = {txtIdentifier, txtNationalId, txtFullName, txtBirth, txtAddress, txtPhone, txtEmail};
+        // A new patient has no saved texts, so every saved value counts as an empty string.
+        String[] saved = shown == null ? new String[fields.length] : savedTexts(shown);
+        for (int i = 0; i < fields.length; i++) {
+            if (!same(fields[i], saved[i])) {
+                return true;
+            }
+        }
+        return cmbSex.getSelectedItem() != (shown == null ? null : shown.getSex());
+    }
+
+    /** The saved texts of a patient, in the same order as the text fields of {@link #isDirty()}. */
+    private static String[] savedTexts(Patient patient) {
+        return new String[] {patient.getIdentifier(), patient.getNationalId(), patient.getFullName(),
+            patient.getDateOfBirth().format(DATE_FORMAT), patient.getAddress(), patient.getPhone(),
+            patient.getEmail()};
     }
 
     private static boolean same(JTextField field, String saved) {
