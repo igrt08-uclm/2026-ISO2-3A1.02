@@ -41,7 +41,7 @@
 ## Steps
 
 - [x] 1. Module skeleton and poms (`client-c8-notifications 1.0.0`; `client-c1-access` `1.2.17-SNAPSHOT`, the next free after the three pull requests that take `1.2.16`). **Check:** `mvn -B verify` green. *(rule 9: "yes" of David, 05/12/2026)*
-- [ ] 2. JUnit tests of `IU_Notifications` and of the welcome button, written from the table before the code (rule 17).
+- [x] 2. JUnit tests of `IU_Notifications` and of the welcome button, written from the table before the code (rule 17).
 - [ ] 3. `IU_Notifications`. **Check:** TC02C-01 to 12 green.
 - [ ] 4. Button `My notifications` in `IU_Welcome` (free mnemonic checked in the class). **Check:** TC02C-13 to 16 green; the existing `IU_Welcome*Test` classes compile unchanged.
 - [ ] 5. Wiring in `Main`. **Check:** the screen opens from the welcome screen; title as above.
@@ -56,6 +56,6 @@
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 2 (JUnit tests from the table, before the screen)
+- **Next step:** step 3 (`IU_Notifications`); the tests of step 2 do not compile until it exists
 - **Plan approved by:** David, 05/12/2026
 - **Last update:** 2026-12-05
