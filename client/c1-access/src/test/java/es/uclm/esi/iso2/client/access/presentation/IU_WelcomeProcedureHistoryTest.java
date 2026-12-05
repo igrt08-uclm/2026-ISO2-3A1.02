@@ -28,7 +28,7 @@ class IU_WelcomeProcedureHistoryTest {
     }
 
     @Test
-    @DisplayName("TC03C-20 shows the Procedure history button to a patient and opens the screen")
+    @DisplayName("TC03C-20 shows the My Procedure History button to a patient and opens the screen")
     void showsTheButtonAndInvokesTheCallback() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             int[] opened = {0};
@@ -42,18 +42,18 @@ class IU_WelcomeProcedureHistoryTest {
             assertEquals(1, opened[0]);
             List<String> labels = buttons(welcome).stream().map(JButton::getText).toList();
             assertEquals("Log out", labels.get(labels.size() - 1));
-            assertEquals("Procedure history", labels.get(labels.size() - 2));
+            assertEquals("My Procedure History", labels.get(labels.size() - 2));
         });
     }
 
     @Test
-    @DisplayName("TC03C-20 hides the Procedure history button without the permission")
+    @DisplayName("TC03C-20 hides the My Procedure History button without the permission")
     void hidesTheButtonWithoutPermission() throws Exception {
         SwingUtilities.invokeAndWait(() -> assertNull(historyButton(welcome(List.of(MANAGE), () -> { }))));
     }
 
     @Test
-    @DisplayName("TC03C-20 hides the Procedure history button without callback")
+    @DisplayName("TC03C-20 hides the My Procedure History button without callback")
     void hidesTheButtonWithoutCallback() throws Exception {
         SwingUtilities.invokeAndWait(() -> assertNull(historyButton(welcome(List.of(PORTAL), null))));
     }
@@ -69,7 +69,7 @@ class IU_WelcomeProcedureHistoryTest {
     }
 
     private static JButton historyButton(IU_Welcome welcome) {
-        return buttons(welcome).stream().filter(button -> "Procedure history".equals(button.getText()))
+        return buttons(welcome).stream().filter(button -> "My Procedure History".equals(button.getText()))
                 .findFirst().orElse(null);
     }
 }
