@@ -77,6 +77,7 @@ Table of cases for `NotificationService`, `NotificationTimer`, `InMemoryNotifica
 | TC02S-43 | patient without notifications | empty list; audit `NOTIFICATIONS_ACCESSED` still recorded; no exception |
 | TC02S-44 | the client never sends a patient id | the patient comes only from `getLinkedPatientId(requester)` |
 | TC02S-45 | the returned list is modified by the caller | the repository is not changed |
+| TC02S-61 | two notifications with the same `date` | the one with the higher id comes first (the order is always the same; review of #382) |
 
 ## Cases — timer (step 9)
 | ID | Input / precondition | Expected result |
@@ -104,7 +105,6 @@ Table of cases for `NotificationService`, `NotificationTimer`, `InMemoryNotifica
 ## Doubts (to confirm before writing the tests)
 - TC02S-32: what the check does when a reader throws (it is not in the design). Proposal: the check does not stop; the item is skipped and nothing is saved.
 - Window limits: the design leaves `from ≤ start < to` to the C5 reader, so the service is only checked on the arguments it passes (TC02S-02).
-- Order of notifications with the same `date` (TC02S-38): not specified; the test does not check it.
 - Audit user: `system` for the timer. If C1 does not accept it as a role, no `SYSTEM` role is asserted (as in UC21).
 
 ## Not covered here
