@@ -2,7 +2,7 @@ package es.uclm.esi.iso2.common.portal.contracts;
 
 import es.uclm.esi.iso2.common.access.contracts.AccessDeniedException;
 import es.uclm.esi.iso2.common.portal.domain.PatientProcedureDetail;
-import es.uclm.esi.iso2.common.portal.domain.PatientProcedureHistoryEntry;
+import es.uclm.esi.iso2.common.portal.domain.PatientProcedureSummary;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import java.util.List;
 import java.util.Optional;
@@ -23,7 +23,7 @@ public interface IPatientProcedureHistoryService {
      *         {@code USE_PATIENT_PORTAL}
      * @throws ValidationException if the account is not linked to a patient
      */
-    List<PatientProcedureHistoryEntry> getCompletedProcedureHistory(String requester)
+    List<PatientProcedureSummary> getCompletedProcedureHistory(String requester)
             throws AccessDeniedException, ValidationException;
 
     /**

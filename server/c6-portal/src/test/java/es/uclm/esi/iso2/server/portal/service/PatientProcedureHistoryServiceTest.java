@@ -13,7 +13,7 @@ import es.uclm.esi.iso2.common.configuration.contracts.ISystemParameterService;
 import es.uclm.esi.iso2.common.configuration.domain.ImagingStudy;
 import es.uclm.esi.iso2.common.configuration.domain.TestType;
 import es.uclm.esi.iso2.common.portal.domain.PatientProcedureDetail;
-import es.uclm.esi.iso2.common.portal.domain.PatientProcedureHistoryEntry;
+import es.uclm.esi.iso2.common.portal.domain.PatientProcedureSummary;
 import es.uclm.esi.iso2.common.reports.contracts.IPatientProcedureReadService;
 import es.uclm.esi.iso2.common.reports.domain.Addendum;
 import es.uclm.esi.iso2.common.reports.domain.DiagnosticReport;
@@ -51,7 +51,6 @@ class PatientProcedureHistoryServiceTest {
     private static final String HISTORY_ACCESSED = "PROCEDURE_HISTORY_ACCESSED";
     private static final String PROCEDURE_ACCESSED = "PROCEDURE_ACCESSED";
     private static final String NO_LINKED_PATIENT = "No patient record is linked to this user account";
-    private static final String REQUIRED = "The procedure is required";
     private static final String UNAVAILABLE = "Procedure unavailable.";
 
     private static final Role PATIENT_ROLE = new Role("PATIENT", "Patient", "Patient portal role");
@@ -118,10 +117,10 @@ class PatientProcedureHistoryServiceTest {
     @Test
     @DisplayName("TC03S-01 lists three procedures newest first with the report flag")
     void listsThreeProceduresNewestFirst() throws Exception {
-        List<PatientProcedureHistoryEntry> entries = service.getCompletedProcedureHistory(PATIENT_1);
+        List<PatientProcedureSummary> entries = service.getCompletedProcedureHistory(PATIENT_1);
 
         assertEquals(List.of("E2", "E1", "E3"),
-                entries.stream().map(PatientProcedureHistoryEntry::getExecutionId).toList());
+                entries.stream().map(PatientProcedureSummary::getExecutionId).toList());
         assertAll(
                 () -> assertEquals(LocalDateTime.of(2026, 11, 25, 9, 0), entries.get(0).getExecutedAt()),
                 () -> assertEquals("MRI Brain", entries.get(0).getTestTypeName()),
@@ -142,7 +141,7 @@ class PatientProcedureHistoryServiceTest {
     void returnsEmptyListAndRecordsAccess() throws Exception {
         performedRows.clear();
 
-        List<PatientProcedureHistoryEntry> entries = service.getCompletedProcedureHistory(PATIENT_1);
+        List<PatientProcedureSummary> entries = service.getCompletedProcedureHistory(PATIENT_1);
 
         assertTrue(entries.isEmpty());
         assertEquals(List.of(new AuditEvent(PATIENT_1, HISTORY_ACCESSED, "PATIENT:" + PATIENT_ID)), auditEvents);
@@ -151,7 +150,7 @@ class PatientProcedureHistoryServiceTest {
     @Test
     @DisplayName("TC03S-03 records one history access for three rows")
     void recordsOneHistoryAccessForThreeRows() throws Exception {
-        List<PatientProcedureHistoryEntry> entries = service.getCompletedProcedureHistory(PATIENT_1);
+        List<PatientProcedureSummary> entries = service.getCompletedProcedureHistory(PATIENT_1);
 
         assertEquals(3, entries.size());
         assertEquals(List.of(new AuditEvent(PATIENT_1, HISTORY_ACCESSED, "PATIENT:" + PATIENT_ID)), auditEvents);
@@ -210,7 +209,10 @@ class PatientProcedureHistoryServiceTest {
                 () -> assertEquals("E1", detail.getExecutionId()),
                 () -> assertEquals("Findings text", detail.getFindings()),
                 () -> assertEquals("Impression text", detail.getImpression()),
-                () -> assertEquals(List.of("First addendum"), detail.getAddenda()),
+                () -> assertEquals(1, detail.getAddenda().size()),
+                () -> assertEquals(LocalDateTime.of(2026, 11, 21, 9, 0), detail.getAddenda().get(0).getCreatedAt()),
+                () -> assertEquals(PHYSICIAN_1, detail.getAddenda().get(0).getAuthor()),
+                () -> assertEquals("First addendum", detail.getAddenda().get(0).getText()),
                 () -> assertEquals(List.of("IMG-1", "IMG-2"), detail.getImageReferences()),
                 () -> assertFalse(detail.isImagesUnavailable()));
         assertEquals(List.of(new AuditEvent(PATIENT_1, PROCEDURE_ACCESSED, "E1")), auditEvents);
@@ -261,8 +263,8 @@ class PatientProcedureHistoryServiceTest {
         ValidationException nothing = assertThrows(ValidationException.class,
                 () -> service.openProcedure(PATIENT_1, null));
 
-        assertEquals(List.of(REQUIRED), blank.getErrors());
-        assertEquals(List.of(REQUIRED), nothing.getErrors());
+        assertEquals(List.of(UNAVAILABLE), blank.getErrors());
+        assertEquals(List.of(UNAVAILABLE), nothing.getErrors());
     }
 
     @Test
@@ -339,7 +341,7 @@ class PatientProcedureHistoryServiceTest {
 
     private Optional<ValidatedProcedureReport> validatedReportOf(String executionId) throws ValidationException {
         if (executionId == null || executionId.isBlank()) {
-            throw new ValidationException(List.of(REQUIRED));
+            throw new ValidationException(List.of(UNAVAILABLE)); // the real C7 gives the same text (#337)
         }
         return switch (executionId) {
             case "E1" -> Optional.of(new ValidatedProcedureReport(validatedReport(), e1Addenda));

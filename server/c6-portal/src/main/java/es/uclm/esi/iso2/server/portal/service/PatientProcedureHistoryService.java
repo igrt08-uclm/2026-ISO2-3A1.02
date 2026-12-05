@@ -7,7 +7,8 @@ import es.uclm.esi.iso2.common.configuration.contracts.ISystemParameterService;
 import es.uclm.esi.iso2.common.configuration.domain.ImagingStudy;
 import es.uclm.esi.iso2.common.portal.contracts.IPatientProcedureHistoryService;
 import es.uclm.esi.iso2.common.portal.domain.PatientProcedureDetail;
-import es.uclm.esi.iso2.common.portal.domain.PatientProcedureHistoryEntry;
+import es.uclm.esi.iso2.common.portal.domain.PatientProcedureSummary;
+import es.uclm.esi.iso2.common.portal.domain.PatientReportAddendum;
 import es.uclm.esi.iso2.common.reports.contracts.IPatientProcedureReadService;
 import es.uclm.esi.iso2.common.reports.domain.Addendum;
 import es.uclm.esi.iso2.common.reports.domain.DiagnosticReport;
@@ -67,15 +68,15 @@ public class PatientProcedureHistoryService implements IPatientProcedureHistoryS
      * @throws ValidationException if the account is not linked to a patient
      */
     @Override
-    public List<PatientProcedureHistoryEntry> getCompletedProcedureHistory(String requester)
+    public List<PatientProcedureSummary> getCompletedProcedureHistory(String requester)
             throws AccessDeniedException, ValidationException {
         checkPortalAccess(requester);
         String patientId = linkedPatientId(requester);
         List<PerformedProcedureSummary> rows = new ArrayList<>(procedureReadService.listPerformedProcedures(requester));
         rows.sort(Comparator.comparing(PerformedProcedureSummary::getExecutedAt).reversed());
-        List<PatientProcedureHistoryEntry> entries = new ArrayList<>();
+        List<PatientProcedureSummary> entries = new ArrayList<>();
         for (PerformedProcedureSummary row : rows) {
-            entries.add(new PatientProcedureHistoryEntry(row.getExecutionId(), row.getExecutedAt(),
+            entries.add(new PatientProcedureSummary(row.getExecutionId(), row.getExecutedAt(),
                     testTypeName(requester, row.getTestTypeId()), row.getPhysician(),
                     row.isValidatedReportAvailable()));
         }
@@ -92,8 +93,9 @@ public class PatientProcedureHistoryService implements IPatientProcedureHistoryS
      * @return the report, addenda and image references of the procedure, or empty if its report is not validated yet
      * @throws AccessDeniedException if the requester is not an active user with the {@code PATIENT} role and
      *         {@code USE_PATIENT_PORTAL}
-     * @throws ValidationException if {@code executionId} is blank, or the execution is missing, belongs to another
-     *         patient or was not performed ("Procedure unavailable.")
+     * @throws ValidationException if the user account has no linked patient record, or {@code executionId} is blank,
+     *         or the execution is missing, belongs to another patient or was not performed ("Procedure
+     *         unavailable.")
      */
     @Override
     public Optional<PatientProcedureDetail> openProcedure(String requester, String executionId)
@@ -108,9 +110,9 @@ public class PatientProcedureHistoryService implements IPatientProcedureHistoryS
         Optional<ImagingStudy> study = procedureReadService.readProcedureStudy(requester, executionId);
         List<String> imageReferences = study.map(ImagingStudy::getImageReferences).orElse(List.of());
         DiagnosticReport report = validated.get().getReport();
-        List<String> addenda = new ArrayList<>();
+        List<PatientReportAddendum> addenda = new ArrayList<>();
         for (Addendum addendum : validated.get().getAddenda()) {
-            addenda.add(addendum.getText());
+            addenda.add(new PatientReportAddendum(addendum.getAddedAt(), addendum.getAuthor(), addendum.getText()));
         }
         return Optional.of(new PatientProcedureDetail(executionId, report.getFindings(), report.getImpression(),
                 addenda, imageReferences, study.isEmpty()));
