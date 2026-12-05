@@ -26,16 +26,14 @@ import java.util.Optional;
  * empty; the guideline is read from C2, which registers {@code GUIDELINES_ACCESSED} (D69, D74).
  */
 public class PatientFollowUpService implements IPatientFollowUpService {
-    private static final String PATIENT_ROLE = "PATIENT";
     private static final String USE_PATIENT_PORTAL = "USE_PATIENT_PORTAL";
     private static final String DENIED = "ACCESS_DENIED";
     private static final String ACCESSED = "FOLLOW_UPS_ACCESSED";
     private static final String PATIENT = "PATIENT:";
-    private static final String NO_LINKED_PATIENT = "No patient record is linked to this user account";
 
     private final IPatientFollowUpReadService followUpReadService;
     private final IClinicalGuidelineReadService guidelineReadService;
-    private final ISystemParameterService systemParameterService;
+    private final PatientPortalSupport portalSupport;
     private final IRoleManagementService roleManagementService;
     private final IAuditRecorder auditRecorder;
 
@@ -53,7 +51,7 @@ public class PatientFollowUpService implements IPatientFollowUpService {
             IRoleManagementService roleManagementService, IAuditRecorder auditRecorder) {
         this.followUpReadService = followUpReadService;
         this.guidelineReadService = guidelineReadService;
-        this.systemParameterService = systemParameterService;
+        this.portalSupport = new PatientPortalSupport(roleManagementService, systemParameterService);
         this.roleManagementService = roleManagementService;
         this.auditRecorder = auditRecorder;
     }
@@ -72,7 +70,7 @@ public class PatientFollowUpService implements IPatientFollowUpService {
     public List<PatientFollowUpView> getMyFollowUps(String requester)
             throws AccessDeniedException, ValidationException {
         checkPortalAccess(requester);
-        String patientId = linkedPatientId(requester);
+        String patientId = portalSupport.linkedPatientId(requester);
         List<OpenFollowUpSchedule> schedules = followUpReadService.getOpenFollowUpSchedules(requester);
         List<PatientFollowUpView> views = new ArrayList<>();
         for (OpenFollowUpSchedule schedule : schedules) {
@@ -83,7 +81,8 @@ public class PatientFollowUpService implements IPatientFollowUpService {
                         need.getStatus() == SchedulingNeedStatus.BOOKED));
             }
             views.add(new PatientFollowUpView(order.getOrderId(), order.getTestTypeId(),
-                    testTypeName(requester, order.getTestTypeId()), order.getRecurrenceIntervalMonths(), needs));
+                    portalSupport.testTypeName(requester, order.getTestTypeId()),
+                    order.getRecurrenceIntervalMonths(), needs));
         }
         auditRecorder.register(requester, ACCESSED, PATIENT + patientId);
         return views;
@@ -108,34 +107,10 @@ public class PatientFollowUpService implements IPatientFollowUpService {
 
     /** Checks the portal permission and the patient role, registering and throwing on denial. */
     private void checkPortalAccess(String requester) throws AccessDeniedException {
-        if (!roleManagementService.hasPermission(requester, USE_PATIENT_PORTAL) || !hasPatientRole(requester)) {
+        if (!roleManagementService.hasPermission(requester, USE_PATIENT_PORTAL)
+                || !portalSupport.hasPatientRole(requester)) {
             auditRecorder.register(requester, DENIED, USE_PATIENT_PORTAL);
             throw new AccessDeniedException(requester);
-        }
-    }
-
-    /** Tells whether the requester has the {@code PATIENT} role in C1. */
-    private boolean hasPatientRole(String requester) {
-        return roleManagementService.getRoles(requester).stream()
-                .anyMatch(role -> PATIENT_ROLE.equals(role.getId()));
-    }
-
-    /** Returns the id of the patient linked to the requester, or fails if none is linked. */
-    private String linkedPatientId(String requester) throws ValidationException {
-        String patientId = roleManagementService.getLinkedPatientId(requester);
-        if (patientId == null || patientId.isBlank()) {
-            throw new ValidationException(List.of(NO_LINKED_PATIENT));
-        }
-        return patientId;
-    }
-
-    /** Resolves the name of the test type from C2, returning an empty string if the catalogue rejects the id. */
-    private String testTypeName(String requester, String testTypeId) throws AccessDeniedException {
-        try {
-            return systemParameterService.getTestType(requester, testTypeId).getName();
-        } catch (ValidationException e) {
-            // The follow-up is kept with an empty name when the catalogue cannot resolve the type (Design, #279).
-            return "";
         }
     }
 }
