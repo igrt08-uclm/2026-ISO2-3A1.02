@@ -115,4 +115,16 @@
     </Or>
     <Bug pattern="EI_EXPOSE_REP"/>
   </Match>
+  <Match>
+    <Class name="es.uclm.esi.iso2.client.statistics.presentation.IU_OperationalReports"/>
+    <Or>
+      <Method name="getFromField"/>
+      <Method name="getToField"/>
+      <Method name="getSummaryTable"/>
+      <Method name="getRoomTable"/>
+      <Method name="getTestTypeCombo"/>
+      <Method name="getRoomCombo"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
 </FindBugsFilter>
