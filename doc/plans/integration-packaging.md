@@ -29,14 +29,14 @@ No Java code and no tests change.
 
 ## Steps
 Tick each step with the hash of its commit (green `mvn -B verify`).
-- [ ] 1. Raise the product version to `1.0.0-SNAPSHOT` and the C1 client to `1.2.26-SNAPSHOT`.
-- [ ] 2. Configure `maven-shade-plugin` in `client/c1-access/pom.xml`.
-- [ ] 3. Update the start instructions in `doc/user-manual.md` and `README.md`.
+- [x] 1. Raise the product version to `1.0.0-SNAPSHOT` and the C1 client to `1.2.26-SNAPSHOT`. (e3b65ca2)
+- [x] 2. Configure `maven-shade-plugin` in `client/c1-access/pom.xml`. (b6c3ebef)
+- [x] 3. Update the start instructions in `doc/user-manual.md` and `README.md`. (b7769727)
 
 ## Verification
-- [ ] `mvn -B -Pmaintenance clean verify` is green, with no new findings.
-- [ ] `mvn -B clean package` creates `client/c1-access/target/radiodiagnostics-1.0.0-SNAPSHOT.jar`.
-- [ ] `java -jar` on that file, copied to another folder, opens the login window.
+- [x] `mvn -B -Pmaintenance clean verify` is green, with no new findings.
+- [x] `mvn -B clean package` creates `client/c1-access/target/radiodiagnostics-1.0.0-SNAPSHOT.jar`.
+- [x] `java -jar` on that file, copied to another folder, opens the login window.
 
 ## After the merge (not in this pull request)
 - Manual check of `doc/user-manual.md` with the JAR running (13/12); each defect gets its own issue.
@@ -44,6 +44,6 @@ Tick each step with the hash of its commit (green `mvn -B verify`).
 
 ## Status
 - **In progress:** nothing
-- **Next step:** step 1.
+- **Next step:** push the branch and open the pull request to develop (needs the member's yes).
 - **Open questions:** none
 - **Last update:** 05/12/2026, Javier
