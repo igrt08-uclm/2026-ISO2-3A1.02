@@ -28,16 +28,14 @@ import java.util.Optional;
  * which checks the ownership and the validated status before asking C2 for them (D70).
  */
 public class PatientProcedureHistoryService implements IPatientProcedureHistoryService {
-    private static final String PATIENT_ROLE = "PATIENT";
     private static final String USE_PATIENT_PORTAL = "USE_PATIENT_PORTAL";
     private static final String DENIED = "ACCESS_DENIED";
     private static final String HISTORY_ACCESSED = "PROCEDURE_HISTORY_ACCESSED";
     private static final String PROCEDURE_ACCESSED = "PROCEDURE_ACCESSED";
     private static final String PATIENT = "PATIENT:";
-    private static final String NO_LINKED_PATIENT = "No patient record is linked to this user account";
 
     private final IPatientProcedureReadService procedureReadService;
-    private final ISystemParameterService systemParameterService;
+    private final PatientPortalSupport portalSupport;
     private final IRoleManagementService roleManagementService;
     private final IAuditRecorder auditRecorder;
 
@@ -53,7 +51,7 @@ public class PatientProcedureHistoryService implements IPatientProcedureHistoryS
             ISystemParameterService systemParameterService, IRoleManagementService roleManagementService,
             IAuditRecorder auditRecorder) {
         this.procedureReadService = procedureReadService;
-        this.systemParameterService = systemParameterService;
+        this.portalSupport = new PatientPortalSupport(roleManagementService, systemParameterService);
         this.roleManagementService = roleManagementService;
         this.auditRecorder = auditRecorder;
     }
@@ -71,13 +69,13 @@ public class PatientProcedureHistoryService implements IPatientProcedureHistoryS
     public List<PatientProcedureSummary> getCompletedProcedureHistory(String requester)
             throws AccessDeniedException, ValidationException {
         checkPortalAccess(requester);
-        String patientId = linkedPatientId(requester);
+        String patientId = portalSupport.linkedPatientId(requester);
         List<PerformedProcedureSummary> rows = new ArrayList<>(procedureReadService.listPerformedProcedures(requester));
         rows.sort(Comparator.comparing(PerformedProcedureSummary::getExecutedAt).reversed());
         List<PatientProcedureSummary> entries = new ArrayList<>();
         for (PerformedProcedureSummary row : rows) {
             entries.add(new PatientProcedureSummary(row.getExecutionId(), row.getExecutedAt(),
-                    testTypeName(requester, row.getTestTypeId()), row.getPhysician(),
+                    portalSupport.testTypeName(requester, row.getTestTypeId()), row.getPhysician(),
                     row.isValidatedReportAvailable()));
         }
         auditRecorder.register(requester, HISTORY_ACCESSED, PATIENT + patientId);
@@ -101,7 +99,7 @@ public class PatientProcedureHistoryService implements IPatientProcedureHistoryS
     public Optional<PatientProcedureDetail> openProcedure(String requester, String executionId)
             throws AccessDeniedException, ValidationException {
         checkPortalAccess(requester);
-        linkedPatientId(requester);
+        portalSupport.linkedPatientId(requester);
         Optional<ValidatedProcedureReport> validated = procedureReadService.readValidatedReport(requester, executionId);
         auditRecorder.register(requester, PROCEDURE_ACCESSED, executionId);
         if (validated.isEmpty()) {
@@ -120,34 +118,10 @@ public class PatientProcedureHistoryService implements IPatientProcedureHistoryS
 
     /** Checks the portal permission and the patient role, registering and throwing on denial. */
     private void checkPortalAccess(String requester) throws AccessDeniedException {
-        if (!roleManagementService.hasPermission(requester, USE_PATIENT_PORTAL) || !hasPatientRole(requester)) {
+        if (!roleManagementService.hasPermission(requester, USE_PATIENT_PORTAL)
+                || !portalSupport.hasPatientRole(requester)) {
             auditRecorder.register(requester, DENIED, USE_PATIENT_PORTAL);
             throw new AccessDeniedException(requester);
-        }
-    }
-
-    /** Tells whether the requester has the {@code PATIENT} role in C1. */
-    private boolean hasPatientRole(String requester) {
-        return roleManagementService.getRoles(requester).stream()
-                .anyMatch(role -> PATIENT_ROLE.equals(role.getId()));
-    }
-
-    /** Returns the id of the patient linked to the requester, or fails if none is linked. */
-    private String linkedPatientId(String requester) throws ValidationException {
-        String patientId = roleManagementService.getLinkedPatientId(requester);
-        if (patientId == null || patientId.isBlank()) {
-            throw new ValidationException(List.of(NO_LINKED_PATIENT));
-        }
-        return patientId;
-    }
-
-    /** Resolves the name of the test type from C2, returning an empty string if the catalogue rejects the id. */
-    private String testTypeName(String requester, String testTypeId) throws AccessDeniedException {
-        try {
-            return systemParameterService.getTestType(requester, testTypeId).getName();
-        } catch (ValidationException e) {
-            // The row is kept with an empty name when the catalogue cannot resolve the type (same as the follow-ups).
-            return "";
         }
     }
 }
