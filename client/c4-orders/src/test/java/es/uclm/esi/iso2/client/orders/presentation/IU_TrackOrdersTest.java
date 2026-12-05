@@ -259,6 +259,22 @@ class IU_TrackOrdersTest {
         assertEquals(List.of("Own orders", "Available execution schedules \u2013 next 30 days"), titles);
     }
 
+    @Test
+    @DisplayName("TC08C-17 the columns of the two tables have room and the viewport is as wide as them")
+    void tc08c17_columnsHaveRoom() throws Exception {
+        IU_TrackOrders screen = openScreen();
+
+        for (JTable table : List.of(ordersTable(screen), slotsTable(screen))) {
+            int total = 0;
+            for (int i = 0; i < table.getColumnCount(); i++) {
+                int width = table.getColumnModel().getColumn(i).getPreferredWidth();
+                assertTrue(width >= 70, "column " + i + " is too narrow");
+                total += width;
+            }
+            assertEquals(total, table.getPreferredScrollableViewportSize().width);
+        }
+    }
+
     private static boolean showsLabel(IU_TrackOrders screen, String text) {
         return Screen.all(screen, JLabel.class).stream().anyMatch(label -> text.equals(label.getText()));
     }

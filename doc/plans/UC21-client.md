@@ -24,7 +24,7 @@ Client of UC21 (`GENERATE_STATISTICS`): the screen `IU_GlobalStatistics` in the 
 
 1. Record the [welcome test design](../testing/test-cases/C9-welcome-test-design.md) and add
    `IU_WelcomeGlobalStatisticsTest` in `client/c1-access/src/test` for `TC21W-01` through `TC21W-04`.
-2. Add the optional `onGlobalStatistics` callback to `IU_Welcome`. Show **Global statistics** only when
+2. Add the optional `onGlobalStatistics` callback to `IU_Welcome`. Show **Global Statistics** only when
    it has a callback and the user has `GENERATE_STATISTICS`. The welcome mnemonic is Alt+B (rule 1).
 3. In `Main`, wire `GlobalStatisticsService` to the existing read services and open `IU_GlobalStatistics`.
    Back returns to the welcome screen. David confirmed that the UC21 diagram governs. Pass the service, requester and Back callback to the screen.

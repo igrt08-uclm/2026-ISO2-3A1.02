@@ -57,6 +57,7 @@ Table of cases for `OrderTrackingService` (`server/c4-orders`) and `IU_TrackOrde
 | TC08C-14 | message | after "No free execution slots..." another order is selected, or Refresh is pressed | the old message is cleared (review of #380) |
 | TC08C-15 | load | access denied | the two tables and Refresh are disabled; Back stays enabled |
 | TC08C-16 | titles | screen | the tables are titled "Own orders" and "Available execution schedules \u2013 next 30 days" |
+| TC08C-17 | columns | screen | each column of the two tables has room for its text and the viewport is as wide as the columns, so no name, state or date is cut (defect of E-27) |
 | TC08C-13 | welcome | physician with `ORDER_PROCEDURES` | button *My Orders & Schedules* (mnemonic E) opens the screen; absent without the permission or with a `null` callback |
 
 ## Not covered here
