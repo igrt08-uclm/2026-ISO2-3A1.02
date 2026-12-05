@@ -7,12 +7,12 @@
   <parent>
     <groupId>es.uclm.esi.iso2</groupId>
     <artifactId>radiodiagnostics</artifactId>
-    <version>0.7.0</version>
+    <version>0.10.0</version>
     <relativePath>../../pom.xml</relativePath>
   </parent>
 
   <artifactId>client-c1-access</artifactId>
-  <version>1.2.16-SNAPSHOT</version>
+  <version>1.2.23-SNAPSHOT</version>
 
   <dependencies>
     <dependency>
@@ -72,6 +72,14 @@
       <artifactId>client-c7-reports</artifactId>
     </dependency>
     <dependency>
+      <groupId>es.uclm.esi.iso2</groupId>
+      <artifactId>server-c9-statistics</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>es.uclm.esi.iso2</groupId>
+      <artifactId>client-c9-statistics</artifactId>
+    </dependency>
+    <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
       <scope>test</scope>
@@ -80,8 +88,7 @@
 
   <build>
     <plugins>
-      <!-- Main only creates the services and the window: it cannot run without a screen, so it is left out of the
-           coverage minimum of this module (the screens it opens have their own tests) -->
+      <!-- Main only builds the window and wires the services, so the coverage check does not measure it (David, 2026-12-05) -->
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>

@@ -6,7 +6,7 @@
 
   <groupId>es.uclm.esi.iso2</groupId>
   <artifactId>radiodiagnostics</artifactId>
-  <version>0.7.0</version>
+  <version>0.10.0</version>
   <packaging>pom</packaging>
 
   <modules>
@@ -26,7 +26,7 @@
       <dependency>
         <groupId>es.uclm.esi.iso2</groupId>
         <artifactId>common</artifactId>
-        <version>1.32.0-SNAPSHOT</version>
+        <version>1.39.0-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>es.uclm.esi.iso2</groupId>
@@ -65,6 +65,11 @@
       </dependency>
       <dependency>
         <groupId>es.uclm.esi.iso2</groupId>
+        <artifactId>server-c9-statistics</artifactId>
+        <version>1.2.0-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>es.uclm.esi.iso2</groupId>
         <artifactId>client-c5-appointments</artifactId>
         <version>1.2.0</version>
       </dependency>
@@ -77,6 +82,11 @@
         <groupId>es.uclm.esi.iso2</groupId>
         <artifactId>client-c7-reports</artifactId>
         <version>1.1.1</version>
+      </dependency>
+      <dependency>
+        <groupId>es.uclm.esi.iso2</groupId>
+        <artifactId>client-c9-statistics</artifactId>
+        <version>1.2.0-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>es.uclm.esi.iso2</groupId>
