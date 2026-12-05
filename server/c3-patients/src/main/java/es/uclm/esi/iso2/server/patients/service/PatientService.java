@@ -34,7 +34,9 @@ import java.util.regex.Pattern;
  * before deactivating the patient record ({@code active = false}). The search and the read of a patient also accept
  * an active user with {@code ORDER_PROCEDURES} (UC06 and UC07) or {@code MANAGE_APPOINTMENTS} (UC13, UC15 and UC14);
  * the read of a patient also accepts {@code RECORD_EXECUTIONS} (UC10) and {@code WRITE_REPORTS} (UC09). The server
- * gives each patient its id ({@code P-0001}, {@code P-0002}...).
+ * gives each patient its id ({@code P-0001}, {@code P-0002}...). Two reads for other components are the exception:
+ * {@code getPatientContact} needs no permission and writes no audit entry (internal read of the reminder timer, D93),
+ * and {@code countPatients} needs {@code GENERATE_STATISTICS}, audits a denial and writes nothing on success.
  */
 public final class PatientService
         implements IPatientService, IPatientContactReader, IPatientStatisticsReadService {
@@ -325,8 +327,9 @@ public final class PatientService
             auditRecorder.register(requester, ACCESS_DENIED, PATIENTS);
             throw new AccessDeniedException(requester);
         }
-        int active = (int) patients.findAll().stream().filter(Patient::isActive).count();
-        return new PatientCounts(active, patients.findAll().size() - active);
+        List<Patient> all = patients.findAll();
+        int active = (int) all.stream().filter(Patient::isActive).count();
+        return new PatientCounts(active, all.size() - active);
     }
 
     /** The requester must exist, be active and have MANAGE_PATIENTS; if not, it is registered and denied. */

@@ -19,12 +19,20 @@ public class ExecutionStatistics {
         this.validatedReports = validatedReports;
     }
 
-    /** Returns the number of procedures performed. */
+    /**
+     * Returns the number of procedures performed.
+     *
+     * @return the number of performed procedures
+     */
     public int getPerformedProcedures() {
         return performedProcedures;
     }
 
-    /** Returns the number of reports validated. */
+    /**
+     * Returns the number of reports validated.
+     *
+     * @return the number of validated reports
+     */
     public int getValidatedReports() {
         return validatedReports;
     }

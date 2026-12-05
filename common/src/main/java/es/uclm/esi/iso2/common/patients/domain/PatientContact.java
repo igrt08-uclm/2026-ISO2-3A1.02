@@ -28,27 +28,47 @@ public class PatientContact {
         this.active = active;
     }
 
-    /** Returns the id of the patient. */
+    /**
+     * Returns the id of the patient.
+     *
+     * @return the patient id
+     */
     public String getPatientId() {
         return patientId;
     }
 
-    /** Returns the full name of the patient. */
+    /**
+     * Returns the full name of the patient.
+     *
+     * @return the full name
+     */
     public String getFullName() {
         return fullName;
     }
 
-    /** Returns the e-mail address. */
+    /**
+     * Returns the e-mail address.
+     *
+     * @return the e-mail address
+     */
     public String getEmail() {
         return email;
     }
 
-    /** Returns the phone number. */
+    /**
+     * Returns the phone number.
+     *
+     * @return the phone number
+     */
     public String getPhone() {
         return phone;
     }
 
-    /** Tells whether the patient is active. */
+    /**
+     * Tells whether the patient is active.
+     *
+     * @return {@code true} if the patient is active
+     */
     public boolean isActive() {
         return active;
     }

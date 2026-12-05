@@ -41,8 +41,8 @@ import java.util.stream.Collectors;
  * execution writes its report, another physician validates it as a second opinion (D65), and a validated report is only
  * completed with addenda (D66). The accesses and actions are registered as {@code REPORTS_ACCESSED},
  * {@code REPORT_SAVED}, {@code REPORT_VALIDATED} and {@code ADDENDUM_ADDED}. It also gives the state of the report of an
- * appointment to UC08 (C4), read-only: that read needs {@code ORDER_PROCEDURES} instead, and C4 checks the ownership
- * of the order before it asks.
+ * appointment to UC08 (C4), read-only: that read needs {@code ORDER_PROCEDURES} instead, C4 checks the ownership of
+ * the order before it asks, and C7 answers only if the execution was recorded by the requester (empty otherwise).
  */
 public class DiagnosticReportService
         implements IDiagnosticReportService, IExecutionStatusReadService, IReportNoticeReader {
