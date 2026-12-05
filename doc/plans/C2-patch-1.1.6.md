@@ -99,7 +99,7 @@ audit log; the existing reads do not change.
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** Adam writes the tests; then `mvn -B verify` and the pull request (order: #346, #347, #349, #350, #337, #351).
+- **Next step:** the tests are written (see the test design; to be confirmed by Testing, Adam); then `mvn -B verify` and the pull request (order: #346, #347, #349, #350, #337, #351).
 - **Open questions:** Design (Marcos): Q7 (keep or close). Coordinator: Q5 (version).
 - **Last update:** 04/12/2026, David (steps 1 and 3 done)
 

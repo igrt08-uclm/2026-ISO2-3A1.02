@@ -1,6 +1,6 @@
 # C2 1.1.6 — reads for C9 (CONSULT_OWN_METRICS, GENERATE_REPORTS) and internal test type reader for C8 (#347)
 
-Designed by Testing (Adam Gouram) following lesson T.04.
+Written by Requirements (David) at the request of the team, from the plan and the contract and not from the code, following lesson T.04 and rule 17 (the tests are written from this table; the implementer does not change them). To be confirmed by Testing (Adam Gouram).
 
 The [approved patch plan](../../plans/C2-patch-1.1.6.md) (Q1–Q6 and E-Q1–E-Q2), the [issue #347](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/347), and the C8 design (Q5: the Timer reads a test type without a user) supply the expected results. Implementation reference for structural coverage: `cda9d93` (permission), `3255b15` (reader).
 

@@ -24,17 +24,29 @@ public class ValidatedReportRef {
         this.validatedAt = validatedAt;
     }
 
-    /** Returns the id of the report. */
+    /**
+     * Returns the id of the report.
+     *
+     * @return the report id
+     */
     public String getReportId() {
         return reportId;
     }
 
-    /** Returns the id of the patient. */
+    /**
+     * Returns the id of the patient.
+     *
+     * @return the patient id
+     */
     public String getPatientId() {
         return patientId;
     }
 
-    /** Returns the moment the report was validated. */
+    /**
+     * Returns the moment the report was validated.
+     *
+     * @return the validation date and time
+     */
     public LocalDateTime getValidatedAt() {
         return validatedAt;
     }

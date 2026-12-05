@@ -67,7 +67,7 @@ Tick each step with the hash of its commit (green `mvn -B -Pmaintenance clean ve
 
 ## Status
 - **In progress:** nothing.
-- **Next step:** Adam writes the tests; then `mvn -B verify`, update the branch with `develop` and open the pull request after #346.
+- **Next step:** the tests are written (see the test design; to be confirmed by Testing, Adam); then `mvn -B verify`, update the branch with `develop` and open the pull request after #346.
 - **Open questions:** none.
 - **Last update:** 04/12/2026, David (steps 1, 2, 3 and 5 done)
 

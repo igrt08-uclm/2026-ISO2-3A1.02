@@ -1,6 +1,6 @@
 # Test design · C3 1.1.1 (#348) – reads for UC02 and UC21
 
-Designed by Testing (David, following rule 17 of `AGENTS.md`: the tests are written from this table; the implementer does not change them).
+Written by Requirements (David) at the request of the team, from the plan and the contract and not from the code, following lesson T.04 and rule 17 (the tests are written from this table; the implementer does not change them). To be confirmed by Testing (Adam Gouram).
 
 Scope: the three new reads of `PatientService` and the new `findAll()` of `IPatientRepository`. Expected outcomes follow [#348](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/348) and the [patch plan, Q1 to Q3 and Cases to cover](../../plans/C3-patch-1.1.1.md).
 

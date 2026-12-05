@@ -418,12 +418,28 @@ class AppointmentReadServiceTest {
         roles.grantOnly(OTHER_PHYSICIAN, "GENERATE_STATISTICS");
         save("APT-0001", NEED_1, at(DAY, 9, 0), AppointmentStatus.BOOKED);
         save("APT-0002", NEED_2, at(DAY.plusDays(2), 23, 30), AppointmentStatus.BOOKED);
-        save("APT-0003", NEED_3, at(DAY.minusDays(1), 9, 0), AppointmentStatus.CANCELLED);
-        save("APT-0004", "NEED-0004", at(DAY.plusDays(3), 9, 0), AppointmentStatus.EXECUTED);
+        save("APT-0003", "NEED-0003", at(DAY.plusDays(1), 10, 0), AppointmentStatus.CANCELLED);
+        save("APT-0004", "NEED-0004", at(DAY, 11, 0), AppointmentStatus.EXECUTED);
+        save("APT-0005", "NEED-0005", at(DAY.minusDays(1), 9, 0), AppointmentStatus.CANCELLED);
+        save("APT-0006", "NEED-0006", at(DAY.plusDays(3), 9, 0), AppointmentStatus.EXECUTED);
         Map<AppointmentStatus, Integer> counts = service.countAppointmentsByStatus(OTHER_PHYSICIAN, DAY, DAY.plusDays(2));
         assertEquals(2, counts.get(AppointmentStatus.BOOKED));
-        assertEquals(0, counts.get(AppointmentStatus.CANCELLED));
-        assertEquals(0, counts.get(AppointmentStatus.EXECUTED));
+        assertEquals(1, counts.get(AppointmentStatus.CANCELLED));
+        assertEquals(1, counts.get(AppointmentStatus.EXECUTED));
+    }
+
+    @Test
+    @DisplayName("TC-C5P3-45 the permission of the count is checked before the period")
+    void countChecksPermissionBeforePeriod() {
+        roles.grantOnly("admin", "USE_PATIENT_PORTAL");
+        assertDenied("admin", () -> service.countAppointmentsByStatus("admin", null, null));
+    }
+
+    @Test
+    @DisplayName("TC-C5P3-46 a missing end date is rejected for the count")
+    void countRejectsMissingEndDate() {
+        roles.grantOnly(OTHER_PHYSICIAN, "GENERATE_STATISTICS");
+        assertValidation(() -> service.countAppointmentsByStatus(OTHER_PHYSICIAN, DAY, null), PERIOD_REQUIRED);
     }
 
     @Test

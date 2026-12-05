@@ -19,12 +19,20 @@ public class PatientCounts {
         this.inactive = inactive;
     }
 
-    /** Returns the number of active patients. */
+    /**
+     * Returns the number of active patients.
+     *
+     * @return the number of active patients
+     */
     public int getActive() {
         return active;
     }
 
-    /** Returns the number of inactive patients. */
+    /**
+     * Returns the number of inactive patients.
+     *
+     * @return the number of inactive patients
+     */
     public int getInactive() {
         return inactive;
     }
