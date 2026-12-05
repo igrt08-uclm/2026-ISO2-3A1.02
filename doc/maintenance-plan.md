@@ -71,7 +71,7 @@ Difficulty and lessons learned:
 |---|---|
 | #300, #301, #302 and #320 | Perfective |
 | Read patches for the statistics, the reports and the metrics: #346 (C1), #347 (C2), #349 (C4), #350 (C5) and #351 (C7), plus #337 (C7, patient read) | Perfective |
-| The duplicated block of C6, after UC03 and UC05 (#325) | Preventive |
+| The duplicated block of C6, after UC03 and UC05 (#325): partly done in #396; a block of 48 lines remains | Preventive |
 | Long and complex methods and repeated methods of section 9 (#364) | Preventive |
 | User manual: add the use cases of Iterations 8 to 10 when they are released (draft in `doc/user-manual.md`) | Documentation |
 
@@ -99,12 +99,14 @@ After: `develop` `6d547a4`, with the preventive changes merged (1 December 2026)
 Cyclic dependencies between modules: none (Maven rejects them); between packages and classes they are not measured.
 Javadoc is published by CI; missing comments are not counted.
 
+Measure of 5 December 2026 on `develop`, with another approximate script (it counts the decision points of each method: `if`, `for`, `while`, `case`, `catch`, `&&`, `||` and `?:`), so it is not comparable with the table above: 1,128 methods; 8 over complexity 10 and 2 over 15 (the largest is `IU_ManagePatients.isDirty`, 18); 8 over 50 lines. The full build `mvn -Pmaintenance clean verify` of `develop` ends green with the coverage minimum met.
+
 Still to improve (preventive maintenance, issue #364):
 
 | Finding | Where | Principle |
 |---|---|---|
-| `showAccessDenied` repeated | `IU_PatientAppointments`, `IU_PatientFeedback` (client C6) | DRY |
-| `readOnlyModel` repeated in two components | `OrderScreenSupport` (client C4), `IU_DiagnosticReports` (client C7); sharing it needs `common` | DRY |
+| `showAccessDenied` repeated | `IU_PatientAppointments`, `IU_PatientFeedback` (client C6): the status line is now shared in `StatusLine` (#396); the public `show...` methods of both screens stay similar | DRY |
+| `readOnlyModel` repeated in two components | `OrderScreenSupport` (client C4), `IU_DiagnosticReports` (client C7); sharing it needs `common`. In client C9 the three screens share it in `ScreenSupport` (#394) | DRY |
 | `hasHost` in client and server (both sides validate, D-029; Design decides if it moves to `common`) | `IU_ManageIntegrations`, `IntegrationManagementService` (C2) | DRY |
 | Long method `buildBody` (75, 67 and 51 lines) | `IU_ManageWaitlist`, `IU_ManageAppointments`, `IU_DailySchedule` (client C5) | Unit size |
 | Complexity about 18, 17 and 15 | `IU_ManagePatients.isDirty` (C3), `IntegrationManagementService.validate` and `IU_ManageIntegrations.onSaveConfiguration` (C2) | KISS |
@@ -131,10 +133,11 @@ section 9 come from a different script.
 | 8 `SE_BAD_FIELD` and 13 `CT_CONSTRUCTOR_THROW` (SpotBugs) | Fields `transient` and classes `final` | Merged (#326) |
 | 29 `EI_EXPOSE_REP`/`REP2` (SpotBugs) | Accepted and justified in `spotbugs-exclude.xml` | Merged (#323) |
 | 10 duplicated blocks of C4, C2, C5 and C7 (CPD) | Shared package classes `OrderScreenSupport`, `ParameterTabSupport`, `AppointmentScreenSupport` and `ReportScreenSupport` | Merged (#327, #328, #329, #330) |
-| 1 duplicated block of C6 (`IU_PatientAppointments`, `IU_PatientFeedback`) | After UC03 and UC05 are merged | Not started |
+| 1 duplicated block of C6 (`IU_PatientAppointments`, `IU_PatientFeedback`) | Shared status line `StatusLine` (#396). One block of 48 lines remains: the public methods `showNoAppointments`, `showErrors`, `showAccessDenied` and `showConfirmation`; removing it needs a common base class, a structural change (rule 9) | Merged (#396) |
 | Unused field and unused import (PMD) | Removed | Merged (#324) |
-| 2 empty `catch` in `PatientAppointmentService` and `PatientFeedbackService` (PMD) | Kept: a comment explains that the appointment is listed with empty data | Accepted |
-| 1 unused private field `patientFollowUpService` in `Main` of the client C1 (PMD), added with UC05 (#279) | To be checked by the owner of UC05: remove it or use it | Open |
+| 2 empty `catch` in `PatientAppointmentService` and `PatientFeedbackService` (PMD) | One method, `PatientAppointmentViews.of`, builds the view and returns it with empty data inside the `catch` | Merged (#396) |
+| 1 unused private field `patientFollowUpService` in `Main` of the client C1 (PMD), added with UC05 (#279) | The field is used when the screen of UC05 is opened | Closed |
+| 2 duplicated blocks of CPD between the C9 screens, and 3 `EI_EXPOSE_REP` in `GlobalStatisticsReport` (the maps are already unmodifiable) | `ScreenSupport` shares the period fields, the footer and the read-only table (#394); the three getters are accepted in `spotbugs-exclude.xml` (#395) | Merged (#394, #395) |
 
 The versions of the changed modules have not been raised yet; the Coordinator confirms them (D-014, D-036).
 
@@ -166,5 +169,9 @@ measured, so it is not invented here; from now on it is written in the pull requ
 | #328 | Preventive | `ParameterTabSupport` (client C2) | 127 / 57, 5 files | Same problem; the two tabs now share the code. |
 | #329 | Preventive | `AppointmentScreenSupport` (client C5) | 163 / 102, 5 files | Same problem in the appointment screens. |
 | #330 | Preventive | `ReportScreenSupport` (client C7) | 148 / 84, 6 files | Same problem in the report screens. The owner of the component approved it (D-036). |
+
+| #394 | Preventive | `ScreenSupport` (client C9) | 91 / 121, 4 files | The three C9 screens repeated the reading of the period, the footer and the read-only table; CPD reported 2 duplicated blocks. One package class removes them and no test changed. |
+| #395 | Preventive (tooling) | `spotbugs-exclude.xml` | 10 / 0, 1 file | 3 `EI_EXPOSE_REP` in `common` (`GlobalStatisticsReport`) were not seen because the per-module report of C9 did not include `common`. The maps are already unmodifiable copies, so the getters are accepted. Lesson: run the report of `common` when a shared class changes. |
+| #396 | Preventive | `PatientAppointmentViews` (server C6), `StatusLine` (client C6) | 110 / 85, 8 files | Two services had the same block with an empty `catch`, and the three portal screens the same status line. One method and one class replace them; one CPD block of 48 lines remains and is explained in the pull request. |
 
 Regression of all of them: `mvn -B verify` green in CI; no test was changed to make it pass.
