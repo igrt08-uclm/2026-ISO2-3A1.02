@@ -8,7 +8,7 @@
 | **Design sources** | [C8-design.md](C8-design.md) (`IU_Notifications`, texts), [C8-client-design.puml](../design/C8-client-design.puml), [UC02-server.md](UC02-server.md), [UC05-client.md](UC05-client.md) (style of a read-only list and of the welcome button) |
 | **Test design** | [UC02-client-test-design.md](../testing/test-cases/UC02-client-test-design.md), written by Requirements, to be confirmed by Testing. The tests are written from it before the code (rule 17). |
 
-> **Status of this plan: DRAFT, waiting for the "yes" of David** (plan first, then poms with a "yes", one step at a time: AGENTS.md).
+> **Status of this plan: APPROVED by David on 05/12/2026** (question 1). The poms of step 1 still need his "yes" (rule 9, question 2). One step at a time (AGENTS.md).
 
 ---
 
@@ -55,6 +55,7 @@
 4. Does `IU_Notifications` load the list when it is opened (in the constructor) or only when `loadNotifications()` is called? The design only lists the method; the table assumes the second and `Main` calls it.
 
 ## Status
-- **In progress:** nothing (plan draft)
-- **Next step:** answer of David, then step 1
+- **In progress:** nothing
+- **Next step:** "yes" of David on the poms (question 2), then step 1
+- **Plan approved by:** David, 05/12/2026
 - **Last update:** 2026-12-05
