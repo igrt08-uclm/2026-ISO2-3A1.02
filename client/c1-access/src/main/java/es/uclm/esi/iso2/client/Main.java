@@ -17,6 +17,9 @@ import es.uclm.esi.iso2.client.portal.presentation.IU_PatientFeedback;
 import es.uclm.esi.iso2.client.portal.presentation.IU_PatientFollowUps;
 import es.uclm.esi.iso2.client.reports.presentation.IU_DiagnosticReports;
 import es.uclm.esi.iso2.client.reports.presentation.IU_RecordExecution;
+import es.uclm.esi.iso2.client.statistics.presentation.IU_GlobalStatistics;
+import es.uclm.esi.iso2.client.statistics.presentation.IU_OperationalReports;
+import es.uclm.esi.iso2.client.statistics.presentation.IU_OwnMetrics;
 import es.uclm.esi.iso2.common.access.contracts.IAuthenticationService;
 import es.uclm.esi.iso2.common.access.contracts.IRoleManagementService;
 import es.uclm.esi.iso2.common.access.domain.UserAccount;
@@ -53,6 +56,9 @@ import es.uclm.esi.iso2.server.portal.service.PatientFollowUpService;
 import es.uclm.esi.iso2.server.reports.persistence.InMemoryProcedureExecutionRepository;
 import es.uclm.esi.iso2.server.reports.service.DiagnosticReportService;
 import es.uclm.esi.iso2.server.reports.service.ProcedureExecutionService;
+import es.uclm.esi.iso2.server.statistics.service.GlobalStatisticsService;
+import es.uclm.esi.iso2.server.statistics.service.OperationalReportService;
+import es.uclm.esi.iso2.server.statistics.service.OwnMetricsService;
 import java.awt.Container;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
@@ -136,6 +142,13 @@ public final class Main {
     /** The check runs on the event thread, so it never reads the in-memory data while a screen changes it. */
     private final NotificationTimer notificationTimer = new NotificationTimer(
             () -> SwingUtilities.invokeLater(notificationService::checkNotifications));
+    private final OwnMetricsService ownMetricsService = new OwnMetricsService(roleManagementService, auditService,
+            clinicalOrderService, appointmentService, systemParameterService, Clock.systemDefaultZone());
+    private final OperationalReportService operationalReportService = new OperationalReportService(
+            roleManagementService, auditService, clinicalOrderService, appointmentService, systemParameterService);
+    private final GlobalStatisticsService globalStatisticsService = new GlobalStatisticsService(roleManagementService,
+            auditService, patientService, clinicalOrderService, appointmentService, diagnosticReportService,
+            auditService);
 
     /**
      * Starts the application in the event dispatch thread of Swing: it loads the initial data of the components and
@@ -184,7 +197,8 @@ public final class Main {
                 () -> showOrderProcedure(user), () -> showOrderFollowUp(user), () -> showManageAppointments(user),
                 () -> showManageWaitlist(user), () -> showDailySchedule(user), () -> showRecordExecution(user),
                 () -> showPatientAppointments(user), () -> showPatientFeedback(user),
-                () -> showDiagnosticReports(user), () -> showPatientFollowUps(user)));
+                () -> showDiagnosticReports(user), () -> showPatientFollowUps(user), () -> showOwnMetrics(user),
+                () -> showOperationalReports(user), () -> showGlobalStatistics(user)));
     }
 
     private void showManageRoles(UserAccount user) {
@@ -271,6 +285,28 @@ public final class Main {
     private void showManageIntegrations(UserAccount user) {
         window.setTitle(APPLICATION_TITLE + " - Manage integrations");
         show(new IU_ManageIntegrations(integrationManagementService, user.getUsername(), this::confirm,
+                () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
+    }
+
+    private void showOwnMetrics(UserAccount user) {
+        window.setTitle(APPLICATION_TITLE + " - My Order Metrics");
+        IU_OwnMetrics screen = new IU_OwnMetrics(ownMetricsService, systemParameterService, user.getUsername(),
+                () -> showWelcome(userAccountRepository.findByUsername(user.getUsername())));
+        screen.loadFilters();
+        show(screen);
+    }
+
+    private void showOperationalReports(UserAccount user) {
+        window.setTitle(APPLICATION_TITLE + " - Operational Reports");
+        IU_OperationalReports screen = new IU_OperationalReports(operationalReportService, systemParameterService,
+                user.getUsername(), () -> showWelcome(userAccountRepository.findByUsername(user.getUsername())));
+        screen.loadFilters();
+        show(screen);
+    }
+
+    private void showGlobalStatistics(UserAccount user) {
+        window.setTitle(APPLICATION_TITLE + " - Global Statistics");
+        show(new IU_GlobalStatistics(globalStatisticsService, user.getUsername(),
                 () -> showWelcome(userAccountRepository.findByUsername(user.getUsername()))));
     }
 
