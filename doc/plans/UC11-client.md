@@ -15,7 +15,7 @@ Client of UC11 (`CONSULT_OWN_METRICS`): the screen `IU_OwnMetrics` in the new mo
 | 2 | This plan and the [table of cases](../testing/test-cases/UC11-client-test-design.md) | yes |
 | 3 | JUnit tests from the table (before the screen) | yes |
 | 4 | `IU_OwnMetrics` | yes |
-| 5 | Wiring of `OwnMetricsService` in `Main` and welcome button | In progress |
+| 5 | Wiring of `OwnMetricsService` in `Main` and welcome button | yes (`cd3d3cb`) |
 | 6 | `mvn verify` and maintenance profile green | pending |
 
 ## Step 5 welcome integration (approved by David)

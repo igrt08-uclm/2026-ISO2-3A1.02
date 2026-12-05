@@ -17,7 +17,7 @@ Client of UC16 (`GENERATE_REPORTS`): the screen `IU_OperationalReports` in the m
 | 2 | This plan and the [table of cases](../testing/test-cases/UC16-client-test-design.md) | yes |
 | 3 | JUnit tests from the table (before the screen) | yes |
 | 4 | `IU_OperationalReports` | yes |
-| 5 | Wiring of `OperationalReportService` in `Main` and welcome button | In progress |
+| 5 | Wiring of `OperationalReportService` in `Main` and welcome button | yes (`cd3d3cb`) |
 | 6 | `mvn verify` and maintenance profile green | yes (findings of the maintenance report to be discussed: see the pull request) |
 
 ## Step 5 welcome integration (approved by David)
