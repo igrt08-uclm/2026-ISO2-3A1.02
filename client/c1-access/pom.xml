@@ -73,6 +73,14 @@
     </dependency>
     <dependency>
       <groupId>es.uclm.esi.iso2</groupId>
+      <artifactId>server-c8-notifications</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>es.uclm.esi.iso2</groupId>
+      <artifactId>client-c8-notifications</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>es.uclm.esi.iso2</groupId>
       <artifactId>server-c9-statistics</artifactId>
     </dependency>
     <dependency>

@@ -7,7 +7,6 @@ import es.uclm.esi.iso2.common.appointments.contracts.IAppointmentService;
 import es.uclm.esi.iso2.common.appointments.domain.Appointment;
 import es.uclm.esi.iso2.common.appointments.domain.AppointmentStatus;
 import es.uclm.esi.iso2.common.configuration.contracts.ISystemParameterService;
-import es.uclm.esi.iso2.common.configuration.domain.TestType;
 import es.uclm.esi.iso2.common.portal.contracts.IPatientFeedbackService;
 import es.uclm.esi.iso2.common.portal.domain.IncidentReport;
 import es.uclm.esi.iso2.common.portal.domain.PatientAppointmentView;
@@ -111,16 +110,7 @@ public class PatientFeedbackService implements IPatientFeedbackService {
                 .toList();
         List<PatientAppointmentView> views = new ArrayList<>();
         for (Appointment appointment : appointments) {
-            String name = "";
-            String preparation = "";
-            try {
-                TestType testType = systemParameterService.getTestType(requester, appointment.getTestTypeId());
-                name = testType.getName();
-                preparation = testType.getPreparation();
-            } catch (AccessDeniedException | ValidationException e) {
-                // The appointment is listed anyway, with an empty name and preparation.
-            }
-            views.add(new PatientAppointmentView(appointment, name, preparation, false));
+            views.add(PatientAppointmentViews.of(systemParameterService, requester, appointment, false));
         }
         auditRecorder.register(requester, ACCESSED, PATIENT + patientId);
         return views;

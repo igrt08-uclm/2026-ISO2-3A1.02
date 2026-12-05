@@ -7,7 +7,6 @@ import es.uclm.esi.iso2.common.portal.domain.PatientAppointmentView;
 import es.uclm.esi.iso2.common.portal.domain.RescheduleRequest;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.time.format.DateTimeFormatter;
@@ -31,8 +30,6 @@ import javax.swing.table.DefaultTableModel;
  */
 public final class IU_PatientAppointments extends JPanel {
     private static final DateTimeFormatter MOMENT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-    private static final Color OK_COLOR = new Color(0, 128, 0);
-    private static final Color ERROR_COLOR = new Color(180, 0, 0);
     private static final String DENIED_MESSAGE = "Access denied: you do not have permission to use the patient portal.";
     private static final String NO_APPOINTMENTS = "You have no upcoming scheduled appointments.";
     private static final String REFRESH_FAILED = "Action completed, but the appointment list could not be refreshed.";
@@ -60,8 +57,7 @@ public final class IU_PatientAppointments extends JPanel {
     private final JButton btnConfirm = new JButton("Confirm appointment");
     private final JButton btnReschedule = new JButton("Request reschedule");
     private final JButton btnCancel = new JButton("Cancel appointment");
-    private final JLabel lblStatus = new JLabel(" ");
-    private final Color textColor = lblStatus.getForeground();
+    private final transient StatusLine status = new StatusLine();
     private boolean denied;
 
     /**
@@ -121,7 +117,7 @@ public final class IU_PatientAppointments extends JPanel {
         buttons.add(btnCancel);
         buttons.add(btnBack);
         footer.add(buttons, BorderLayout.NORTH);
-        footer.add(lblStatus, BorderLayout.CENTER);
+        footer.add(status.label(), BorderLayout.CENTER);
         return footer;
     }
 
@@ -263,16 +259,14 @@ public final class IU_PatientAppointments extends JPanel {
                 appointment.isConfirmedByPatient() ? "Yes" : "No",
                 view.isPendingRescheduleRequest() ? "Pending" : "—" });
         }
-        showInformation(" ");
+        status.information(" ");
         updateButtons();
     }
 
     /** Empties the table and says that the patient has no upcoming appointments. */
     public void showNoAppointments() {
-        denied = false;
-        views.clear();
-        model.setRowCount(0);
-        showInformation(NO_APPOINTMENTS);
+        empty(false);
+        status.information(NO_APPOINTMENTS);
         updateButtons();
     }
 
@@ -282,8 +276,7 @@ public final class IU_PatientAppointments extends JPanel {
      * @param errors the messages to show
      */
     public void showErrors(List<String> errors) {
-        lblStatus.setForeground(ERROR_COLOR);
-        lblStatus.setText(errors.size() == 1 ? "⚠ " + errors.get(0) : "⚠ " + String.join(" ", errors));
+        status.errors(errors);
     }
 
     /**
@@ -291,12 +284,9 @@ public final class IU_PatientAppointments extends JPanel {
      * <em>Back</em>.
      */
     public void showAccessDenied() {
-        denied = true;
-        views.clear();
-        model.setRowCount(0);
+        empty(true);
         updateButtons();
-        lblStatus.setForeground(ERROR_COLOR);
-        lblStatus.setText("⚠ " + DENIED_MESSAGE);
+        status.errors(List.of(DENIED_MESSAGE));
     }
 
     /**
@@ -305,13 +295,13 @@ public final class IU_PatientAppointments extends JPanel {
      * @param message the message
      */
     public void showConfirmation(String message) {
-        lblStatus.setForeground(OK_COLOR);
-        lblStatus.setText(message);
+        status.confirmation(message);
     }
 
-    private void showInformation(String message) {
-        lblStatus.setForeground(textColor);
-        lblStatus.setText(message);
+    private void empty(boolean accessDenied) {
+        denied = accessDenied;
+        views.clear();
+        model.setRowCount(0);
     }
 
     private void updateButtons() {
@@ -334,7 +324,7 @@ public final class IU_PatientAppointments extends JPanel {
 
     /** The text of the message area (for the tests). */
     public String getStatusMessage() {
-        return lblStatus.getText();
+        return status.text();
     }
 
     /** The <em>Confirm appointment</em> button (for the tests). */

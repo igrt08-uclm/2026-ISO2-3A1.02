@@ -60,7 +60,7 @@ class IU_WelcomeProcedureHistoryTest {
 
     private static IU_Welcome welcome(List<Permission> permissions, Runnable openHistory) {
         return new IU_Welcome(PATIENT, () -> { }, null, permissions, null, null, null, null, null, null, null, null,
-                null, null, () -> { }, () -> { }, null, null, openHistory);
+                null, null, () -> { }, () -> { }, null, null, null, null, openHistory, null, null, null);
     }
 
     private static List<JButton> buttons(IU_Welcome welcome) {
