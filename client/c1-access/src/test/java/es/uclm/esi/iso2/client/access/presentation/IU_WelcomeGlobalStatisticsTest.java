@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies the permission and callback for the Global statistics welcome button. */
 class IU_WelcomeGlobalStatisticsTest {
-    private static final String BUTTON_TEXT = "Global statistics";
+    private static final String BUTTON_TEXT = "Global Statistics";
     private static final List<Permission> PERMISSIONS = List.of(new Permission("GENERATE_STATISTICS", BUTTON_TEXT));
     private static final UserAccount USER = new UserAccount("user", "Test User", "user@example.com", true, List.of());
     private static final Runnable NO_ACTION = () -> { };

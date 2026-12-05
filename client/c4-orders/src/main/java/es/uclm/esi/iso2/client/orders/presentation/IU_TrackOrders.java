@@ -7,6 +7,7 @@ import es.uclm.esi.iso2.common.orders.domain.OrderFulfilmentStatus;
 import es.uclm.esi.iso2.common.orders.domain.OrderTrackingEntry;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -58,6 +59,8 @@ public final class IU_TrackOrders extends JPanel {
             }
         });
 
+        fitColumns(ordersTable, 190, 160, 90, 90, 120, 130);
+        fitColumns(slotsTable, 190, 100, 70, 70);
         setLayout(new BorderLayout());
         JScrollPane ordersPane = new JScrollPane(ordersTable);
         ordersPane.setBorder(BorderFactory.createTitledBorder("Own orders"));
@@ -158,6 +161,16 @@ public final class IU_TrackOrders extends JPanel {
             default:
                 return "Cancelled";
         }
+    }
+
+    /** Gives each column room for its text and makes the window as wide as the columns, so nothing is cut. */
+    private static void fitColumns(JTable table, int... widths) {
+        int total = 0;
+        for (int i = 0; i < widths.length; i++) {
+            table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+            total += widths[i];
+        }
+        table.setPreferredScrollableViewportSize(new Dimension(total, table.getPreferredScrollableViewportSize().height));
     }
 
     private static DefaultTableModel readOnlyModel(String... columns) {

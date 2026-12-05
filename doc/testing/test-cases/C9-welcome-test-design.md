@@ -13,7 +13,7 @@ from the [C9 client design](../../plans/C9-design.md#client-layout-and-texts).
 | TC16W-02 | Operational Reports | `GENERATE_REPORTS` | No | Yes | Look for the button | The button is hidden |
 | TC16W-03 | Operational Reports | `GENERATE_REPORTS` | Yes | No | Look for the button | The button is hidden |
 | TC16W-04 | Operational Reports | `GENERATE_REPORTS` | Yes | Yes | Click the button once | The callback runs once |
-| TC21W-01 | Global statistics | `GENERATE_STATISTICS` | Yes | Yes | Find the button | The button is shown |
-| TC21W-02 | Global statistics | `GENERATE_STATISTICS` | No | Yes | Look for the button | The button is hidden |
-| TC21W-03 | Global statistics | `GENERATE_STATISTICS` | Yes | No | Look for the button | The button is hidden |
-| TC21W-04 | Global statistics | `GENERATE_STATISTICS` | Yes | Yes | Click the button once | The callback runs once |
+| TC21W-01 | Global Statistics | `GENERATE_STATISTICS` | Yes | Yes | Find the button | The button is shown |
+| TC21W-02 | Global Statistics | `GENERATE_STATISTICS` | No | Yes | Look for the button | The button is hidden |
+| TC21W-03 | Global Statistics | `GENERATE_STATISTICS` | Yes | No | Look for the button | The button is hidden |
+| TC21W-04 | Global Statistics | `GENERATE_STATISTICS` | Yes | Yes | Click the button once | The callback runs once |
