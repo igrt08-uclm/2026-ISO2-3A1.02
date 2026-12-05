@@ -46,7 +46,7 @@
 - [x] 4. `OwnMetricsService` (UC11). Check: its table of cases, audit checked. `0c350a0`
 - [x] 5. `OperationalReportService` (UC16), module `1.1.0`. Check: its table of cases. `2a5d2a6`
 - [x] 6. `common` UC21 types and `GlobalStatisticsService`, module `1.2.0`. Check: its table of cases. `6021b16`
-- [ ] 7. Wiring in `Main`. Check: the server starts. **TODO (not done, needs David):** the repo has no `Main` in the server. `agents/architecture.md` (line 35) says only `es.uclm.esi.iso2.client.Main` starts the program and imports `server`. Decide whether the wiring goes in that client `Main` (a client change, outside this plan) or in a new server `Main` (a new class, rule 9).
+- [ ] 7. Wiring in `Main`. Check: the program starts. **Decided (Javier, 04/12/2026):** the wiring goes in the client `Main` (`es.uclm.esi.iso2.client.Main`, the only class that creates the server services); there is no new server `Main`. It is done in the client part of C9, outside this server plan: the three services only need to be built there with the readers of C1, C2, C3, C4, C5 and C7.
 - [ ] 8. Maintenance check: `mvn -B -Pmaintenance clean verify`, no new findings (rule 24); coverage 80 % lines, 70 % branches.
 - [ ] 9. Clean-up of the local stacking when the patches are merged.
 
