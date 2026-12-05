@@ -134,7 +134,9 @@ public final class Main {
             new InMemoryNotificationRepository(), new MessagingGatewaySimulator(), appointmentService,
             diagnosticReportService, patientService, systemParameterService, roleManagementService, auditService,
             Clock.systemDefaultZone());
-    private final NotificationTimer notificationTimer = new NotificationTimer(notificationService::checkNotifications);
+    /** The check runs on the event thread, so it never reads the in-memory data while a screen changes it. */
+    private final NotificationTimer notificationTimer = new NotificationTimer(
+            () -> SwingUtilities.invokeLater(notificationService::checkNotifications));
 
     /**
      * Starts the application in the event dispatch thread of Swing: it loads the initial data of the components and

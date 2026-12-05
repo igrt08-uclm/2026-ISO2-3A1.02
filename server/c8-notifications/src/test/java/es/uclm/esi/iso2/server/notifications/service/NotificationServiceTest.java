@@ -528,6 +528,17 @@ class NotificationServiceTest {
     }
 
     @Test
+    @DisplayName("TC02S-61 notifications with the same date come back with the higher id first")
+    void breaksTiesById() throws Exception {
+        saveFor("NOT-0001", "P1", NotificationStatus.SENT, NOW);
+        saveFor("NOT-0003", "P1", NotificationStatus.SENT, NOW);
+        saveFor("NOT-0002", "P1", NotificationStatus.SENT, NOW);
+        List<Notification> result = service.getMyNotifications("patient");
+        assertEquals(List.of("NOT-0003", "NOT-0002", "NOT-0001"),
+                result.stream().map(Notification::getNotificationId).toList());
+    }
+
+    @Test
     @DisplayName("TC02S-39 without the permission the access is denied and audited")
     void deniesWithoutPermission() {
         saveFor("NOT-0001", "P1", NotificationStatus.SENT, NOW);

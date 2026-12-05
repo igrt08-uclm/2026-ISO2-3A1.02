@@ -66,7 +66,7 @@
       <dependency>
         <groupId>es.uclm.esi.iso2</groupId>
         <artifactId>server-c8-notifications</artifactId>
-        <version>1.0.0</version>
+        <version>1.0.0-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>es.uclm.esi.iso2</groupId>

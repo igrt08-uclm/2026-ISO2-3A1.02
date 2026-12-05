@@ -175,7 +175,7 @@ public class NotificationService implements INotificationService {
             throw new ValidationException(List.of("No patient record is linked to this user account"));
         }
         List<Notification> own = repository.findByPatient(patientId).stream()
-                .sorted(Comparator.comparing(Notification::getDate).reversed())
+                .sorted(Comparator.comparing(Notification::getDate).thenComparing(Notification::getNotificationId).reversed())
                 .toList();
         audit.register(requester, "NOTIFICATIONS_ACCESSED", "PATIENT:" + patientId);
         return own;

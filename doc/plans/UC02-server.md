@@ -180,4 +180,5 @@ After the patches are merged, `feature/UC02-server` is updated with a merge of `
 - **Next step:** 11 (maintenance, done for the module and for `client-c1-access`) and 12 (stacking clean-up when the pull requests are merged).
 - **Decisions while implementing:** `NotificationTimer(Runnable check)` takes what to run and, optionally, the interval (answer 11); a failing reader skips that item and the check goes on (TC02S-32 proposal).
 - **Plan approved by:** David, 04/12/2026
+- **Review of Javier on #382 (05/12/2026):** the timer check runs on the event thread (`SwingUtilities.invokeLater` in `Main`); notifications with the same date come back with the higher id first (TC02S-61); the module is `1.0.0-SNAPSHOT` until the release.
 - **Last update:** 2026-12-05
