@@ -108,7 +108,7 @@ Each step ends with `mvn -B verify` green (rule 5). The test cases of each step 
 - [x] 7. `checkNotifications()`, report-notice path (same rules; one failing item never stops the check). **Check:** report test table green.
 - [x] 8. `getMyNotifications(requester)`: `USE_PATIENT_PORTAL` check, `ACCESS_DENIED` audit, linked patient, newest first, `NOTIFICATIONS_ACCESSED` audit, empty list. **Check:** access test table green.
 - [x] 9. `NotificationTimer`: start, hourly run, stop. **Check:** test with a short interval or a fake scheduler; no real one-hour wait.
-- [ ] 10. Wiring in the **client** `Main` (decision of Javier, 05/12/2026: `architecture.md` says only the client `Main` creates the server services; no server `Main`). The readers go only into `NotificationService`. **Check:** the server starts; the timer is started and stopped.
+- [x] 10. Wiring in the **client** `Main` (decision of Javier, 05/12/2026: `architecture.md` says only the client `Main` creates the server services; no server `Main`). The readers go only into `NotificationService`. **Check:** the server starts; the timer is started and stopped.
 - [ ] 11. Maintenance check on the changed modules: `mvn -B -Pmaintenance clean verify`; no new CPD, PMD or SpotBugs findings (AGENTS.md, rule 24). Coverage ≥ 80 % lines, ≥ 70 % branches (D-033).
 - [ ] 12. Stacking clean-up after the patches are merged (see below). **Check:** the module builds on `develop` with no local patch commits left.
 
@@ -175,8 +175,9 @@ After the patches are merged, `feature/UC02-server` is updated with a merge of `
 ## Status
 
 - **In progress:** nothing
-- **Done:** steps 1 to 9. `NotificationService` (`checkNotifications`, `getMyNotifications`) and `NotificationTimer` with their JUnit tests; `mvn -B verify` and `mvn -B -Pmaintenance verify` green for the module.
-- **Next step:** step 10 (wiring in the client `Main`, together with C9 and the merge of `develop`).
+- **Done:** steps 1 to 10. `NotificationService` (`checkNotifications`, `getMyNotifications`) and `NotificationTimer` with their JUnit tests; `mvn -B verify` and `mvn -B -Pmaintenance verify` green for the module.
+- **Step 10 done:** `NotificationService` and `NotificationTimer` are built in the client `Main` (started after the seed data, stopped by a shutdown hook); `client-c1-access` 1.2.16-SNAPSHOT depends on `server-c8-notifications`; `Main` is out of the JaCoCo minimum.
+- **Next step:** 11 (maintenance, done for the module and for `client-c1-access`) and 12 (stacking clean-up when the pull requests are merged).
 - **Decisions while implementing:** `NotificationTimer(Runnable check)` takes what to run and, optionally, the interval (answer 11); a failing reader skips that item and the check goes on (TC02S-32 proposal).
 - **Plan approved by:** David, 04/12/2026
 - **Last update:** 2026-12-05

@@ -38,6 +38,10 @@ import es.uclm.esi.iso2.server.appointments.service.DailyScheduleService;
 import es.uclm.esi.iso2.server.appointments.service.WaitlistService;
 import es.uclm.esi.iso2.server.configuration.service.IntegrationManagementService;
 import es.uclm.esi.iso2.server.configuration.service.SystemParameterService;
+import es.uclm.esi.iso2.server.notifications.integration.MessagingGatewaySimulator;
+import es.uclm.esi.iso2.server.notifications.persistence.InMemoryNotificationRepository;
+import es.uclm.esi.iso2.server.notifications.service.NotificationService;
+import es.uclm.esi.iso2.server.notifications.service.NotificationTimer;
 import es.uclm.esi.iso2.server.orders.persistence.InMemoryClinicalOrderRepository;
 import es.uclm.esi.iso2.server.orders.persistence.InMemorySchedulingNeedRepository;
 import es.uclm.esi.iso2.server.orders.service.ClinicalOrderService;
@@ -124,6 +128,12 @@ public final class Main {
             roleManagementService, auditService, Clock.systemDefaultZone());
     private final DiagnosticReportService diagnosticReportService = new DiagnosticReportService(executionRepository,
             patientService, systemParameterService, integrationManagementService, roleManagementService, auditService);
+    /** C8: the four internal readers (C5, C7, C3, C2) are given only to this service (D93, decision of Javier). */
+    private final NotificationService notificationService = new NotificationService(
+            new InMemoryNotificationRepository(), new MessagingGatewaySimulator(), appointmentService,
+            diagnosticReportService, patientService, systemParameterService, roleManagementService, auditService,
+            Clock.systemDefaultZone());
+    private final NotificationTimer notificationTimer = new NotificationTimer(notificationService::checkNotifications);
 
     /**
      * Starts the application in the event dispatch thread of Swing: it loads the initial data of the components and
@@ -142,6 +152,8 @@ public final class Main {
         clinicalOrderService.loadSeedData();
         appointmentService.loadSeedData();
         waitlistService.loadSeedData();
+        notificationTimer.start();
+        Runtime.getRuntime().addShutdownHook(new Thread(notificationTimer::stop));
         useNativeLookAndFeel();
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         window.setResizable(false);

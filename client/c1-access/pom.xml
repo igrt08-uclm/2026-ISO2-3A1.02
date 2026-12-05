@@ -12,7 +12,7 @@
   </parent>
 
   <artifactId>client-c1-access</artifactId>
-  <version>1.2.15-SNAPSHOT</version>
+  <version>1.2.16-SNAPSHOT</version>
 
   <dependencies>
     <dependency>
@@ -72,9 +72,31 @@
       <artifactId>client-c7-reports</artifactId>
     </dependency>
     <dependency>
+      <groupId>es.uclm.esi.iso2</groupId>
+      <artifactId>server-c8-notifications</artifactId>
+    </dependency>
+    <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
       <scope>test</scope>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>check</id>
+            <configuration>
+              <excludes>
+                <exclude>es/uclm/esi/iso2/client/Main.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>
