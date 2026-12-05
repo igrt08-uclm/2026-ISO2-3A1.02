@@ -41,6 +41,11 @@
     <Bug pattern="EI_EXPOSE_REP"/>
   </Match>
   <Match>
+    <Class name="es.uclm.esi.iso2.client.notifications.presentation.IU_Notifications"/>
+    <Method name="getNotificationsTable"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
     <Class name="es.uclm.esi.iso2.client.orders.presentation.IU_OrderFollowUp"/>
     <Or>
       <Method name="getIntervalSpinner"/>

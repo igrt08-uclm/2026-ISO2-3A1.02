@@ -69,9 +69,8 @@ public class NotificationTimer {
     private void runSafely() {
         try {
             check.run();
-        } catch (RuntimeException e) {
+        } catch (RuntimeException ignored) {
             // the next run tries again
-            return;
         }
     }
 }
