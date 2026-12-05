@@ -121,8 +121,9 @@ public final class IU_PatientProcedureHistory extends JPanel {
         StringBuilder text = new StringBuilder();
         text.append("Findings: ").append(detail.getFindings()).append('\n');
         text.append("Impression: ").append(detail.getImpression()).append('\n');
-        for (String addendum : detail.getAddenda()) {
-            text.append("Addendum: ").append(addendum).append('\n');
+        for (PatientReportAddendum addendum : detail.getAddenda()) {
+            text.append("Addendum: ").append(addendum.getText()).append(" (").append(addendum.getAuthor()).append(", ")
+                    .append(MOMENT.format(addendum.getCreatedAt())).append(")\n");
         }
         for (String reference : detail.getImageReferences()) {
             text.append("Image: ").append(reference).append('\n');
