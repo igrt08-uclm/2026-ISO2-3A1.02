@@ -9,7 +9,6 @@ import es.uclm.esi.iso2.common.portal.domain.SatisfactionSurvey;
 import es.uclm.esi.iso2.common.portal.domain.SurveyAspect;
 import es.uclm.esi.iso2.common.shared.ValidationException;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.time.format.DateTimeFormatter;
@@ -35,8 +34,6 @@ import javax.swing.table.DefaultTableModel;
  */
 public final class IU_PatientFeedback extends JPanel {
     private static final DateTimeFormatter MOMENT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-    private static final Color OK_COLOR = new Color(0, 128, 0);
-    private static final Color ERROR_COLOR = new Color(180, 0, 0);
     private static final String TITLE = "Incident Reports & Satisfaction Surveys";
     private static final String DENIED_MESSAGE = "Access denied: you do not have permission to use the patient portal.";
     private static final String NO_APPOINTMENTS = "You have no appointments available for feedback.";
@@ -64,8 +61,7 @@ public final class IU_PatientFeedback extends JPanel {
     private final Map<SurveyAspect, JComboBox<String>> ratingCombos = new EnumMap<>(SurveyAspect.class);
     private final JButton btnIncident = new JButton("Submit incident report");
     private final JButton btnSurvey = new JButton("Submit satisfaction survey");
-    private final JLabel lblStatus = new JLabel(" ");
-    private final Color textColor = lblStatus.getForeground();
+    private final transient StatusLine status = new StatusLine();
     private boolean denied;
 
     /**
@@ -163,7 +159,7 @@ public final class IU_PatientFeedback extends JPanel {
         btnBack.addActionListener(event -> onBack.run());
         buttons.add(btnBack);
         footer.add(buttons, BorderLayout.NORTH);
-        footer.add(lblStatus, BorderLayout.CENTER);
+        footer.add(status.label(), BorderLayout.CENTER);
         return footer;
     }
 
@@ -277,16 +273,14 @@ public final class IU_PatientFeedback extends JPanel {
             model.addRow(new Object[] { appointment.getAppointmentId(), MOMENT.format(appointment.getStart()),
                 view.getTestTypeName(), appointment.getRoom(), appointment.getStatus() });
         }
-        showInformation(" ");
+        status.information(" ");
         updateButtons();
     }
 
     /** Empties the table and says that the patient has no appointments. */
     public void showNoAppointments() {
-        denied = false;
-        views.clear();
-        model.setRowCount(0);
-        showInformation(NO_APPOINTMENTS);
+        empty(false);
+        status.information(NO_APPOINTMENTS);
         updateButtons();
     }
 
@@ -296,8 +290,7 @@ public final class IU_PatientFeedback extends JPanel {
      * @param errors the messages to show
      */
     public void showErrors(List<String> errors) {
-        lblStatus.setForeground(ERROR_COLOR);
-        lblStatus.setText(errors.size() == 1 ? "⚠ " + errors.get(0) : "⚠ " + String.join(" ", errors));
+        status.errors(errors);
     }
 
     /**
@@ -305,12 +298,9 @@ public final class IU_PatientFeedback extends JPanel {
      * keeping <em>Back</em>.
      */
     public void showAccessDenied() {
-        denied = true;
-        views.clear();
-        model.setRowCount(0);
+        empty(true);
         updateButtons();
-        lblStatus.setForeground(ERROR_COLOR);
-        lblStatus.setText("⚠ " + DENIED_MESSAGE);
+        status.errors(List.of(DENIED_MESSAGE));
     }
 
     /**
@@ -319,13 +309,13 @@ public final class IU_PatientFeedback extends JPanel {
      * @param message the message
      */
     public void showConfirmation(String message) {
-        lblStatus.setForeground(OK_COLOR);
-        lblStatus.setText(message);
+        status.confirmation(message);
     }
 
-    private void showInformation(String message) {
-        lblStatus.setForeground(textColor);
-        lblStatus.setText(message);
+    private void empty(boolean accessDenied) {
+        denied = accessDenied;
+        views.clear();
+        model.setRowCount(0);
     }
 
     private void updateButtons() {
@@ -354,7 +344,7 @@ public final class IU_PatientFeedback extends JPanel {
      * @return the message currently shown in the status label
      */
     public String getStatusMessage() {
-        return lblStatus.getText();
+        return status.text();
     }
 
     /**

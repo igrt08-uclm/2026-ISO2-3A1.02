@@ -52,8 +52,8 @@
 | #71 UC07 – Server (C4 v1.1.0) | `feature/UC07-server` | merged in #205 (tests: #206) |
 | #70 UC07 – Client (C4 v1.1.0) | `feature/UC07-client` | merged in #207 |
 | #72 UC08 – Track own orders and consult execution schedules (C4 v1.2.0) | `feature/c4-design-it9` | Design ready for review (It9, Milestone 6) |
-| #73 UC08 – Client (C4 v1.2.0) | `feature/c4-design-it9` | Design ready for review |
-| #74 UC08 – Server (C4 v1.2.0) | `feature/c4-design-it9` | Design ready for review, depends on #350 and #351 |
+| #73 UC08 – Client (C4 v1.2.0) | `feature/UC08-server-stack` | implemented and tested; PR open |
+| #74 UC08 – Server (C4 v1.2.0) | `feature/UC08-server-stack` | implemented and tested; PR open |
 | #178 Record the physician who asked for an order (AN-C4 D31) | — | open |
 | #320 Patch C4 1.1.2 – follow-up read for UC05 | `feature/C4-patch-1.1.2` | implementation and tests done; PR open |
 | #301 Patch C4 1.1.3 – cancel the pending needs of a discharged patient | `feature/C4-patch-1.1.3` | implementation done; tests pending (Adam) |

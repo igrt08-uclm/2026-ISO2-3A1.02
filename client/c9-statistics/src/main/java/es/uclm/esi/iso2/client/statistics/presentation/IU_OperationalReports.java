@@ -13,9 +13,6 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -36,28 +33,26 @@ import javax.swing.table.DefaultTableModel;
  */
 public final class IU_OperationalReports extends JPanel {
     private static final long serialVersionUID = 1L;
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final Color ERROR_COLOR = new Color(180, 0, 0);
     private static final String ALL_TYPES = "All test types";
     private static final String ALL_ROOMS = "All rooms";
     private static final String NOT_AVAILABLE = "Not available";
     private static final String EMPTY_MESSAGE = "No appointments found in the selected period.";
-    private static final String BAD_DATES = "Enter valid dates in dd/MM/yyyy format.";
     private static final String DENIED_MESSAGE = "You do not have permission to generate operational reports.";
     private static final String FAILED_MESSAGE = "The operational report could not be generated.";
 
     private final transient IOperationalReportService reportService;
     private final transient ISystemParameterService parameterService;
     private final String requester;
-    private final transient Runnable onBack;
 
     private final JComboBox<String> cmbTestType = new JComboBox<>(new String[] {ALL_TYPES});
     private final JComboBox<String> cmbRoom = new JComboBox<>(new String[] {ALL_ROOMS});
     private final JTextField txtFrom = new JTextField(8);
     private final JTextField txtTo = new JTextField(8);
     private final JButton btnGenerate = new JButton("Generate report");
-    private final DefaultTableModel summaryModel = readOnlyModel("Metric", "Value");
-    private final DefaultTableModel roomModel = readOnlyModel("Room", "Booked (min)", "Offered (min)", "Occupancy (%)");
+    private final DefaultTableModel summaryModel = ScreenSupport.readOnlyModel("Metric", "Value");
+    private final DefaultTableModel roomModel = ScreenSupport.readOnlyModel(
+            "Room", "Booked (min)", "Offered (min)", "Occupancy (%)");
     private final JTable summaryTable = new JTable(summaryModel);
     private final JTable roomTable = new JTable(roomModel);
     private final JLabel lblStatus = new JLabel(" ");
@@ -77,25 +72,13 @@ public final class IU_OperationalReports extends JPanel {
         this.reportService = reportService;
         this.parameterService = parameterService;
         this.requester = requester;
-        this.onBack = onBack;
         setLayout(new BorderLayout(8, 8));
         add(buildFilters(), BorderLayout.NORTH);
         JPanel results = new JPanel(new GridLayout(2, 1, 4, 4));
         results.add(new JScrollPane(summaryTable));
         results.add(new JScrollPane(roomTable));
         add(results, BorderLayout.CENTER);
-        add(buildFooter(), BorderLayout.SOUTH);
-    }
-
-    private static DefaultTableModel readOnlyModel(String... columns) {
-        return new DefaultTableModel(columns, 0) {
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+        add(ScreenSupport.footer(onBack, lblStatus), BorderLayout.SOUTH);
     }
 
     private JPanel buildFilters() {
@@ -115,26 +98,12 @@ public final class IU_OperationalReports extends JPanel {
         return filters;
     }
 
-    private JPanel buildFooter() {
-        JPanel footer = new JPanel(new BorderLayout(4, 4));
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
-        JButton btnBack = new JButton("Back");
-        btnBack.setMnemonic('K');
-        btnBack.addActionListener(event -> onBack.run());
-        buttons.add(btnBack);
-        footer.add(buttons, BorderLayout.NORTH);
-        footer.add(lblStatus, BorderLayout.CENTER);
-        return footer;
-    }
-
     /**
      * Fills the combos with the test types and the rooms of the active schedules and sets the period to the last 30
      * days (UC16).
      */
     public void loadFilters() {
-        LocalDate today = LocalDate.now();
-        txtFrom.setText(today.minusDays(30).format(DATE));
-        txtTo.setText(today.format(DATE));
+        ScreenSupport.setLastThirtyDays(txtFrom, txtTo);
         try {
             List<TestType> types = parameterService.getTestTypes(requester);
             TreeSet<String> rooms = new TreeSet<>();
@@ -163,17 +132,13 @@ public final class IU_OperationalReports extends JPanel {
 
     /** Generates the report of the period, the test type and the room chosen and shows it (UC16). */
     public void onGenerateReport() {
-        LocalDate from;
-        LocalDate to;
-        try {
-            from = LocalDate.parse(txtFrom.getText().trim(), DATE);
-            to = LocalDate.parse(txtTo.getText().trim(), DATE);
-        } catch (DateTimeParseException exception) {
-            showError(BAD_DATES);
+        ScreenSupport.Period period = ScreenSupport.read(txtFrom, txtTo);
+        if (period == null) {
+            showError(ScreenSupport.BAD_DATES);
             return;
         }
         try {
-            OperationalReport report = reportService.generateOperationalReport(requester, from, to,
+            OperationalReport report = reportService.generateOperationalReport(requester, period.from(), period.to(),
                     selectedTestTypeId(), selectedRoom());
             if (report.getTotalAppointments() == 0) {
                 clearTables();
