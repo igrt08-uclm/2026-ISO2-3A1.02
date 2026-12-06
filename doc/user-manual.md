@@ -1,8 +1,7 @@
-# User manual (draft)
+# User manual
 
 Manual of the radiodiagnostics application of SESCAM, for the people who use it. It describes what each role can do
-with the version on `develop` (5 December 2026). The use cases that are not merged yet are listed at the end and are
-added when they are released (v1.0.0, 15 December 2026).
+in version `v1.0.0` (all 22 use cases, UC01–UC22).
 
 ## 1. Start the application
 1. Install Java 21 and get the file `radiodiagnostics-x.y.z.jar` (`x.y.z` is the version of the application). To build
@@ -58,7 +57,7 @@ Every access to clinical data and every denied attempt is registered in the audi
 | **Order procedure** | UC06 | Order a diagnostic procedure for a patient |
 | **Order follow-up** | UC07 | Order periodic follow-up procedures |
 | **Record execution** | UC10 | Record how a procedure was performed and document the incidents |
-| **Diagnostic reports** | UC09 | Write, edit and review the reports; another physician validates a report, and a validated report only changes with addenda |
+| **Diagnostic reports** | UC09 | Write, edit and review the reports; another physician validates a report, and a validated report only changes with addenda *(in the demo accounts, `mgarcia` is the only active physician because `pnavarro` is inactive; to try validation by a second physician, `admin` first assigns the `PHYSICIAN` role to another account in **Manage roles**)* |
 | **My Orders & Schedules** | UC08 | Follow your own orders and their schedule |
 | **My Order Metrics** | UC11 | See metrics for your own orders over a period: orders, waiting time, resource use and follow-up adherence |
 
@@ -79,5 +78,7 @@ A patient only sees their own data, and the account must be linked to a patient 
 - **A form is rejected:** it shows the reason (for example, a missing field or an end date before the start date);
   correct it and try again.
 - **A date is rejected on a statistics screen:** write dates as `dd/MM/yyyy`. A wrong format shows an error.
-- **A message says RIS/PACS is not available:** the integration is simulated and may be switched off by the
-  administrator (UC20). The operation that needs it cannot finish; try again later.
+- **A message says the study images could not be loaded from RIS/PACS (or RIS/PACS is not available):** the
+  integration is simulated and may be switched off by the administrator (UC20). In **Diagnostic reports** (UC09),
+  images cannot be loaded while RIS/PACS is disabled (you can still save a draft without images); re-enable the
+  integration in **Configure integrations** and try again.
