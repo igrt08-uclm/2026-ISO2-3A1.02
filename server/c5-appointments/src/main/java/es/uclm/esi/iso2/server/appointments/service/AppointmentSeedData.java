@@ -14,7 +14,7 @@ final class AppointmentSeedData {
     private AppointmentSeedData() {
     }
 
-    /** Four appointments: three on {@code day} (BOOKED, CANCELLED, RESCHEDULED) and a past BOOKED one for P-0001. */
+    /** Four appointments: three on {@code day} (BOOKED, CANCELLED, RESCHEDULED) and a past EXECUTED one for P-0001. */
     static List<Appointment> appointments(LocalDate day) {
         return List.of(
                 new Appointment("APT-0001", "NEED-0001", "P-0001", "CT-HEAD", "Room CT-1",
@@ -32,11 +32,11 @@ final class AppointmentSeedData {
                         LocalDateTime.of(day, LocalTime.of(10, 0)),
                         LocalDateTime.of(day, LocalTime.of(10, 20)),
                         AppointmentStatus.RESCHEDULED),
-                new Appointment("APT-0004", "NEED-0005", "P-0001", "CT-HEAD", "Room CT-1",
+                new Appointment("APT-0004", "NEED-0000", "P-0001", "CT-HEAD", "Room CT-1",
                         "mgarcia",
                         LocalDateTime.of(day.minusDays(7), LocalTime.of(9, 0)),
                         LocalDateTime.of(day.minusDays(7), LocalTime.of(9, 20)),
-                        AppointmentStatus.BOOKED));
+                        AppointmentStatus.EXECUTED));
     }
 
     /** Two patients waiting for different test types, added the same morning, with pending needs of C4 (UC15). */

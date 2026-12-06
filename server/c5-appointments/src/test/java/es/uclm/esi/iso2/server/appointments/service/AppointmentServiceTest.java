@@ -1057,10 +1057,10 @@ class AppointmentServiceTest {
             assertAll(
                     () -> assertEquals(List.of("APT-0001", "APT-0002", "APT-0003", "APT-0004"),
                             loaded.stream().map(Appointment::getAppointmentId).toList()),
-                    () -> assertEquals(List.of("NEED-0001", "NEED-0002", "NEED-0003", "NEED-0005"),
+                    () -> assertEquals(List.of("NEED-0001", "NEED-0002", "NEED-0003", "NEED-0000"),
                             loaded.stream().map(Appointment::getNeedId).toList()),
                     () -> assertEquals(List.of(AppointmentStatus.BOOKED, AppointmentStatus.CANCELLED,
-                            AppointmentStatus.RESCHEDULED, AppointmentStatus.BOOKED),
+                            AppointmentStatus.RESCHEDULED, AppointmentStatus.EXECUTED),
                             loaded.stream().map(Appointment::getStatus).toList()),
                     () -> assertEquals(PATIENT, loaded.get(3).getPatientId()),
                     () -> assertEquals(PHYSICIAN, loaded.get(3).getPhysician()),

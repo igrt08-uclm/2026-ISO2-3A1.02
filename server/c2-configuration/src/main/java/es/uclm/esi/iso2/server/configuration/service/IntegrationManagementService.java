@@ -271,26 +271,39 @@ public class IntegrationManagementService implements IIntegrationManagementServi
         if (configuration.getMode() == null) {
             errors.add("The mode is required");
         }
-        String endpoint = configuration.getEndpoint() == null ? "" : configuration.getEndpoint().strip();
-        if (endpoint.isEmpty() && configuration.getMode() == IntegrationMode.REAL) {
-            errors.add("The endpoint is required in real mode");
-        } else if (!endpoint.isEmpty()) {
-            String lower = endpoint.toLowerCase(Locale.ROOT);
-            if (!lower.startsWith(HTTP) && !lower.startsWith(HTTPS)) {
-                errors.add("The endpoint must start with http:// or https://");
-            } else if (!hasHost(lower.substring(lower.startsWith(HTTP) ? HTTP.length() : HTTPS.length()))) {
-                errors.add("The endpoint needs a host after http:// or https://");
-            }
-        }
-        if (configuration.getSettings() != null) {
-            configuration.getSettings().forEach((key, value) -> {
-                if (key == null || key.isBlank()) {
-                    errors.add("A setting needs a key");
-                } else if (value == null || value.isBlank()) {
-                    errors.add("The setting " + key + " needs a value");
-                }
-            });
-        }
+        validateEndpoint(configuration, errors);
+        validateSettings(configuration, errors);
         return errors;
+    }
+
+    /** Checks the endpoint: required in real mode, and with a scheme and a host when it is given. */
+    private static void validateEndpoint(IntegrationConfiguration configuration, List<String> errors) {
+        String endpoint = configuration.getEndpoint() == null ? "" : configuration.getEndpoint().strip();
+        if (endpoint.isEmpty()) {
+            if (configuration.getMode() == IntegrationMode.REAL) {
+                errors.add("The endpoint is required in real mode");
+            }
+            return;
+        }
+        String lower = endpoint.toLowerCase(Locale.ROOT);
+        if (!lower.startsWith(HTTP) && !lower.startsWith(HTTPS)) {
+            errors.add("The endpoint must start with http:// or https://");
+        } else if (!hasHost(lower.substring(lower.startsWith(HTTP) ? HTTP.length() : HTTPS.length()))) {
+            errors.add("The endpoint needs a host after http:// or https://");
+        }
+    }
+
+    /** Checks that every setting has a key and a value. */
+    private static void validateSettings(IntegrationConfiguration configuration, List<String> errors) {
+        if (configuration.getSettings() == null) {
+            return;
+        }
+        configuration.getSettings().forEach((key, value) -> {
+            if (key == null || key.isBlank()) {
+                errors.add("A setting needs a key");
+            } else if (value == null || value.isBlank()) {
+                errors.add("The setting " + key + " needs a value");
+            }
+        });
     }
 }

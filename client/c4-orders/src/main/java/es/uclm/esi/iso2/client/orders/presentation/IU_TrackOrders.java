@@ -33,9 +33,9 @@ public final class IU_TrackOrders extends JPanel {
 
     private final IOrderTrackingService service;
     private final String requester;
-    private final DefaultTableModel ordersModel = readOnlyModel("Patient", "Test type", "Order date", "Due date",
+    private final DefaultTableModel ordersModel = OrderScreenSupport.readOnlyModel("Patient", "Test type", "Order date", "Due date",
             "Status", "Appointment");
-    private final DefaultTableModel slotsModel = readOnlyModel("Room", "Date", "Start", "End");
+    private final DefaultTableModel slotsModel = OrderScreenSupport.readOnlyModel("Room", "Date", "Start", "End");
     private final JTable ordersTable = new JTable(ordersModel);
     private final JTable slotsTable = new JTable(slotsModel);
     private final JLabel message = new JLabel(" ");
@@ -173,14 +173,4 @@ public final class IU_TrackOrders extends JPanel {
         table.setPreferredScrollableViewportSize(new Dimension(total, table.getPreferredScrollableViewportSize().height));
     }
 
-    private static DefaultTableModel readOnlyModel(String... columns) {
-        return new DefaultTableModel(columns, 0) {
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-    }
 }

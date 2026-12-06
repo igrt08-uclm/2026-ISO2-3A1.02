@@ -126,7 +126,8 @@ final class OrderScreenSupport {
         screen.add(buildFooter(), BorderLayout.SOUTH);
     }
 
-    private static DefaultTableModel readOnlyModel(String... columns) {
+    /** A table model whose cells cannot be edited; shared by the order screens of C4. */
+    static DefaultTableModel readOnlyModel(String... columns) {
         return new DefaultTableModel(columns, 0) {
             private static final long serialVersionUID = 1L;
 
