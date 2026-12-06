@@ -46,11 +46,11 @@ Maintenance report with PMD (including duplicated code) and SpotBugs. It writes 
 mvn -Pmaintenance clean verify
 ```
 
-Run the application (a Swing desktop window):
+Package the application as one runnable JAR and run it (a Swing desktop window). `x.y.z` is the product version of the parent pom:
 
 ```bash
-mvn -B install -DskipTests
-mvn -B -pl client/c1-access exec:java -Dexec.mainClass=es.uclm.esi.iso2.client.Main
+mvn -B package
+java -jar client/c1-access/target/radiodiagnostics-x.y.z.jar
 ```
 
 The client and the server run in the same program: the client calls the server through Java interfaces, and the data is kept in memory, so it starts again from zero every time the application is opened (D-016, D-030). The test accounts are defined in [`AuthenticatorSystemSimulator`](server/c1-access/src/main/java/es/uclm/esi/iso2/server/access/integration/AuthenticatorSystemSimulator.java), which simulates the hospital's login system.
