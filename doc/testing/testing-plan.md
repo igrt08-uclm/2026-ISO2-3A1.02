@@ -1,8 +1,8 @@
 # Testing Plan
 
-> Written by Testing (Adam Gouram), draft for the team.
+> Written by Testing (Adam Gouram). Updated on 6 December 2026 for the release `v1.0.0`.
 >
-> **Status:** Draft for Iteration 11 (Transition), tracked in issue [#308](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/308) (agreed in [Meeting 6](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/wiki/Meeting-6), §4.11; [DECISIONS.md](../../DECISIONS.md) D-028). Structure adapted from IEEE 829 / ISO/IEC/IEEE 29119-3 (*Software Testing — Test Documentation*).
+> **Status:** Final for Iteration 11 (Transition), tracked in issue [#308](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/308) (agreed in [Meeting 6](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/wiki/Meeting-6), §4.11; [DECISIONS.md](../../DECISIONS.md) D-028). Structure adapted from IEEE 829 / ISO/IEC/IEEE 29119-3 (*Software Testing — Test Documentation*).
 
 ## Table of contents
 
@@ -58,28 +58,28 @@ This plan defines the test strategy, coverage criteria, environment, deliverable
 
 ## 3. Test items
 
-Every Maven module in the multi-module project is a test item. Versions below reflect `pom.xml` as of release `v0.7.0` (PR [#311](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/311), 30/11/2026; [AGENTS.md](../../AGENTS.md) rule 11: Git / `pom.xml` is the truth), alongside [agents/components.md](../../agents/components.md).
+Every Maven module in the multi-module project is a test item. Versions below reflect `pom.xml` as of release `v1.0.0` (PR [#411](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/411), 06/12/2026; [AGENTS.md](../../AGENTS.md) rule 11: Git / `pom.xml` is the truth), alongside [agents/components.md](../../agents/components.md).
 
 | Component | Maven module path | `artifactId` | Current version (`pom.xml`) | Scope / Status |
 |---|---|---|---|---|
-| Parent | `.` | `radiodiagnostics` | `0.7.0` *(release `v0.7.0` on `main`)* | Parent POM, dependency & plugin management |
-| Shared | `common` | `common` | `1.17.0` | Shared contracts, DTOs, exceptions, domain classes |
-| **C1** Access & security | `server/c1-access` | `server-c1-access` | `1.2.5` | UC22, UC19, UC18 + patches 1.2.1–1.2.5 |
-| | `client/c1-access` | `client-c1-access` | `1.2.14` | `Main`, `IU_Login`, `IU_Welcome`, `IU_Audit`, `IU_ManageRoles` |
-| **C2** Configuration & integrations | `server/c2-configuration` | `server-c2-configuration` | `1.1.3` | UC17, UC20 + patches 1.1.1–1.1.3 |
-| | `client/c2-configuration` | `client-c2-configuration` | `1.1.2` | `IU_ConfigureParameters`, `IU_ManageIntegrations` |
-| **C3** Patients | `server/c3-patients` | `server-c3-patients` | `1.0.2` | UC12 (register, modify) + patches 1.0.1–1.0.2 *(discharge in It8)* |
-| | `client/c3-patients` | `client-c3-patients` | `1.0.0` | `IU_ManagePatients` |
-| **C4** Clinical orders | `server/c4-orders` | `server-c4-orders` | `1.1.1` | UC06, UC07 + patch 1.1.1 *(UC08 in It9)* |
-| | `client/c4-orders` | `client-c4-orders` | `1.1.0` | `IU_OrderProcedure`, `IU_OrderFollowUp` |
-| **C5** Appointment planning | `server/c5-appointments` | `server-c5-appointments` | `1.2.1` | UC13, UC15, UC14 + patch 1.2.1 |
-| | `client/c5-appointments` | `client-c5-appointments` | `1.2.0` | `IU_ManageAppointments`, `IU_ManageWaitlist`, `IU_DailySchedule` |
-| **C6** Patient portal | `server/c6-portal` | `server-c6-portal` | `1.1.0` | UC01, UC04 *(UC03, UC05 in It8)* |
-| | `client/c6-portal` | `client-c6-portal` | `1.1.0` | `IU_PatientAppointments`, `IU_PatientFeedback` |
-| **C7** Execution & reports | `server/c7-reports` | `server-c7-reports` | `1.1.0` | UC10, UC09 |
+| Parent | `.` | `radiodiagnostics` | `1.0.0` *(release `v1.0.0` on `main`)* | Parent POM, dependency & plugin management |
+| Shared | `common` | `common` | `1.39.0` | Shared contracts, DTOs, exceptions, domain classes |
+| **C1** Access & security | `server/c1-access` | `server-c1-access` | `1.2.6` | UC22, UC19, UC18 + patches 1.2.1–1.2.6 |
+| | `client/c1-access` | `client-c1-access` | `1.2.26` | `Main`, `IU_Login`, `IU_Welcome`, `IU_Audit`, `IU_ManageRoles` |
+| **C2** Configuration & integrations | `server/c2-configuration` | `server-c2-configuration` | `1.1.7` | UC17, UC20 + patches 1.1.1–1.1.7 |
+| | `client/c2-configuration` | `client-c2-configuration` | `1.1.3` | `IU_ConfigureParameters`, `IU_ManageIntegrations` |
+| **C3** Patients | `server/c3-patients` | `server-c3-patients` | `1.1.1` | UC12 (register, modify, discharge) + patches 1.0.1, 1.0.2 and 1.1.1 |
+| | `client/c3-patients` | `client-c3-patients` | `1.1.1` | `IU_ManagePatients` |
+| **C4** Clinical orders | `server/c4-orders` | `server-c4-orders` | `1.2.0` | UC06, UC07, UC08 + patches 1.1.1–1.1.4 |
+| | `client/c4-orders` | `client-c4-orders` | `1.2.1` | `IU_OrderProcedure`, `IU_OrderFollowUp`, `IU_TrackOrders` |
+| **C5** Appointment planning | `server/c5-appointments` | `server-c5-appointments` | `1.2.4` | UC13, UC15, UC14 + patches 1.2.1–1.2.4 |
+| | `client/c5-appointments` | `client-c5-appointments` | `1.2.1` | `IU_ManageAppointments`, `IU_ManageWaitlist`, `IU_DailySchedule` |
+| **C6** Patient portal | `server/c6-portal` | `server-c6-portal` | `1.4.0` | UC01, UC04, UC05, UC03 |
+| | `client/c6-portal` | `client-c6-portal` | `1.4.0` | `IU_PatientAppointments`, `IU_PatientFeedback`, `IU_PatientFollowUps`, `IU_PatientProcedureHistory` |
+| **C7** Execution & reports | `server/c7-reports` | `server-c7-reports` | `1.1.2` | UC10, UC09 + patches 1.1.1–1.1.2 |
 | | `client/c7-reports` | `client-c7-reports` | `1.1.1` | `IU_RecordExecution`, `IU_DiagnosticReports` + patch #265 |
-| **C8** Notifications | `server/c8-notifications`, `client/c8-notifications` | `server-c8-notifications`, `client-c8-notifications` | *Planned (`1.0.0`, It9)* | UC02 |
-| **C9** Statistics | `server/c9-statistics`, `client/c9-statistics` | `server-c9-statistics`, `client-c9-statistics` | *Planned (`1.0.0`–`1.2.0`, It10)* | UC11, UC16, UC21 |
+| **C8** Notifications | `server/c8-notifications`, `client/c8-notifications` | `server-c8-notifications`, `client-c8-notifications` | `1.0.0` (server and client) | UC02 |
+| **C9** Statistics | `server/c9-statistics`, `client/c9-statistics` | `server-c9-statistics`, `client-c9-statistics` | `1.2.0` (server and client) | UC11, UC16, UC21 |
 
 ---
 
@@ -243,10 +243,10 @@ Dates follow the revised calendar approved in [Meeting 6](https://github.com/igr
 | **It5** | Milestone 3 | C5 Appointment planning | UC13, UC15, UC14 | 22/11/2026 | Done (**26/11/2026**, E-21) | `v0.5.0` |
 | **It6** | Milestone 4 | C6 Patient portal (part 1) | UC01, UC04 (+ C1/C2/C4/C5 patches) | 29/11/2026 | Done (**30/11/2026**, E-28) | `v0.6.0` |
 | **It7** | Milestone 4 | C7 Execution & reports | UC10, UC09 (+ C7 1.1.1 #306) | 29/11/2026 | Done (**30/11/2026**, tag `v0.7.0`) | `v0.7.0` |
-| **It8** | Milestone 5 | C6 (part 2) & C3 discharge | UC03, UC05, UC12 (discharge) | 06/12/2026 | In progress: UC12 discharge, four patches and the UC05 server merged on `develop` (4/12); UC03 and the UC05 client pending | `v0.8.0` |
-| **It9** | Milestone 6 | C8 Notifications & C4 tracking | UC02, UC08 | 06/12/2026 | Planned | `v0.9.0` |
-| **It10** | Milestone 7 | C9 Statistics | UC11, UC16, UC21 | 09/12/2026 | Planned | `v0.10.0` |
-| **It11** | Transition | Final integration, reports, testing & maintenance plans | Full regression & final `v1.0.0` verification | Before 15/12/2026 | Planned (drafts started in #308) | **`v1.0.0`** |
+| **It8** | Milestone 5 | C6 (part 2) & C3 discharge | UC03, UC05, UC12 (discharge) | 06/12/2026 | Done (05/12/2026) | `v0.10.0` (planned as `v0.8.0`) |
+| **It9** | Milestone 6 | C8 Notifications & C4 tracking | UC02, UC08 | 06/12/2026 | Done (05/12/2026) | `v0.10.0` (planned as `v0.9.0`) |
+| **It10** | Milestone 7 | C9 Statistics | UC11, UC16, UC21 | 09/12/2026 | Done (05/12/2026) | `v0.10.0` |
+| **It11** | Transition | Final integration, reports, testing & maintenance plans | Full regression & final `v1.0.0` verification | Before 15/12/2026 | Done (06/12/2026): one runnable JAR, final manual, full build with the maintenance profile | [**`v1.0.0`**](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/releases/tag/v1.0.0) |
 
 ---
 
@@ -269,6 +269,12 @@ Derived directly from the project's [Errors and lessons learned](https://github.
 ---
 
 ## 12. Current status
+
+### Final state: release `v1.0.0` (6 December 2026)
+
+`v1.0.0` ([PR #411](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/411), tag on `main`) passes the full build with `mvn -B -ntp -Pmaintenance clean verify`: `BUILD SUCCESS` in the 22 modules, **2,743 automated tests with 0 failures, 0 errors and 0 skipped**, and the PMD, CPD and SpotBugs report of the pull request passed. All the use cases, UC01 to UC22, have their test design in [test-cases](test-cases/) and their automated tests; the screens of Iterations 8 to 10 were also verified by hand by Testing (E-27, with screenshots in the pull requests), and the three minor defects found were fixed in [#399](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/399) and [#400](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/400). The tests per module, the coverage and the history of each release are in the wiki page *Test Reports*; the two tables below are historical and are kept as a record of how the project grew. The application is packaged as one runnable JAR (`radiodiagnostics-1.0.0.jar`, [#406](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/406)).
+
+### Historical reactor summaries
 
 ### Reactor summary (verified with `mvn -B -ntp clean verify` on `4c72e85`, 30/11/2026)
 
@@ -349,9 +355,11 @@ After PR [#306](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/306) (`feat
 | **C4 patch 1.1.3** (#301) | [C4-patch-1.1.3](test-cases/C4-patch-1.1.3-test-design.md) (TC4Q-01 to 18) | `ClinicalOrderServiceTest`, `PatientFollowUpReadServiceTest` (+1), `InMemorySchedulingNeedRepositoryTest`, `OrdersDomainTest` | Included in C4 | N/A (server) | PR [#334](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/334) · Merged on `develop` (2/12) |
 | **C5 patch 1.2.2** (#302) | [C5-patch-1.2.2](test-cases/C5-patch-1.2.2-test-design.md) (TC5P-01 to 26) | `AppointmentServiceTest` (24), `PatientCancellationTest` (2) | 26 | N/A (server) | PR [#335](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/335) · Merged on `develop` (2/12) |
 | **C2 patch 1.1.4** (#300) | [C2-patch-1.1.4](test-cases/C2-patch-1.1.4-test-design.md) (TC17S-47 to 75, TC17C-28 to 43) | `SystemParameterServiceTest` and the tests of the configuration screen (see the test design) | Included in C2 | PR [#342](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/342) | Merged on `develop` (3/12) |
-| **UC03, UC05** | *Planned (It8)* | — | 0 | — | Planned (`v0.8.0`) |
-| **UC02, UC08** | *Planned (It9)* | — | 0 | — | Planned (`v0.9.0`) |
-| **UC11, UC16, UC21** | *Planned (It10)* | — | 0 | — | Planned (`v0.10.0`) |
+| **UC03** (C6) | [UC03-server](test-cases/UC03-server-test-design.md), [UC03-client](test-cases/UC03-client-test-design.md), [UC03-common-views](test-cases/UC03-common-views-test-design.md) | see the test designs | included in C6 and `common` | E-27 by Testing (#386, fixes #399) | Released (`v0.10.0`) |
+| **UC05** (C6) | [UC05-server](test-cases/UC05-server-test-design.md), [UC05-client](test-cases/UC05-client-test-design.md) | see the test designs | included in C6 | E-27 by Testing (#378) | Released (`v0.10.0`) |
+| **UC02** (C8) | [UC02-server](test-cases/UC02-server-test-design.md), [UC02-client](test-cases/UC02-client-test-design.md) | see the test designs | included in C8 | E-27 by Testing (#387) | Released (`v0.10.0`) |
+| **UC08** (C4) | [UC08](test-cases/UC08-test-design.md) | see the test design | included in C4 | E-27 by Testing (#380, fixes #400) | Released (`v0.10.0`) |
+| **UC11, UC16, UC21** (C9) | [UC11](test-cases/UC11-server-test-design.md), [UC16](test-cases/UC16-server-test-design.md), [UC21](test-cases/UC21-server-test-design.md) (server) and their client designs | see the test designs | included in C9 | E-27 by Testing (#388, #389, #390) | Released (`v0.10.0`) |
 
 ---
 

@@ -1,6 +1,6 @@
-# Maintenance plan (draft)
+# Maintenance plan
 
-Draft for issue #308. Nothing here is approved: the points marked *Proposed* need a decision of the team.
+Final version for the release `v1.0.0` (6 December 2026), issue #308. The points marked *Proposed* were not decided in a meeting, because no further meeting was held; they stay as recommendations of Testing and Coordination for the future maintenance of the system.
 Source of the concepts: lesson T.05 *Maintenance Management*. Standards of the lesson: ISO/IEC 12207 (life cycle),
 ISO/IEC 14764 (maintenance process) and ISO/IEC 25000 (quality).
 
@@ -73,7 +73,7 @@ Difficulty and lessons learned:
 | Read patches for the statistics, the reports and the metrics: #346 (C1), #347 (C2), #349 (C4), #350 (C5) and #351 (C7), plus #337 (C7, patient read) | Perfective |
 | The duplicated block of C6, after UC03 and UC05 (#325): partly done in #396; a block of 48 lines remains | Preventive |
 | Long and complex methods and repeated methods of section 9 (#364) | Preventive |
-| User manual: add the use cases of Iterations 8 to 10 when they are released (draft in `doc/user-manual.md`) | Documentation |
+| User manual: keep it in step with the use cases of each release (the version of `v1.0.0` is in `doc/user-manual.md`) | Documentation |
 
 ## 8. Maintainability
 | ISO/IEC 25010 | What helps us today |
@@ -139,11 +139,11 @@ section 9 come from a different script.
 | 1 unused private field `patientFollowUpService` in `Main` of the client C1 (PMD), added with UC05 (#279) | The field is used when the screen of UC05 is opened | Closed |
 | 2 duplicated blocks of CPD between the C9 screens, and 3 `EI_EXPOSE_REP` in `GlobalStatisticsReport` (the maps are already unmodifiable) | `ScreenSupport` shares the period fields, the footer and the read-only table (#394); the three getters are accepted in `spotbugs-exclude.xml` (#395) | Merged (#394, #395) |
 
-The versions of the changed modules have not been raised yet; the Coordinator confirms them (D-014, D-036).
+The versions of the changed modules were raised after the last refactors ([#404](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/404)): C2 server 1.1.7, and the clients of C3 1.1.1, C4 1.2.1 and C5 1.2.1 (D-014, D-036). On 5 December 2026 the full build with the maintenance profile on that change reported 0 findings of PMD, CPD and SpotBugs in the 22 modules, with 2,743 tests and 0 failures; the maintenance report of the release pull request ([#411](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/411)) passed.
 
 ## 11. Known limitations
 - The data is kept in memory (D-030).
-- The user manual is a draft ([`user-manual.md`](user-manual.md)); the use cases of Iterations 8 to 10 are added when they are released.
+- The user manual ([`user-manual.md`](user-manual.md)) covers the use cases of `v1.0.0`; it must be revised in each later release.
 
 ## 12. Costs and reengineering (T.05)
 - Maintenance is 65-85 % of the total cost of a system, and it grows over the years. For that reason the cheapest
