@@ -1,5 +1,6 @@
 @startuml C2_server_design
 !include common/_style.puml
+left to right direction
 
 title C2 – Configuration and Integrations (Server Design)
 
@@ -22,9 +23,13 @@ package "common" {
     !includesub common/shared-contracts.puml!AccessDeniedException
     !includesub common/shared-contracts.puml!IAuditRecorder
     !includesub common/C1-common.puml!IAuthenticatorSystem
+    !includesub common/C2-common.puml!IClinicalGuidelineAdminService
+    !includesub common/C2-common.puml!IClinicalGuidelineReadService
     !includesub common/C2-common.puml!IIntegrationManagementService
     !includesub common/C1-common.puml!IRoleManagementService
     !includesub common/C2-common.puml!ISystemParameterService
+    !includesub common/C2-common.puml!ITestTypeReader
+    !includesub common/C2-common.puml!IValidatedReportImagingReader
     !includesub common/shared-contracts.puml!ValidationException
   }
 
@@ -35,6 +40,7 @@ package "server" {
     class ConfigurationSeedData <<auxiliary>> {
       ~priorities() : List<Priority>
       ~testTypes() : List<TestType>
+      ~clinicalGuidelines() : Map<String, String>
       ~protocols() : List<Protocol>
       ~schedules() : List<Schedule>
       ~policies() : List<AppointmentPolicy>
@@ -47,15 +53,20 @@ package "server" {
       +configureIntegration(requester : String, configuration : IntegrationConfiguration) : IntegrationConfiguration throws AccessDeniedException, ValidationException
       +testConnection(requester : String, system : HospitalSystemType) : ConnectionTestResult throws AccessDeniedException
       +getStudy(requester : String, studyId : String) : ImagingStudy throws AccessDeniedException, ValidationException
+      +readStudyForValidatedReport(requester : String, studyId : String) : Optional<ImagingStudy> throws ValidationException
     }
 
     class SystemParameterService <<control>> {
       +loadSeedData() : void
       +getTestTypes(requester : String) : List<TestType> throws AccessDeniedException
       +getTestType(requester : String, testTypeId : String) : TestType throws AccessDeniedException, ValidationException
+      +getTestTypeForNotifications(testTypeId : String) : TestType
       +createTestType(requester : String, testType : TestType) : TestType throws AccessDeniedException, ValidationException
       +updateTestType(requester : String, testTypeId : String, testType : TestType) : TestType throws AccessDeniedException, ValidationException
       +deactivateTestType(requester : String, testTypeId : String) : void throws AccessDeniedException, ValidationException
+      +getClinicalGuidelines(requester : String, testTypeId : String) : Optional<String> throws AccessDeniedException, ValidationException
+      +getClinicalGuidelineForAdmin(requester : String, testTypeId : String) : Optional<String> throws AccessDeniedException, ValidationException
+      +saveClinicalGuideline(requester : String, testTypeId : String, guideline : String) : Optional<String> throws AccessDeniedException, ValidationException
       +getProtocols(requester : String) : List<Protocol> throws AccessDeniedException
       +saveProtocol(requester : String, protocol : Protocol) : Protocol throws AccessDeniedException, ValidationException
       +deactivateProtocol(requester : String, protocolId : String) : void throws AccessDeniedException, ValidationException
@@ -132,7 +143,13 @@ IIntegrationManagementService ..> IntegrationConfiguration : <<use>> «use»
 IIntegrationManagementService ..> ConnectionTestResult : <<use>> «use»
 IIntegrationManagementService ..> HospitalSystemType : <<use>> «use»
 SystemParameterService ..|> ISystemParameterService
+SystemParameterService ..|> IClinicalGuidelineReadService
+SystemParameterService ..|> IClinicalGuidelineAdminService
+SystemParameterService ..|> ITestTypeReader
 IntegrationManagementService ..|> IIntegrationManagementService
+IntegrationManagementService ..|> IValidatedReportImagingReader
+ITestTypeReader ..> TestType : <<use>>
+IValidatedReportImagingReader ..> ImagingStudy : <<use>>
 InMemoryConfigurationRepository ..|> IConfigurationRepository
 EhrGatewaySimulator ..|> IEhrGateway
 AdmissionsGatewaySimulator ..|> IAdmissionsGateway
@@ -181,5 +198,17 @@ note as N5
   connection test never alters stored configuration (D18)
 end note
 N5 .. IntegrationManagementService
+
+note as N6
+  clinical guidelines stored separately from TestType (#300, D74);
+  ITestTypeReader is server-only for C8/UC02 (#347)
+end note
+N6 .. SystemParameterService
+
+note as N7
+  IValidatedReportImagingReader is server-only for C7/UC03 (#338);
+  returns empty if RIS/PACS is unavailable
+end note
+N7 .. IntegrationManagementService
 
 @enduml

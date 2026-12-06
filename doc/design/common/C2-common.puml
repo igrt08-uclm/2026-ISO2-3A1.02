@@ -149,3 +149,22 @@ interface ITestTypeReader {
   +getTestTypeForNotifications(testTypeId : String) : TestType
 }
 !endsub
+
+!startsub IClinicalGuidelineReadService
+interface IClinicalGuidelineReadService {
+  +getClinicalGuidelines(requester : String, testTypeId : String) : Optional<String> throws AccessDeniedException, ValidationException
+}
+!endsub
+
+!startsub IClinicalGuidelineAdminService
+interface IClinicalGuidelineAdminService {
+  +getClinicalGuidelineForAdmin(requester : String, testTypeId : String) : Optional<String> throws AccessDeniedException, ValidationException
+  +saveClinicalGuideline(requester : String, testTypeId : String, guideline : String) : Optional<String> throws AccessDeniedException, ValidationException
+}
+!endsub
+
+!startsub IValidatedReportImagingReader
+interface IValidatedReportImagingReader {
+  +readStudyForValidatedReport(requester : String, studyId : String) : Optional<ImagingStudy> throws ValidationException
+}
+!endsub

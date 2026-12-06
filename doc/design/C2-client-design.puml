@@ -19,6 +19,7 @@ package "common" {
 
   package "Contracts (interfaces)" {
     !includesub common/shared-contracts.puml!AccessDeniedException
+    !includesub common/C2-common.puml!IClinicalGuidelineAdminService
     !includesub common/C2-common.puml!IIntegrationManagementService
     !includesub common/C2-common.puml!ISystemParameterService
     !includesub common/shared-contracts.puml!ValidationException
@@ -29,6 +30,7 @@ package "common" {
 package "Presentation" {
   class IU_ConfigureParameters <<boundary>> {
     +IU_ConfigureParameters(service : ISystemParameterService, requester : String, confirm : Predicate<String>, onBack : Runnable)
+    +IU_ConfigureParameters(service : ISystemParameterService, guidelineService : IClinicalGuidelineAdminService, requester : String, confirm : Predicate<String>, onBack : Runnable)
     +showOperationResultSuccess(message : String) : void
     +showOperationResultError(message : String) : void
   }
@@ -48,6 +50,7 @@ IntegrationConfiguration "*" -- "1" HospitalSystemType : system
 IntegrationConfiguration "*" -- "1" IntegrationMode : mode
 IntegrationConfiguration "*" -- "1" IntegrationStatus : status
 IU_ConfigureParameters ..> ISystemParameterService : <<use>> «use»
+IU_ConfigureParameters ..> IClinicalGuidelineAdminService : <<use>>
 IU_ConfigureParameters ..> ValidationException : <<throw>>
 IU_ConfigureParameters ..> AccessDeniedException : <<throw>>
 IU_ManageIntegrations ..> IIntegrationManagementService : <<use>> «use»
