@@ -3,25 +3,25 @@
 ## Code structure (D-016)
 Since D-032, each component is a Maven submodule of `server` and `client`, with its own version.
 ```
-radiodiagnostics/        parent pom, es.uclm.esi.iso2, product version (1.0.0-SNAPSHOT on develop; latest release v0.10.0), Java 21, JUnit 6.1.3
+radiodiagnostics/        parent pom, es.uclm.esi.iso2, product version 1.0.0, Java 21, JUnit 6.1.3
 ├── common/              shared contracts (interfaces and data classes), version 1.39.0
 ├── server/              aggregator of the server submodules (one per component)
 │   ├── c1-access/       server of C1 (`server-c1-access`, 1.2.6), depends on common
-│   ├── c2-configuration/ server of C2 (`server-c2-configuration`, 1.1.7-SNAPSHOT), depends only on common
+│   ├── c2-configuration/ server of C2 (`server-c2-configuration`, 1.1.7), depends only on common
 │   ├── c3-patients/     server of C3 (`server-c3-patients`, 1.1.1), depends only on common
 │   ├── c4-orders/       server of C4 (`server-c4-orders`, 1.2.0), depends only on common
-│   ├── c5-appointments/ server of C5 (`server-c5-appointments`, 1.2.4-SNAPSHOT), depends only on common
+│   ├── c5-appointments/ server of C5 (`server-c5-appointments`, 1.2.4), depends only on common
 │   ├── c6-portal/       server of C6 (`server-c6-portal`, 1.4.0), depends only on common
 │   ├── c7-reports/      server of C7 (`server-c7-reports`, 1.1.2), depends only on common
 │   ├── c8-notifications/ server of C8 (`server-c8-notifications`, 1.0.0), depends only on common
 │   └── c9-statistics/   server of C9 (`server-c9-statistics`, 1.2.0), depends only on common
 └── client/              aggregator of the client submodules (one per component)
-    ├── c1-access/       client of C1 (`client-c1-access`, 1.2.26-SNAPSHOT), composition root (`Main`) wiring all
-    │                    server and client modules of C1–C9 and packaging the runnable JAR `radiodiagnostics-x.y.z.jar`
+    ├── c1-access/       client of C1 (`client-c1-access`, 1.2.26), composition root (`Main`) wiring all
+    │                    server and client modules of C1–C9 and packaging the runnable JAR `radiodiagnostics-1.0.0.jar`
     ├── c2-configuration/ client of C2 (`client-c2-configuration`, 1.1.3), depends only on common
-    ├── c3-patients/     client of C3 (`client-c3-patients`, 1.1.1-SNAPSHOT), depends only on common
-    ├── c4-orders/       client of C4 (`client-c4-orders`, 1.2.1-SNAPSHOT), depends only on common
-    ├── c5-appointments/ client of C5 (`client-c5-appointments`, 1.2.1-SNAPSHOT), depends only on common
+    ├── c3-patients/     client of C3 (`client-c3-patients`, 1.1.1), depends only on common
+    ├── c4-orders/       client of C4 (`client-c4-orders`, 1.2.1), depends only on common
+    ├── c5-appointments/ client of C5 (`client-c5-appointments`, 1.2.1), depends only on common
     ├── c6-portal/       client of C6 (`client-c6-portal`, 1.4.0), depends only on common
     ├── c7-reports/      client of C7 (`client-c7-reports`, 1.1.1), depends only on common
     ├── c8-notifications/ client of C8 (`client-c8-notifications`, 1.0.0), depends only on common
@@ -50,6 +50,6 @@ radiodiagnostics/        parent pom, es.uclm.esi.iso2, product version (1.0.0-SN
 - JaCoCo measures the coverage in `mvn verify` (#90): the report is in `target/site/jacoco` of each module, and the
   build fails below 80 % of lines or 70 % of branches in any module (D-033).
 - When a use case is delivered, the version of its component goes up (D-014, D-021, D-032). C1 is in `server/c1-access` (`server-c1-access`,
-  `1.2.6`) and `client/c1-access` (`client-c1-access`, `1.2.26-SNAPSHOT`). A component does not depend
+  `1.2.6`) and `client/c1-access` (`client-c1-access`, `1.2.26`). A component does not depend
   on the module of another one: what they share is a contract in `common`, for example `IAuditRecorder` or `IAuthenticatorSystem`.
   Changing a `pom.xml` needs the member's approval (rule 9 in [AGENTS.md](../AGENTS.md)).
