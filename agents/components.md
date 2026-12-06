@@ -27,20 +27,20 @@ Each component is a Maven submodule on each side, named `cN-<name>`: `server/cN-
 (D-032). Each component has **its own version**: it starts at `1.0.0` with its first use case, MINOR goes up with
 each new use case of that component and PATCH with each fix. The server and the client side of a component may
 differ if a use case changes only one of them. `common` keeps one package per component and its own version.
-The product version on `develop` is `1.0.0-SNAPSHOT` (`pom.xml`; latest release `v0.10.0`).
+The product version is `1.0.0` (`pom.xml`).
 
 | Component | Submodule folder | Use case → component version |
 |---|---|---|
-| C1 Access and security | `c1-access` | UC22 → 1.0.0, UC19 → 1.1.0, UC18 → 1.2.0. On `develop`: server `1.2.6`, client `1.2.26-SNAPSHOT` (adds single runnable JAR packaging in #405/#406). |
-| Common | `common` | Released at `1.39.0` in `v0.10.0` (UC01–UC22 and all patches through It10; unchanged on `develop`). |
-| C2 Configuration and integrations | `c2-configuration` | UC17 → 1.0.0, UC20 → 1.1.0. On `develop`: server `1.1.7-SNAPSHOT` (maintenance refactor #404), client `1.1.3`. |
-| C3 Patients | `c3-patients` | UC12 register and modify → 1.0.0, UC12 discharge → 1.1.0. On `develop`: server `1.1.1`, client `1.1.1-SNAPSHOT` (maintenance refactor #404). |
-| C4 Clinical orders | `c4-orders` | UC06 → 1.0.0, UC07 → 1.1.0, UC08 → 1.2.0. On `develop`: server `1.2.0`, client `1.2.1-SNAPSHOT` (maintenance refactor #404). |
-| C5 Appointment planning | `c5-appointments` | UC13 → 1.0.0, UC15 → 1.1.0, UC14 → 1.2.0. On `develop`: server `1.2.4-SNAPSHOT` (seed bugfix #407/#408), client `1.2.1-SNAPSHOT` (maintenance refactor #404). |
-| C6 Patient portal | `c6-portal` | UC01 → 1.0.0, UC04 → 1.1.0, UC05 → 1.3.0, UC03 → 1.4.0. On `develop`: `1.4.0` on both sides. |
-| C7 Execution and reports | `c7-reports` | UC10 → 1.0.0, UC09 → 1.1.0. On `develop`: server `1.1.2`, client `1.1.1`. |
-| C8 Notifications | `c8-notifications` | UC02 → 1.0.0. On `develop`: `1.0.0` on both sides. |
-| C9 Statistics | `c9-statistics` | UC11 → 1.0.0, UC16 → 1.1.0, UC21 → 1.2.0. On `develop`: `1.2.0` on both sides. |
+| C1 Access and security | `c1-access` | UC22 → 1.0.0, UC19 → 1.1.0, UC18 → 1.2.0. Released in `v1.0.0`: server `1.2.6`, client `1.2.26` (single runnable JAR packaging in #405/#406). |
+| Common | `common` | Released at `1.39.0` (UC01–UC22 and all patches through It10). |
+| C2 Configuration and integrations | `c2-configuration` | UC17 → 1.0.0, UC20 → 1.1.0. Released in `v1.0.0`: server `1.1.7` (maintenance refactor #404), client `1.1.3`. |
+| C3 Patients | `c3-patients` | UC12 register and modify → 1.0.0, UC12 discharge → 1.1.0. Released in `v1.0.0`: server `1.1.1`, client `1.1.1` (maintenance refactor #404). |
+| C4 Clinical orders | `c4-orders` | UC06 → 1.0.0, UC07 → 1.1.0, UC08 → 1.2.0. Released in `v1.0.0`: server `1.2.0`, client `1.2.1` (maintenance refactor #404). |
+| C5 Appointment planning | `c5-appointments` | UC13 → 1.0.0, UC15 → 1.1.0, UC14 → 1.2.0. Released in `v1.0.0`: server `1.2.4` (seed bugfix #407/#408), client `1.2.1` (maintenance refactor #404). |
+| C6 Patient portal | `c6-portal` | UC01 → 1.0.0, UC04 → 1.1.0, UC05 → 1.3.0, UC03 → 1.4.0. Released in `v1.0.0`: `1.4.0` on both sides. |
+| C7 Execution and reports | `c7-reports` | UC10 → 1.0.0, UC09 → 1.1.0. Released in `v1.0.0`: server `1.1.2`, client `1.1.1`. |
+| C8 Notifications | `c8-notifications` | UC02 → 1.0.0. Released in `v1.0.0`: `1.0.0` on both sides. |
+| C9 Statistics | `c9-statistics` | UC11 → 1.0.0, UC16 → 1.1.0, UC21 → 1.2.0. Released in `v1.0.0`: `1.2.0` on both sides. |
 
 - **Folder and artifactId.** The folder is the same on both sides (`server/c1-access`, `client/c1-access`), but
   Maven needs a different `artifactId` for each pom: `server-c1-access` and `client-c1-access`, and the same for
@@ -56,11 +56,11 @@ The product version on `develop` is `1.0.0-SNAPSHOT` (`pom.xml`; latest release 
 - **Patches of a finished component (D-036).** When a component needs a change in a finished one, the finished
   component raises PATCH, in its own branch and pull request approved by its owner, and `common` raises MINOR if
   contracts are added to it. On `develop`, the module POMs give these versions:
-  - C1 is at `1.2.6` on the server and `1.2.26-SNAPSHOT` on the client.
-  - C2 is at `1.1.7-SNAPSHOT` on the server and `1.1.3` on the client.
-  - C3 is at `1.1.1` on the server and `1.1.1-SNAPSHOT` on the client.
-  - C4 is at `1.2.0` on the server and `1.2.1-SNAPSHOT` on the client.
-  - C5 is at `1.2.4-SNAPSHOT` on the server and `1.2.1-SNAPSHOT` on the client.
+  - C1 is at `1.2.6` on the server and `1.2.26` on the client.
+  - C2 is at `1.1.7` on the server and `1.1.3` on the client.
+  - C3 is at `1.1.1` on the server and `1.1.1` on the client.
+  - C4 is at `1.2.0` on the server and `1.2.1` on the client.
+  - C5 is at `1.2.4` on the server and `1.2.1` on the client.
   - C6 is at `1.4.0` on both sides.
   - C7 is at `1.1.2` on the server and `1.1.1` on the client.
   - C8 is at `1.0.0` on both sides.
