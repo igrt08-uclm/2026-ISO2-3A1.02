@@ -32,7 +32,7 @@ final class AppointmentSeedData {
                         LocalDateTime.of(day, LocalTime.of(10, 0)),
                         LocalDateTime.of(day, LocalTime.of(10, 20)),
                         AppointmentStatus.RESCHEDULED),
-                new Appointment("APT-0004", "NEED-0005", "P-0001", "CT-HEAD", "Room CT-1",
+                new Appointment("APT-0004", "NEED-0000", "P-0001", "CT-HEAD", "Room CT-1",
                         "mgarcia",
                         LocalDateTime.of(day.minusDays(7), LocalTime.of(9, 0)),
                         LocalDateTime.of(day.minusDays(7), LocalTime.of(9, 20)),
