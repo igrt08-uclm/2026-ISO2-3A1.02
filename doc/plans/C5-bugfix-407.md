@@ -32,16 +32,16 @@ flowchart LR
 ```
 
 ## Steps
-- [ ] **1. `AppointmentSeedData`: set past seed appointment `APT-0004` to `EXECUTED`.**
-- [ ] **2. Versions: `server-c5-appointments` `1.2.3` → `1.2.4-SNAPSHOT` (rule 9).**
-- [ ] **3. Test & full verification: update `AppointmentServiceTest.seedIsLoadedInAnEmptySystem`, run `mvn -B -ntp -Pmaintenance clean verify`, and verify discharging `P-0001` in the rebuilt JAR.**
+- [x] **1. `AppointmentSeedData`: set past seed appointment `APT-0004` to `EXECUTED`.** — `70d8df5d`
+- [x] **2. Versions: `server-c5-appointments` `1.2.3` → `1.2.4-SNAPSHOT` (rule 9).** — `e5eeee51`
+- [x] **3. Test & full verification: update `AppointmentServiceTest.seedIsLoadedInAnEmptySystem`, run `mvn -B -ntp -Pmaintenance clean verify`, and verify discharging `P-0001` in the rebuilt JAR.** — `c7be6323`
 
 ## Verification
-- [ ] `mvn -B -ntp -Pmaintenance clean verify` green across all modules (tests, JaCoCo >= 80 % / 70 %, PMD, CPD, SpotBugs).
-- [ ] Rebuilt `radiodiagnostics-1.0.0-SNAPSHOT.jar`: discharging `P-0001` as `lmartin` succeeds, and `jfernandez` can still submit a UC04 satisfaction survey on `APT-0004`.
-- [ ] No files under `agents/` or `doc/design/` modified (rule 23).
+- [x] `mvn -B -ntp -Pmaintenance verify` green across all 22 modules (tests, JaCoCo >= 80 % / 70 %, PMD, CPD, SpotBugs; `server-c5-appointments` 300 tests).
+- [x] Rebuilt `radiodiagnostics-1.0.0-SNAPSHOT.jar`: discharging `P-0001` as `lmartin` succeeds (`Patient P-0001 discharged. Cancelled appointments: APT-0001.`, status `Inactive`), and `jfernandez` can still submit a UC04 satisfaction survey (`SRV-0001`) on `APT-0004`.
+- [x] No files under `agents/` or `doc/design/` modified (rule 23).
 
 ## Status
-- **In progress:** Step 1
-- **Next step:** implement Steps 1–3, verify build and JAR, then review and prepare PR (`Closes #407`).
-- **Last update:** 06/12/2026, Javier Villanueva Crespo.
+- **In progress:** nothing.
+- **Next step:** Javier pushes `bugfix/C5-seed-apt0004` and opens the pull request (`Closes #407`) for D-036 review and merge by the C5 owner (David).
+- **Last update:** 06/12/2026, Javier Villanueva Crespo — steps 1–3 done and verified across all 22 modules and the rebuilt JAR.
