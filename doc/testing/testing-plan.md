@@ -1,6 +1,6 @@
 # Testing Plan
 
-> Written by Testing (Adam Gouram). Updated on 6 December 2026 for the release `v1.0.0`.
+> Original plan by Testing (Adam Gouram), 6 December 2026. Release evidence checked on 13 December 2026.
 >
 > **Status:** Final for Iteration 11 (Transition), tracked in issue [#308](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/308) (agreed in [Meeting 6](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/wiki/Meeting-6), §4.11; [DECISIONS.md](../../DECISIONS.md) D-028). Structure adapted from IEEE 829 / ISO/IEC/IEEE 29119-3 (*Software Testing — Test Documentation*).
 
@@ -40,7 +40,7 @@ This plan defines the test strategy, coverage criteria, environment, deliverable
 - **Database persistence:** all repositories keep data in memory while the program runs; no database or SQL/persistence testing is performed (D-030, D-031 A10).
 - **Network communication:** client–server calls are simulated as direct Java calls inside one JVM (`Main`); no REST, socket, or network-latency testing is performed (D-016).
 - **Web/mobile clients and DICOM viewers:** only one Java Swing desktop client is built (D-027, D-030, D-031 A9).
-- **Performance, load, and stress testing:** not planned in `DECISIONS.md` or *Planification*. `TODO(team): confirm whether any performance or stress testing is required before v1.0.0.`
+- **Performance, load and stress testing** fall outside the documented plan for `v1.0.0`. Section 12 reports functional tests and coverage only.
 
 ---
 
@@ -129,7 +129,7 @@ Under [AGENTS.md](../../AGENTS.md) (*Cross-agent handoff*, D-048):
 A use case, patch, or release passes Testing and may be merged only when **all** of the following criteria are met:
 
 1. **Green build:** `mvn -B -ntp clean verify` locally and `mvn -B verify` in CI finish with `BUILD SUCCESS`, `0` failures, `0` errors, `0` skipped tests, and no test disabled to force a pass (PR checklist item **T**).
-2. **Coverage gate (D-033):** Every Maven module meets at least **80 % line coverage** and **70 % branch coverage** at `BUNDLE` level, enforced automatically by `jacoco-maven-plugin:check`.
+2. **Coverage gate (D-033).** JaCoCo checks 80 % of lines and 70 % of branches per code module. The [C1 client POM](../../client/c1-access/pom.xml) excludes `Main.class` from `check` only. Section 12 reports the full figures.
 3. **Expected values from Design/Requirements only (rule 17, D-034):** Every assertion reflects an approved requirement, contract, or Design answer. Open questions not yet confirmed by Design are documented in section 5 of the test design and are not fixed in brittle assertions (*Cross-agent handoff* #3).
 4. **Manual GUI verification (E-27):** Every client PR has a completed and passing manual GUI test commented in the PR before merge.
 5. **Review and traceability (D-001, D-038, D-044):** Pull request approved by a non-author peer (or coordinator under D-038), component owner approval for patches to finished components (D-036), test design linked in [doc/testing/test-cases/README.md](test-cases/README.md), and wiki *Requirements traceability matrix* updated upon merge (rule 20).
@@ -155,7 +155,7 @@ Testing resumes when:
 2. Implementation pushes the fix in one pass against Testing's red tests (D-048) and confirms a green local build.
 3. The branch is cleanly updated with `develop` and verified with `mvn -B -ntp clean verify` (E-24).
 
-`TODO(team): confirm whether any additional release-freeze or defect-severity suspension threshold is needed during Iteration 11.`
+The same documented criteria apply to Iteration 11.
 
 ---
 
@@ -239,14 +239,14 @@ Dates follow the revised calendar approved in [Meeting 6](https://github.com/igr
 | **It1** | Milestone 1 | C1 Access & security | UC22, UC19, UC18 | 28/10/2026 | Done (**07/11/2026**, E-10) | `v0.1.0` |
 | **It2** | Milestone 2 | C2 Configuration & integrations | UC17, UC20 (+ C2 1.1.1/1.1.2) | 15/11/2026 | Done (15/11/2026) | `v0.2.0` |
 | **It3** | Milestone 2 | C3 Patients | UC12 (register, modify) | 15/11/2026 | Done (15/11/2026) | `v0.3.0` |
-| **It4** | Milestone 3 | C4 Clinical orders | UC06, UC07 (+ C1/C2/C3 patches) | 22/11/2026 | Done (**25/11/2026**, E-21) | `v0.4.0` |
+| **It4** | Milestone 3 | C4 Clinical orders | UC06, UC07 (+ C1/C2/C3 patches) | 22/11/2026 | Done (**26/11/2026** in Madrid, E-21) | `v0.4.0` |
 | **It5** | Milestone 3 | C5 Appointment planning | UC13, UC15, UC14 | 22/11/2026 | Done (**26/11/2026**, E-21) | `v0.5.0` |
 | **It6** | Milestone 4 | C6 Patient portal (part 1) | UC01, UC04 (+ C1/C2/C4/C5 patches) | 29/11/2026 | Done (**30/11/2026**, E-28) | `v0.6.0` |
 | **It7** | Milestone 4 | C7 Execution & reports | UC10, UC09 (+ C7 1.1.1 #306) | 29/11/2026 | Done (**30/11/2026**, tag `v0.7.0`) | `v0.7.0` |
 | **It8** | Milestone 5 | C6 (part 2) & C3 discharge | UC03, UC05, UC12 (discharge) | 06/12/2026 | Done (05/12/2026) | `v0.10.0` (planned as `v0.8.0`) |
 | **It9** | Milestone 6 | C8 Notifications & C4 tracking | UC02, UC08 | 06/12/2026 | Done (05/12/2026) | `v0.10.0` (planned as `v0.9.0`) |
 | **It10** | Milestone 7 | C9 Statistics | UC11, UC16, UC21 | 09/12/2026 | Done (05/12/2026) | `v0.10.0` |
-| **It11** | Transition | Final integration, reports, testing & maintenance plans | Full regression & final `v1.0.0` verification | Before 15/12/2026 | Done (06/12/2026): one runnable JAR, final manual, full build with the maintenance profile | [**`v1.0.0`**](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/releases/tag/v1.0.0) |
+| **It11** | Milestone 7 (Transition) | Final integration, reports, testing & maintenance plans | Full regression & final `v1.0.0` verification | Before 15/12/2026 | Done (06/12/2026): one runnable JAR, final manual, full build with the maintenance profile | [**`v1.0.0`**](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/releases/tag/v1.0.0) |
 
 ---
 
@@ -273,6 +273,12 @@ Derived directly from the project's [Errors and lessons learned](https://github.
 ### Final state: release `v1.0.0` (6 December 2026)
 
 `v1.0.0` ([PR #411](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/411), tag on `main`) passes the full build with `mvn -B -ntp -Pmaintenance clean verify`: `BUILD SUCCESS` in the 22 modules, **2,743 automated tests with 0 failures, 0 errors and 0 skipped**, and the PMD, CPD and SpotBugs report of the pull request passed. All the use cases, UC01 to UC22, have their test design in [test-cases](test-cases/) and their automated tests; the screens of Iterations 8 to 10 were also verified by hand by Testing (E-27, with screenshots in the pull requests), and the three minor defects found were fixed in [#399](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/399) and [#400](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/400). The tests per module, the coverage and the history of each release are in the wiki page *Test Reports*; the two tables below are historical and are kept as a record of how the project grew. The application is packaged as one runnable JAR (`radiodiagnostics-1.0.0.jar`, [#406](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/406)).
+
+### Verification of the final tag on 13 December 2026
+
+The [module results](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/wiki/Test-Reports) cover 19 code modules. The parent and the two aggregators bring the Maven reactor to 22 projects. The full JaCoCo report covers **8,229 of 8,677 lines (94.8%)** and **2,725 of 2,860 branches (95.3%)**. These totals use the sums of the counters across modules.
+
+The lowest line coverage was in `client/c1-access`. Its report includes `Main` and covers 580 of 763 lines (76.0%). The build check excludes its 181 uncovered startup lines, leaving 580 of 582 lines (99.7%). The [manual checks](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/wiki/Test-Reports#release-v100-6122026) cover startup and role navigation separately.
 
 ### Historical reactor summaries
 
@@ -301,7 +307,7 @@ After PR [#306](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/306) (`feat
 
 ### Reactor summary on `develop` after the first part of Iteration 8 (`mvn -B -ntp clean verify` on `1a4efbe`, 3/12/2026)
 
-`BUILD SUCCESS` after the discharge of UC12 and the patches C4 1.1.2 and 1.1.3, C5 1.2.2 and C2 1.1.4. It is not a release: `v0.8.0` is not tagged yet. **2,185 automated tests** (175 more than in `v0.7.0`), `0` failures, `0` errors, `0` skipped.
+`BUILD SUCCESS` after the discharge of UC12 and the patches C4 1.1.2 and 1.1.3, C5 1.2.2 and C2 1.1.4. This was an intermediate build. The team released Iterations 8, 9 and 10 together in `v0.10.0`. **2,185 automated tests** (175 more than in `v0.7.0`), `0` failures, `0` errors, `0` skipped.
 
 | Module | Tests | Failures | Errors | Skipped | Line coverage | Branch coverage |
 |---|---:|---:|---:|---:|---:|---:|
@@ -349,8 +355,8 @@ After PR [#306](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/306) (`feat
 | **UC10** (C7) | [UC10-server](test-cases/UC10-server-test-design.md), [UC10-client](test-cases/UC10-client-test-design.md) | `ProcedureExecutionServiceTest` (55), `ExecutionFormViewTest` (1), `ProcedureExecutionTest` (2), `IU_RecordExecutionTest` (54 after #306), `IU_WelcomeRecordExecutionTest` (4) | 116 | PR [#256](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/256) (passed 29/11, E-27) | Released (`v0.7.0`) |
 | **UC09** (C7) | [UC09-server](test-cases/UC09-server-test-design.md), [UC09-client](test-cases/UC09-client-test-design.md) | `DiagnosticReportServiceTest` (83), `DiagnosticReportTest` (5), `AddendumTest` (2), `ReportWorkspaceViewTest` (3), `ReportableExecutionViewTest` (2), `ReportStatusTest` (1), `IU_DiagnosticReportsTest` (34), `IU_WelcomeDiagnosticReportsTest` (4) | 134 | PR [#273](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/273) | Released (`v0.7.0`) |
 | **C7 patch 1.1.1** (#265) | [C7-patch-1.1.1](test-cases/C7-patch-1.1.1-test-design.md) | `IU_RecordExecutionTest` (+14 cases, 40 → 54) | +14 (in UC10 client) | PR [#306](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/306) | Released (`v0.7.0`) |
-| **UC12 discharge, server** (C3 1.1.0) | [UC12-discharge-server](test-cases/UC12-discharge-server-test-design.md) (TC12D-01 to 37) | `PatientServiceTest` (`DischargeTests`), `DischargeResultTest` | 37 | N/A (server) | PR [#339](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/339) · Merged on `develop` (3/12), release `v0.8.0` pending |
-| **UC12 discharge, client** (C3 1.1.0) | [UC12-discharge-client](test-cases/UC12-discharge-client-test-design.md) (TC12E-01 to 23) | `IU_ManagePatientsTest` (`DischargeTests`) | 23 | PR [#340](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/340) (comment with screenshots) | Merged on `develop` (3/12), release `v0.8.0` pending |
+| **UC12 discharge, server** (C3 1.1.0) | [UC12-discharge-server](test-cases/UC12-discharge-server-test-design.md) (TC12D-01 to 37) | `PatientServiceTest` (`DischargeTests`), `DischargeResultTest` | 37 | N/A (server) | PR [#339](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/339) · Merged on `develop` (3/12), released in [`v0.10.0`](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/releases/tag/v0.10.0) |
+| **UC12 discharge, client** (C3 1.1.0) | [UC12-discharge-client](test-cases/UC12-discharge-client-test-design.md) (TC12E-01 to 23) | `IU_ManagePatientsTest` (`DischargeTests`) | 23 | PR [#340](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/340) (comment with screenshots) | Merged on `develop` (3/12), released in [`v0.10.0`](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/releases/tag/v0.10.0) |
 | **C4 patch 1.1.2** (#320) | [C4-patch-1.1.2](test-cases/C4-patch-1.1.2-test-design.md) (TC4P-01 to 21) | `PatientFollowUpReadServiceTest` (17), `InMemorySchedulingNeedRepositoryTest` (+2), `OpenFollowUpScheduleTest` (2) | 21 | N/A (server) | PR [#332](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/332) · Merged on `develop` (1/12) |
 | **C4 patch 1.1.3** (#301) | [C4-patch-1.1.3](test-cases/C4-patch-1.1.3-test-design.md) (TC4Q-01 to 18) | `ClinicalOrderServiceTest`, `PatientFollowUpReadServiceTest` (+1), `InMemorySchedulingNeedRepositoryTest`, `OrdersDomainTest` | Included in C4 | N/A (server) | PR [#334](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/334) · Merged on `develop` (2/12) |
 | **C5 patch 1.2.2** (#302) | [C5-patch-1.2.2](test-cases/C5-patch-1.2.2-test-design.md) (TC5P-01 to 26) | `AppointmentServiceTest` (24), `PatientCancellationTest` (2) | 26 | N/A (server) | PR [#335](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/335) · Merged on `develop` (2/12) |
@@ -365,7 +371,7 @@ After PR [#306](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/306) (`feat
 
 ## 13. Open questions for Design still not asserted
 
-Following [AGENTS.md](../../AGENTS.md) (*Cross-agent handoff* #3), Testing does not hard-code assertions for questions that Design (or Requirements) has not yet confirmed. The table below consolidates every open item from section 5 (or section 4 for UC14) of the test designs that is not `"None"`.
+Following [AGENTS.md](../../AGENTS.md) (*Cross-agent handoff* #3), Testing does not hard-code assertions for questions that Design (or Requirements) has not yet confirmed. The table below records the original questions. The triage at the end of this section distinguishes decisions from deferred questions. The list includes each item from section 5 (or section 4 for UC14) of the test designs that is not `"None"`.
 
 *(Already closed with `"None"`: [UC09-server-test-design.md](test-cases/UC09-server-test-design.md) and [UC10-client-test-design.md](test-cases/UC10-client-test-design.md).)*
 

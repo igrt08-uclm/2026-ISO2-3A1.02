@@ -81,6 +81,23 @@ The product version is `1.0.0` (`pom.xml`).
 - If a submodule name of the table is not the one used in the repository, the repository wins: tell the member and
   this file is corrected.
 
+## Server and common versions before the v0.10.0 release
+
+Each row shows the versions in the two Maven POMs when the team merged the pull request into `develop`.
+The release versions appear in the component table above.
+
+| Change | Pull request | Server module | Server version | `common` version |
+|---|---|---|---|---|
+| UC05 | [#353](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/353) | `server-c6-portal` | `1.3.0-SNAPSHOT` | `1.23.0-SNAPSHOT` |
+| [#338](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/338) | [#354](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/354) | `server-c2-configuration` | `1.1.5-SNAPSHOT` | `1.24.0-SNAPSHOT` |
+| [#346](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/346) | [#371](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/371) | `server-c1-access` | `1.2.6-SNAPSHOT` | `1.25.0-SNAPSHOT` |
+| [#347](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/347) | [#372](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/372) | `server-c2-configuration` | `1.1.6-SNAPSHOT` | `1.26.0-SNAPSHOT` |
+| [#349](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/349) | [#373](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/373) | `server-c4-orders` | `1.1.4-SNAPSHOT` | `1.27.0-SNAPSHOT` |
+| [#350](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/350) | [#374](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/374) | `server-c5-appointments` | `1.2.3-SNAPSHOT` | `1.28.0-SNAPSHOT` |
+| [#337](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/337) | [#375](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/375) | `server-c7-reports` | `1.1.1-SNAPSHOT` | `1.29.0-SNAPSHOT` |
+| [#351](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/351) | [#376](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/376) | `server-c7-reports` | `1.1.2-SNAPSHOT` | `1.30.0-SNAPSHOT` |
+| [#348](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/348) | [#377](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/377) | `server-c3-patients` | `1.1.1-SNAPSHOT` | `1.31.0-SNAPSHOT` |
+
 ## Dependencies between use cases
 Common to all use cases: UC22 (identified user) and UC18 (permissions). Use cases that access clinical data also
 send their events to the audit log of UC19 (an acceptance criterion of each of them).
