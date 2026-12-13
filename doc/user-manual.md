@@ -4,21 +4,18 @@ Manual of the radiodiagnostics application of SESCAM, for the people who use it.
 in version `v1.0.0` (all 22 use cases, UC01–UC22).
 
 ## 1. Start the application
-1. Install Java 21 and get the file `radiodiagnostics-x.y.z.jar` (`x.y.z` is the version of the application). To build
-   it from the source code you also need Maven: run `mvn -B package` in the folder of the project, and the file is
-   created in `client/c1-access/target/`.
-2. Open a terminal in the folder of the file and start it:
+1. Install Java 21 and download [radiodiagnostics-1.0.0.jar](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/releases/download/v1.0.0/radiodiagnostics-1.0.0.jar). If you prefer to build it, follow [Build from source](../README.md#build-from-source).
+2. Open a terminal in the folder containing the JAR and run
 
    ```bash
-   java -jar radiodiagnostics-x.y.z.jar
+   java -jar radiodiagnostics-1.0.0.jar
    ```
 
-3. A desktop window opens. The data is kept in memory, so everything starts from zero each time the application is
-   opened (D-016, D-030).
+3. The login window opens. Use the sample data. The application simulates hospital services and keeps changes in memory. Logging out lets you switch roles without losing changes. Closing the application and starting it again restores the demo data.
 
 ## 2. Log in (UC22)
-Write the user name and the password and press the login button. The accounts of the demo are defined in
-`AuthenticatorSystemSimulator` (it simulates the login system of the hospital). Each account has a role:
+
+Choose an account from the table. The [demo account list](../server/c1-access/src/main/java/es/uclm/esi/iso2/server/access/integration/AuthenticatorSystemSimulator.java) pairs each username with its password. Enter both fields to enable **Log in**.
 
 | User | Role | What it is for |
 |---|---|---|
@@ -72,7 +69,13 @@ Every access to clinical data and every denied attempt is registered in the audi
 
 A patient only sees their own data, and the account must be linked to a patient record.
 
-## 4. If something does not work
+## 4. Try the patient portal
+
+1. Start a fresh session as `jfernandez` and open **My notifications** to read the reminder.
+2. Go **Back**, open **Incidents & surveys** and select the satisfaction survey for `APT-0004`.
+3. Try submitting the form with a rating missing. Complete the required ratings and submit again. The first survey in a fresh session has the identifier `SRV-0001`.
+
+## 5. If something does not work
 - **The button is not there:** the role does not have the permission. Ask the administrator (UC18).
 - **"Access denied":** the attempt was registered in the audit log. Log in with an account of the right role.
 - **A form is rejected:** it shows the reason (for example, a missing field or an end date before the start date);

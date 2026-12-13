@@ -1,6 +1,6 @@
 # Maintenance plan
 
-Final version for the release `v1.0.0` (6 December 2026), issue #308. The points marked *Proposed* were not decided in a meeting, because no further meeting was held; they stay as recommendations of Testing and Coordination for the future maintenance of the system.
+This plan covers `v1.0.0` (6 December 2026, #308). Sections marked *Proposed* remain recommendations from Testing and Coordination. The team held no further meeting to approve them.
 Source of the concepts: lesson T.05 *Maintenance Management*. Standards of the lesson: ISO/IEC 12207 (life cycle),
 ISO/IEC 14764 (maintenance process) and ISO/IEC 25000 (quality).
 
@@ -67,13 +67,15 @@ Difficulty and lessons learned:
 - Configuration items: code, `pom.xml` files, documents and diagrams in the repository, and the wiki.
 
 ## 7. Backlog
-| Item | Type |
-|---|---|
-| #300, #301, #302 and #320 | Perfective |
-| Read patches for the statistics, the reports and the metrics: #346 (C1), #347 (C2), #349 (C4), #350 (C5) and #351 (C7), plus #337 (C7, patient read) | Perfective |
-| The duplicated block of C6, after UC03 and UC05 (#325): partly done in #396; a block of 48 lines remains | Preventive |
-| Long and complex methods and repeated methods of section 9 (#364) | Preventive |
-| User manual: keep it in step with the use cases of each release (the version of `v1.0.0` is in `doc/user-manual.md`) | Documentation |
+
+| Item | Type | Position at v1.0.0 |
+|---|---|---|
+| Follow-up and discharge changes (#300, #301, #302, #320) | Perfective | Released in `v0.10.0` with UC05 and UC12. |
+| Reads for UC03 (#337, #338), notifications, tracking and statistics (#346–#351) | Perfective | Released in `v0.10.0`. See the [traceability matrix](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/wiki/Requirements-traceability-matrix). |
+| Duplicate C6 code (#325) | Preventive | Resolved in #396, #398 and #401. |
+| Long and complex methods (#364) | Preventive | #404 split the methods listed in section 9. Similar methods across components still merit review. |
+| Screen behaviour and secondary sort order | Preventive | [Testing plan, section 13, group C](testing/testing-plan.md#13-open-questions-for-design-still-not-asserted). Agree the expected behaviour before adding assertions. |
+| [User manual](user-manual.md) | Documentation | Check each affected workflow when a release changes the interface. |
 
 ## 8. Maintainability
 | ISO/IEC 25010 | What helps us today |
@@ -101,11 +103,11 @@ Javadoc is published by CI; missing comments are not counted.
 
 Measure of 5 December 2026 on `develop`, with another approximate script (it counts the decision points of each method: `if`, `for`, `while`, `case`, `catch`, `&&`, `||` and `?:`), so it is not comparable with the table above: 1,128 methods; 8 over complexity 10 and 2 over 15 (the largest is `IU_ManagePatients.isDirty`, 18); 8 over 50 lines. The full build `mvn -Pmaintenance clean verify` of `develop` ends green with the coverage minimum met.
 
-Still to improve (preventive maintenance, issue #364):
+The following findings came from the review before [#404](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/404). The method lengths and complexity estimates below describe the code before that change.
 
 | Finding | Where | Principle |
 |---|---|---|
-| `showAccessDenied` repeated | `IU_PatientAppointments`, `IU_PatientFeedback` (client C6): the status line is now shared in `StatusLine` (#396); the public `show...` methods of both screens stay similar | DRY |
+| `showAccessDenied` repeated | [#398](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/398) moved the shared behaviour of `IU_PatientAppointments` and `IU_PatientFeedback` to `AppointmentListScreen`. | DRY |
 | `readOnlyModel` repeated in two components | `OrderScreenSupport` (client C4), `IU_DiagnosticReports` (client C7); sharing it needs `common`. In client C9 the three screens share it in `ScreenSupport` (#394) | DRY |
 | `hasHost` in client and server (both sides validate, D-029; Design decides if it moves to `common`) | `IU_ManageIntegrations`, `IntegrationManagementService` (C2) | DRY |
 | Long method `buildBody` (75, 67 and 51 lines) | `IU_ManageWaitlist`, `IU_ManageAppointments`, `IU_DailySchedule` (client C5) | Unit size |
@@ -124,16 +126,16 @@ mvn -Pmaintenance clean verify
 | CPD (part of PMD) | Duplicated blocks | `target/cpd.xml` | 11 | 1 |
 | SpotBugs (successor of FindBugs) | Possible bugs in the compiled code | `target/spotbugsXml.xml` | 50 | 0 |
 
-The report never fails the build. The workflow `.github/workflows/maintenance.yml` runs it on every pull request,
+The findings are advisory. The workflow `.github/workflows/maintenance.yml` runs it on every pull request,
 shows the number of findings in the summary of the run and uploads the reports as an artifact. The numbers of
 section 9 come from a different script.
 
-| Finding | Action | Status on 1 December 2026 |
+| Finding | Action | Status at `v1.0.0` |
 |---|---|---|
 | 8 `SE_BAD_FIELD` and 13 `CT_CONSTRUCTOR_THROW` (SpotBugs) | Fields `transient` and classes `final` | Merged (#326) |
 | 29 `EI_EXPOSE_REP`/`REP2` (SpotBugs) | Accepted and justified in `spotbugs-exclude.xml` | Merged (#323) |
 | 10 duplicated blocks of C4, C2, C5 and C7 (CPD) | Shared package classes `OrderScreenSupport`, `ParameterTabSupport`, `AppointmentScreenSupport` and `ReportScreenSupport` | Merged (#327, #328, #329, #330) |
-| 1 duplicated block of C6 (`IU_PatientAppointments`, `IU_PatientFeedback`) | Shared status line `StatusLine` (#396). One block of 48 lines remains: the public methods `showNoAppointments`, `showErrors`, `showAccessDenied` and `showConfirmation`; removing it needs a common base class, a structural change (rule 9) | Merged (#396) |
+| 1 duplicated block in the C6 client | #396 extracted `StatusLine`. #398 moved the remaining shared methods to `AppointmentListScreen`. The CPD count fell to 0. | Merged (#396, #398) |
 | Unused field and unused import (PMD) | Removed | Merged (#324) |
 | 2 empty `catch` in `PatientAppointmentService` and `PatientFeedbackService` (PMD) | One method, `PatientAppointmentViews.of`, builds the view and returns it with empty data inside the `catch` | Merged (#396) |
 | 1 unused private field `patientFollowUpService` in `Main` of the client C1 (PMD), added with UC05 (#279) | The field is used when the screen of UC05 is opened | Closed |
@@ -142,7 +144,7 @@ section 9 come from a different script.
 The versions of the changed modules were raised after the last refactors ([#404](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/404)): C2 server 1.1.7, and the clients of C3 1.1.1, C4 1.2.1 and C5 1.2.1 (D-014, D-036). On 5 December 2026 the full build with the maintenance profile on that change reported 0 findings of PMD, CPD and SpotBugs in the 22 modules, with 2,743 tests and 0 failures; the maintenance report of the release pull request ([#411](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/411)) passed.
 
 ## 11. Known limitations
-- The data is kept in memory (D-030).
+- The desktop client uses simulated hospital services and keeps data in memory. Web and mobile clients and a DICOM viewer are outside the team’s scope for this version (D-016, D-027, D-030).
 - The user manual ([`user-manual.md`](user-manual.md)) covers the use cases of `v1.0.0`; it must be revised in each later release.
 
 ## 12. Costs and reengineering (T.05)
@@ -157,8 +159,7 @@ The versions of the changed modules were raised after the last refactors ([#404]
 - The preventive rounds are restructuring: the shared support classes change the structure and not the behaviour.
 
 ## 13. Change records
-Records of the preventive changes of #325, in the format of section 5. Size is lines added / removed. Effort was not
-measured, so it is not invented here; from now on it is written in the pull request.
+Size counts lines added and removed in each pull request. The [hours workbook](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/wiki/Planification#real-hours) records effort by task. Several changes can share an entry, so the workbook cannot always give hours per pull request.
 
 | Pull request | Type | Location | Size | Problem and lesson |
 |---|---|---|---|---|
@@ -169,9 +170,14 @@ measured, so it is not invented here; from now on it is written in the pull requ
 | #328 | Preventive | `ParameterTabSupport` (client C2) | 127 / 57, 5 files | Same problem; the two tabs now share the code. |
 | #329 | Preventive | `AppointmentScreenSupport` (client C5) | 163 / 102, 5 files | Same problem in the appointment screens. |
 | #330 | Preventive | `ReportScreenSupport` (client C7) | 148 / 84, 6 files | Same problem in the report screens. The owner of the component approved it (D-036). |
-
 | #394 | Preventive | `ScreenSupport` (client C9) | 91 / 121, 4 files | The three C9 screens repeated the reading of the period, the footer and the read-only table; CPD reported 2 duplicated blocks. One package class removes them and no test changed. |
 | #395 | Preventive (tooling) | `spotbugs-exclude.xml` | 10 / 0, 1 file | 3 `EI_EXPOSE_REP` in `common` (`GlobalStatisticsReport`) were not seen because the per-module report of C9 did not include `common`. The maps are already unmodifiable copies, so the getters are accepted. Lesson: run the report of `common` when a shared class changes. |
-| #396 | Preventive | `PatientAppointmentViews` (server C6), `StatusLine` (client C6) | 110 / 85, 8 files | Two services had the same block with an empty `catch`, and the three portal screens the same status line. One method and one class replace them; one CPD block of 48 lines remains and is explained in the pull request. |
+| #396 | Preventive | `PatientAppointmentViews` (server C6), `StatusLine` (client C6) | 110 / 85, 8 files | Two services had the same block with an empty `catch`, and the three portal screens the same status line. One method and one class replace them. The next change (#398) removed the remaining duplication. |
+| [#398](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/398) | Preventive | C6 client | 160 / 218, 3 files | The two appointment screens now inherit the common list and messages from `AppointmentListScreen`. |
+| [#399](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/399) | Corrective | UC03 | 14 / 9, 5 files | The welcome button and screen title now both say *My Procedure History*. |
+| [#400](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/400) | Corrective | UC08 and UC21 | 41 / 11, 9 files | The order table cut off values and the statistics button used different capitalisation from its screen. |
+| [#401](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/401) | Preventive | C6 and C8 | 66 / 67, 5 files | The last duplicated block on the server and the C8 findings disappeared from the maintenance reports. |
+| [#404](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/404) | Preventive | C2, C3, C4 and C5 | 127 / 100, 12 files | The team split long methods, including the patient form's change check. |
+| [#408](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/pull/408) | Corrective | C5 sample appointments | 54 / 7, 5 files | Discharge failed for `P-0001` ([#407](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/issues/407)). The fix corrected the state and scheduling reference of `APT-0004`. Testing checked both discharge and the survey. |
 
-Regression of all of them: `mvn -B verify` green in CI; no test was changed to make it pass.
+The [final regression run](https://github.com/igrt08-uclm/2026-ISO2-3A1.02/wiki/Test-Reports) passed all 2,743 tests. The final counts under the configured rules were 0 PMD violations, 0 CPD blocks and 0 SpotBugs findings.
